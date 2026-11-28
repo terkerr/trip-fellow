@@ -1,0 +1,267 @@
+[
+  {
+    "label": "địa điểm tham quan",
+    "name": "Văn Miếu – Quốc Tử Giám",
+    "rating": 4.6,
+    "review_count": 26987,
+    "address": "58 Quốc Tử Giám, Văn Miếu, Đống Đa, Hà Nội, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 8AM - 5PM"
+    ],
+    "phone_number": "024 3845 2917",
+    "website": "http://vanmieu.gov.vn/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJZ73nJpmrNTERHt_VdIgHDlg",
+    "description": "Ngôi đền Nho giáo có khoảng sân tươi đẹp, bàn thờ và đền thờ lớn, và cổng chính đồ sộ."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Lăng Chủ tịch Hồ Chí Minh",
+    "rating": 4.5,
+    "review_count": 22104,
+    "address": "1 Hùng Vương, Điện Biên, Ba Đình, Hà Nội, Việt Nam",
+    "opening_hours": [
+      "Mon, Fri: Closed, Tue-Thu, Sat-Sun: 7:30 - 11AM"
+    ],
+    "phone_number": null,
+    "website": "https://www.bqllang.gov.vn/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJF13BXqGrNTERTE3hz8KFDmI",
+    "description": "Thi hài của Chủ tịch Hồ Chí Minh, lãnh tụ nước Việt Nam, được đặt tại lăng mộ và khu di tích lịch sử này."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Hoàng Thành Thăng Long",
+    "rating": 4.4,
+    "review_count": 19938,
+    "address": "19c Hoàng Diệu, Điện Biên, Ba Đình, Hà Nội 100000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 8AM - 5PM"
+    ],
+    "phone_number": "024 3734 5427",
+    "website": "https://hoangthanhthanglong.vn/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJSXwdOKOrNTERNylYj9mnIbU",
+    "description": "Khu hoàng thành với các tòa nhà và tác phẩm điêu khắc có từ thế kỷ 11, gồm một tòa tháp và con rồng đá."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Chùa Một Cột",
+    "rating": 4.3,
+    "review_count": 10949,
+    "address": "P. Chùa Một Cột, Ba Đình, Hà Nội 100000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 7AM - 6PM"
+    ],
+    "phone_number": null,
+    "website": "http://www.chuamotcot.vn/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ7XWEcqGrNTERrsLf6W8259s",
+    "description": "Ngôi chùa thờ Phật đã được xây lại, vốn được dựng lên vào năm 1049 với thiết kế hoa sen."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Bảo tàng Dân tộc học Việt Nam",
+    "rating": 4.6,
+    "review_count": 15979,
+    "address": "Đ. Nguyễn Văn Huyên, Nghĩa Đô, Hà Nội 100000, Việt Nam",
+    "opening_hours": [
+      "Mon: Closed, Tue-Sun: 8:30AM - 5:30PM"
+    ],
+    "phone_number": "024 3756 2193",
+    "website": "http://www.vme.org.vn/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJIbhTQzmrNTERHBoID7tQyUc",
+    "description": "Bảo tàng dân tộc học trưng bày về các nền văn hóa đa dạng của Việt Nam với vườn cây và nhà hàng."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Bảo tàng Lịch sử Quân sự Việt Nam",
+    "rating": 4.5,
+    "review_count": 13177,
+    "address": "Km6+500, CT03, Xuân Phương, Hà Nội",
+    "opening_hours": [
+      "Mon, Fri: Closed, Tue-Thu, Sat-Sun: 8AM - 4:30PM"
+    ],
+    "phone_number": "024 6253 1367",
+    "website": "https://btlsqsvn.mod.gov.vn/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJE109t6KrNTERsaAoYzbvoKY",
+    "description": "Bảo tàng lịch sử quân đội trưng bày hiện vật từ các chiến dịch khác nhau và có cả bộ sưu tập máy bay."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Bảo tàng Hồ Chí Minh",
+    "rating": 4.2,
+    "review_count": 11700,
+    "address": "19 P. Ngọc Hà, Ba Đình, Hà Nội 100000, Việt Nam",
+    "opening_hours": [
+      "Mon, Fri: Closed, Tue-Thu, Sat-Sun: 8AM - 12PM, 2 - 4:30PM"
+    ],
+    "phone_number": "024 3845 5435",
+    "website": "https://baotanghochiminh.vn/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJb-sdLqCrNTER0UkLBD-JnZQ",
+    "description": "Bảo tàng này được xây dựng theo hình hoa sen, là nơi cho du khách tìm hiểu về cuộc đời Chủ tịch Hồ Chí Minh."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Bảo tàng Lịch sử Quốc gia (cơ sở 2)",
+    "rating": 4.4,
+    "review_count": 164,
+    "address": "25 P. Tông Đản, French Quarter, Hoàn Kiếm, Hà Nội 10000, Việt Nam",
+    "opening_hours": [
+      "Mon: Closed, Tue-Sun: 8AM - 12PM, 1:30 - 5PM"
+    ],
+    "menu": null,
+    "phone_number": "024 3825 2853",
+    "website": "https://baotanglichsu.vn/vi",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJRz0uLACrNTERpr0FWn4_dmQ",
+    "description": "Cơ sở trưng bày lịch sử Việt Nam cận - hiện đại nằm tại khu vực Hoàn Kiếm với các chuyên đề về cách mạng và đấu tranh giành độc lập."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Chùa Láng",
+    "rating": 4.6,
+    "review_count": 3234,
+    "address": "112 P. Chùa Láng, Láng, Hà Nội, Việt Nam",
+    "opening_hours": null,
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJz0aH0VyrNTERrhRrKTcIFxk",
+    "description": "Ngôi chùa trang nhã từ thế kỷ 12, có cổng vào trang trí đẹp mắt, công trình hình bát giác và khu vườn cảnh."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Đền Thờ Bác Hồ Ba Vì",
+    "rating": 4.9,
+    "review_count": 551,
+    "address": "3959+62F, Ba Vì, Hà Nội, Việt Nam",
+    "opening_hours": null,
+    "phone_number": null,
+    "website": "http://vuonquocgiabavi.com.vn/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ2eC14dNgNDERQT7rzgn0yFo",
+    "description": "Đền thờ tưởng niệm Chủ tịch Hồ Chí Minh nằm trên đỉnh Vua thuộc Vườn Quốc gia Ba Vì giữa mây núi hùng vĩ."
+  },
+  {
+    "label": "quán ăn",
+    "name": "Bún chả Hương Liên",
+    "rating": 4.1,
+    "review_count": 12577,
+    "address": "24 P. Lê Văn Hưu, Cửa Nam, Hà Nội, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 8AM - 8PM"
+    ],
+    "phone_number": "024 3943 4106",
+    "website": "http://facebook.com/bunchahuonglienobama",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJXWi6pPKrNTER55D6MD-WZ34",
+    "description": "Nhà hàng nổi tiếng có không gian đơn giản và yên tĩnh, phục vụ các món bún truyền thống và thịt nướng."
+  },
+  {
+    "label": "quán ăn",
+    "name": "Bún Chả Đắc Kim",
+    "rating": 3.9,
+    "review_count": 8719,
+    "address": "1 P. Hàng Mành, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 9AM - 9PM"
+    ],
+    "phone_number": "024 3828 7060",
+    "website": "http://bunchahangmanh.vn/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJF5qJQL6rNTER5PCg1SoKopo",
+    "description": "Quán bún chả lâu đời tại phố Hàng Mành khu phố cổ Hà Nội, nổi tiếng với suất bún chả đầy đặn và nem rán giòn."
+  },
+  {
+    "label": "quán ăn",
+    "name": "Bún chả CỘI phố cổ: Hanoi Specialty food & Vegetarian food",
+    "rating": 4.7,
+    "review_count": 1330,
+    "address": "57 P. Nguyễn Hữu Huân, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội 100000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 9AM - 10PM"
+    ],
+    "menu": "https://drive.google.com/file/d/1pMWD5TqTP03WYjDXV6Rz5nAoIljLoDsQ/view?usp=sharing",
+    "phone_number": "0987 481 946",
+    "website": "https://www.facebook.com/profile.php?id=100087603369677&rdid=dLSzHC2a7poq1jOn&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F19FHiYdsMK%2F#",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJgToqIoirNTERj77d_vHYmmY",
+    "description": "Quán ăn tại khu phố cổ phục vụ bún chả Hà Nội truyền thống cùng các lựa chọn món Việt và đồ ăn chay."
+  },
+  {
+    "label": "quán ăn",
+    "name": "Bún chả ngon",
+    "rating": 4.9,
+    "review_count": 1269,
+    "address": "4 P. Nguyễn Siêu, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 8AM - 10PM"
+    ],
+    "phone_number": "0989 760 178",
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJk8e1QACrNTERqPGE5PeROi0",
+    "description": "Quán bún chả trên phố Nguyễn Siêu với thịt nướng than hoa thơm mềm, nước chấm cân vị và nem rán."
+  },
+  {
+    "label": "quán ăn",
+    "name": "Tiến Sơn Bún Chả - Phở Bò - Cơm Rang",
+    "rating": 4.9,
+    "review_count": 399,
+    "address": "Đ. Võ Văn Kiệt, Điền Xá, Nội Bài, Hà Nội, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 4:30AM - 11PM"
+    ],
+    "phone_number": "0914 952 444",
+    "website": "https://www.facebook.com/son.tran.234612",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJIf8y-AwDNTERMFWae25i4OQ",
+    "description": "Quán ăn địa phương gần khu vực sân bay Nội Bài phục vụ bún chả, phở bò và cơm rang từ sáng sớm đến đêm."
+  },
+  {
+    "label": "cafe",
+    "name": "Café Giảng",
+    "rating": 4.4,
+    "review_count": 17705,
+    "address": "39 P. Nguyễn Hữu Huân, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 7AM - 10:30PM"
+    ],
+    "phone_number": "0917 002 299",
+    "website": "http://cafegiang.vn/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJXTOF7sCrNTERY3MOxYpAo_w",
+    "description": "Quán cà phê huyền thoại tại phố cổ Hà Nội, nơi khai sinh ra món cà phê trứng trứ danh từ năm 1946."
+  },
+  {
+    "label": "cafe",
+    "name": "Cafe Đinh",
+    "rating": 4.6,
+    "review_count": 4952,
+    "address": "13 Đinh Tiên Hoàng, Hoàn Kiếm, Hà Nội 100000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 7AM - 10PM"
+    ],
+    "phone_number": "024 3824 2960",
+    "website": "https://www.facebook.com/DinhCafe13",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJwYgVi7-rNTERLWjR63qaaFg",
+    "description": "Quán cà phê cổ nằm trên tầng 2 ngôi nhà Pháp cũ nhìn ra hồ Hoàn Kiếm, nổi tiếng với cà phê trứng và cacao trứng."
+  },
+  {
+    "label": "cafe",
+    "name": "Cafe Phố Cổ",
+    "rating": 4.3,
+    "review_count": 3242,
+    "address": "11 P. Hàng Gai, Hoàn Kiếm, Hà Nội 10000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 8AM - 10:30PM"
+    ],
+    "phone_number": "024 3928 8153",
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJOQYa7b6rNTERzos7t6VBpBo",
+    "description": "Quán cà phê ẩn sau cửa hàng tơ lụa trên phố Hàng Gai với sân thượng ngắm toàn cảnh hồ Gươm từ trên cao."
+  },
+  {
+    "label": "cafe",
+    "name": "Hanoi Egg Coffee",
+    "rating": 4.6,
+    "review_count": 570,
+    "address": "8 P. Gia Ngư, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội 08404, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 7:30AM - 10PM"
+    ],
+    "menu": null,
+    "phone_number": "0966 960 288",
+    "website": "http://www.hanoieggcoffee.com/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJgWaawsCrNTER216qul6ubmY",
+    "description": "Quán cà phê ấm cúng tại phố Gia Ngư chuyên phục vụ cà phê trứng đánh bông mịn cùng các loại trà truyền thống."
+  }
+]

@@ -13,9 +13,9 @@
 
 ## 2. Implemented Schema (Actual Tables)
 
-Currently, **only the `users` table** exists in PostgreSQL (created by migration `0001_create_users_table.py`).
+Six tables currently exist in PostgreSQL, managed by Alembic revisions `0001_create_users`, `0002_create_schedule_tables`, and `0003_seed_locations`.
 
-### Table: `users`
+### Table: `users` (`0001_create_users`)
 
 Defined in `src/backend/app/models/user.py` (`User`).
 
@@ -30,27 +30,110 @@ Defined in `src/backend/app/models/user.py` (`User`).
 | `is_verified` | `BOOLEAN` | `NO` | `True` | Verification flag (defaults to `True` until OTP is implemented) |
 | `created_at` | `TIMESTAMPTZ` | `NO` | `now()` (`server_default`) | Account creation timestamp |
 
-### Indexes & Constraints
+### Table: `locations` (`0002_create_schedule_tables` + seeded by `0003_seed_locations`)
 
-- **Primary Key**: `user_id`
-- **Unique Index**: `ix_users_email` on `users(email)`
-- **Foreign Keys**: None currently (single-table authentication scope).
+Defined in `src/backend/app/models/location.py` (`Location`). Stores the 98 curated Vietnamese places seeded from `src/backend/app/data/*.json` (`DaLat.json`, `HaNoi.json`, `Hue.json`, `NhaTrang.json`, `VungTau.json`) as well as user-defined custom locations.
+
+| Column | Type | Nullable | Default / Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `location_id` | `UUID` | `NO` | `Primary Key` (`uuid.uuid4`) | Unique location identifier |
+| `city` | `VARCHAR(100)` | `NO` | `Indexed` | Display city name (`Đà Lạt`, `Hà Nội`, `Huế`, `Nha Trang`, `Vũng Tàu`) |
+| `city_slug` | `VARCHAR(64)` | `NO` | `Indexed` | Normalized slug (`dalat`, `hanoi`, `hue`, `nhatrang`, `vungtau`, `custom`) |
+| `label` | `VARCHAR(100)` | `NO` | `Indexed` | Place category (`địa điểm tham quan`, `quán ăn`, `cafe`, `công viên giải trí`, `khu nghỉ dưỡng`, `địa điểm mua sắm`) |
+| `name` | `VARCHAR(255)` | `NO` | — | Place name |
+| `rating` | `FLOAT` | `YES` | `NULL` | Average rating |
+| `review_count` | `INTEGER` | `YES` | `NULL` | Review count |
+| `address` | `VARCHAR(512)` | `NO` | — | Street address |
+| `opening_hours` | `JSONB` (JSON) | `YES` | `NULL` | List of opening-hour strings |
+| `phone_number` | `VARCHAR(64)` | `YES` | `NULL` | Contact phone number |
+| `website` | `VARCHAR(512)` | `YES` | `NULL` | Official website or social URL |
+| `menu_url` | `VARCHAR(512)` | `YES` | `NULL` | Menu link (when provided in JSON data) |
+| `booking_url` | `VARCHAR(512)` | `YES` | `NULL` | Booking link (when provided in JSON data) |
+| `booking_time` | `JSONB` (JSON) | `YES` | `NULL` | Booking hours list (when provided in JSON data) |
+| `google_maps_url` | `VARCHAR(512)` | `YES` | `NULL` | Google Maps URL |
+| `description` | `TEXT` | `YES` | `NULL` | Place description |
+| `mapbox_place_id` | `VARCHAR(255)` | `YES` | `NULL` | Reserved for Mapbox geocoding integration |
+| `latitude` | `FLOAT` | `YES` | `NULL` | Reserved for geographic coordinates |
+| `longitude` | `FLOAT` | `YES` | `NULL` | Reserved for geographic coordinates |
+| `is_catalog` | `BOOLEAN` | `NO` | `False` | `True` for JSON-seeded catalog places |
+| `source_file` | `VARCHAR(100)` | `YES` | `NULL` | Source JSON filename (e.g., `DaLat.json`) |
+| `created_at` | `TIMESTAMPTZ` | `NO` | `now()` (`server_default`) | Creation timestamp |
+
+Constraints & Indexes: `uq_locations_catalog_entry` unique constraint on `(city_slug, name, source_file)`, plus `ix_locations_city_slug_label` composite index.
+
+### Table: `trips` (`0002_create_schedule_tables`)
+
+Defined in `src/backend/app/models/trip.py` (`Trip`).
+
+| Column | Type | Nullable | Default / Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `trip_id` | `UUID` | `NO` | `Primary Key` (`uuid.uuid4`) | Unique trip identifier |
+| `created_by` | `UUID` | `NO` | `FK -> users.user_id` (`CASCADE`), `Indexed` | Creator user ID |
+| `title` | `VARCHAR(255)` | `NO` | — | Trip title |
+| `destination` | `VARCHAR(255)` | `NO` | — | Destination display string |
+| `destination_slug` | `VARCHAR(64)` | `YES` | `Indexed` | Matched catalog slug if destination matches a seeded city |
+| `description` | `TEXT` | `YES` | `NULL` | Optional trip notes |
+| `start_date` | `DATE` | `NO` | — | Inclusive start date |
+| `end_date` | `DATE` | `NO` | — | Inclusive end date |
+| `total_budget` | `NUMERIC(14,2)` | `NO` | `0.00` | Target trip budget |
+| `base_currency` | `VARCHAR(10)` | `NO` | `"VND"` | Base currency code (`VND`, `USD`, `EUR`, `JPY`, `GBP`) |
+| `travel_style` | `VARCHAR(100)` | `YES` | `NULL` | Travel style preference |
+| `cover_image` | `VARCHAR(512)` | `YES` | `NULL` | Cover artwork path (`/images/dalat.svg`, etc.) |
+| `invite_token` | `VARCHAR(64)` | `NO` | `Unique` | Shareable workspace invite token |
+| `public_share_token` | `VARCHAR(64)` | `YES` | `Unique`, `NULL` | Optional public share token |
+| `is_public` | `BOOLEAN` | `NO` | `False` | Public visibility flag |
+| `version` | `INTEGER` | `NO` | `1` | Optimistic concurrency version |
+| `created_at` | `TIMESTAMPTZ` | `NO` | `now()` | Creation timestamp |
+| `updated_at` | `TIMESTAMPTZ` | `NO` | `now()` | Last update timestamp |
+
+### Table: `trip_members` (`0002_create_schedule_tables`)
+
+Defined in `src/backend/app/models/trip.py` (`TripMember`). Composite primary key `(trip_id, user_id)` with `CASCADE` foreign keys to `trips` and `users`, `role` (`"leader"` or `"member"`), and `joined_at`.
+
+### Table: `activities` (`0002_create_schedule_tables`)
+
+Defined in `src/backend/app/models/activity.py` (`Activity`).
+
+| Column | Type | Nullable | Default / Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `activity_id` | `UUID` | `NO` | `Primary Key` (`uuid.uuid4`) | Unique activity identifier |
+| `trip_id` | `UUID` | `NO` | `FK -> trips.trip_id` (`CASCADE`), `Indexed` | Owning trip ID |
+| `location_id` | `UUID` | `YES` | `FK -> locations.location_id` (`SET NULL`), `Indexed` | Linked catalog or custom location |
+| `title` | `VARCHAR(255)` | `NO` | — | Activity title |
+| `description` | `TEXT` | `YES` | `NULL` | Activity notes/description |
+| `category` | `VARCHAR(100)` | `NO` | `"địa điểm tham quan"` | Activity category / place label |
+| `location_name` | `VARCHAR(255)` | `YES` | `NULL` | Location display label |
+| `activity_date` | `DATE` | `NO` | `Indexed` | Scheduled calendar date |
+| `start_time` | `VARCHAR(10)` | `NO` | — | Start time (`HH:MM`) |
+| `end_time` | `VARCHAR(10)` | `YES` | `NULL` | Optional end time (`HH:MM`) |
+| `order_index` | `INTEGER` | `NO` | `0` | Intra-day sort sequence |
+| `estimated_cost` | `NUMERIC(14,2)` | `NO` | `0.00` | Estimated cost in trip's `base_currency` |
+| `is_outdoor` | `BOOLEAN` | `NO` | `False` | Outdoor indicator |
+| `transit_distance_km` | `FLOAT` | `YES` | `NULL` | Reserved for Mapbox routing |
+| `transit_duration_mins` | `INTEGER` | `YES` | `NULL` | Reserved for Mapbox routing |
+| `version` | `INTEGER` | `NO` | `1` | Optimistic concurrency version |
+| `created_at` | `TIMESTAMPTZ` | `NO` | `now()` | Creation timestamp |
+| `updated_at` | `TIMESTAMPTZ` | `NO` | `now()` | Last update timestamp |
+
+### Table: `activity_comments` (`0002_create_schedule_tables`)
+
+Defined in `src/backend/app/models/activity.py` (`ActivityComment`). Stores `comment_id` (PK), `activity_id` (`FK -> activities.activity_id`, `CASCADE`), `user_id` (`FK -> users.user_id`, `CASCADE`), `content`, and `created_at`.
 
 ---
 
 ## 3. Planned Tables (Not Yet Implemented)
 
-Per `docs/analysis-and-design/rup_sad.docx.pdf` and `pa/pa3/Database.png`, the following entities are **planned for future milestones** and do **not** exist in PostgreSQL yet:
+Per `docs/analysis-and-design/rup_sad.docx.pdf` and `pa/pa3/Database.png`, the following entities remain **planned for future milestones** and do **not** exist in PostgreSQL yet:
 
 - `otp_tokens` (email verification & password recovery)
-- `trips` & `trip_members` (collaborative workspaces & RBAC)
-- `activities`, `locations`, `activity_comments`, `weather_alerts`
+- `weather_alerts` (OpenWeather integration)
 - `expenses`, `expense_splits`, `expense_categories`, `debt_settlements`
-- `ai_prompt_logs`, `notifications`
+- `ai_prompt_logs` (LLM itinerary generation)
+- `notifications`
 
 ---
 
-## 4. Migration Workflow (Alembic)
+## 4. Migration & Seeding Workflow (Alembic)
 
 1. Edit or add SQLAlchemy models in `src/backend/app/models/` and export them in `src/backend/app/models/__init__.py` so `alembic/env.py` detects them via `Base.metadata`.
 2. Generate a new migration inside the running backend container:
@@ -61,12 +144,13 @@ Per `docs/analysis-and-design/rup_sad.docx.pdf` and `pa/pa3/Database.png`, the f
    ```bash
    docker compose -f src/compose.yaml exec backend alembic upgrade head
    ```
+4. Catalog JSON data lives in `src/backend/app/data/` (`DaLat.json`, `HaNoi.json`, `Hue.json`, `NhaTrang.json`, `VungTau.json`) and is seeded automatically by migration `0003_seed_locations_from_json.py` as well as idempotently synced via `python -m app.core.seed` in `src/backend/entrypoint.sh`.
 
 ---
 
 ## 5. Initialization & Backup
 
-- **Automatic Initialization**: `src/backend/entrypoint.sh` waits for PostgreSQL (`depends_on: db: condition: service_healthy` in `src/compose.yaml`) and runs `alembic upgrade head` before starting Uvicorn.
+- **Automatic Initialization**: `src/backend/entrypoint.sh` waits for PostgreSQL (`depends_on: db: condition: service_healthy` in `src/compose.yaml`), runs `alembic upgrade head`, and runs `python -m app.core.seed` before starting Uvicorn.
 - **Persistent Storage**: Data is stored in the Docker named volume `postgres_data`.
 - **Backup**:
   ```bash
@@ -74,6 +158,6 @@ Per `docs/analysis-and-design/rup_sad.docx.pdf` and `pa/pa3/Database.png`, the f
   ```
 - **Restore**:
   ```bash
-  Get-Content backup.sql | docker compose -f src/compose.yaml exec -T db psql -U tripfellow -d tripfellow
+  # Linux / macOS
+  cat backup.sql | docker compose -f src/compose.yaml exec -T db psql -U tripfellow -d tripfellow
   ```
-  *(On macOS/Linux: `cat backup.sql | docker compose -f src/compose.yaml exec -T db psql -U tripfellow -d tripfellow`)*

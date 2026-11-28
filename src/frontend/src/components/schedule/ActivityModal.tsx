@@ -1,0 +1,509 @@
+import { useMemo, useState } from "react"
+import { useMutation, useQuery } from "@tanstack/react-query"
+import {
+  Check,
+  ExternalLink,
+  MapPin,
+  Search,
+  Star,
+  Unlink,
+} from "lucide-react"
+
+import { ModalDialog } from "@/components/schedule/ModalDialog"
+
+import {
+  activitiesApi,
+  ApiError,
+  locationsApi,
+  type ActivityItem,
+  type DestinationSummary,
+  type LocationItem,
+  type TripDetail,
+} from "@/lib/api"
+import {
+  formatDayHeader,
+  formatLabelDisplay,
+  getCategoryTagClass,
+} from "@/lib/scheduleUtils"
+
+interface ActivityModalProps {
+  trip: TripDetail
+  destinations: DestinationSummary[]
+  initialDayIndex: number
+  editingActivity?: ActivityItem | null
+  onClose: () => void
+  onSaved: (saved: ActivityItem) => void
+}
+
+const CATEGORY_OPTIONS = [
+  "địa điểm tham quan",
+  "quán ăn",
+  "cafe",
+  "công viên giải trí",
+  "khu nghỉ dưỡng",
+  "địa điểm mua sắm",
+  "Explore",
+  "Culture",
+  "Food & drinks",
+  "Outdoors",
+  "Transport",
+  "Accommodation",
+]
+
+export function ActivityModal({
+  trip,
+  destinations,
+  initialDayIndex,
+  editingActivity,
+  onClose,
+  onSaved,
+}: ActivityModalProps) {
+  const isEditing = Boolean(editingActivity)
+
+  const [title, setTitle] = useState(editingActivity?.title || "")
+  const [category, setCategory] = useState(
+    editingActivity?.category || "địa điểm tham quan",
+  )
+  const [locationName, setLocationName] = useState(
+    editingActivity?.location_name || "",
+  )
+  const [selectedLocation, setSelectedLocation] = useState<LocationItem | null>(
+    editingActivity?.location || null,
+  )
+  const [clearLocationFlag, setClearLocationFlag] = useState(false)
+  const [dayIndex, setDayIndex] = useState(
+    editingActivity
+      ? Math.min(Math.max(editingActivity.day_index, 0), trip.duration_days - 1)
+      : Math.min(Math.max(initialDayIndex, 0), trip.duration_days - 1),
+  )
+  const [startTime, setStartTime] = useState(
+    editingActivity?.start_time || "09:00",
+  )
+  const [endTime, setEndTime] = useState(editingActivity?.end_time || "")
+  const [estimatedCost, setEstimatedCost] = useState(
+    editingActivity ? String(editingActivity.estimated_cost) : "0",
+  )
+  const [isOutdoor, setIsOutdoor] = useState(
+    editingActivity?.is_outdoor ?? false,
+  )
+  const [description, setDescription] = useState(
+    editingActivity?.description || "",
+  )
+
+  const [catalogCity, setCatalogCity] = useState<string>(
+    trip.destination_slug || destinations[0]?.city_slug || "all",
+  )
+  const [catalogLabel, setCatalogLabel] = useState<string>("all")
+  const [catalogSearch, setCatalogSearch] = useState("")
+
+  const { data: catalogPlaces = [], isLoading: isLoadingCatalog } = useQuery({
+    queryKey: ["locations", "activity-picker", catalogCity, catalogLabel, catalogSearch],
+    queryFn: () =>
+      locationsApi.list({
+        city: catalogCity === "all" ? undefined : catalogCity,
+        label: catalogLabel === "all" ? undefined : catalogLabel,
+        q: catalogSearch.trim() || undefined,
+        catalog_only: true,
+        limit: 100,
+      }),
+  })
+
+  const availableLabels = useMemo(() => {
+    const matched = destinations.find((d) => d.city_slug === catalogCity)
+    if (matched) return matched.labels
+    return Array.from(new Set(destinations.flatMap((d) => d.labels))).sort()
+  }, [destinations, catalogCity])
+
+  const saveMutation = useMutation({
+    mutationFn: async () => {
+      const cleanedEnd = endTime.trim() || null
+      if (editingActivity) {
+        return activitiesApi.update(trip.trip_id, editingActivity.activity_id, {
+          title: title.trim(),
+          category,
+          location_id: selectedLocation ? selectedLocation.location_id : undefined,
+          clear_location: clearLocationFlag && !selectedLocation,
+          location_name: locationName.trim() || null,
+          day_index: dayIndex,
+          start_time: startTime,
+          end_time: cleanedEnd,
+          estimated_cost: Math.max(0, Number(estimatedCost) || 0),
+          is_outdoor: isOutdoor,
+          description: description.trim() || null,
+          version: editingActivity.version,
+        })
+      }
+      return activitiesApi.create(trip.trip_id, {
+        title: title.trim(),
+        category,
+        location_id: selectedLocation ? selectedLocation.location_id : null,
+        location_name: locationName.trim() || null,
+        day_index: dayIndex,
+        start_time: startTime,
+        end_time: cleanedEnd,
+        estimated_cost: Math.max(0, Number(estimatedCost) || 0),
+        is_outdoor: isOutdoor,
+        description: description.trim() || null,
+      })
+    },
+    onSuccess: (saved) => {
+      onSaved(saved)
+    },
+  })
+
+  const handlePickPlace = (place: LocationItem) => {
+    setSelectedLocation(place)
+    setClearLocationFlag(false)
+    setTitle(place.name)
+    setLocationName(place.name)
+    setCategory(place.label)
+    if (place.description) setDescription(place.description)
+    setIsOutdoor(
+      ["địa điểm tham quan", "công viên giải trí", "khu nghỉ dưỡng"].includes(
+        place.label.toLowerCase(),
+      ),
+    )
+  }
+
+  const invalidEndTime = Boolean(endTime && endTime < startTime)
+  const errorMessage =
+    saveMutation.error instanceof ApiError
+      ? saveMutation.error.message
+      : saveMutation.error
+        ? "Could not save activity."
+        : invalidEndTime
+          ? "End time must be after start time."
+          : ""
+
+  return (
+    <ModalDialog
+      title={
+        isEditing
+          ? `Update "${editingActivity?.title}"`
+          : "Add a stop to your itinerary."
+      }
+      eyebrow={isEditing ? "EDIT ACTIVITY" : "ADD SCHEDULE ACTIVITY"}
+      titleId="activity-modal-title"
+      onClose={onClose}
+    >
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (invalidEndTime) return
+          saveMutation.mutate()
+        }}
+      >
+        <div className="modal-columns studio-columns">
+          <div className="modal-pane">
+            {selectedLocation && (
+              <div className="linked-place-card">
+                <div className="linked-place-head">
+                  <div>
+                    <span className="eyebrow">LINKED CATALOG PLACE</span>
+                    <strong>{selectedLocation.name}</strong>
+                  </div>
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => {
+                      setSelectedLocation(null)
+                      setClearLocationFlag(true)
+                    }}
+                  >
+                    <Unlink size={12} /> Unlink
+                  </button>
+                </div>
+                <p>{selectedLocation.address}</p>
+                <div className="linked-place-meta">
+                  {selectedLocation.rating !== null && (
+                    <span className="rating-badge">
+                      <Star size={11} fill="currentColor" />
+                      {selectedLocation.rating.toFixed(1)} (
+                      {selectedLocation.review_count?.toLocaleString() || 0})
+                    </span>
+                  )}
+                  {selectedLocation.opening_hours?.[0] && (
+                    <span>{selectedLocation.opening_hours[0]}</span>
+                  )}
+                  {selectedLocation.google_maps_url && (
+                    <a
+                      href={selectedLocation.google_maps_url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Google Maps <ExternalLink size={11} />
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <label>
+              Activity title
+              <input
+                required
+                autoFocus
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Pick from catalog on right, or enter custom plan…"
+              />
+            </label>
+
+            <div className="form-two">
+              <label>
+                Category
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                >
+                  {CATEGORY_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {formatLabelDisplay(opt)}
+                    </option>
+                  ))}
+                  {!CATEGORY_OPTIONS.includes(category) && (
+                    <option value={category}>{category}</option>
+                  )}
+                </select>
+              </label>
+
+              <label>
+                Location label
+                <input
+                  value={locationName}
+                  onChange={(e) => setLocationName(e.target.value)}
+                  placeholder="Address or neighborhood"
+                />
+              </label>
+            </div>
+
+            <div className="form-two">
+              <label>
+                Day
+                <select
+                  value={dayIndex}
+                  onChange={(e) => setDayIndex(Number(e.target.value))}
+                >
+                  {Array.from({ length: trip.duration_days }, (_, d) => {
+                    const info = formatDayHeader(trip.start_date, d)
+                    return (
+                      <option key={d} value={d}>
+                        Day {d + 1} · {info.shortDate} ({info.weekday})
+                      </option>
+                    )
+                  })}
+                </select>
+              </label>
+
+              <label>
+                Est. cost ({trip.base_currency})
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={estimatedCost}
+                  onChange={(e) => setEstimatedCost(e.target.value)}
+                />
+              </label>
+            </div>
+
+            <div className="form-two">
+              <label>
+                Start time
+                <input
+                  type="time"
+                  required
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                />
+              </label>
+              <label>
+                End time (optional)
+                <input
+                  type="time"
+                  value={endTime}
+                  onChange={(e) => setEndTime(e.target.value)}
+                />
+              </label>
+            </div>
+
+            <label className="checkbox-label">
+              <input
+                type="checkbox"
+                checked={isOutdoor}
+                onChange={(e) => setIsOutdoor(e.target.checked)}
+              />
+              Outdoor activity (mark for weather awareness)
+            </label>
+
+            <label style={{ marginTop: "16px" }}>
+              Notes / description
+              <textarea
+                rows={3}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Opening hours, reservation notes, or what to try…"
+              />
+            </label>
+
+            {errorMessage && (
+              <p className="field-error" role="alert">
+                {errorMessage}
+              </p>
+            )}
+          </div>
+
+          <div className="modal-pane preview-pane">
+            <div className="section-title">
+              <div>
+                <span className="eyebrow">CHOOSE FROM DATABASE</span>
+                <h3>Destination Place Catalog</h3>
+              </div>
+              <span className="pill pill-neutral">
+                {catalogPlaces.length} places
+              </span>
+            </div>
+
+            <div className="catalog-toolbar">
+              <select
+                aria-label="Catalog city"
+                value={catalogCity}
+                onChange={(e) => {
+                  setCatalogCity(e.target.value)
+                  setCatalogLabel("all")
+                }}
+              >
+                <option value="all">All destinations</option>
+                {destinations.map((d) => (
+                  <option key={d.city_slug} value={d.city_slug}>
+                    {d.city} ({d.total_places})
+                  </option>
+                ))}
+              </select>
+              <div className="catalog-search">
+                <Search size={14} />
+                <input
+                  aria-label="Search destination places"
+                  placeholder="Search name, street, food…"
+                  value={catalogSearch}
+                  onChange={(e) => setCatalogSearch(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="catalog-filters">
+              <button
+                type="button"
+                className={catalogLabel === "all" ? "selected" : ""}
+                onClick={() => setCatalogLabel("all")}
+              >
+                Tất cả
+              </button>
+              {availableLabels.map((lbl) => (
+                <button
+                  type="button"
+                  key={lbl}
+                  className={catalogLabel === lbl ? "selected" : ""}
+                  onClick={() => setCatalogLabel(lbl)}
+                >
+                  {formatLabelDisplay(lbl)}
+                </button>
+              ))}
+            </div>
+
+            <div className="catalog-results tall">
+              {isLoadingCatalog ? (
+                <p className="muted">Loading catalog…</p>
+              ) : catalogPlaces.length === 0 ? (
+                <p className="muted">
+                  No catalog places match. You can enter a custom plan on the
+                  left!
+                </p>
+              ) : (
+                catalogPlaces.map((place) => {
+                  const isSelected =
+                    selectedLocation?.location_id === place.location_id
+                  return (
+                    <div
+                      className={`catalog-card ${isSelected ? "chosen" : ""}`}
+                      key={place.location_id}
+                    >
+                      <div className="catalog-card-head">
+                        <strong>{place.name}</strong>
+                        <span
+                          className={`category-tag ${getCategoryTagClass(place.label)}`}
+                        >
+                          {place.label}
+                        </span>
+                      </div>
+                      <div className="catalog-card-meta">
+                        {place.rating !== null && (
+                          <span className="rating-badge">
+                            <Star size={11} fill="currentColor" />
+                            {place.rating.toFixed(1)}
+                            {place.review_count
+                              ? ` (${place.review_count.toLocaleString()})`
+                              : ""}
+                          </span>
+                        )}
+                        <span>
+                          <MapPin size={10} /> {place.address}
+                        </span>
+                      </div>
+                      {place.description && (
+                        <p className="catalog-desc">{place.description}</p>
+                      )}
+                      {place.opening_hours?.[0] && (
+                        <small className="catalog-hours">
+                          {place.opening_hours[0]}
+                        </small>
+                      )}
+                      <div className="catalog-card-actions">
+                        <button
+                          type="button"
+                          className={`btn ${isSelected ? "btn-secondary" : "btn-outline"}`}
+                          onClick={() => handlePickPlace(place)}
+                        >
+                          {isSelected ? (
+                            <>
+                              <Check size={13} /> Selected
+                            </>
+                          ) : (
+                            "Use this place"
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })
+              )}
+            </div>
+
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={onClose}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={
+                  saveMutation.isPending || !title.trim() || invalidEndTime
+                }
+              >
+                {saveMutation.isPending
+                  ? "Saving…"
+                  : isEditing
+                    ? "Save Changes"
+                    : "Add to Schedule"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </ModalDialog>
+  )
+}

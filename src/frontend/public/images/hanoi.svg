@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="60%" stop-color="#0C4A6E"/>
+      <stop offset="100%" stop-color="#C2410C"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="260" fill="url(#bg)"/>
+  <circle cx="310" cy="70" r="30" fill="#FBBF24" fill-opacity="0.88"/>
+  <path d="M0 198 Q100 182 200 198 T400 194 L400 260 L0 260 Z" fill="#0F172A" fill-opacity="0.45"/>
+  <rect x="246" y="138" width="52" height="54" rx="4" fill="#FEF3C7" fill-opacity="0.24"/>
+  <path d="M236 138 L272 110 L308 138 Z M242 122 L272 100 L302 122 Z" fill="#FDE68A" fill-opacity="0.45"/>
+  <text x="28" y="46" fill="#FDE68A" font-family="sans-serif" font-size="13" font-weight="700" letter-spacing="2">CAPITAL HERITAGE</text>
+  <text x="28" y="226" fill="#FFFFFF" font-family="sans-serif" font-size="30" font-weight="800">Hà Nội</text>
+</svg>

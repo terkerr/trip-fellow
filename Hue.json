@@ -1,0 +1,280 @@
+[
+  {
+    "label": "địa điểm tham quan",
+    "name": "Chùa Thiên Mụ - Linh Mụ Tự",
+    "rating": 4.6,
+    "review_count": 20545,
+    "address": "Kim Long, Huế 532761, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 7AM - 5:30PM"
+    ],
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ0wVgLJemQTERunn1THqLJvc",
+    "description": "Ngôi chùa 7 tầng nổi tiếng này là nơi cư trú của các nhà sư, có cảnh quan đẹp, được xây dựng vào năm 1601.Ngôi chùa 7 tầng nổi tiếng này là nơi cư trú của các nhà sư, có cảnh quan đẹp, được xây dựng vào năm 1601."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Lăng Khải Định - Ứng Lăng",
+    "rating": 4.5,
+    "review_count": 17374,
+    "address": "Núi, Châu Chữ, Thủy Xuân, Huế 530000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 7AM - 5:30PM"
+    ],
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJlyBqsJujQTER6Y6YxlpXTfQ",
+    "description": "Lăng mộ của một hoàng đế Việt Nam với kiến ​​trúc phức tạp và các chi tiết trang trí công phu."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Lăng Hoàng đế Minh Mạng - Hiếu Lăng",
+    "rating": 4.5,
+    "review_count": 6369,
+    "address": "ấp An Bằng, Kim Long, Huế, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 7AM - 5PM"
+    ],
+    "phone_number": "0234 3523 237",
+    "website": "https://hueworldheritage.org.vn/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ-fS8cYGkQTERiPoFuVSt_K4",
+    "description": "Khu lăng mộ tráng lệ của vị hoàng đế vào thế kỷ 19 nổi bật với quần thể đền thờ thanh bình nằm ven hồ."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Lăng Tự Đức",
+    "rating": 4.5,
+    "review_count": 10809,
+    "address": "tổ dân phố Thượng Ba, Quảng Điền, Huế 530000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 7AM - 5:30PM"
+    ],
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJx9bGiwOkQTERDjpyrH8ydlk",
+    "description": "Quần thể lăng mộ và đền thờ tôn vinh một vị vua thế kỷ 19 với khung cảnh nên thơ và hồ sen."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Đồi Vọng Cảnh",
+    "rating": 4.6,
+    "review_count": 2373,
+    "address": "102 Huyền Trân Công Chúa, Thủy Xuân, Huế, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: Open 24 hours"
+    ],
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ2XItfwWkQTER4GeJERabNiI",
+    "description": "Đỉnh đồi có tàn tích của hầm trú ẩn cũ, nhìn ra sông, ngắm hoàng hôn và những ngọn núi phía xa từ trên cao."
+  },
+{
+    "label": "địa điểm mua sắm",
+    "name": "Chợ Đông Ba",
+    "rating": 4.2,
+    "review_count": 3636,
+    "address": "2 Trần Hưng Đạo, Phú Xuân, Huế, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 7AM - 7PM"
+    ],
+    "phone_number": "0234 3523 991",
+    "website": "http://chodongba.com.vn/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ72zuj9WhQTER79-ldHt0UeQ",
+    "description": "Ngôi chợ truyền thống lớn và lâu đời bên bờ sông Hương, nổi tiếng với đặc sản địa phương, ẩm thực Huế và hàng thủ công."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Vườn Quốc Gia Bạch Mã",
+    "rating": 4.4,
+    "review_count": 394,
+    "address": "tt. Phú Lộc, Phú Lộc, Huế, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 7:30AM - 5PM"
+    ],
+    "phone_number": "0836 356 669",
+    "website": "http://www.bachmapark.com.vn/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJAffBLFaMQTERd9T1pJxKOuw",
+    "description": "Khu vực tự nhiên nằm quanh tàn tích của biệt thự thời thuộc địa trên đồi, có các loài chim hiếm như gà lôi lam mào trắng."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Làng Hương Thuỷ Xuân",
+    "rating": 4.3,
+    "review_count": 1304,
+    "address": "62 Huyền Trân Công Chúa, Thủy Xuân, Huế, Việt Nam",
+    "opening_hours": null,
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ1wFe7FOlQTERFjNFcQ-6o_k",
+    "description": "Làng nghề làm hương trầm truyền thống nổi tiếng với những bó chân hương nhiều màu sắc rực rỡ."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Đại Nội Huế (Hoàng Thành Huế)",
+    "rating": 4.6,
+    "review_count": 24795,
+    "address": "Huế, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 7AM - 5:30PM"
+    ],
+    "phone_number": "0234 3523 237",
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ-zZHO4GhQTER8_Eb9kDoaEE",
+    "description": "Hoàng thành cổ từ thế kỷ 19 có cung điện tráng lệ, tường thành, hào bảo vệ, miếu thờ và hơn thế nữa."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Phá Tam Giang",
+    "rating": 4.6,
+    "review_count": 489,
+    "address": "Tp. Huế, Huế, Việt Nam",
+    "opening_hours": null,
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJl9poGdgIQTERuti9Ok1vzN8",
+    "description": "Đầm phá mênh mông nằm giữa hai con sông, nổi tiếng với nhiều loại hải sản và một khu chợ nổi."
+  },
+  {
+    "label": "quán ăn",
+    "name": "Cơm hến Hoa Đông",
+    "rating": 4.4,
+    "review_count": 2582,
+    "address": "64 Kiệt 7 Ưng Bình, Vỹ Dạ, Huế, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 7AM - 9:30PM"
+    ],
+    "phone_number": "0234 3848 359",
+    "website": "http://facebook.com/hothihoa08121962",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJw-bA7iChQTERuhJwR1CpO14",
+    "description": "Quán ăn bình dân lâu năm tại khu vực Cồn Hến, chuyên phục vụ cơm hến, bún hến và mì hến truyền thống xứ Huế."
+  },
+  {
+    "label": "quán ăn",
+    "name": "Quán ăn An Tâm",
+    "rating": 4.8,
+    "review_count": 1027,
+    "address": "Kiệt 33 Nguyễn Công Trứ, tổ 14, Thuận Hóa, Huế 52000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 9AM - 9PM"
+    ],
+    "phone_number": "0935 596 960",
+    "website": "https://www.facebook.com/QUANANANTAM",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJVaYZvPqhQTERLVZe0BZ5Ebk",
+    "description": "Quán ăn địa phương tại Huế phục vụ các món ăn đặc sản và cơm gia đình."
+  },
+  {
+    "label": "quán ăn",
+    "name": "Quán Bánh Bèo Nậm Lọc Huế Xưa",
+    "rating": 4.8,
+    "review_count": 1688,
+    "address": "1 Nguyễn Bỉnh Khiêm, Phú Xuân, Huế, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 8AM - 8:30PM"
+    ],
+    "phone_number": "0948 628 001",
+    "website": "http://www.facebook.com/BanhBeoNamLocHueXua",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJj6_QhNigQTER9tjNs7kG564",
+    "description": "Quán chuyên các loại bánh truyền thống Huế như bánh bèo, bánh nậm, bánh lọc và bánh ram ít."
+  },
+  {
+    "label": "quán ăn",
+    "name": "Quán Hạnh",
+    "rating": 4.3,
+    "review_count": 4251,
+    "address": "11-15 Đường Phó Đức Chính, Thuận Hóa, Huế, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 10AM - 9PM"
+    ],
+    "phone_number": "0358 306 650",
+    "website": "http://facebook.com/banhkhoaihanh111315pdc",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJU9pqrT2hQTERVjWXDOOcO8w",
+    "description": "Nhà hàng đặc sản Huế phục vụ bánh khoái, nem lụi, bánh bèo, bánh nậm và bánh lọc."
+  },
+  {
+    "label": "quán ăn",
+    "name": "Không Gian Xưa",
+    "rating": 4.8,
+    "review_count": 3731,
+    "address": "205 Điện Biên Phủ, Thuận Hóa, Huế 350000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 9AM - 9PM"
+    ],
+    "phone_number": "0795 538 754",
+    "website": "http://khonggianxuahue.com.vn/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ0R-LwlGhQTERCab1LdJxHcY",
+    "description": "Nhà hàng mang kiến trúc nhà rường cổ truyền thống Huế, phục vụ ẩm thực cung đình và đặc sản địa phương."
+  },
+  {
+    "label": "cafe",
+    "name": "Đa:mê Café - Coffee & Breakfast",
+    "rating": 4.8,
+    "review_count": 1489,
+    "address": "34 Chu Văn An, Thuận Hóa, Huế 49118, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 6:30AM - 10PM"
+    ],
+    "menu": "https://www.facebook.com/damecafe.vn/menu",
+    "phone_number": "0901 111 696",
+    "website": "https://www.damecafe.vn/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJFxm4K_ehQTERQnDI3Vgxw24",
+    "description": "Quán cà phê kết hợp phục vụ điểm tâm sáng tại Huế."
+  },
+  {
+    "label": "cafe",
+    "name": "tan. cafe",
+    "rating": 4.5,
+    "review_count": 1264,
+    "address": "86 Đinh Tiên Hoàng, Phú Xuân, Huế, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 7AM - 10PM"
+    ],
+    "phone_number": "0777 167 610",
+    "website": "https://tan-co.vn/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJXdpvp2qhQTERt0eAcB5riuY",
+    "description": "Quán cà phê rang xay mang phong cách mộc mạc, hoài cổ tại trung tâm Huế."
+  },
+  {
+    "label": "cafe",
+    "name": "Vỹ Dạ Xưa",
+    "rating": 4.8,
+    "review_count": 2281,
+    "address": "131 Nguyễn Sinh Cung, Vỹ Dạ, Huế 530000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 6:15AM - 6PM"
+    ],
+    "menu": "https://drive.google.com/drive/folders/1FUdE885ZpIFYLW7oLkw2keUg3wOyIx_J?usp=sharing",
+    "phone_number": "0889 289 229",
+    "website": "https://www.facebook.com/nhahangvydaxua/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJD5XAcCChQTERPAUqBxOcz3U",
+    "description": "Quán cà phê sân vườn mang kiến trúc nhà rường Huế cổ kính nằm ven sông Hương."
+  },
+  {
+    "label": "cafe",
+    "name": "Zone 7 Coffee & Restaurant",
+    "rating": 4.3,
+    "review_count": 83,
+    "address": "11 Phong Châu, Thuận Hóa, Huế 530000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 7AM - 11:30PM"
+    ],
+    "phone_number": "0905 770 899",
+    "website": "https://www.facebook.com/zone7coffee",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJcVsNLBihQTERRt2D_V4R7TA",
+    "description": "Tổ hợp cà phê và nhà hàng có không gian rộng rãi tại Huế."
+  },
+{
+  "label": "cafe",
+  "name": "ChocoHouse Hue_chocolate and coffee",
+  "rating": 4.9,
+  "review_count": 1447,
+  "address": "20 Nguyễn Tri Phương, Thuận Hóa, Huế 530000, Việt Nam",
+  "opening_hours": [
+    "Mon-Sun: 7AM - 9PM"
+  ],
+  "phone_number": "0988 889 911",
+  "website": "https://www.facebook.com/ChocoHouseHue",
+  "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ_Wgir7yhQTER6xX7soq5s5E",
+  "description": "Quán cà phê và sô-cô-la thủ công tại trung tâm Huế."
+}
+]

@@ -1,12 +1,12 @@
 # Trip Fellow — AI Agent & Developer Instructions
 
-> **Mandatory Onboarding**: Before modifying any code, configuration, or schema in this repository, read this file along with [ARCHITECTURE.md](./ARCHITECTURE.md), [DATABASE.md](./DATABASE.md), and [../DEVELOPMENT_STATUS.md](../DEVELOPMENT_STATUS.md).
+> **Mandatory Onboarding**: Before modifying any code, configuration, or schema in this repository, read this file along with [ARCHITECTURE.md](./ARCHITECTURE.md), [DATABASE.md](./DATABASE.md), and [DEVELOPMENT_STATUS.md](./DEVELOPMENT_STATUS.md).
 
 ## 1. Project Overview
 
 **Trip Fellow** is a responsive web application for individual and group travel management (collaborative trip workspaces, daily itinerary planning, shared expenses and debt settlement, maps/routes, weather alerts, and AI-assisted itinerary generation).
 
-The repository is currently at **Milestone 1 (Authentication Foundation)**. Only authentication and session management are backed by PostgreSQL and FastAPI; the workspace UI in `src/frontend/src/WorkspaceScreen.tsx` is a preserved Figma prototype using local React state.
+The repository currently implements **Milestone 1 (Authentication Foundation)** and **Milestone 2 (Trip & Schedule Creation with Seeded Location Catalog)** backed by PostgreSQL and FastAPI; the remaining tabs (`Expenses`, `Travel Buddies`, `Profile`) in `src/frontend/src/WorkspaceScreen.tsx` remain preserved Figma prototype views using local React state.
 
 ## 2. Fixed Technology Stack
 
@@ -26,11 +26,11 @@ trip-fellow/
 ├── AGENTS.md                        # Root pointer to docs/agents/AGENTS.md
 ├── README.md                        # Developer setup, Docker, and troubleshooting guide
 ├── docs/
-│   ├── DEVELOPMENT_STATUS.md        # Implemented vs. pending features and next tasks
 │   ├── agents/
 │   │   ├── AGENTS.md                # This file (rules and conventions)
 │   │   ├── ARCHITECTURE.md          # System, frontend, backend, and auth architecture
-│   │   └── DATABASE.md              # Current PostgreSQL schema and Alembic workflow
+│   │   ├── DATABASE.md              # Current PostgreSQL schema and Alembic workflow
+│   │   └── DEVELOPMENT_STATUS.md    # Implemented vs. pending features and next tasks
 │   ├── analysis-and-design/         # rup_sad.docx.pdf
 │   └── requirements/                # rup_vision_sp.docx.pdf, Use-case Specs v2.0
 └── src/
@@ -38,15 +38,17 @@ trip-fellow/
     ├── compose.yaml                 # Docker Compose (db, backend, frontend)
     ├── backend/
     │   ├── Dockerfile
-    │   ├── entrypoint.sh            # Runs `alembic upgrade head` then starts Uvicorn
+    │   ├── entrypoint.sh            # Runs `alembic upgrade head` & `python -m app.core.seed` then starts Uvicorn
     │   ├── requirements.txt
     │   ├── alembic.ini
     │   ├── alembic/                 # Migration environment & versions/
+    │   ├── tests/                   # Pytest API & seed test suites
     │   └── app/
     │       ├── main.py              # FastAPI app, SessionMiddleware, CORS, /api/v1/health
     │       ├── api/deps.py          # `get_current_user` cookie dependency
-    │       ├── api/v1/auth.py       # Auth & Google OAuth endpoints
-    │       ├── core/                # config.py, database.py, security.py
+    │       ├── api/v1/              # auth.py, locations.py, trips.py, activities.py
+    │       ├── core/                # config.py, database.py, security.py, seed.py
+    │       ├── data/                # DaLat.json, HaNoi.json, Hue.json, NhaTrang.json, VungTau.json
     │       ├── models/              # SQLAlchemy ORM models
     │       └── schemas/             # Pydantic v2 request/response schemas
     └── frontend/
@@ -59,9 +61,9 @@ trip-fellow/
         └── src/
             ├── App.tsx              # QueryClientProvider, BrowserRouter, session hydration
             ├── index.css            # Preserved Figma design tokens & styles
-            ├── WorkspaceScreen.tsx  # Preserved Figma workspace prototype
-            ├── components/          # AuthLayout.tsx, ProtectedRoute.tsx
-            ├── lib/api.ts           # Typed fetch wrapper (`credentials: "include"`)
+            ├── WorkspaceScreen.tsx  # Main workspace shell (real Trips/Planner + preserved prototype tabs)
+            ├── components/          # AuthLayout.tsx, ProtectedRoute.tsx, schedule/*
+            ├── lib/                 # api.ts, scheduleUtils.ts
             ├── pages/               # LoginPage.tsx, RegisterPage.tsx, DashboardPage.tsx
             └── stores/authStore.ts  # Zustand auth session store
 ```
@@ -117,4 +119,4 @@ docker compose -f src/compose.yaml down -v
 1. **Stay Within Requested Scope**: Do not implement unrequested Trip Fellow modules (trips, expenses, AI generator, maps, weather, notifications) unless explicitly instructed.
 2. **Preserve Figma Assets & UI**: Adapt `WorkspaceScreen.tsx` incrementally rather than rewriting or discarding existing visual styles.
 3. **No Fabricated Status**: Only mark features as implemented after verifying the actual code and running checks.
-4. **Keep Docs in Sync**: Update `docs/DEVELOPMENT_STATUS.md`, `docs/agents/DATABASE.md`, and `docs/agents/ARCHITECTURE.md` whenever you add models, endpoints, or modules.
+4. **Keep Docs in Sync**: Update `docs/agents/DEVELOPMENT_STATUS.md`, `docs/agents/DATABASE.md`, and `docs/agents/ARCHITECTURE.md` whenever you add models, endpoints, or modules.

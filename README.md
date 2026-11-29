@@ -2,7 +2,7 @@
 
 Trip Fellow is a responsive web application for individual and group travel management — combining trip workspaces, daily itinerary planning, shared expense tracking, debt settlement, route mapping, weather alerts, and AI-assisted itinerary generation.
 
-> **Current Milestone**: **Authentication Foundation** (Email/Password registration, login, logout with Argon2 + HTTP-only cookies, optional Google OAuth 2.0, PostgreSQL + Alembic, and the preserved Figma workspace UI). See [docs/DEVELOPMENT_STATUS.md](./docs/DEVELOPMENT_STATUS.md) for full implementation status.
+> **Current Milestone**: **Milestone 1 & 2 Complete** — Authentication Foundation (Argon2 + HTTP-only JWT cookies + optional Google OAuth 2.0) and Trip & Interactive Schedule Planner (PostgreSQL 16 + Alembic 0001–0003 with 98 curated Vietnamese locations, day-by-day Kanban board, comments, JSON export/import). See [docs/agents/DEVELOPMENT_STATUS.md](./docs/agents/DEVELOPMENT_STATUS.md) for full implementation status.
 
 ## Technology Stack
 
@@ -109,4 +109,7 @@ PostgreSQL data is persisted in the `postgres_data` Docker volume.
 - [AGENTS.md](./docs/agents/AGENTS.md) — Repository rules, coding conventions, and AI agent guidelines
 - [ARCHITECTURE.md](./docs/agents/ARCHITECTURE.md) — System, frontend, backend, and authentication architecture
 - [DATABASE.md](./docs/agents/DATABASE.md) — Current PostgreSQL schema and Alembic migration workflow
-- [DEVELOPMENT_STATUS.md](./docs/DEVELOPMENT_STATUS.md) — Implemented features, limitations, and next tasks
+- [DEVELOPMENT_STATUS.md](./docs/agents/DEVELOPMENT_STATUS.md) — Implemented features, limitations, and next tasks
+- [TripFellow-SAD-v2.0.pdf](./docs/analysis-and-design/TripFellow-SAD-v2.0.pdf) — Software Architecture Document (v2.0)
+- [TripFellow-Use-Case-Specs-v2.1.pdf](./docs/requirements/TripFellow-Use-Case-Specs-v2.1.pdf) — Consolidated Use-Case Specifications (UC 2.1–2.26)
+- [PA4 Submission Directory](./pa/pa4/) — PA4 deliverables (SAD, UI Design, Test Plan, Test Cases, Test Report, Weekly Reports, Changelog)

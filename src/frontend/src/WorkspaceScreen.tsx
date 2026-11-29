@@ -3,7 +3,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { QRCodeSVG } from "qrcode.react"
 import { CreateTripModal } from "@/components/schedule/CreateTripModal"
 import { PlannerView } from "@/components/schedule/PlannerView"
-import { locationsApi, tripsApi, type AuthUser } from "@/lib/api"
+import {
+  locationsApi,
+  tripsApi,
+  type AuthUser,
+  type TripSummary,
+} from "@/lib/api"
 import { formatDateRange, formatMoney } from "@/lib/scheduleUtils"
 
 const initialMembers = [
@@ -725,7 +730,11 @@ export function WorkspaceScreen({
     [included, setIncluded] = useState([true, true, true, true]),
     [allocations, setAllocations] = useState(["0", "0", "0", "0"])
 
-  const { data: trips = [], isLoading: isLoadingTrips } = useQuery({
+  const {
+    data: trips = [],
+    isLoading: isLoadingTrips,
+    isFetching: isFetchingTrips,
+  } = useQuery({
     queryKey: ["trips"],
     queryFn: () => tripsApi.list(),
   })
@@ -745,12 +754,13 @@ export function WorkspaceScreen({
       setActiveTripId(trips[0].trip_id)
     } else if (
       activeTripId &&
+      !isFetchingTrips &&
       trips.length > 0 &&
       !trips.some((t) => t.trip_id === activeTripId)
     ) {
       setActiveTripId(trips[0].trip_id)
     }
-  }, [trips, activeTripId])
+  }, [trips, activeTripId, isFetchingTrips])
   useEffect(() => {
     if (!notice) return
     const id = setTimeout(() => setNotice(""), 5000)
@@ -1754,7 +1764,14 @@ export function WorkspaceScreen({
                     <div>
                       <h2>{profile.name}</h2>
                       <p>{profile.email}</p>
-                      <small>Fellow traveler since October 2024</small>
+                      <small>
+                        {user?.created_at && !Number.isNaN(Date.parse(user.created_at))
+                          ? `Fellow traveler since ${new Intl.DateTimeFormat("en-US", {
+                              month: "long",
+                              year: "numeric",
+                            }).format(new Date(user.created_at))}`
+                          : "Fellow traveler"}
+                      </small>
                     </div>
                     <Pill>Verified</Pill>
                   </div>
@@ -2392,8 +2409,12 @@ export function WorkspaceScreen({
           destinations={destinations}
           onClose={() => setModal("")}
           onCreated={(created) => {
-            queryClient.invalidateQueries({ queryKey: ["trips"] })
+            queryClient.setQueryData<TripSummary[]>(["trips"], (prev = []) => [
+              created,
+              ...prev.filter((t) => t.trip_id !== created.trip_id),
+            ])
             queryClient.setQueryData(["trip", created.trip_id], created)
+            queryClient.invalidateQueries({ queryKey: ["trips"] })
             setActiveTripId(created.trip_id)
             setModal("")
             navigate("Planner")

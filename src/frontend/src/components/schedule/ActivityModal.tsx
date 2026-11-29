@@ -32,7 +32,34 @@ interface ActivityModalProps {
   initialDayIndex: number
   editingActivity?: ActivityItem | null
   onClose: () => void
-  onSaved: (saved: ActivityItem) => void
+  onSaved: (saved: ActivityItem, overlapCount?: number) => void
+}
+
+function toMinutes(hhmm: string): number | null {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(hhmm.trim())
+  if (!match) return null
+  return Number(match[1]) * 60 + Number(match[2])
+}
+
+function timeRangesOverlap(
+  startA: string,
+  endA: string,
+  startB: string,
+  endB: string | null,
+): boolean {
+  const s1 = toMinutes(startA)
+  const s2 = toMinutes(startB)
+  if (s1 === null || s2 === null) return false
+
+  const parsedE1 = endA ? toMinutes(endA) : null
+  const e1 = parsedE1 !== null && parsedE1 > s1 ? parsedE1 : s1
+  const parsedE2 = endB ? toMinutes(endB) : null
+  const e2 = parsedE2 !== null && parsedE2 > s2 ? parsedE2 : s2
+
+  if (e1 > s1 && e2 > s2) return s1 < e2 && s2 < e1
+  if (e1 === s1 && e2 > s2) return s2 <= s1 && s1 < e2
+  if (e2 === s2 && e1 > s1) return s1 <= s2 && s2 < e1
+  return s1 === s2
 }
 
 const CATEGORY_OPTIONS = [
@@ -114,6 +141,19 @@ export function ActivityModal({
     return Array.from(new Set(destinations.flatMap((d) => d.labels))).sort()
   }, [destinations, catalogCity])
 
+  const invalidEndTime = Boolean(endTime && endTime <= startTime)
+
+  const overlappingActivities = useMemo(() => {
+    if (invalidEndTime) return []
+    return trip.activities.filter((act) => {
+      if (act.day_index !== dayIndex) return false
+      if (editingActivity && act.activity_id === editingActivity.activity_id) {
+        return false
+      }
+      return timeRangesOverlap(startTime, endTime, act.start_time, act.end_time)
+    })
+  }, [trip.activities, dayIndex, editingActivity, startTime, endTime, invalidEndTime])
+
   const saveMutation = useMutation({
     mutationFn: async () => {
       const cleanedEnd = endTime.trim() || null
@@ -147,7 +187,7 @@ export function ActivityModal({
       })
     },
     onSuccess: (saved) => {
-      onSaved(saved)
+      onSaved(saved, overlappingActivities.length)
     },
   })
 
@@ -165,7 +205,6 @@ export function ActivityModal({
     )
   }
 
-  const invalidEndTime = Boolean(endTime && endTime < startTime)
   const errorMessage =
     saveMutation.error instanceof ApiError
       ? saveMutation.error.message
@@ -345,6 +384,28 @@ export function ActivityModal({
                 placeholder="Opening hours, reservation notes, or what to try…"
               />
             </label>
+
+            {overlappingActivities.length > 0 && (
+              <div className="safeguard warning" role="status">
+                <div>
+                  <strong>Schedule overlap on Day {dayIndex + 1}</strong>
+                  <p>
+                    Overlaps with{" "}
+                    {overlappingActivities
+                      .slice(0, 2)
+                      .map(
+                        (a) =>
+                          `${a.title} (${a.start_time}${a.end_time ? `–${a.end_time}` : ""})`,
+                      )
+                      .join(", ")}
+                    {overlappingActivities.length > 2
+                      ? ` +${overlappingActivities.length - 2} more`
+                      : ""}
+                    . You can still save if this is intentional.
+                  </p>
+                </div>
+              </div>
+            )}
 
             {errorMessage && (
               <p className="field-error" role="alert">

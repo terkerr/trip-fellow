@@ -378,7 +378,7 @@ def update_trip(
         trip.cover_image = (
             city_meta["cover_image"] if city_meta else "/images/default-trip.svg"
         )
-    if payload.description is not None:
+    if "description" in payload.model_fields_set:
         trip.description = payload.description
     if payload.start_date is not None:
         trip.start_date = payload.start_date
@@ -388,7 +388,7 @@ def update_trip(
         trip.total_budget = payload.total_budget
     if payload.base_currency is not None:
         trip.base_currency = payload.base_currency
-    if payload.travel_style is not None:
+    if "travel_style" in payload.model_fields_set:
         trip.travel_style = payload.travel_style
 
     trip.version += 1

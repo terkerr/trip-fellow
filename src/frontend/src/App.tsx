@@ -62,6 +62,12 @@ function AppRoutes() {
       />
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/trip" element={<DashboardPage />} />
+        <Route path="/trip/:tripCode" element={<DashboardPage />} />
+        <Route path="/trip/:tripCode/expenses" element={<DashboardPage />} />
+        <Route path="/trip/:tripCode/buddies" element={<DashboardPage />} />
+        <Route path="/profile" element={<DashboardPage />} />
+        <Route path="/trips" element={<Navigate to="/trip" replace />} />
       </Route>
       <Route
         path="*"

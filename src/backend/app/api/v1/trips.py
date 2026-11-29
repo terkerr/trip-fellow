@@ -12,7 +12,7 @@ from app.core.database import get_db
 from app.core.seed import resolve_city_meta, strip_accents
 from app.models.activity import Activity
 from app.models.location import Location
-from app.models.trip import Trip, TripMember
+from app.models.trip import Trip, TripMember, generate_trip_code
 from app.models.user import User
 from app.schemas.activity import ActivityResponse
 from app.schemas.auth import MessageResponse
@@ -45,14 +45,26 @@ def infer_is_outdoor(category: str | None) -> bool:
 
 def get_trip_and_membership(
     db: Session,
-    trip_id: uuid.UUID,
+    trip_ref: uuid.UUID | str,
     user: User,
     *,
     require_leader: bool = False,
     load_details: bool = False,
 ) -> tuple[Trip, TripMember]:
-    """Load a trip and verify the current user belongs to it (and optionally leads it)."""
-    stmt = select(Trip).where(Trip.trip_id == trip_id)
+    """Load a trip by UUID or numeric trip_code and verify user membership."""
+    parsed_uuid: uuid.UUID | None = None
+    if isinstance(trip_ref, uuid.UUID):
+        parsed_uuid = trip_ref
+    else:
+        try:
+            parsed_uuid = uuid.UUID(str(trip_ref))
+        except ValueError:
+            parsed_uuid = None
+
+    if parsed_uuid is not None:
+        stmt = select(Trip).where(Trip.trip_id == parsed_uuid)
+    else:
+        stmt = select(Trip).where(Trip.trip_code == str(trip_ref).strip())
     if load_details:
         stmt = stmt.options(
             selectinload(Trip.members).selectinload(TripMember.user),
@@ -128,6 +140,7 @@ def serialize_trip_summary(trip: Trip, role: str) -> TripSummaryResponse:
     )
     return TripSummaryResponse(
         trip_id=trip.trip_id,
+        trip_code=trip.trip_code,
         created_by=trip.created_by,
         title=trip.title,
         destination=trip.destination,
@@ -245,7 +258,12 @@ def create_trip(
                 detail="One or more selected catalog locations were not found.",
             )
 
+    trip_code = generate_trip_code()
+    while db.scalar(select(Trip.trip_id).where(Trip.trip_code == trip_code)) is not None:
+        trip_code = generate_trip_code()
+
     trip = Trip(
+        trip_code=trip_code,
         created_by=current_user.user_id,
         title=payload.title,
         destination=payload.destination,
@@ -314,7 +332,7 @@ def create_trip(
 
 @router.get("/{trip_id}", response_model=TripDetailResponse)
 def get_trip(
-    trip_id: uuid.UUID,
+    trip_id: str,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripDetailResponse:
@@ -327,7 +345,7 @@ def get_trip(
 
 @router.patch("/{trip_id}", response_model=TripDetailResponse)
 def update_trip(
-    trip_id: uuid.UUID,
+    trip_id: str,
     payload: TripUpdateRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -400,7 +418,7 @@ def update_trip(
 
 @router.delete("/{trip_id}", response_model=MessageResponse)
 def delete_trip(
-    trip_id: uuid.UUID,
+    trip_id: str,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> MessageResponse:
@@ -413,7 +431,7 @@ def delete_trip(
 
 @router.get("/{trip_id}/export")
 def export_trip_json(
-    trip_id: uuid.UUID,
+    trip_id: str,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict[str, Any]:
@@ -454,7 +472,7 @@ def export_trip_json(
 
 @router.post("/{trip_id}/import", response_model=TripDetailResponse)
 def import_trip_json(
-    trip_id: uuid.UUID,
+    trip_id: str,
     payload: TripImportRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),

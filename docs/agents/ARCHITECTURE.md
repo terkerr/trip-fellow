@@ -39,8 +39,16 @@ flowchart LR
   - Routes:
     - `/login` -> `LoginPage.tsx` (redirects to `/dashboard` if already authenticated)
     - `/register` -> `RegisterPage.tsx` (redirects to `/dashboard` if already authenticated)
-    - `/dashboard` -> wrapped in `ProtectedRoute.tsx`, renders `DashboardPage.tsx` -> `WorkspaceScreen.tsx`
+    - `/dashboard` -> `DashboardPage.tsx` -> `WorkspaceScreen.tsx` (Overview KPIs & upcoming schedules)
+    - `/trip` -> `WorkspaceScreen.tsx` (My Trips list, search, filters, Create Trip; `/trips` redirects here)
+    - `/trip/:tripCode` -> `WorkspaceScreen.tsx` (Trip Workspace: **Planner** tab using 8-digit `trip_code`)
+    - `/trip/:tripCode/expenses` -> `WorkspaceScreen.tsx` (Trip Workspace: **Expenses** tab)
+    - `/trip/:tripCode/buddies` -> `WorkspaceScreen.tsx` (Trip Workspace: **Travel Buddies** tab)
+    - `/profile` -> `WorkspaceScreen.tsx` (User profile, preferences, account management)
     - `*` -> redirects to `/dashboard` or `/login`
+  - **Navigation Hierarchy**:
+    - Global top navbar: **Dashboard** (`/dashboard`), **My Trips** (`/trip`), **Profile** (`/profile`).
+    - Trip-scoped sub-navigation (inside `/trip/:tripCode/*`): **Planner**, **Expenses**, **Travel Buddies**, plus the trip's 8-digit `trip_code` badge.
 - **API Client (`lib/api.ts`)**:
   - Typed `apiFetch<T>()` wrapper using `fetch` with `credentials: "include"` so the browser automatically sends and receives HTTP-only session cookies.
   - Exposes `authApi`, `locationsApi`, `tripsApi`, and `activitiesApi`.

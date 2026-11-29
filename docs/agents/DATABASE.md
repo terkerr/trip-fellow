@@ -13,7 +13,7 @@
 
 ## 2. Implemented Schema (Actual Tables)
 
-Six tables currently exist in PostgreSQL, managed by Alembic revisions `0001_create_users`, `0002_create_schedule_tables`, and `0003_seed_locations`.
+Six tables currently exist in PostgreSQL, managed by Alembic revisions `0001_create_users`, `0002_create_schedule_tables`, `0003_seed_locations`, and `0004_add_trip_code`.
 
 ### Table: `users` (`0001_create_users`)
 
@@ -61,13 +61,14 @@ Defined in `src/backend/app/models/location.py` (`Location`). Stores the 98 cura
 
 Constraints & Indexes: `uq_locations_catalog_entry` unique constraint on `(city_slug, name, source_file)`, plus `ix_locations_city_slug_label` composite index.
 
-### Table: `trips` (`0002_create_schedule_tables`)
+### Table: `trips` (`0002_create_schedule_tables` + `0004_add_trip_code`)
 
 Defined in `src/backend/app/models/trip.py` (`Trip`).
 
 | Column | Type | Nullable | Default / Constraint | Description |
 | --- | --- | --- | --- | --- |
-| `trip_id` | `UUID` | `NO` | `Primary Key` (`uuid.uuid4`) | Unique trip identifier |
+| `trip_id` | `UUID` | `NO` | `Primary Key` (`uuid.uuid4`) | Unique internal trip identifier |
+| `trip_code` | `VARCHAR(12)` | `NO` | `Unique`, `Indexed` (`ix_trips_trip_code`) | Random 8-digit numeric code for `/trip/{trip_code}` URLs and future member invites |
 | `created_by` | `UUID` | `NO` | `FK -> users.user_id` (`CASCADE`), `Indexed` | Creator user ID |
 | `title` | `VARCHAR(255)` | `NO` | — | Trip title |
 | `destination` | `VARCHAR(255)` | `NO` | — | Destination display string |

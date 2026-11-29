@@ -101,6 +101,7 @@ export interface ActivityItem {
 
 export interface TripSummary {
   trip_id: string
+  trip_code: string
   created_by: string
   title: string
   destination: string

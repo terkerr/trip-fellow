@@ -126,6 +126,7 @@ class TripSummaryResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     trip_id: uuid.UUID
+    trip_code: str
     created_by: uuid.UUID
     title: str
     destination: str

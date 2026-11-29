@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#312E81"/>
+      <stop offset="55%" stop-color="#0369A1"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="260" fill="url(#bg)"/>
+  <circle cx="95" cy="95" r="24" fill="#FBBF24" fill-opacity="0.85"/>
+  <path d="M270 192 L286 92 L302 192 Z" fill="#FEF3C7" fill-opacity="0.34"/>
+  <path d="M262 154 H310 M266 134 H306 M271 114 H301" stroke="#FDE68A" stroke-width="3" stroke-opacity="0.65"/>
+  <path d="M0 192 Q130 176 260 194 T400 186 L400 260 L0 260 Z" fill="#0C4A6E" fill-opacity="0.72"/>
+  <text x="28" y="46" fill="#FDE68A" font-family="sans-serif" font-size="13" font-weight="700" letter-spacing="2">IMPERIAL CITADEL</text>
+  <text x="28" y="226" fill="#FFFFFF" font-family="sans-serif" font-size="30" font-weight="800">Huế</text>
+</svg>

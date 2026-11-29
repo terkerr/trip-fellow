@@ -1,0 +1,266 @@
+[
+  {
+    "label": "địa điểm tham quan",
+    "name": "Tháp Bà Ponagar",
+    "rating": 4.5,
+    "review_count": 33030,
+    "address": "61 Hai Tháng Tư, Bắc Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 6AM - 6PM"
+    ],
+    "phone_number": null,
+    "website": "https://expresstickets.shop/ve/thap-ba-ponagar-nha-trang",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJUfK4YYxncDERfB2v8ZdvXxE",
+    "description": "Ngôi đền 3 tầng thanh bình nằm trên đỉnh núi với 2 tháp nhà thờ là nơi trưng bày hiện vật & hình ảnh lịch sử."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Chùa Long Sơn",
+    "rating": 4.3,
+    "review_count": 15855,
+    "address": "22 Đ. 23 Tháng 10, Tây Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: Open 24 hours"
+    ],
+    "phone_number": null,
+    "website": "https://iigo.vn/chua-long-son",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ6VnfP3ldcDERHoQBNdIRQhs",
+    "description": "Ngôi chùa thờ Phật hiện đại với một tượng Phật lớn trên đỉnh đồi và tầm nhìn toàn cảnh thành phố."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Bảo Tàng Hải Dương Học",
+    "rating": 4.2,
+    "review_count": 2966,
+    "address": "1 Cầu Đá - Hòn Một, Cầu Đá, Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 6AM - 6PM"
+    ],
+    "phone_number": "0258 3590 037",
+    "website": "https://baotanghdh.vn/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ____YjZncDERGNP0e4TWvWw",
+    "description": "Các hiện vật gồm bộ xương cá voi, mô hình tàu thuyền và thủy cung có rùa, cá nhiệt đới và nhiều loài vật khác."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Hòn Chồng",
+    "rating": 4.3,
+    "review_count": 8189,
+    "address": "Bắc Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 6AM - 6PM"
+    ],
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ4fNk9-tncDEREaH8DVQWkmY",
+    "description": "Điểm du lịch có những cụm đá tuyệt đẹp ở ven biển, hoạt động bơi lội và tiết mục âm nhạc truyền thống."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Nhà thờ Núi",
+    "rating": 4.1,
+    "review_count": 3309,
+    "address": "01 Thái Nguyên, Thành phố, Khánh Hòa 650000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sat: 8 - 11:30AM, 2 - 4PM, Sun: 5 - 7AM, 11:30AM - 4:30PM"
+    ],
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJR0Cr4n9dcDERhrCYXyjifKQ",
+    "description": "Nhà thờ Tân-Gothic có tháp chuông lộng lẫy, trần nhà mái vòm và những chiếc cửa sổ kính màu đẹp mắt."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Tháp Trầm Hương",
+    "rating": 4.5,
+    "review_count": 13427,
+    "address": "Trần Phú Hai tháng Tư, Quảng trường, Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: Open 24 hours"
+    ],
+    "phone_number": null,
+    "website": "https://ticket-stations.com/tour-1-day-nha-trang",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJEwTU1HtncDERBl13UGJnQ3Y",
+    "description": "Tòa tháp và công trình kiến trúc nằm ven biển, nổi tiếng với tông màu cam và hình hoa sen độc đáo."
+  },
+  {
+    "label": "công viên giải trí",
+    "name": "VinWonders Nha Trang",
+    "rating": 4.8,
+    "review_count": 21904,
+    "address": "Đảo Hòn Tre, Nha Trang, Khánh Hòa, Việt Nam",
+    "opening_hours": [
+      "Mon-Thu, Sat-Sun: 9AM - 8PM, Fri: 9AM - 8:30PM"
+    ],
+    "phone_number": null,
+    "website": "https://booking.vinwonders.com/en-USD/search?code=NTVW1&usingDate=31-10-2025&style=b&VinWonderTagGroupCode=all&utm_source=GG_Business_SEO&utm_medium=&utm_campaign=En__VW_NhaTrang__booking_Website_yennt90&utm_id=&utm_content=",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJUXQmxMdncDERI-V3_g5la4I",
+    "description": "Tổ hợp công viên giải trí quy mô lớn trên đảo Hòn Tre với nhiều phân khu trò chơi cảm giác mạnh, công viên nước và show diễn thực cảnh."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Bãi Tranh Nha Trang",
+    "rating": 4.1,
+    "review_count": 2862,
+    "address": "Nha Trang, Khánh Hòa, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 7AM - 5PM"
+    ],
+    "phone_number": "0905 279 979",
+    "website": "https://www.facebook.com/baitranhnhatrang",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJs1Dr-dpgcDERpoTmal9PkHc",
+    "description": "Bãi biển nhỏ có núi bao quanh nổi tiếng với trò lặn biển & môn thể thao dưới nước cũng như phong cảnh núi non."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Vườn thú King's Garden VinWonders Nha Trang",
+    "rating": 4.6,
+    "review_count": 673,
+    "address": "Hòn Tre, Nha Trang, Khánh Hòa, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 10AM - 5:30PM"
+    ],
+    "phone_number": "1900 6677 ext. 2",
+    "website": "https://vinpearl.com/vi/vinwonders-vinpearl-safari",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ62sV_lBncDEROXGhIMf0TgE",
+    "description": "Vườn thú mở trên đảo Hòn Tre quy tụ nhiều loài động vật quý hiếm cùng chương trình biểu diễn chim và trải nghiệm tương tác."
+  },
+  {
+    "label": "địa điểm tham quan",
+    "name": "Hòn Mun",
+    "rating": 4.2,
+    "review_count": 235,
+    "address": "Nha Trang, Khánh Hòa, Việt Nam",
+    "opening_hours": null,
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://maps.app.goo.gl/uY3Dp472bwzdyGMX7",
+    "description": "Hòn đảo thơ mộng nổi tiếng với dịch vụ lặn ống thở và lặn có bình dưỡng khí, cùng những bãi biển nên thơ và mỏm đá đen tuyền kì lạ."
+  },
+  {
+    "label": "quán ăn",
+    "name": "Nem Nướng Đặng Văn Quyên",
+    "rating": 4.1,
+    "review_count": 6067,
+    "address": "16A Lãn Ông, Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 7:30AM - 8:30PM"
+    ],
+    "phone_number": "0258 3826 737",
+    "website": "https://nemdangvanquyen.vn/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJrYhLgoZncDER6fpXnhTtHH8",
+    "description": "Quán ăn bình dân phục vụ nhiều món ăn truyền thống của Việt Nam, từ bánh mì đến phở."
+  },
+  {
+    "label": "quán ăn",
+    "name": "Bún Cá Nguyên Loan",
+    "rating": 4.0,
+    "review_count": 1605,
+    "address": "123 Ngô Gia Tự, Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 5AM - 10PM"
+    ],
+    "phone_number": "0935 556 588",
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJv8aX-rlncDERV4JzMncK9g4",
+    "description": "Quán bún cá sứa nổi tiếng trên đường Ngô Gia Tự với nước dùng thanh ngọt từ cá biển và chả cá dai ngon."
+  },
+  {
+    "label": "quán ăn",
+    "name": "Nem nướng, Bún cá - Ngon Ninh Hòa",
+    "rating": 4.7,
+    "review_count": 101,
+    "address": "Kiot A11 Mai Xuân Thưởng, Bắc Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 6AM - 9:30PM"
+    ],
+    "phone_number": "0985 350 410",
+    "website": "https://ngonninhhoa.taphoa.so/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJFcEXBvNpcDERjALmL7jhOP0",
+    "description": "Quán ăn địa phương khu vực phía bắc Nha Trang chuyên phục vụ nem nướng Ninh Hòa và bún cá chuẩn vị."
+  },
+  {
+    "label": "quán ăn",
+    "name": "NEM NƯỚNG MĨ AN-Nem Phần và Bún Thịt Nướng",
+    "rating": 4.7,
+    "review_count": 294,
+    "address": "73 Đường Nguyễn Khuyến, Bắc Nha Trang, Khánh Hòa 651230, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 9AM - 2PM, 3:30 - 8:30PM"
+    ],
+    "phone_number": "0968 444 079",
+    "website": "https://www.facebook.com/profile.php?id=100090508788745",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJdXMcojZncDERiZra5AAURRM",
+    "description": "Quán chuyên nem phần cuốn bánh tráng và bún thịt nướng được người dân địa phương ưa chuộng tại đường Nguyễn Khuyến."
+  },
+  {
+    "label": "cafe",
+    "name": "ICED COFFEE - 38 TRẦN PHÚ",
+    "rating": 4.3,
+    "review_count": 1332,
+    "address": "Khách sạn Havana Nha Trang, 38 Trần Phú, Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 6:30AM - 10:30PM"
+    ],
+    "phone_number": "0258 6262 666",
+    "website": "https://icedcoffee.vn/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ-1F0YntncDERQJFXhQmEaf8",
+    "description": "Quán cà phê không gian hiện đại nằm ngay mặt tiền biển Trần Phú, thuận tiện ngắm biển và nghỉ chân."
+  },
+  {
+    "label": "cafe",
+    "name": "AN Cafe",
+    "rating": 4.2,
+    "review_count": 1600,
+    "address": "40 Đ. Lê Đại Hành, Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 6:30AM - 10PM"
+    ],
+    "phone_number": "0888 794 558",
+    "website": "https://www.facebook.com/ancafenhatrang/",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJnUVl9n1ncDER1Zi7BBQEY2s",
+    "description": "Quán cà phê sân vườn xanh mát mang phong cách mộc mạc ở trung tâm Nha Trang, có phục vụ cà phê và điểm tâm."
+  },
+  {
+    "label": "cafe",
+    "name": "Nora Coffee Roastery - Bạch Đằng",
+    "rating": 4.8,
+    "review_count": 236,
+    "address": "12 Bạch Đằng, Nha Trang, Khánh Hòa 57000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 6:30AM - 10PM"
+    ],
+    "phone_number": "0798 811 779",
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ8QRpdCdncDERhrLh58ISE_I",
+    "description": "Xưởng rang xay và quán cà phê đặc sản yên tĩnh trên đường Bạch Đằng, phù hợp thưởng thức cà phê thủ công và làm việc."
+  },
+  {
+    "label": "cafe",
+    "name": "View Tỷ Đô Coffee",
+    "rating": 4.8,
+    "review_count": 301,
+    "address": "Đường Nguyễn Cơ Thạch, Đường Đệ, Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 7AM - 10PM"
+    ],
+    "phone_number": "0935 954 499",
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJdw5sc4VdcDER6g97zm6QcXk",
+    "description": "Quán cà phê trên sườn núi khu vực Đường Đệ với tầm nhìn toàn cảnh vịnh Nha Trang và bến du thuyền từ trên cao."
+  },
+  {
+    "label": "cafe",
+    "name": "Amor Coffee & Tea",
+    "rating": 4.9,
+    "review_count": 62,
+    "address": "Chung cư CT4 VCN, 46C Đ. Vũ Lăng, Nam Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "opening_hours": [
+      "Mon-Sun: 6:30AM - 10:30PM"
+    ],
+    "phone_number": "0919 298 870",
+    "website": "https://www.facebook.com/amorcoffee.nhatrang",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJm9sF2DddcDERKujIrfkaOp8",
+    "description": "Quán cà phê và trà trái cây không gian ấm cúng tại khu đô thị VCN Phước Hải phía nam Nha Trang."
+  }
+]

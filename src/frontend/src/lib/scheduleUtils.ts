@@ -1,0 +1,208 @@
+import type { TripImportPayload } from "@/lib/api"
+
+export function toIsoDate(date: Date): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
+  return `${year}-${month}-${day}`
+}
+
+export function parseIsoDate(isoDate: string): Date {
+  const [year, month, day] = isoDate.split("-").map(Number)
+  return new Date(year, (month || 1) - 1, day || 1)
+}
+
+export function addDaysIso(isoDate: string, days: number): string {
+  const dt = parseIsoDate(isoDate)
+  dt.setDate(dt.getDate() + days)
+  return toIsoDate(dt)
+}
+
+export function diffDaysInclusive(startIso: string, endIso: string): number {
+  const start = parseIsoDate(startIso)
+  const end = parseIsoDate(endIso)
+  const msPerDay = 86_400_000
+  return Math.max(1, Math.round((end.getTime() - start.getTime()) / msPerDay) + 1)
+}
+
+export function formatMoney(amount: number, currency = "VND"): string {
+  const code = (currency || "VND").toUpperCase()
+  const value = Number.isFinite(amount) ? amount : 0
+  if (code === "VND") {
+    return `${new Intl.NumberFormat("vi-VN").format(Math.round(value))} ₫`
+  }
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: code,
+      maximumFractionDigits: code === "JPY" ? 0 : 2,
+    }).format(value)
+  } catch {
+    return `${value.toLocaleString()} ${code}`
+  }
+}
+
+export function formatDateRange(startIso: string, endIso: string): string {
+  const start = parseIsoDate(startIso)
+  const end = parseIsoDate(endIso)
+  const fmtMonthDay = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+  })
+  const fmtFull = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  })
+  if (start.getFullYear() === end.getFullYear()) {
+    return `${fmtMonthDay.format(start)} – ${fmtFull.format(end)}`
+  }
+  return `${fmtFull.format(start)} – ${fmtFull.format(end)}`
+}
+
+export function formatDayHeader(
+  startIso: string,
+  dayIndex: number,
+): { isoDate: string; shortDate: string; weekday: string } {
+  const isoDate = addDaysIso(startIso, dayIndex)
+  const dt = parseIsoDate(isoDate)
+  return {
+    isoDate,
+    shortDate: new Intl.DateTimeFormat("en-US", {
+      month: "short",
+      day: "numeric",
+    }).format(dt),
+    weekday: new Intl.DateTimeFormat("en-US", { weekday: "long" }).format(dt),
+  }
+}
+
+export function getCategoryTagClass(category: string): string {
+  const normalized = category.trim().toLowerCase()
+  if (normalized.includes("cafe") || normalized.includes("cà phê")) {
+    return "category-cafe"
+  }
+  if (normalized.includes("quán ăn") || normalized.includes("food")) {
+    return "category-food"
+  }
+  if (normalized.includes("tham quan") || normalized.includes("culture")) {
+    return "category-culture"
+  }
+  if (
+    normalized.includes("giải trí") ||
+    normalized.includes("nghỉ dưỡng") ||
+    normalized.includes("outdoors")
+  ) {
+    return "category-outdoors"
+  }
+  return "category-explore"
+}
+
+export function formatLabelDisplay(label: string): string {
+  const map: Record<string, string> = {
+    "địa điểm tham quan": "Địa điểm tham quan",
+    "quán ăn": "Quán ăn",
+    cafe: "Cafe",
+    "công viên giải trí": "Công viên giải trí",
+    "khu nghỉ dưỡng": "Khu nghỉ dưỡng",
+    "địa điểm mua sắm": "Địa điểm mua sắm",
+  }
+  return map[label] || label
+}
+
+export function normalizeImportedItinerary(
+  raw: unknown,
+  durationDays: number,
+): TripImportPayload {
+  if (!raw || typeof raw !== "object") {
+    throw new Error("Invalid JSON structure.")
+  }
+  const obj = raw as Record<string, unknown>
+  if (!Array.isArray(obj.activities) || obj.activities.length > 200) {
+    throw new Error("JSON must contain an activities array (max 200 items).")
+  }
+
+  const timeRegex = /^([01]\d|2[0-3]):[0-5]\d$/
+  const activities = obj.activities.map((entry) => {
+    if (!entry || typeof entry !== "object") {
+      throw new Error("Invalid activity entry.")
+    }
+    const item = entry as Record<string, unknown>
+    const rawDay =
+      typeof item.day_index === "number"
+        ? item.day_index
+        : typeof item.day === "number"
+          ? item.day
+          : null
+    const rawDate =
+      typeof item.activity_date === "string" ? item.activity_date : null
+
+    if (rawDay === null && !rawDate) {
+      throw new Error("Each activity must specify day_index (or day) or activity_date.")
+    }
+    if (rawDay !== null && (!Number.isInteger(rawDay) || rawDay < 0 || rawDay >= durationDays)) {
+      throw new Error(`Activity day ${rawDay + 1} is outside this trip's ${durationDays}-day range.`)
+    }
+
+    const startTime =
+      typeof item.start_time === "string"
+        ? item.start_time
+        : typeof item.time === "string"
+          ? item.time
+          : "09:00"
+    if (!timeRegex.test(startTime)) {
+      throw new Error(`Invalid start time "${startTime}". Expected HH:MM.`)
+    }
+
+    const endTime = typeof item.end_time === "string" ? item.end_time : null
+    if (endTime && !timeRegex.test(endTime)) {
+      throw new Error(`Invalid end time "${endTime}". Expected HH:MM.`)
+    }
+
+    const title = typeof item.title === "string" ? item.title.trim() : ""
+    if (!title) {
+      throw new Error("Each imported activity must have a title.")
+    }
+
+    const rawCost =
+      typeof item.estimated_cost === "number"
+        ? item.estimated_cost
+        : typeof item.cost === "number"
+          ? item.cost
+          : 0
+    if (!Number.isFinite(rawCost) || rawCost < 0) {
+      throw new Error(`Invalid cost on activity "${title}".`)
+    }
+
+    const locationName =
+      typeof item.location_name === "string"
+        ? item.location_name
+        : typeof item.location === "string"
+          ? item.location
+          : null
+
+    const category =
+      typeof item.category === "string" && item.category.trim()
+        ? item.category.trim()
+        : "địa điểm tham quan"
+
+    return {
+      day_index: rawDay,
+      activity_date: rawDate,
+      start_time: startTime,
+      end_time: endTime,
+      title,
+      location_id: typeof item.location_id === "string" ? item.location_id : null,
+      location_name: locationName,
+      category,
+      estimated_cost: rawCost,
+      description: typeof item.description === "string" ? item.description : null,
+      is_outdoor: Boolean(item.is_outdoor ?? item.rain ?? false),
+    }
+  })
+
+  return {
+    version: typeof obj.version === "number" ? obj.version : 1,
+    replace_existing: true,
+    activities,
+  }
+}

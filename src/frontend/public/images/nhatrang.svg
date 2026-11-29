@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0369A1"/>
+      <stop offset="55%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="260" fill="url(#bg)"/>
+  <circle cx="322" cy="62" r="28" fill="#FBBF24"/>
+  <path d="M0 175 Q100 155 200 172 T400 165 L400 260 L0 260 Z" fill="#0C4A6E" fill-opacity="0.58"/>
+  <path d="M0 196 Q110 182 220 198 T400 190 L400 260 L0 260 Z" fill="#082F49" fill-opacity="0.65"/>
+  <text x="28" y="46" fill="#FEF3C7" font-family="sans-serif" font-size="13" font-weight="700" letter-spacing="2">COASTAL BAY</text>
+  <text x="28" y="226" fill="#FFFFFF" font-family="sans-serif" font-size="30" font-weight="800">Nha Trang</text>
+</svg>

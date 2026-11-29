@@ -1,6 +1,6 @@
 # Trip Fellow — System Architecture
 
-This document describes the **currently implemented** architecture of Trip Fellow (Milestone 1: Authentication Foundation).
+This document describes the **currently implemented** architecture of Trip Fellow (Milestone 1: Authentication Foundation + Milestone 2: Trip & Schedule Creation with Seeded Location Catalog).
 
 ## 1. Overall System Architecture
 
@@ -26,7 +26,7 @@ flowchart LR
 | Service | Container Name | Image / Build | Ports | Purpose |
 | --- | --- | --- | --- | --- |
 | `db` | `tripfellow-db` | `postgres:16-alpine` | `5432:5432` | Persistent PostgreSQL database (`postgres_data` volume) with `pg_isready` healthcheck |
-| `backend` | `tripfellow-backend` | `./backend/Dockerfile` (`python:3.12-slim`) | `8000:8000` | Runs `alembic upgrade head` via `entrypoint.sh`, then serves FastAPI with Uvicorn |
+| `backend` | `tripfellow-backend` | `./backend/Dockerfile` (`python:3.12-slim`) | `8000:8000` | Runs `alembic upgrade head` and `python -m app.core.seed` via `entrypoint.sh`, then serves FastAPI with Uvicorn |
 | `frontend` | `tripfellow-frontend` | `./frontend/Dockerfile` (`node:22-alpine` -> `nginx:alpine`) | `5173:80` | Builds Vite bundle with `pnpm build`, serves `dist/` via Nginx, proxies `/api/` to `backend:8000` |
 
 `compose.yaml` uses `${VAR:-default}` fallbacks and `env_file` with `required: false`, so the stack starts with sensible local defaults even if `src/.env` has not been created.
@@ -43,60 +43,49 @@ flowchart LR
     - `*` -> redirects to `/dashboard` or `/login`
 - **API Client (`lib/api.ts`)**:
   - Typed `apiFetch<T>()` wrapper using `fetch` with `credentials: "include"` so the browser automatically sends and receives HTTP-only session cookies.
-  - Uses relative `/api/v1/...` paths by default (or `VITE_API_URL` if set).
+  - Exposes `authApi`, `locationsApi`, `tripsApi`, and `activitiesApi`.
 - **State & Forms**:
   - **Zustand (`stores/authStore.ts`)**: Holds `user` and `isInitialized`.
-  - **TanStack Query**: Manages `/auth/providers`, `/auth/me`, and login/register/logout mutations.
+  - **TanStack Query**: Manages `/auth/providers`, `/auth/me`, `/locations/destinations`, `/locations`, `/trips`, `/trips/{id}`, activity comments, and mutations.
   - **React Hook Form + Zod**: Client-side validation on `LoginPage.tsx` and `RegisterPage.tsx`.
 - **UI Layer**:
   - `AuthLayout.tsx` + `index.css` preserve the Figma *Nordic Cobalt & Sunlit Amber* authentication shell.
-  - `WorkspaceScreen.tsx` preserves the Figma workspace prototype and receives the authenticated `user` and `onSignOut` handler from `DashboardPage.tsx`.
+  - `WorkspaceScreen.tsx` renders real database-backed `My Trips` and `Overview` screens, opens `CreateTripModal.tsx` (supporting empty schedules or direct selection from the seeded Vietnamese place catalog without AI), and mounts `PlannerView.tsx` (dynamic multi-day Kanban board, drag-and-drop reordering, `ActivityModal.tsx` catalog/custom picker, `EditTripModal.tsx`, persisted activity comments, and JSON export/import).
+  - Destination cover SVGs live in `src/frontend/public/images/` (`dalat.svg`, `hanoi.svg`, `hue.svg`, `nhatrang.svg`, `vungtau.svg`, `default-trip.svg`).
+  - `Expenses`, `Travel Buddies`, `Profile`, `Delete Account`, and `Leave Trip` tabs remain preserved Figma prototype views for future milestones.
 
 ## 4. Backend Architecture (`src/backend/app/`)
 
 - **Application Factory (`main.py`)**:
-  - Registers Starlette `SessionMiddleware` (required by Authlib for OAuth state/nonce), `CORSMiddleware` (`allow_credentials=True`), `/api/v1/auth` router, and `GET /api/v1/health`.
+  - Registers Starlette `SessionMiddleware` (required by Authlib for OAuth state/nonce), `CORSMiddleware` (`allow_credentials=True`), `/api/v1/auth`, `/api/v1/locations`, `/api/v1/trips`, and `/api/v1/trips/{trip_id}/activities` routers, plus `GET /api/v1/health`.
 - **Configuration (`core/config.py`)**:
   - Loads env vars via `pydantic-settings`.
   - `google_oauth_enabled` returns `True` only when `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI` are all non-empty.
-- **Security (`core/security.py`)**:
-  - `hash_password` / `verify_password` using `argon2.PasswordHasher`.
-  - `create_access_token` / `decode_access_token` using `PyJWT` (`HS256`, default 7-day expiry).
-- **Auth Dependency (`api/deps.py`)**:
-  - `get_current_user` reads `tripfellow_session` cookie, decodes the JWT `sub` UUID, and loads the `User` from PostgreSQL (raising `401` on missing/invalid/expired tokens).
-- **Auth Router (`api/v1/auth.py`)**:
-  - `GET /api/v1/auth/providers` — returns `{ email: true, google: bool, google_message: str | null }`.
-  - `POST /api/v1/auth/register` — validates input, checks duplicate email (`409`), hashes password with Argon2, creates `User`, sets HTTP-only cookie, returns `UserResponse` (`201`).
-  - `POST /api/v1/auth/login` — verifies Argon2 hash (`401` on failure), sets HTTP-only cookie, returns `UserResponse`.
-  - `POST /api/v1/auth/logout` — deletes the session cookie.
-  - `GET /api/v1/auth/me` — returns current authenticated `UserResponse`.
-  - `GET /api/v1/auth/google/login` & `GET /api/v1/auth/google/callback` — Authlib OIDC flow; returns `503` with a clear JSON message when unconfigured.
+- **Seed Data Loader (`core/seed.py` & `app/data/*.json`)**:
+  - Loads and normalizes the 5 destination JSON files (`DaLat.json`, `HaNoi.json`, `Hue.json`, `NhaTrang.json`, `VungTau.json` — 98 curated places) into the `locations` table idempotently.
+  - Provides `resolve_city_meta` and accent-folding `strip_accents` helpers for destination matching and search.
+- **Security (`core/security.py`) & Auth Dependency (`api/deps.py`)**:
+  - `hash_password` / `verify_password` using `argon2.PasswordHasher`, `PyJWT` (`HS256`, default 7-day expiry).
+  - `get_current_user` reads `tripfellow_session` cookie, decodes JWT `sub` UUID, and loads `User` from PostgreSQL (`401` on invalid/missing/expired token).
+- **Routers (`api/v1/`)**:
+  - **`auth.py`** (`/api/v1/auth`): `/providers`, `/register`, `/login`, `/logout`, `/me`, `/google/login`, `/google/callback`.
+  - **`locations.py`** (`/api/v1/locations`):
+    - `GET /destinations` — returns seeded cities with place counts, cover image paths, and category labels.
+    - `GET ""` — searches/filters locations by `city`, `label`, and accent-insensitive `q`.
+    - `GET /{location_id}` — returns full location metadata.
+    - `POST ""` — creates a custom non-catalog location.
+  - **`trips.py`** (`/api/v1/trips`):
+    - `GET ""` — lists authenticated user's trips (`status`, `q` filters).
+    - `POST ""` — creates a trip workspace, assigns creator as `"leader"` in `trip_members`, and persists optional `initial_activities` linked to `locations`.
+    - `GET /{trip_id}` — loads trip details, members, and ordered itinerary activities.
+    - `PATCH /{trip_id}` — updates trip details/dates (leader only, optimistic `version` check, date bounds validation).
+    - `DELETE /{trip_id}` — deletes trip (leader only).
+    - `GET /{trip_id}/export` & `POST /{trip_id}/import` — exports and imports trip itinerary JSON.
+  - **`activities.py`** (`/api/v1/trips/{trip_id}/activities`):
+    - `GET ""`, `POST ""`, `POST /reorder`, `PATCH /{activity_id}`, `DELETE /{activity_id}` (leader-protected itinerary mutations, optimistic `version` check on updates, cross-day drag/drop reordering).
+    - `GET /{activity_id}/comments`, `POST /{activity_id}/comments` (trip member/leader comments).
 
-## 5. Authentication Flow
+## 5. External Service Integration Strategy
 
-```mermaid
-sequenceDiagram
-    participant U as Browser
-    participant N as Nginx (/api proxy)
-    participant B as FastAPI (/api/v1/auth)
-    participant D as PostgreSQL (users)
-
-    U->>N: POST /api/v1/auth/login (email, password)
-    N->>B: Forward request
-    B->>D: SELECT user by lower(email)
-    D-->>B: User record (password_hash)
-    B->>B: Verify Argon2 hash & sign JWT
-    B-->>N: 200 OK + Set-Cookie: tripfellow_session (HttpOnly)
-    N-->>U: 200 OK + UserResponse JSON
-    U->>N: GET /api/v1/auth/me (with cookie)
-    N->>B: Forward request + cookie
-    B->>B: Decode JWT -> user_id
-    B->>D: SELECT user by user_id
-    D-->>B: User record
-    B-->>U: 200 OK + UserResponse JSON
-```
-
-## 6. External Service Integration Strategy
-
-- **Current**: Only Google OAuth 2.0 is integrated (via Authlib). It is strictly optional: when credentials are absent, the backend reports `google: false` on `/api/v1/auth/providers` and returns `503` on `/google/*` endpoints without crashing.
-- **Planned (Not Yet Implemented)**: Mapbox (routing/geocoding), OpenWeather (weather alerts), LLM/GenAI (itinerary generation), and SMTP/email delivery (OTP & password recovery) are planned for future milestones and should follow the same graceful fallback/optional-config pattern.
+- **Current**: Only Google OAuth 2.0 is integrated (via Authlib, strictly optional). Trip and itinerary creation operate completely offline of external AI APIs using the curated JSON location catalog seeded into PostgreSQL.
+- **Planned (Not Yet Implemented)**: Mapbox (routing/geocoding), OpenWeather (weather alerts), LLM/GenAI (AI itinerary generation), and SMTP/email delivery (OTP & password recovery) are planned for future milestones.

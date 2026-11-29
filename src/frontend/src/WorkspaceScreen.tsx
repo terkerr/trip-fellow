@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { QRCodeSVG } from "qrcode.react"
-import type { AuthUser } from "@/lib/api"
+import { CreateTripModal } from "@/components/schedule/CreateTripModal"
+import { PlannerView } from "@/components/schedule/PlannerView"
+import { locationsApi, tripsApi, type AuthUser } from "@/lib/api"
+import { formatDateRange, formatMoney } from "@/lib/scheduleUtils"
 
 const initialMembers = [
   {
@@ -480,7 +484,7 @@ function Pill({
   )
 }
 function Avatar({
-  name = "Alex Morgan",
+  name = "Traveler",
   small = false,
 }: {
   name?: string
@@ -496,9 +500,11 @@ function Avatar({
     >
       {name
         .split(" ")
+        .filter(Boolean)
         .map((n) => n[0])
         .join("")
-        .slice(0, 2)}
+        .slice(0, 2)
+        .toUpperCase()}
     </span>
   )
 }
@@ -660,12 +666,12 @@ export function WorkspaceScreen({
   user?: AuthUser | null
   onSignOut: () => void
 }) {
+  const queryClient = useQueryClient()
   const [screen, setScreen] = useState("My Trips"),
     [menu, setMenu] = useState(false),
     [modal, setModal] = useState(""),
     [notice, setNotice] = useState("")
-  const [trips, setTrips] = useState(initialTrips),
-    [tripId, setTripId] = useState(1),
+  const [activeTripId, setActiveTripId] = useState<string | null>(null),
     [members, setMembers] = useState(initialMembers),
     [expenses, setExpenses] = useState(initialExpenses),
     [payments, setPayments] = useState<Payment[]>([]),
@@ -682,28 +688,12 @@ export function WorkspaceScreen({
     [categoryName, setCategoryName] = useState(""),
     [editingCategory, setEditingCategory] = useState("")
   const [profile, setProfile] = useState({
-      name: user?.full_name || "Alex Morgan",
-      email: user?.email || "alex@tripfellow.com",
+      name: user?.full_name || "Traveler",
+      email: user?.email || "traveler@tripfellow.com",
     }),
     [preferences, setPreferences] = useState([true, true, false]),
     [invite, setInvite] = useState(""),
     [invites, setInvites] = useState<string[]>([])
-  const [drawer, setDrawer] = useState(true),
-    [mapFull, setMapFull] = useState(false),
-    [drag, setDrag] = useState<number | null>(null),
-    [comment, setComment] = useState(""),
-    [comments, setComments] = useState([
-      {
-        name: "Jamie Lin",
-        text: "Shall we stop for matcha after the temple?",
-        time: "12 minutes ago",
-      },
-    ]),
-    [selectedActivity, setSelectedActivity] = useState(1)
-  const [activityTitle, setActivityTitle] = useState(""),
-    [activityLocation, setActivityLocation] = useState(""),
-    [activityDay, setActivityDay] = useState(0),
-    [activityTime, setActivityTime] = useState("09:00")
   const [transfer, setTransfer] = useState<Transfer | null>(null),
     [paymentMethod, setPaymentMethod] = useState("Bank Transfer"),
     [paymentAmount, setPaymentAmount] = useState(""),
@@ -723,20 +713,6 @@ export function WorkspaceScreen({
   const [syncDone, setSyncDone] = useState(false),
     [syncPaused, setSyncPaused] = useState(false),
     [conflictChoice, setConflictChoice] = useState("remote")
-  const [createMode, setCreateMode] = useState("AI Planning Assistant"),
-    [tripName, setTripName] = useState("Kyoto, a little slower"),
-    [destination, setDestination] = useState("Kyoto, Japan"),
-    [duration, setDuration] = useState("3"),
-    [budget, setBudget] = useState("600"),
-    [style, setStyle] = useState("Slow & local"),
-    [focus, setFocus] = useState(["Cultural Temples", "Hidden Cafés"]),
-    [prompt, setPrompt] = useState(
-      "A little culture, a lot of matcha. Leave room for the unexpected.",
-    ),
-    [draft, setDraft] = useState(initialActivities),
-    [selectedDraft, setSelectedDraft] = useState(
-      initialActivities.map((a) => a.id),
-    )
   const [expenseName, setExpenseName] = useState(""),
     [amount, setAmount] = useState("12500"),
     [currency, setCurrency] = useState("JPY"),
@@ -748,8 +724,33 @@ export function WorkspaceScreen({
     [splitMode, setSplitMode] = useState("Equal Split"),
     [included, setIncluded] = useState([true, true, true, true]),
     [allocations, setAllocations] = useState(["0", "0", "0", "0"])
-  const importRef = useRef<HTMLInputElement>(null)
+
+  const { data: trips = [], isLoading: isLoadingTrips } = useQuery({
+    queryKey: ["trips"],
+    queryFn: () => tripsApi.list(),
+  })
+  const { data: destinations = [] } = useQuery({
+    queryKey: ["locations", "destinations"],
+    queryFn: locationsApi.getDestinations,
+  })
+
   const notify = (s: string) => setNotice(s)
+  useEffect(() => {
+    if (user) {
+      setProfile({ name: user.full_name, email: user.email })
+    }
+  }, [user])
+  useEffect(() => {
+    if (!activeTripId && trips.length > 0) {
+      setActiveTripId(trips[0].trip_id)
+    } else if (
+      activeTripId &&
+      trips.length > 0 &&
+      !trips.some((t) => t.trip_id === activeTripId)
+    ) {
+      setActiveTripId(trips[0].trip_id)
+    }
+  }, [trips, activeTripId])
   useEffect(() => {
     if (!notice) return
     const id = setTimeout(() => setNotice(""), 5000)
@@ -758,7 +759,12 @@ export function WorkspaceScreen({
   useEffect(() => {
     setMenu(false)
   }, [screen])
-  const trip = trips.find((t) => t.id === tripId) || trips[0] || initialTrips[0]
+
+  const activeTrip =
+    trips.find((t) => t.trip_id === activeTripId) || trips[0] || null
+  const trip = activeTrip
+    ? { id: activeTrip.trip_id, title: activeTrip.title }
+    : { id: "demo", title: initialTrips[0].title }
   const total = expenses.reduce((s, e) => s + e.amount, 0),
     settlement = calculateSettlement(expenses, payments)
   const myBalance = settlement.balances[0]?.net || 0
@@ -794,10 +800,30 @@ export function WorkspaceScreen({
     setScreen(s)
     setSearch("")
   }
-  const openTrip = (id: number) => {
-    setTripId(id)
+  const openTrip = (id: string) => {
+    setActiveTripId(id)
     navigate("Planner")
   }
+  const primaryCurrency = trips[0]?.base_currency || "VND"
+  const combinedBudget = trips
+    .filter((t) => t.base_currency === primaryCurrency)
+    .reduce((sum, t) => sum + Number(t.total_budget || 0), 0)
+  const totalPlannedActivities = trips.reduce(
+    (sum, t) => sum + t.activity_count,
+    0,
+  )
+  const totalScheduledDays = trips.reduce((sum, t) => sum + t.duration_days, 0)
+  const totalCatalogPlaces = destinations.reduce(
+    (sum, d) => sum + d.total_places,
+    0,
+  )
+  const filteredTrips = trips.filter(
+    (t) =>
+      (filter === "All" || filter === t.status) &&
+      `${t.title} ${t.destination}`
+        .toLowerCase()
+        .includes(search.toLowerCase()),
+  )
   const changeSplit = (mode: string) => {
     setSplitMode(mode)
     setAllocations(
@@ -831,12 +857,6 @@ export function WorkspaceScreen({
       ),
     )
   }
-  const exportTrip = () =>
-    downloadJSON("trip-fellow-itinerary.json", {
-      version: 1,
-      trip: trip.title,
-      activities,
-    })
   const print = () => window.print()
   const openExpense = () => {
     setExpenseName("")
@@ -912,37 +932,6 @@ export function WorkspaceScreen({
       </Button>
     </>
   )
-  const routeMap = (
-    <div className={`route-map ${mapFull ? "full-map" : ""}`}>
-      <div className="map-river" />
-      <div className="map-road road-one" />
-      <div className="map-road road-two" />
-      <div className="map-road road-three" />
-      <div className="map-park">HIGASHIYAMA</div>
-      <svg className="map-path" viewBox="0 0 300 210">
-        <path d="M65 157Q38 110 102 109T160 62Q230 30 242 107" />
-      </svg>
-      {[
-        [21, 73],
-        [35, 52],
-        [53, 29],
-        [80, 50],
-      ].map(([x, y], i) => (
-        <span
-          key={i}
-          className="waypoint"
-          style={{ left: `${x}%`, top: `${y}%` }}
-        >
-          {i + 1}
-        </span>
-      ))}
-      <span className="map-label">GION</span>
-      <span className="map-metric">
-        <Icon name="route" size={14} /> 4.8 km · 18m
-      </span>
-      <span className="map-sample">Illustrative route · Not live map data</span>
-    </div>
-  )
   return (
     <div className="app">
       <header className="top-navbar">
@@ -982,7 +971,7 @@ export function WorkspaceScreen({
         </nav>
         <div className="nav-actions">
           <Button icon="plus" onClick={() => setModal("studio")}>
-            Create Trip <span className="desktop-only">/ AI Plan</span>
+            Create Trip
           </Button>
           <div className="avatar-menu">
             <button
@@ -991,7 +980,7 @@ export function WorkspaceScreen({
               aria-expanded={menu}
               onClick={() => setMenu(!menu)}
             >
-              <Avatar />
+              <Avatar name={profile.name} />
             </button>
             {menu && (
               <>
@@ -1042,7 +1031,7 @@ export function WorkspaceScreen({
               screen === "My Trips"
                 ? "Your next chapter starts here."
                 : "The whole adventure, at a glance.",
-              "A shared space for your people, your plans, and everything in between.",
+              "Create itineraries from curated Vietnamese destinations and organize every day.",
               <div className="search-field">
                 <Icon name="search" size={17} />
                 <input
@@ -1063,40 +1052,33 @@ export function WorkspaceScreen({
               />
               <KPI
                 label="COMBINED BUDGETS"
-                value={money(trips.reduce((s, t) => s + t.budget, 0)).replace(
-                  ".00",
-                  "",
-                )}
-                detail={`Across ${trips.length} shared adventures`}
+                value={formatMoney(combinedBudget, primaryCurrency)}
+                detail={
+                  trips.length > 0
+                    ? `Across ${trips.length} planned trips (${primaryCurrency})`
+                    : "Create a trip to set a budget"
+                }
                 icon="wallet"
               />
               <KPI
-                label="NET GROUP BALANCE"
-                value={`${
-                  myBalance >= 0 ? "+" : "−"
-                }${money(Math.abs(myBalance))}`}
-                detail={
-                  myBalance >= 0
-                    ? "Owed to you on your Kyoto trip"
-                    : "Your outstanding trip balance"
-                }
+                label="PLANNED ACTIVITIES"
+                value={String(totalPlannedActivities)}
+                detail={`Across ${totalScheduledDays} scheduled ${totalScheduledDays === 1 ? "day" : "days"}`}
                 icon="people"
                 tone="info"
               />
               <button
                 className="kpi kpi-button warning"
-                onClick={() => {
-                  openTrip(1)
-                  setDrawer(true)
-                }}
+                onClick={() => setModal("studio")}
               >
                 <div className="kpi-top">
-                  <span>WEATHER & TRIP ALERTS</span>
-                  <Icon name="cloud" />
+                  <span>DESTINATION CATALOG</span>
+                  <Icon name="pin" />
                 </div>
-                <h2>1 Alert</h2>
+                <h2>{totalCatalogPlaces || 98} Places</h2>
                 <p>
-                  Rain on the horizon · View forecast <span>→</span>
+                  {destinations.length || 5} destinations in PostgreSQL · Plan now{" "}
+                  <span>→</span>
                 </p>
               </button>
             </div>
@@ -1122,29 +1104,29 @@ export function WorkspaceScreen({
                 <span className="sort-icon">↓</span>
               </span>
             </div>
-            <div className="trip-list">
-              {trips
-                .filter(
-                  (t) =>
-                    (filter === "All" || filter === t.status) &&
-                    `${t.title} ${t.place}`
-                      .toLowerCase()
-                      .includes(search.toLowerCase()),
-                )
-                .map((t) => (
-                  <article className="trip-row" key={t.id}>
+            {isLoadingTrips ? (
+              <div className="surface">
+                <p className="muted">Loading your trips from PostgreSQL…</p>
+              </div>
+            ) : (
+              <div className="trip-list">
+                {filteredTrips.map((t) => (
+                  <article className="trip-row" key={t.trip_id}>
                     <button
                       className="trip-image-button"
                       aria-label={`Open ${t.title}`}
-                      onClick={() => openTrip(t.id)}
+                      onClick={() => openTrip(t.trip_id)}
                     >
-                      <img src={t.image} alt={t.place} />
+                      <img
+                        src={t.cover_image || "/images/default-trip.svg"}
+                        alt={t.destination}
+                      />
                     </button>
                     <div className="trip-info">
                       <div>
                         <button
                           className="trip-title"
-                          onClick={() => openTrip(t.id)}
+                          onClick={() => openTrip(t.trip_id)}
                         >
                           {t.title}
                         </button>
@@ -1152,46 +1134,66 @@ export function WorkspaceScreen({
                           tone={
                             t.status === "Past"
                               ? "neutral"
-                              : t.badge === "Weather alert"
-                                ? "amber"
-                                : "blue"
+                              : t.activity_count > 0
+                                ? "blue"
+                                : "amber"
                           }
                         >
-                          {t.badge}
+                          {t.status === "Past"
+                            ? "Past memory"
+                            : t.activity_count > 0
+                              ? `${t.activity_count} activities`
+                              : "Draft schedule"}
                         </Pill>
                       </div>
                       <p>
                         <Icon name="pin" size={12} />
-                        {t.place}
+                        {t.destination}
                         <span>·</span>
-                        {t.dates}
+                        {formatDateRange(t.start_date, t.end_date)}
                       </p>
                       <span className="trip-duration">
-                        <Icon name="calendar" size={12} /> 6 days, countless
-                        little moments
+                        <Icon name="calendar" size={12} /> {t.duration_days}{" "}
+                        {t.duration_days === 1 ? "day" : "days"}
+                        {t.travel_style ? ` · ${t.travel_style}` : ""}
                       </span>
                     </div>
                     <div className="trip-crew">
-                      <small>{t.count} collaborators</small>
+                      <small>
+                        {t.member_count}{" "}
+                        {t.member_count === 1 ? "traveler" : "collaborators"}
+                      </small>
                       <div className="avatar-stack">
-                        {initialMembers.slice(0, t.count).map((m) => (
-                          <Avatar key={m.name} name={m.name} small />
-                        ))}
+                        <Avatar name={profile.name} small />
                       </div>
                     </div>
                     <div className="trip-budget">
                       <strong>
-                        {money(t.id === 1 ? total : t.spent).replace(".00", "")}{" "}
-                        <span>/ {money(t.budget).replace(".00", "")}</span>
+                        {formatMoney(
+                          Number(t.estimated_activities_cost || 0),
+                          t.base_currency,
+                        )}{" "}
+                        <span>
+                          / {formatMoney(Number(t.total_budget || 0), t.base_currency)}
+                        </span>
                       </strong>
                       <progress
-                        max={t.budget}
-                        value={t.id === 1 ? total : t.spent}
+                        max={Math.max(Number(t.total_budget || 0), 1)}
+                        value={Number(t.estimated_activities_cost || 0)}
                       />
                       <small>
                         {t.status === "Past"
-                          ? "A beautifully completed chapter"
-                          : `${Math.round(((t.id === 1 ? total : t.spent) / t.budget) * 100)}% of trip budget`}
+                          ? "A completed chapter"
+                          : Number(t.total_budget) > 0
+                            ? `${Math.min(
+                                100,
+                                Math.round(
+                                  (Number(t.estimated_activities_cost || 0) /
+                                    Number(t.total_budget)) *
+                                    100,
+                                ),
+                              )}% estimated in schedule`
+                            : "No budget cap set"}
                       </small>
                     </div>
                     <div className="trip-actions">
@@ -1206,7 +1208,7 @@ export function WorkspaceScreen({
                           </Button>
                           <Button
                             variant="outline"
-                            onClick={() => openTrip(t.id)}
+                            onClick={() => openTrip(t.trip_id)}
                           >
                             View archive
                           </Button>
@@ -1216,7 +1218,7 @@ export function WorkspaceScreen({
                           <Button
                             variant="outline"
                             onClick={() => {
-                              setTripId(t.id)
+                              setActiveTripId(t.trip_id)
                               navigate("Expenses")
                             }}
                           >
@@ -1224,7 +1226,7 @@ export function WorkspaceScreen({
                           </Button>
                           <Button
                             variant="secondary"
-                            onClick={() => openTrip(t.id)}
+                            onClick={() => openTrip(t.trip_id)}
                           >
                             Open Planner <Icon name="arrow" size={14} />
                           </Button>
@@ -1233,18 +1235,21 @@ export function WorkspaceScreen({
                     </div>
                   </article>
                 ))}
-            </div>
-            {!trips.some(
-              (t) =>
-                (filter === "All" || filter === t.status) &&
-                `${t.title} ${t.place}`
-                  .toLowerCase()
-                  .includes(search.toLowerCase()),
-            ) && (
+              </div>
+            )}
+            {!isLoadingTrips && filteredTrips.length === 0 && (
               <div className="empty-state">
-                <Icon name="search" size={28} />
-                <h3>No trips found</h3>
-                <p>Try a different search or start a new adventure.</p>
+                <Icon name="calendar" size={28} />
+                <h3>
+                  {trips.length === 0
+                    ? "Start your first trip itinerary"
+                    : "No matching trips found"}
+                </h3>
+                <p>
+                  {trips.length === 0
+                    ? "Pick from curated places across Đà Lạt, Hà Nội, Huế, Nha Trang, and Vũng Tàu or create a blank schedule."
+                    : "Try a different search query or switch filters."}
+                </p>
                 <Button onClick={() => setModal("studio")}>
                   Create a trip
                 </Button>
@@ -1252,354 +1257,76 @@ export function WorkspaceScreen({
             )}
             <div className="journey-note">
               <span className="note-icon">
-                <Icon name="spark" size={22} />
+                <Icon name="pin" size={22} />
               </span>
               <div>
-                <strong>A little inspiration goes a long way.</strong>
+                <strong>Plan your days from curated local spots.</strong>
                 <p>
-                  Have a destination in mind? Let your next adventure take shape
-                  with the AI planning studio.
+                  Browse {totalCatalogPlaces || 98} attractions, restaurants,
+                  and cafés across {destinations.length || 5} destinations stored
+                  in your database.
                 </p>
               </div>
               <button onClick={() => setModal("studio")}>
-                Explore the studio <Icon name="arrow" size={16} />
+                Create a trip <Icon name="arrow" size={16} />
               </button>
             </div>
             {screen === "Overview" && (
               <section className="surface activity-feed">
                 <div className="section-title">
-                  <h2>A little teamwork</h2>
-                  <Pill>Recent activity</Pill>
+                  <h2>Upcoming schedules</h2>
+                  <Pill>{trips.length} trips</Pill>
                 </div>
-                {initialMembers.slice(1).map((m, i) => (
-                  <div className="member-row" key={m.name}>
-                    <Avatar name={m.name} />
-                    <div>
-                      <strong>{m.name}</strong>
-                      <p>
-                        {
-                          [
-                            "Added a hidden café to Day 2",
-                            "Shared a weather-friendly alternative",
-                            "Logged the group’s train passes",
-                          ][i]
-                        }
-                      </p>
+                {trips.length === 0 ? (
+                  <p className="muted">
+                    No itineraries created yet. Click &ldquo;Create Trip&rdquo;
+                    above to begin planning.
+                  </p>
+                ) : (
+                  trips.slice(0, 4).map((t) => (
+                    <div className="member-row" key={t.trip_id}>
+                      <Avatar name={profile.name} />
+                      <div>
+                        <strong>{t.title}</strong>
+                        <p>
+                          {t.destination} · {t.duration_days}{" "}
+                          {t.duration_days === 1 ? "day" : "days"} ·{" "}
+                          {t.activity_count} scheduled activities
+                        </p>
+                      </div>
+                      <Button
+                        variant="outline"
+                        onClick={() => openTrip(t.trip_id)}
+                      >
+                        Open Planner
+                      </Button>
                     </div>
-                    <small>{12 + i * 15} minutes ago</small>
-                  </div>
-                ))}
+                  ))
+                )}
               </section>
             )}
           </>
         )}
         {screen === "Planner" && (
-          <>
-            <div className="planner-breadcrumb">
-              <button onClick={() => navigate("My Trips")}>My Trips</button>
-              <span>/</span>
-              {trip.title}
-              <button
-                className="sync-pill"
-                onClick={() => navigate("Sync Center")}
-              >
-                <Pill tone={syncDone ? "blue" : "amber"}>
-                  {syncDone ? "Workspace synced" : "Offline cached"}
-                </Pill>
-              </button>
+          activeTrip ? (
+            <PlannerView
+              tripId={activeTrip.trip_id}
+              destinations={destinations}
+              onBack={() => navigate("My Trips")}
+              onDeleted={() => {
+                setActiveTripId(null)
+                navigate("My Trips")
+              }}
+              onNotify={notify}
+            />
+          ) : (
+            <div className="empty-state">
+              <Icon name="calendar" size={28} />
+              <h3>No trip selected</h3>
+              <p>Create a trip first to open the interactive day-by-day planner.</p>
+              <Button onClick={() => setModal("studio")}>Create a trip</Button>
             </div>
-            {heading(
-              "YOUR PEOPLE. YOUR PACE. YOUR KYOTO.",
-              trip.title,
-              "October 12 – 14, 2024 · Kyoto, Japan · 4 collaborators",
-              <div className="heading-actions">
-                <Button
-                  variant="warning"
-                  icon="cloud"
-                  onClick={() => setDrawer(true)}
-                >
-                  1 Weather Warning
-                </Button>
-                <Button
-                  variant="outline"
-                  icon="download"
-                  onClick={() => setModal("export")}
-                >
-                  Export / Import
-                </Button>
-                <Button icon="plus" onClick={() => setModal("activity")}>
-                  New Activity
-                </Button>
-              </div>,
-            )}
-            <div className="planner-controls">
-              <div>
-                <Tabs
-                  items={["Itinerary", "Route & map"]}
-                  value={mapFull ? "Route & map" : "Itinerary"}
-                  onChange={(v) => setMapFull(v === "Route & map")}
-                />
-                <span className="muted desktop-only">
-                  A little structure. A lot of possibility.
-                </span>
-              </div>
-              <button
-                className="text-button"
-                onClick={() => setDrawer(!drawer)}
-              >
-                <Icon name="route" size={16} />
-                {drawer ? "Hide" : "Show"} route & weather
-              </button>
-            </div>
-            <div className={`planner-layout ${drawer ? "" : "drawer-hidden"}`}>
-              <div className="kanban">
-                {[0, 1, 2].map((d) => (
-                  <section
-                    key={d}
-                    className="kanban-column"
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={() => {
-                      if (drag !== null)
-                        setActivities(
-                          activities.map((a) =>
-                            a.id === drag ? { ...a, day: d } : a,
-                          ),
-                        )
-                      setDrag(null)
-                    }}
-                  >
-                    <div className="column-title">
-                      <div>
-                        <h2>
-                          Day {d + 1} <span>· Oct {12 + d}</span>
-                        </h2>
-                        <small>
-                          {["Saturday", "Sunday", "Monday"][d]} ·{" "}
-                          {activities.filter((a) => a.day === d).length}{" "}
-                          activities
-                        </small>
-                      </div>
-                      <Pill tone="neutral">{[4.8, 6.2, 5.4][d]} km</Pill>
-                    </div>
-                    <div className="column-cards">
-                      {activities
-                        .filter((a) => a.day === d)
-                        .map((a) => (
-                          <article
-                            className={`activity-card ${
-                              a.rain ? "rain-risk" : ""
-                            }`}
-                            draggable
-                            onDragStart={() => setDrag(a.id)}
-                            onDragEnd={() => setDrag(null)}
-                            key={a.id}
-                          >
-                            <div className="activity-card-top">
-                              <span className="drag-handle" aria-hidden="true">
-                                ⠿
-                              </span>
-                              <time>{a.time}</time>
-                              <span
-                                className={`category-tag category-${a.category.split(" ")[0].toLowerCase()}`}
-                              >
-                                {a.category}
-                              </span>
-                              <button
-                                className="delete-activity"
-                                aria-label={`Remove ${a.title}`}
-                                onClick={() =>
-                                  setActivities(
-                                    activities.filter((v) => v.id !== a.id),
-                                  )
-                                }
-                              >
-                                ×
-                              </button>
-                            </div>
-                            <h3>{a.title}</h3>
-                            <p>
-                              <Icon name="pin" size={12} />
-                              {a.location}
-                            </p>
-                            {a.rain && (
-                              <div className="rain-label">
-                                <Icon name="cloud" size={13} />
-                                Rain risk · Indoor alternative suggested
-                              </div>
-                            )}
-                            <div className="activity-card-bottom">
-                              <span>
-                                {a.cost
-                                  ? `Est. ${money(a.cost)}`
-                                  : "A little moment, on the house"}
-                              </span>
-                              <button
-                                aria-label={`Comments on ${a.title}`}
-                                onClick={() => {
-                                  setSelectedActivity(a.id)
-                                  setDrawer(true)
-                                }}
-                              >
-                                <Icon name="chat" size={13} />
-                                {a.comments}
-                              </button>
-                            </div>
-                            <select
-                              aria-label={`Move ${a.title} to day`}
-                              className="move-day"
-                              value={a.day}
-                              onChange={(e) =>
-                                setActivities(
-                                  activities.map((v) =>
-                                    v.id === a.id
-                                      ? { ...v, day: Number(e.target.value) }
-                                      : v,
-                                  ),
-                                )
-                              }
-                            >
-                              {[0, 1, 2].map((v) => (
-                                <option key={v} value={v}>
-                                  Move to Day {v + 1}
-                                </option>
-                              ))}
-                            </select>
-                          </article>
-                        ))}
-                      <button
-                        className="dropzone"
-                        onClick={() => {
-                          setActivityDay(d)
-                          setModal("activity")
-                        }}
-                      >
-                        <Icon name="plus" size={16} />
-                        Drop activity here or add a little moment
-                      </button>
-                    </div>
-                    <div className="column-footer">
-                      <Icon name="route" size={13} />
-                      Designed for an unhurried day.
-                    </div>
-                  </section>
-                ))}
-              </div>
-              {drawer && (
-                <aside className="route-drawer">
-                  <div className="drawer-heading">
-                    <h2>Route & Weather</h2>
-                    <button
-                      className="icon-btn"
-                      aria-label="Close route drawer"
-                      onClick={() => setDrawer(false)}
-                    >
-                      <Icon name="close" size={16} />
-                    </button>
-                  </div>
-                  {routeMap}
-                  <Safeguard tone="warning" title="Rain Alert · Day 1, 14:00">
-                    <p>
-                      Light rain is expected near Maruyama Park. An indoor tea
-                      ceremony could be a lovely swap.
-                    </p>
-                    <button
-                      className="text-button"
-                      onClick={() => {
-                        setActivities(
-                          activities.map((a) =>
-                            a.rain
-                              ? {
-                                  ...a,
-                                  title: "A traditional tea ceremony",
-                                  location: "Gion Tea House, Kyoto",
-                                  category: "Culture",
-                                  rain: false,
-                                }
-                              : a,
-                          ),
-                        )
-                        notify("Indoor alternative added to Day 1.")
-                      }}
-                    >
-                      Use indoor alternative →
-                    </button>
-                  </Safeguard>
-                  <div className="drawer-comments">
-                    <div className="section-title">
-                      <h3>Latest comments</h3>
-                      <Icon name="chat" size={16} />
-                    </div>
-                    <small>
-                      On{" "}
-                      {activities.find((a) => a.id === selectedActivity)
-                        ?.title || "your itinerary"}
-                    </small>
-                    {comments.map((c, i) => (
-                      <div className="comment" key={i}>
-                        <Avatar name={c.name} small />
-                        <div>
-                          <strong>
-                            {c.name}
-                            <small>{c.time}</small>
-                          </strong>
-                          <p>{c.text}</p>
-                        </div>
-                      </div>
-                    ))}
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault()
-                        if (!comment.trim()) return
-                        setComments([
-                          ...comments,
-                          {
-                            name: profile.name,
-                            text: comment.trim(),
-                            time: "Just now",
-                          },
-                        ])
-                        setActivities(
-                          activities.map((a) =>
-                            a.id === selectedActivity
-                              ? { ...a, comments: a.comments + 1 }
-                              : a,
-                          ),
-                        )
-                        setComment("")
-                      }}
-                    >
-                      <input
-                        required
-                        aria-label="Add a comment"
-                        placeholder="Leave a little note…"
-                        value={comment}
-                        onChange={(e) => setComment(e.target.value)}
-                      />
-                      <button aria-label="Send comment">
-                        <Icon name="arrow" size={16} />
-                      </button>
-                    </form>
-                  </div>
-                  <Button
-                    variant="secondary"
-                    icon="route"
-                    onClick={() => setModal("map")}
-                  >
-                    Open full map view
-                  </Button>
-                </aside>
-              )}
-            </div>
-            {mapFull && (
-              <section className="surface expanded-map">
-                {routeMap}
-                <p>
-                  Sample walking route · 4 waypoints · 4.8 km · 18 minutes
-                  transit. Route metrics are illustrative.
-                </p>
-              </section>
-            )}
-          </>
+          )
         )}
         {screen === "Expenses" && (
           <>
@@ -2023,7 +1750,7 @@ export function WorkspaceScreen({
               <div className="stack">
                 <section className="surface">
                   <div className="profile-summary">
-                    <Avatar />
+                    <Avatar name={profile.name} />
                     <div>
                       <h2>{profile.name}</h2>
                       <p>{profile.email}</p>
@@ -2155,7 +1882,7 @@ export function WorkspaceScreen({
               <section className="surface">
                 <h2>Pre-deletion safeguards</h2>
                 <div className="member-row">
-                  <Avatar />
+                  <Avatar name={profile.name} />
                   <div>
                     <strong>{profile.name}</strong>
                     <p>{profile.email}</p>
@@ -2428,7 +2155,6 @@ export function WorkspaceScreen({
                     disabled={isLeader}
                     onClick={() => {
                       if (exitMode === "leave") {
-                        setTrips(trips.filter((t) => t.id !== tripId))
                         setMembers(
                           members.filter((m) => m.name !== "Alex Morgan"),
                         )
@@ -2654,295 +2380,26 @@ export function WorkspaceScreen({
             <Icon name="pin" size={14} /> Made for the journey, together.
           </span>
           <span>
-            Local interactive prototype <i /> Changes reset on refresh
+            Schedules &amp; place catalog backed by PostgreSQL
           </span>
           <button onClick={() => setModal("studio")}>
-            A little help planning? <Icon name="spark" size={13} />
+            Plan a new trip <Icon name="plus" size={13} />
           </button>
         </footer>
       </main>
       {modal === "studio" && (
-        <Modal
-          title="A new chapter, thoughtfully planned."
-          eyebrow="TRIP FELLOW · PLANNING STUDIO"
+        <CreateTripModal
+          destinations={destinations}
           onClose={() => setModal("")}
-        >
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              const id = Date.now()
-              const newTrip = {
-                id,
-                title: tripName,
-                place: destination,
-                dates: "Oct 12 – 14, 2024",
-                budget: Number(budget),
-                spent: 0,
-                status: "Upcoming",
-                badge: "Offline ready",
-                image: "/images/kyoto.jpg",
-                count: 4,
-              }
-              setTrips([...trips, newTrip])
-              setTripId(id)
-              setActivities(
-                createMode === "AI Planning Assistant"
-                  ? draft.filter((a) => selectedDraft.includes(a.id) && a.day < Number(duration))
-                  : [],
-              )
-              setModal("")
-              navigate("Planner")
-              notify(
-                createMode === "AI Planning Assistant"
-                  ? "Selected draft activities imported into your local workspace."
-                  : "Your empty trip workspace is ready.",
-              )
-            }}
-          >
-            <div className="modal-columns studio-columns">
-              <div className="modal-pane">
-                <Tabs
-                  items={["Manual Empty Workspace", "AI Planning Assistant"]}
-                  value={createMode}
-                  onChange={setCreateMode}
-                />
-                <label>
-                  Trip name
-                  <input
-                    required
-                    value={tripName}
-                    onChange={(e) => setTripName(e.target.value)}
-                  />
-                </label>
-                <label>
-                  Destination
-                  <input
-                    required
-                    value={destination}
-                    onChange={(e) => setDestination(e.target.value)}
-                  />
-                </label>
-                <div className="form-two">
-                  <label>
-                    Duration
-                    <select
-                      value={duration}
-                      onChange={(e) => setDuration(e.target.value)}
-                    >
-                      <option value="1">1 day</option>
-                      <option value="2">2 days</option>
-                      <option value="3">3 days</option>
-                    </select>
-                  </label>
-                  <label>
-                    Target budget (USD)
-                    <input
-                      type="number"
-                      min="1"
-                      required
-                      value={budget}
-                      onChange={(e) => setBudget(e.target.value)}
-                    />
-                  </label>
-                </div>
-                <label>
-                  Pace & travel style
-                  <select
-                    value={style}
-                    onChange={(e) => setStyle(e.target.value)}
-                  >
-                    <option>Slow & local</option>
-                    <option>Culture & discovery</option>
-                    <option>Food & hidden gems</option>
-                    <option>Active & outdoors</option>
-                  </select>
-                </label>
-                {createMode === "AI Planning Assistant" && (
-                  <>
-                    <label>A little more of what you love</label>
-                    <div className="focus-tags">
-                      {[
-                        "Cultural Temples",
-                        "Hidden Cafés",
-                        "Street Food",
-                        "Accessible Walk",
-                      ].map((t) => (
-                        <button
-                          type="button"
-                          className={focus.includes(t) ? "selected" : ""}
-                          key={t}
-                          onClick={() =>
-                            setFocus(
-                              focus.includes(t)
-                                ? focus.filter((v) => v !== t)
-                                : [...focus, t],
-                            )
-                          }
-                        >
-                          {focus.includes(t) && <Icon name="check" size={12} />}
-                          {t}
-                        </button>
-                      ))}
-                    </div>
-                    <label>
-                      Anything else on your mind?
-                      <textarea
-                        value={prompt}
-                        onChange={(e) => setPrompt(e.target.value)}
-                        rows={3}
-                      />
-                    </label>
-                    <div className="studio-status">
-                      <Icon name="spark" size={15} />
-                      <span>AI Studio · Illustrative draft</span>
-                      <Pill tone="neutral">Demo</Pill>
-                    </div>
-                    <Button
-                      variant="secondary"
-                      icon="spark"
-                      onClick={() => {
-                        const next = initialActivities
-                          .filter((a) => a.day < Number(duration))
-                          .map((a) => ({
-                            ...a,
-                            id: a.id,
-                            title:
-                              focus.includes("Street Food") &&
-                              a.category === "Food & drinks"
-                                ? `Street food discoveries · ${destination.split(",")[0]}`
-                                : a.title,
-                            location: destination,
-                            category: a.category,
-                            cost: Math.round(
-                              Number(budget) / Number(duration) / 4,
-                            ),
-                          }))
-                        setDraft(next)
-                        setSelectedDraft(next.map((a) => a.id))
-                        notify(
-                          "Sample draft regenerated from your selections. No AI API is connected.",
-                        )
-                      }}
-                    >
-                      Regenerate draft
-                    </Button>
-                    <p className="prototype-note">
-                      Simulated suggestions, not live AI. Review all activities
-                      before importing.
-                    </p>
-                  </>
-                )}
-              </div>
-              <div className="modal-pane preview-pane">
-                <div className="section-title">
-                  <div>
-                    <span className="eyebrow">
-                      A GLIMPSE OF WHAT’S POSSIBLE
-                    </span>
-                    <h3>
-                      {createMode === "AI Planning Assistant"
-                        ? `AI-suggested ${duration}-day itinerary`
-                        : "A fresh page, just for you."}
-                    </h3>
-                  </div>
-                  <Pill>
-                    Est.{" "}
-                    {money(
-                      draft
-                        .filter(
-                          (a) =>
-                            selectedDraft.includes(a.id) &&
-                            a.day < Number(duration),
-                        )
-                        .reduce((s, a) => s + a.cost, 0),
-                    )}
-                  </Pill>
-                </div>
-                {createMode === "AI Planning Assistant" ? (
-                  <>
-                    <div className="draft-list">
-                      {Array.from({ length: Number(duration) }, (_, d) => (
-                        <section className="draft-day" key={d}>
-                          <h4>
-                            Day {d + 1} <span>· {destination}</span>
-                          </h4>
-                          {draft
-                            .filter((a) => a.day === d)
-                            .map((a) => (
-                              <label className="draft-activity" key={a.id}>
-                                <input
-                                  type="checkbox"
-                                  checked={selectedDraft.includes(a.id)}
-                                  onChange={() =>
-                                    setSelectedDraft(
-                                      selectedDraft.includes(a.id)
-                                        ? selectedDraft.filter(
-                                            (v) => v !== a.id,
-                                          )
-                                        : [...selectedDraft, a.id],
-                                    )
-                                  }
-                                />
-                                <time>{a.time}</time>
-                                <div>
-                                  <strong>{a.title}</strong>
-                                  <small>
-                                    {a.category} · {money(a.cost)}
-                                  </small>
-                                </div>
-                              </label>
-                            ))}
-                        </section>
-                      ))}
-                    </div>
-                    <div className="draft-counter">
-                      <Icon name="check" size={15} />
-                      {
-                        draft.filter(
-                          (a) =>
-                            a.day < Number(duration) &&
-                            selectedDraft.includes(a.id),
-                        ).length
-                      }{" "}
-                      of {draft.filter((a) => a.day < Number(duration)).length}{" "}
-                      activities selected<span>Preview before import</span>
-                    </div>
-                  </>
-                ) : (
-                  <div className="manual-preview">
-                    <Icon name="calendar" size={48} />
-                    <h3>Make room for your kind of adventure.</h3>
-                    <p>
-                      Start with an empty three-day board and add activities at
-                      your own pace.
-                    </p>
-                  </div>
-                )}
-                <div className="modal-actions">
-                  <Button variant="outline" onClick={() => setModal("")}>
-                    Cancel
-                  </Button>
-                  <Button
-                    type="submit"
-                    disabled={
-                      createMode === "AI Planning Assistant" &&
-                      !draft.some(
-                        (a) =>
-                          selectedDraft.includes(a.id) &&
-                          a.day < Number(duration),
-                      )
-                    }
-                  >
-                    {createMode === "AI Planning Assistant"
-                      ? "Import into Workspace"
-                      : "Create Workspace"}{" "}
-                    <Icon name="arrow" size={16} />
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </form>
-        </Modal>
+          onCreated={(created) => {
+            queryClient.invalidateQueries({ queryKey: ["trips"] })
+            queryClient.setQueryData(["trip", created.trip_id], created)
+            setActiveTripId(created.trip_id)
+            setModal("")
+            navigate("Planner")
+            notify("Trip & itinerary saved to PostgreSQL.")
+          }}
+        />
       )}
       {modal === "expense" && (
         <Modal
@@ -3408,7 +2865,7 @@ export function WorkspaceScreen({
           <div className="modal-columns">
             <div className="modal-pane">
               <div className="member-row">
-                <Avatar />
+                <Avatar name={profile.name} />
                 <div>
                   <strong>{profile.name}</strong>
                   <p>{isLeader ? "Trip Leader" : "Trip Member"} · Verified</p>
@@ -3559,88 +3016,6 @@ export function WorkspaceScreen({
           </form>
         </Modal>
       )}
-      {modal === "activity" && (
-        <Modal
-          title="Make room for a little moment."
-          eyebrow="ADD AN ACTIVITY"
-          onClose={() => setModal("")}
-        >
-          <form
-            className="simple-form"
-            onSubmit={(e) => {
-              e.preventDefault()
-              setActivities([
-                ...activities,
-                {
-                  id: Date.now(),
-                  day: activityDay,
-                  time: activityTime,
-                  title: activityTitle,
-                  location: activityLocation,
-                  category: "Explore",
-                  cost: 0,
-                  comments: 0,
-                },
-              ])
-              setActivityTitle("")
-              setActivityLocation("")
-              setModal("")
-            }}
-          >
-            <label>
-              What’s the plan?
-              <input
-                required
-                autoFocus
-                value={activityTitle}
-                onChange={(e) => setActivityTitle(e.target.value)}
-                placeholder="A slow morning at…"
-              />
-            </label>
-            <label>
-              Location tag
-              <input
-                required
-                value={activityLocation}
-                onChange={(e) => setActivityLocation(e.target.value)}
-                placeholder="Place, neighborhood or address"
-              />
-            </label>
-            <div className="form-two">
-              <label>
-                Day
-                <select
-                  value={activityDay}
-                  onChange={(e) => setActivityDay(Number(e.target.value))}
-                >
-                  {[0, 1, 2].map((d) => (
-                    <option key={d} value={d}>
-                      Day {d + 1} · Oct {12 + d}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Time
-                <input
-                  required
-                  type="time"
-                  value={activityTime}
-                  onChange={(e) => setActivityTime(e.target.value)}
-                />
-              </label>
-            </div>
-            <div className="modal-actions">
-              <Button variant="outline" onClick={() => setModal("")}>
-                Cancel
-              </Button>
-              <Button type="submit" icon="plus">
-                Add to itinerary
-              </Button>
-            </div>
-          </form>
-        </Modal>
-      )}
       {modal === "profile" && (
         <Modal
           title="The little details, updated."
@@ -3722,105 +3097,6 @@ export function WorkspaceScreen({
               <Button type="submit">Update password</Button>
             </div>
           </form>
-        </Modal>
-      )}
-      {modal === "export" && (
-        <Modal
-          title="Your plans, wherever you go."
-          eyebrow="EXPORT / IMPORT"
-          onClose={() => setModal("")}
-        >
-          <div className="simple-form">
-            <Safeguard title="Take a copy of the adventure">
-              <p>
-                Print a PDF from your browser or download an editable JSON
-                itinerary.
-              </p>
-            </Safeguard>
-            <div className="button-row">
-              <Button variant="outline" icon="download" onClick={print}>
-                Export PDF / Print
-              </Button>
-              <Button variant="secondary" icon="download" onClick={exportTrip}>
-                Export JSON
-              </Button>
-              <Button onClick={() => importRef.current?.click()}>
-                Import JSON
-              </Button>
-            </div>
-            <input
-              hidden
-              ref={importRef}
-              type="file"
-              accept=".json,application/json"
-              onChange={async (e) => {
-                const file = e.target.files?.[0]
-                if (!file) return
-                try {
-                  const data = JSON.parse(await file.text())
-                  if (
-                    !Array.isArray(data.activities) ||
-                    data.activities.length > 200 ||
-                    data.activities.some(
-                      (a: Activity) =>
-                        !Number.isInteger(a.id) ||
-                        !Number.isInteger(a.day) ||
-                        a.day < 0 ||
-                        a.day > 2 ||
-                        !/^([01]\d|2[0-3]):[0-5]\d$/.test(a.time) ||
-                        typeof a.title !== "string" ||
-                        typeof a.location !== "string" ||
-                        typeof a.category !== "string" ||
-                        !Number.isFinite(a.cost) ||
-                        a.cost < 0 ||
-                        !Number.isInteger(a.comments) ||
-                        a.comments < 0,
-                    ) ||
-                    new Set(data.activities.map((a: Activity) => a.id)).size !==
-                      data.activities.length
-                  )
-                    throw Error()
-                  setActivities(data.activities)
-                  setModal("")
-                  notify("Itinerary imported from JSON into this preview.")
-                } catch {
-                  notify(
-                    "Invalid itinerary. Import a Trip Fellow JSON export with valid activities.",
-                  )
-                }
-                e.target.value = ""
-              }}
-            />
-            <p className="prototype-note">
-              Import replaces the current local itinerary. No file is uploaded.
-            </p>
-          </div>
-        </Modal>
-      )}
-      {modal === "map" && (
-        <Modal
-          title="A little more of the scenic route."
-          eyebrow="ROUTE OVERVIEW · ILLUSTRATIVE MAP"
-          onClose={() => setModal("")}
-        >
-          <div className="simple-form">
-            {routeMap}
-            <div className="route-stops">
-              {activities
-                .filter((a) => a.day === 0)
-                .map((a, i) => (
-                  <div key={a.id}>
-                    <span className="transfer-number">{i + 1}</span>
-                    <strong>{a.title}</strong>
-                    <small>{a.location}</small>
-                  </div>
-                ))}
-            </div>
-            <p className="prototype-note">
-              Sample waypoints and metrics, not live directions. Verify your
-              route before traveling.
-            </p>
-          </div>
         </Modal>
       )}
       {notice && (

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0C4A6E"/>
+      <stop offset="55%" stop-color="#0369A1"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="260" fill="url(#bg)"/>
+  <circle cx="320" cy="64" r="28" fill="#FBBF24" fill-opacity="0.9"/>
+  <path d="M0 190 Q90 120 180 165 T400 140 L400 260 L0 260 Z" fill="#0F172A" fill-opacity="0.32"/>
+  <path d="M0 210 Q120 150 240 195 T400 175 L400 260 L0 260 Z" fill="#082F49" fill-opacity="0.72"/>
+  <path d="M68 205 L82 155 L96 205 Z M110 205 L128 140 L146 205 Z M290 212 L306 162 L322 212 Z" fill="#E0F2FE" fill-opacity="0.22"/>
+  <text x="28" y="46" fill="#FDE68A" font-family="sans-serif" font-size="13" font-weight="700" letter-spacing="2">HIGHLANDS · VIETNAM</text>
+  <text x="28" y="226" fill="#FFFFFF" font-family="sans-serif" font-size="30" font-weight="800">Đà Lạt</text>
+</svg>

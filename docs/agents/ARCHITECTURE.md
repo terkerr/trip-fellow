@@ -1,6 +1,6 @@
 # Trip Fellow — System Architecture
 
-This document describes the **currently implemented** architecture of Trip Fellow (Milestone 1: Authentication Foundation + Milestone 2: Trip & Schedule Creation with Seeded Location Catalog).
+This document describes the current architecture of Trip Fellow, including the authenticated trip and schedule application and the partially implemented Expense Sharing module.
 
 ## 1. Overall System Architecture
 
@@ -42,7 +42,7 @@ flowchart LR
     - `/dashboard` -> `DashboardPage.tsx` -> `WorkspaceScreen.tsx` (Overview KPIs & upcoming schedules)
     - `/trip` -> `WorkspaceScreen.tsx` (My Trips list, search, filters, Create Trip; `/trips` redirects here)
     - `/trip/:tripCode` -> `WorkspaceScreen.tsx` (Trip Workspace: **Planner** tab using 8-digit `trip_code`)
-    - `/trip/:tripCode/expenses` -> `WorkspaceScreen.tsx` (Trip Workspace: **Expenses** tab)
+    - `/trip/:tripCode/expenses` -> `WorkspaceScreen.tsx` (trip-scoped **Expenses** tab)
     - `/trip/:tripCode/buddies` -> `WorkspaceScreen.tsx` (Trip Workspace: **Travel Buddies** tab)
     - `/profile` -> `WorkspaceScreen.tsx` (User profile, preferences, account management)
     - `*` -> redirects to `/dashboard` or `/login`
@@ -58,9 +58,9 @@ flowchart LR
   - **React Hook Form + Zod**: Client-side validation on `LoginPage.tsx` and `RegisterPage.tsx`.
 - **UI Layer**:
   - `AuthLayout.tsx` + `index.css` preserve the Figma *Nordic Cobalt & Sunlit Amber* authentication shell.
-  - `WorkspaceScreen.tsx` renders real database-backed `My Trips` and `Overview` screens, opens `CreateTripModal.tsx` (supporting empty schedules or direct selection from the seeded Vietnamese place catalog without AI), and mounts `PlannerView.tsx` (dynamic multi-day Kanban board, drag-and-drop reordering, `ActivityModal.tsx` catalog/custom picker, `EditTripModal.tsx`, persisted activity comments, and JSON export/import).
+  - `WorkspaceScreen.tsx` renders database-backed My Trips and Overview, opens `CreateTripModal.tsx` for empty or catalog-based schedules, and mounts `PlannerView.tsx` for itinerary editing, reordering, comments, and JSON import/export. Known schedule and comment API failures are tracked in [DEVELOPMENT_STATUS.md](./DEVELOPMENT_STATUS.md).
   - Destination cover SVGs live in `src/frontend/public/images/` (`dalat.svg`, `hanoi.svg`, `hue.svg`, `nhatrang.svg`, `vungtau.svg`, `default-trip.svg`).
-  - `Expenses`, `Travel Buddies`, `Profile`, `Delete Account`, and `Leave Trip` tabs remain preserved Figma prototype views for future milestones.
+  - Travel Buddies, profile editing, account deletion, and leaving a trip remain prototype workflows. The Expenses data flow is described in §5.
 
 ## 4. Backend Architecture (`src/backend/app/`)
 
@@ -93,7 +93,31 @@ flowchart LR
     - `GET ""`, `POST ""`, `POST /reorder`, `PATCH /{activity_id}`, `DELETE /{activity_id}` (leader-protected itinerary mutations, optimistic `version` check on updates, cross-day drag/drop reordering).
     - `GET /{activity_id}/comments`, `POST /{activity_id}/comments` (trip member/leader comments).
 
-## 5. External Service Integration Strategy
+## 5. Expense Sharing
+
+### Route and data flow
+
+React Router opens the authenticated workspace at `/trip/:tripCode/expenses`. `WorkspaceScreen.tsx` resolves the displayed trip using the trip API. Expense rows, members, payments, categories, and FX values come from local prototype state. Reloading the app restores the demo records. The workspace's Optimal Settlement and Custom Categories views retain their prototype actions and data.
+
+- `components/expenses/ExpenseLedgerView.tsx` filters by category and exports the matching rows as CSV. `expenseViewData.ts` calculates the subtotal in integer minor units using `bigint`. The ledger displays payer, receipt indicator, notes, and currency where applicable. The filter affects only the ledger, its subtotal, and its CSV export.
+- The verified local workspace integration opens Shared Ledger by default and passes the prototype's USD amounts and category names to the ledger component. The expense commit contains the component. Publishing the workspace integration is a separate handoff step recorded in [DEVELOPMENT_STATUS.md](./DEVELOPMENT_STATUS.md).
+- `components/expenses/ExpensesView.tsx` is a separate presentation component for supplied balances, transfers, history, and categories. The local workspace integration mounts `ExpenseLedgerView` directly and keeps the workspace's existing controls in the other two views.
+
+### Backend rule functions
+
+| File | Responsibility |
+| --- | --- |
+| `app/expenses/money.py` | Uses `Decimal` and exact fractions, applies a supplied exchange rate, rounds the converted total once, and allocates equal, exact, or percentage splits in minor units. Largest fractional remainder and UUID ordering make allocation deterministic. |
+| `app/expenses/validation.py` | Validates expense details against supplied members and categories. Validates required category fields, duplicate names, and the PA4 test's 20-category limit against the supplied active set. |
+| `app/expenses/settlements.py` | Computes balances from allocations and active repayments, produces a minimum-count transfer plan, and prepares confirmation and compensating reversal events. Validates the actor and current proposal against supplied trip data. |
+
+The rule functions accept input data and return calculations or proposed events. FastAPI currently registers the auth, location, trip, and activity routers. Expense API handlers, ORM models, and database transactions remain to be implemented. The prototype's largest-balance-first suggestions are still the ones shown in the main UI.
+
+### Integration path
+
+Once the schema and API contract are agreed, reuse `get_current_user` and `get_trip_and_membership` for an authenticated, trip-scoped API. Resolve roles, category IDs, payer IDs, and participant UUIDs from server data. Load a consistent ledger before computing balances or accepting a transfer. Persist expenses and splits together, and serialize settlement changes so stale or concurrent requests can be rejected. Wire the API into the existing credentialed client and TanStack Query, then pass saved ledger records to the mounted expense components. See [DATABASE.md](./DATABASE.md) for the remaining schema decisions.
+
+## 6. External Service Integration Strategy
 
 - **Current**: Only Google OAuth 2.0 is integrated (via Authlib, strictly optional). Trip and itinerary creation operate completely offline of external AI APIs using the curated JSON location catalog seeded into PostgreSQL.
-- **Planned (Not Yet Implemented)**: Mapbox (routing/geocoding), OpenWeather (weather alerts), LLM/GenAI (AI itinerary generation), and SMTP/email delivery (OTP & password recovery) are planned for future milestones.
+- Planned integrations include live FX rates and authenticated receipt storage for expenses, Mapbox for routing and geocoding, OpenWeather alerts, LLM itinerary generation, and SMTP delivery for OTP and recovery.

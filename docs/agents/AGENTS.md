@@ -6,7 +6,9 @@
 
 **Trip Fellow** is a responsive web application for individual and group travel management (collaborative trip workspaces, daily itinerary planning, shared expenses and debt settlement, maps/routes, weather alerts, and AI-assisted itinerary generation).
 
-The repository currently implements **Milestone 1 (Authentication Foundation)** and **Milestone 2 (Trip & Schedule Creation with Seeded Location Catalog)** backed by PostgreSQL and FastAPI; the remaining tabs (`Expenses`, `Travel Buddies`, `Profile`) in `src/frontend/src/WorkspaceScreen.tsx` remain preserved Figma prototype views using local React state.
+The repository implements **Milestone 1 (Authentication Foundation)** and **Milestone 2 (Trip & Schedule Creation with Seeded Location Catalog)** backed by PostgreSQL and FastAPI. **PA5 Expense Sharing is in progress.** The branch contains tested expense rules and a Shared Ledger component with category filtering and CSV export. At this handoff, the main workspace integration exists in the working tree and still needs to be included on the branch. Expense persistence and API wiring are pending. See [DEVELOPMENT_STATUS.md](./DEVELOPMENT_STATUS.md) for verified behavior and next steps.
+
+For Expense Sharing tasks, read UC 2.4, 2.6, 2.11, 2.24, and 2.25 in the [Use-Case Specification v2.1](../requirements/TripFellow-Use-Case-Specs-v2.1.pdf), §§4.3 and 4.8 of the [SAD v2.0](../analysis-and-design/TripFellow-SAD-v2.0.pdf), and the corresponding [PA4 test cases](../../pa/pa4/TripFellow-Test-Cases-v1.0.pdf). TC-UC2.11-06 defines category filtering, the filtered subtotal, and CSV export.
 
 ## 2. Fixed Technology Stack
 
@@ -31,8 +33,8 @@ trip-fellow/
 │   │   ├── ARCHITECTURE.md          # System, frontend, backend, and auth architecture
 │   │   ├── DATABASE.md              # Current PostgreSQL schema and Alembic workflow
 │   │   └── DEVELOPMENT_STATUS.md    # Implemented vs. pending features and next tasks
-│   ├── analysis-and-design/         # rup_sad.docx.pdf
-│   └── requirements/                # rup_vision_sp.docx.pdf, Use-case Specs v2.0
+│   ├── analysis-and-design/         # SAD v2.0
+│   └── requirements/                # Vision and Use-Case Specification v2.1
 └── src/
     ├── .env.example                 # Environment variable template
     ├── compose.yaml                 # Docker Compose (db, backend, frontend)
@@ -42,13 +44,14 @@ trip-fellow/
     │   ├── requirements.txt
     │   ├── alembic.ini
     │   ├── alembic/                 # Migration environment & versions/
-    │   ├── tests/                   # Pytest API & seed test suites
+    │   ├── tests/                   # Schedule API, seed, and expense rule tests
     │   └── app/
     │       ├── main.py              # FastAPI app, SessionMiddleware, CORS, /api/v1/health
     │       ├── api/deps.py          # `get_current_user` cookie dependency
     │       ├── api/v1/              # auth.py, locations.py, trips.py, activities.py
     │       ├── core/                # config.py, database.py, security.py, seed.py
     │       ├── data/                # DaLat.json, HaNoi.json, Hue.json, NhaTrang.json, VungTau.json
+    │       ├── expenses/            # Expense validation, money, splits, and settlement rules
     │       ├── models/              # SQLAlchemy ORM models
     │       └── schemas/             # Pydantic v2 request/response schemas
     └── frontend/
@@ -61,8 +64,8 @@ trip-fellow/
         └── src/
             ├── App.tsx              # QueryClientProvider, BrowserRouter, session hydration
             ├── index.css            # Preserved Figma design tokens & styles
-            ├── WorkspaceScreen.tsx  # Main workspace shell (real Trips/Planner + preserved prototype tabs)
-            ├── components/          # AuthLayout.tsx, ProtectedRoute.tsx, schedule/*
+            ├── WorkspaceScreen.tsx  # Main workspace shell and demo-backed Expenses
+            ├── components/          # AuthLayout.tsx, ProtectedRoute.tsx, schedule/*, expenses/*
             ├── lib/                 # api.ts, scheduleUtils.ts
             ├── pages/               # LoginPage.tsx, RegisterPage.tsx, DashboardPage.tsx
             └── stores/authStore.ts  # Zustand auth session store
@@ -72,6 +75,7 @@ trip-fellow/
 
 - **API Versioning**: All backend routes live under `/api/v1/...`.
 - **Same-Origin Cookie Strategy**: Both Nginx (`src/frontend/nginx.conf`) and Vite dev server (`src/frontend/vite.config.ts`) proxy `/api/` to the FastAPI backend so HTTP-only cookies work on `localhost:5173` without cross-origin cookie issues.
+  - When Vite and FastAPI run separately, set `VITE_API_PROXY_TARGET` to the backend origin if FastAPI uses a non-default port. Verify `/api/v1/health` through the frontend port before debugging authentication.
 - **Backend Conventions**:
   - Use SQLAlchemy 2 typed mappings (`Mapped`, `mapped_column`, `DeclarativeBase`).
   - Use Pydantic 2 schemas (`BaseModel`, `ConfigDict(from_attributes=True)`) for all request/response contracts.
@@ -82,6 +86,11 @@ trip-fellow/
   - Preserve the existing Figma design language in `src/frontend/src/index.css` (`--ocean`, `--cerulean`, `--canvas`, `--terracotta`, `--amber`, Nordic Cobalt auth shell). Do not replace it with a generic template.
   - Use `React Hook Form` + `Zod` for form validation, `TanStack Query` for server state, and `Zustand` for client auth state.
   - Always send `credentials: "include"` on API requests (handled by `src/frontend/src/lib/api.ts`).
+- **Expense Sharing Conventions**:
+  - Keep financial rules in `app/expenses/` and expense UI in `src/frontend/src/components/expenses/`. Reuse `ExpenseLedgerView` when mounting the ledger and scope shared workspace edits to the Expenses branch.
+  - Use exact amounts and integer minor units for ledger calculations. Keep category filtering local to the ledger and use the full ledger for balances and trip spending.
+  - Check the use-case and test references before adding filters. The delivered filter is by category. Payer and original currency are expense fields. An expense creator filter would need an agreed creator ID.
+  - Check [DATABASE.md](./DATABASE.md) before wiring expense writes or designing a migration. Keep the expense rule tests separate from API and PostgreSQL integration tests.
 
 ## 5. Database Management Rules
 

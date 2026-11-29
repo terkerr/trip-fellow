@@ -7,13 +7,13 @@
 - **Driver**: Psycopg 3 (`psycopg[binary]`)
 - **Migrations**: Alembic (`src/backend/alembic/`)
 
-> **Note**: While `docs/analysis-and-design/rup_sad.docx.pdf` originally sketched a 14-entity Firestore NoSQL model, the implemented backend uses **PostgreSQL** with relational tables managed by SQLAlchemy 2 and Alembic.
+The [SAD v2.0](../analysis-and-design/TripFellow-SAD-v2.0.pdf) §4.8 shows the target PostgreSQL design. The applied schema is defined by the SQLAlchemy models and Alembic revisions in the repository.
 
 ---
 
 ## 2. Implemented Schema (Actual Tables)
 
-Six tables currently exist in PostgreSQL, managed by Alembic revisions `0001_create_users`, `0002_create_schedule_tables`, `0003_seed_locations`, and `0004_add_trip_code`.
+Six application tables currently exist in PostgreSQL, managed by Alembic revisions `0001_create_users`, `0002_create_schedule_tables`, `0003_seed_locations`, and `0004_add_trip_code`. The current Alembic head is `0004_add_trip_code`. Expense calculations and the Shared Ledger use caller-supplied data and add no database tables.
 
 ### Table: `users` (`0001_create_users`)
 
@@ -124,13 +124,24 @@ Defined in `src/backend/app/models/activity.py` (`ActivityComment`). Stores `com
 
 ## 3. Planned Tables (Not Yet Implemented)
 
-Per `docs/analysis-and-design/rup_sad.docx.pdf` and `pa/pa3/Database.png`, the following entities remain **planned for future milestones** and do **not** exist in PostgreSQL yet:
+The remaining entities in the target design include `otp_tokens`, `weather_alerts`, `ai_prompt_logs`, and `notifications`.
 
-- `otp_tokens` (email verification & password recovery)
-- `weather_alerts` (OpenWeather integration)
-- `expenses`, `expense_splits`, `expense_categories`, `debt_settlements`
-- `ai_prompt_logs` (LLM itinerary generation)
-- `notifications`
+### Planned Expense Sharing schema
+
+| Target table | Purpose |
+| --- | --- |
+| `expenses` | Trip, payer, category, original amount and currency, applied FX rate, converted amount, date, split mode, receipt reference, and version. |
+| `expense_splits` | One allocation per expense and participant. |
+| `expense_categories` | Category names and metadata, including category archive state. |
+| `debt_settlements` | Trip-scoped transfer identity and settlement state. |
+| `settlement_events` | Confirmation and reversal history with actor, timestamp, payment details, and the referenced event for reversals. |
+
+These are target entities from SAD v2.0 §§4.3 and 4.8. Expense ORM models and migrations are pending. Before writing the migration, resolve the following design decisions with the team.
+
+- **Category ownership and history.** The SAD shows categories associated with a user. The PA4 tests expect uniqueness and a maximum of 20 custom categories per trip, plus color metadata. Agree on scope, case-insensitive uniqueness, and preservation of historical references when categories are archived.
+- **Monetary precision and denomination.** Agree on supported currency scales and FX precision. Preserve the original amount and applied rate. The trip API currently allows edits to `trips.base_currency`, so decide how to handle an existing ledger before permitting writes in a different denomination.
+- **Participants and audit history.** Expense and split writes need one transaction. Keep participant attribution when a membership ends. Define stable transfer IDs and transaction or version checks for duplicate confirmations and reversals. Reversals should append an audit event.
+- **Optional fields.** The PA4 tests mention an optional activity link, which the SAD expense entity does not define. The SAD identifies the payer but has no separate creator field. Agree on either field before adding it to the contract.
 
 ---
 

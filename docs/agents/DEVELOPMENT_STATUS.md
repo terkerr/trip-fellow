@@ -1,6 +1,7 @@
 # Trip Fellow — Development Status
 
-**Current Milestone**: Milestone 2 — Trip & Schedule Creation with Seeded Location Catalog (**Completed & Hardened**)  
+**Current work** — PA5 Expense Sharing integration. The authentication and schedule foundations are in place.
+
 **Last Updated**: 2026-11-29
 
 ---
@@ -24,41 +25,68 @@
   - `GET /api/v1/trips/{trip_id}/export` and `POST /api/v1/trips/{trip_id}/import` for JSON itinerary portability.
   - `GET /api/v1/trips/{trip_id}/activities`, `POST`, `PATCH`, `POST /reorder`, `DELETE`, plus `GET`/`POST .../comments`.
   - Role-based checks (`leader` required for schedule/trip edits) and optimistic `version` conflict checks (`409`).
-- **Backend Automated Tests (`src/backend/tests/test_schedule_api.py`)**
-  - Verified with `pytest` (7 tests passing against SQLite in-memory DB + FastAPI `TestClient`): JSON seeding idempotency, destination/location search & filters, full trip/schedule/reorder/comment/export/import lifecycle, authorization boundaries, nullable field updates, append/replace import modes, and Alembic migration chain validation.
 - **Frontend Auth, Multi-Page Routing & Schedule UI (`src/frontend/src/`)**
   - Preserved Figma *Nordic Cobalt & Sunlit Amber* auth UI (`LoginPage.tsx`, `RegisterPage.tsx`, `AuthLayout.tsx`, `ProtectedRoute.tsx`).
   - Top navbar with **Dashboard** (`/dashboard`), **My Trips** (`/trip`), and **Profile** (`/profile`); **Expenses** and **Travel Buddies** moved into trip-scoped sub-navigation under `/trip/:tripCode` (`/trip/:tripCode`, `/trip/:tripCode/expenses`, `/trip/:tripCode/buddies`).
   - `WorkspaceScreen.tsx` wired to real `tripsApi` and `locationsApi` for `Dashboard` & `My Trips` KPIs, search, filters, and live `user.created_at` join date (`Profile`).
   - `CreateTripModal.tsx`: create empty multi-day schedules or pick attractions/restaurants/cafés directly from the seeded database place catalog; newly created trips open directly in the Planner.
-  - `PlannerView.tsx`, `ActivityModal.tsx`, `EditTripModal.tsx`: dynamic day-by-day Kanban board, drag-and-drop & up/down/move-day reordering, same-day overlap warning banner & toast, place details spotlight, persisted activity comments, trip edit/delete, empty-itinerary export warnings, PDF print, and JSON export/import with preview + Append/Replace confirmation.
-  - Verified with `tsc --noEmit`, `pnpm build` (Vite 8), and live Chromium Playwright E2E testing against Uvicorn (`LOGOUT` cache clearing + BUG-03/04/05/06/08 fixes).
+  - `PlannerView.tsx`, `ActivityModal.tsx`, and `EditTripModal.tsx` provide day-by-day schedule editing, ordering, overlap warnings, place details, commenting controls, print, and JSON import/export with Append or Replace. Activity creation by trip code and the comments API have known failures documented in §4.
 
 ## 2. Partially Implemented Features
 
-- **Prototype Workspace Tabs (`src/frontend/src/WorkspaceScreen.tsx`)**:
-  - `Expenses`, `Travel Buddies`, `Profile`, `Delete Account`, `Leave Trip`, and `Sync Center` inside `WorkspaceScreen.tsx` remain preserved Figma prototype views operating on local in-memory React state (outside the current schedule-creation milestone).
+### Expense Sharing
+
+| Use case | Available now | Remaining integration |
+| --- | --- | --- |
+| UC 2.4 Manage Custom Expense Categories | Backend rules check required fields, duplicates, and the 20-category test limit. The workspace has local category controls. | Agree on category ownership and archival behavior, then persist and authorize category operations. |
+| UC 2.6 Calculate Optimal Debt Settlement | The backend calculates member balances and exact minimum-count transfers. The workspace still displays suggestions from its prototype calculation. | Load saved expense and payment data and connect the backend calculation to the settlement view. |
+| UC 2.11 Manage Shared Expenses | Backend rules validate expense details and apply a supplied exchange rate. `ExpenseLedgerView` implements the TC-UC2.11-06 category filter, exact subtotal, and filtered CSV. | Publish the workspace integration, replace sample records with API data, and implement expense writes, receipt handling, live FX, and budget updates. |
+| UC 2.24 Mark Debt as Settled | The backend checks actor and proposal data and prepares confirmation or compensating reversal events. | Persist events and transfer state atomically, reject duplicate requests, and connect the existing settlement UI to the API. |
+| UC 2.25 Split Shared Expense Unequally | The backend supports exact and percentage splits alongside equal splitting and preserves the converted total. | Submit participant allocations through the API and store them with the expense in one transaction. |
+
+**Branch handoff.** Commit `f6bd36a` on `feature/expenses` contains the backend rules, tests, and frontend components. It has no workspace integration in `src/frontend/src/WorkspaceScreen.tsx`. The verified local edit imports and mounts `ExpenseLedgerView` in the Expenses branch, sets Shared Ledger as the default, and passes the existing demo records. A clean checkout at that commit still opens the old workspace prototype. Publish or recover the expense-only workspace change separately from any unrelated edits in the same file.
+
+The local integration keeps **Shared Ledger**, **Optimal Settlement**, and **Custom Categories**. Only category filtering is exposed. Payer and original currency are fields displayed by the ledger where applicable. The ledger filter leaves trip totals and settlement calculations based on the full demo ledger. Edits to the demo records are lost on reload.
+
+Travel Buddies, profile editing, account deletion, leaving a trip, and Sync Center remain prototype workflows.
 
 ## 3. Pending Features (Not Yet Implemented)
 
 - Email OTP verification and Password Recovery (`otp_tokens` table & SMTP integration).
 - User profile update & password change endpoints (`PATCH /api/v1/auth/me`).
 - Collaborative invite acceptance / QR join flow & member role transfer endpoints.
-- Shared expense ledger, custom categories, receipt uploads, currency conversion, and debt settlement (`expenses`, `expense_splits`, `expense_categories`, `debt_settlements`).
+- PostgreSQL expense models and migrations, authenticated expense routes, and frontend integration with saved data. Planned tables include `expenses`, `expense_splits`, `expense_categories`, `debt_settlements`, and `settlement_events`. See [DATABASE.md](./DATABASE.md#planned-expense-sharing-schema).
+- Configured FX rate provider, authenticated receipt storage, and expense flow verification on a live database.
 - Mapbox live route metrics & OpenWeather alerts (`weather_alerts`).
 - AI itinerary generator (`ai_prompt_logs` & LLM integration — intentionally deferred).
 - In-app notifications (`notifications`).
-- Frontend automated test suite & live Docker PostgreSQL integration run (verify with `docker compose -f src/compose.yaml up --build`).
+- Repository-managed frontend automated test suite and a full Docker Compose regression run.
 
 ## 4. Known Issues & Limitations
 
-- **Local Verification Environment**: `docker` / `podman` are not installed on this workstation, so `docker compose up --build` against PostgreSQL 16 must be verified in a Docker-enabled environment; `pnpm` (`uv run --with nodejs-wheel`), `tsc --noEmit`, `pnpm build`, `pytest` (7/7), and headless Google Chrome Playwright E2E against Uvicorn + Vite proxy were executed and verified passing on 2026-11-29.
+- **Schedule test baseline.** Three tests in `test_schedule_api.py` fail on activity creation when SQLAlchemy binds a route string as a UUID under SQLite. The fourth expects Alembic head `0003_seed_locations` while the current head is `0004_add_trip_code`.
+- **Live schedule errors.** The PostgreSQL smoke test reproduced HTTP 500 when creating an activity by numeric trip code. The order-index query uses the route value as the UUID comparison. Loading or saving activity comments also returned HTTP 500 because the comment handlers reference `trip` without assigning the resolved trip. These are schedule-module issues in `app/api/v1/activities.py`.
+- **Expense integration coverage.** The exact transfer optimizer can take exponential time as the number of members with nonzero balances grows. Benchmark representative trip sizes before exposing it in a request handler. Persistent expense writes and concurrent settlement are awaiting API and schema integration tests.
 - **Live Google OAuth Callback**: Implemented with Authlib, unconfigured fallback (`503` + disabled UI button) verified, live OAuth server login untested without Google credentials.
 - **UI Primitives**: `shadcn/ui` and Radix UI are in the target stack but not yet installed in `src/frontend/package.json`.
 
 ## 5. Suggested Next Development Tasks
 
-1. **Workspace Collaboration**: Add invite token join endpoint (`POST /api/v1/trips/join/{invite_token}`) and member management APIs (`trip_members`).
-2. **Shared Expenses & Debt Settlement**: Implement `expenses`, `expense_splits`, `expense_categories`, `debt_settlements` models and wire the `Expenses` tab in `WorkspaceScreen.tsx`.
-3. **AI Itinerary Generator (Optional)**: Integrate LLM prompt logging (`ai_prompt_logs`) into `CreateTripModal.tsx` when ready to enable AI suggestions.
-4. **Profile & Auth Extensions**: Add `PATCH /api/v1/auth/me` and optional OTP recovery (`otp_tokens`).
+1. Include the focused Expenses changes to `WorkspaceScreen.tsx` on the feature branch. Verify a clean checkout opens the Shared Ledger from the authenticated trip's Expenses tab and exposes the category filter and CSV button.
+2. Agree on the remaining expense data decisions in [DATABASE.md](./DATABASE.md#planned-expense-sharing-schema), then add SQLAlchemy models and a reviewed Alembic revision after the team's current head.
+3. Add authenticated trip-scoped expense APIs and reuse the existing rule functions. Make expense and split writes atomic, preserve member attribution, and verify duplicate and stale settlement behavior against PostgreSQL.
+4. Replace the workspace's sample expenses, members, and payments with server data. Wire expense mutations, settlement, receipts, FX, and budget totals into the existing UI. Verify the use-case flows with multiple members and a non-member.
+
+Workspace collaboration, profile and OTP extensions, map and weather providers, and AI itinerary generation remain separate workstreams.
+
+## 6. Verification
+
+| Check | Latest observed result |
+| --- | --- |
+| `python -m pytest -q tests/test_expenses.py` from `src/backend` | **37 passed**. Exercises validation, exact allocation, transfer optimization, and confirmation and reversal rules without a database. |
+| `python -m pytest -q tests` from `src/backend` | **40 passed, 4 failed**. All four failures are in the existing schedule suite described in §4. |
+| `pnpm exec tsc --noEmit` and `pnpm build` from `src/frontend` | Passed with the focused workspace integration applied. |
+| Chrome smoke test with the local workspace integration | Category filtering, filtered CSV, reset, empty results, switching views, and mobile controls passed. Food & drinks matched two demo expenses totaling USD 280.00 and exported those two rows. |
+| PostgreSQL 16 application smoke test | Local PostgreSQL, FastAPI, and Vite were run together. Alembic reached `0004_add_trip_code`. Authentication, trip creation, catalog seeding, itinerary import/export, and non-member access checks passed. See §4 for failures. |
+
+The browser smoke tests used temporary local test data. Full Compose deployment and end-to-end expense persistence remain unverified.

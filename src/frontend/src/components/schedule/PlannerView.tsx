@@ -26,6 +26,7 @@ import {
   type ActivityItem,
   type DestinationSummary,
   type TripDetail,
+  type TripImportPayload,
 } from "@/lib/api"
 import { ActivityModal } from "@/components/schedule/ActivityModal"
 import { EditTripModal } from "@/components/schedule/EditTripModal"
@@ -81,6 +82,11 @@ export function PlannerView({
   const [showExportModal, setShowExportModal] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [focusedDay, setFocusedDay] = useState(0)
+  const [pendingImport, setPendingImport] = useState<{
+    fileName: string
+    payload: TripImportPayload
+  } | null>(null)
+  const [importReplaceExisting, setImportReplaceExisting] = useState(false)
   const importInputRef = useRef<HTMLInputElement>(null)
 
   const {
@@ -179,10 +185,11 @@ export function PlannerView({
   })
 
   const importMutation = useMutation({
-    mutationFn: (payload: ReturnType<typeof normalizeImportedItinerary>) =>
+    mutationFn: (payload: TripImportPayload) =>
       tripsApi.importJson(tripId, payload),
     onSuccess: (updated) => {
       refreshTrip(updated)
+      setPendingImport(null)
       setShowExportModal(false)
       onNotify("Itinerary imported and saved to PostgreSQL.")
     },
@@ -335,7 +342,11 @@ export function PlannerView({
       const data = await tripsApi.exportJson(trip.trip_id)
       const slug = trip.destination_slug || "trip"
       downloadJSON(`trip-fellow-${slug}.json`, data)
-      onNotify("Trip itinerary exported as JSON.")
+      onNotify(
+        trip.activities.length === 0
+          ? "Notice: Exported JSON has 0 scheduled activities."
+          : "Trip itinerary exported as JSON.",
+      )
     } catch {
       onNotify("Unable to export trip JSON.")
     }
@@ -919,15 +930,18 @@ export function PlannerView({
             setActivityModalDay(null)
             setEditingActivity(null)
           }}
-          onSaved={(saved) => {
+          onSaved={(saved, overlapCount = 0) => {
+            const wasEditing = Boolean(editingActivity)
             setActivityModalDay(null)
             setEditingActivity(null)
             setSelectedActivityId(saved.activity_id)
             refreshTrip()
             onNotify(
-              editingActivity
-                ? "Activity updated."
-                : "Activity added to itinerary.",
+              overlapCount > 0
+                ? `${wasEditing ? "Activity updated" : "Activity added"} (time overlaps with ${overlapCount} other stop${overlapCount > 1 ? "s" : ""} on Day ${saved.day_index + 1}).`
+                : wasEditing
+                  ? "Activity updated."
+                  : "Activity added to itinerary.",
             )
           }}
         />
@@ -949,7 +963,10 @@ export function PlannerView({
         <ModalDialog
           title="Your schedule, wherever you go."
           eyebrow="EXPORT / IMPORT ITINERARY"
-          onClose={() => setShowExportModal(false)}
+          onClose={() => {
+            setPendingImport(null)
+            setShowExportModal(false)
+          }}
         >
           <div className="simple-form">
             <div className="safeguard">
@@ -961,32 +978,151 @@ export function PlannerView({
                 </p>
               </div>
             </div>
-            <div className="button-row">
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => window.print()}
-              >
-                <Download size={14} /> Export PDF / Print
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={handleExportJson}
-              >
-                <Download size={14} /> Export JSON
-              </button>
-              {isLeader && (
+            {trip.activities.length === 0 && (
+              <div className="safeguard warning" role="status">
+                <div>
+                  <strong>This trip currently has 0 scheduled activities</strong>
+                  <p>
+                    Exporting now creates an empty itinerary file or blank
+                    schedule printout. Add activities first if you expect stops
+                    to be included.
+                  </p>
+                </div>
+              </div>
+            )}
+            {pendingImport ? (
+              <div>
+                <div className="safeguard">
+                  <div>
+                    <strong>Import preview: {pendingImport.fileName}</strong>
+                    <p>
+                      Ready to import {pendingImport.payload.activities.length}{" "}
+                      activit
+                      {pendingImport.payload.activities.length === 1
+                        ? "y"
+                        : "ies"}{" "}
+                      into &ldquo;{trip.title}&rdquo;.
+                    </p>
+                  </div>
+                </div>
+                <ul className="detail-list">
+                  {pendingImport.payload.activities.slice(0, 5).map((item, idx) => (
+                    <li key={`${item.title}-${idx}`}>
+                      <strong>
+                        {typeof item.day_index === "number"
+                          ? `Day ${item.day_index + 1}`
+                          : item.activity_date}{" "}
+                        · {item.start_time}
+                        {item.end_time ? `–${item.end_time}` : ""}
+                      </strong>{" "}
+                      — {item.title}
+                    </li>
+                  ))}
+                  {pendingImport.payload.activities.length > 5 && (
+                    <li>
+                      +{pendingImport.payload.activities.length - 5} more
+                      activities in file
+                    </li>
+                  )}
+                </ul>
+                {trip.activity_count > 0 && (
+                  <div>
+                    <label
+                      className={`choice-card ${!importReplaceExisting ? "chosen" : ""}`}
+                    >
+                      <input
+                        type="radio"
+                        name="importMode"
+                        checked={!importReplaceExisting}
+                        onChange={() => setImportReplaceExisting(false)}
+                      />
+                      <div>
+                        <strong>Append to existing itinerary</strong>
+                        <small>
+                          Keeps your {trip.activity_count} current activities
+                          and adds the imported stops.
+                        </small>
+                      </div>
+                    </label>
+                    <label
+                      className={`choice-card ${importReplaceExisting ? "chosen" : ""}`}
+                    >
+                      <input
+                        type="radio"
+                        name="importMode"
+                        checked={importReplaceExisting}
+                        onChange={() => setImportReplaceExisting(true)}
+                      />
+                      <div>
+                        <strong>Replace existing itinerary</strong>
+                        <small>
+                          Removes all {trip.activity_count} current activities
+                          before importing this JSON file.
+                        </small>
+                      </div>
+                    </label>
+                  </div>
+                )}
+                <div className="modal-actions">
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    disabled={importMutation.isPending}
+                    onClick={() => setPendingImport(null)}
+                  >
+                    Cancel Preview
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={importMutation.isPending}
+                    onClick={() =>
+                      importMutation.mutate({
+                        ...pendingImport.payload,
+                        replace_existing:
+                          trip.activity_count === 0 ? true : importReplaceExisting,
+                      })
+                    }
+                  >
+                    {importMutation.isPending ? "Importing…" : "Confirm Import"}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="button-row">
                 <button
                   type="button"
-                  className="btn btn-primary"
-                  disabled={importMutation.isPending}
-                  onClick={() => importInputRef.current?.click()}
+                  className="btn btn-outline"
+                  onClick={() => {
+                    if (trip.activities.length === 0) {
+                      onNotify(
+                        "Notice: Printing an itinerary with 0 scheduled activities.",
+                      )
+                    }
+                    window.print()
+                  }}
                 >
-                  {importMutation.isPending ? "Importing…" : "Import JSON"}
+                  <Download size={14} /> Export PDF / Print
                 </button>
-              )}
-            </div>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={handleExportJson}
+                >
+                  <Download size={14} /> Export JSON
+                </button>
+                {isLeader && (
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={importMutation.isPending}
+                    onClick={() => importInputRef.current?.click()}
+                  >
+                    {importMutation.isPending ? "Importing…" : "Import JSON"}
+                  </button>
+                )}
+              </div>
+            )}
             <input
               hidden
               ref={importInputRef}
@@ -1001,7 +1137,11 @@ export function PlannerView({
                     parsed,
                     trip.duration_days,
                   )
-                  importMutation.mutate(normalized)
+                  setImportReplaceExisting(false)
+                  setPendingImport({
+                    fileName: file.name,
+                    payload: normalized,
+                  })
                 } catch (err) {
                   onNotify(
                     err instanceof Error

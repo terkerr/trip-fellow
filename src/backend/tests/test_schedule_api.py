@@ -404,3 +404,88 @@ def test_seed_locations_without_autocommit_and_json_integrity(db_session: Sessio
     assert count == 98
 
 
+def test_clear_optional_fields_and_import_append_vs_replace(client: TestClient) -> None:
+    _register_and_login(client, "clearfields@tripfellow.com")
+    create_res = client.post(
+        "/api/v1/trips",
+        json={
+            "title": "Hội An Weekend",
+            "destination": "Hội An",
+            "description": "Initial notes",
+            "start_date": "2026-12-10",
+            "end_date": "2026-12-11",
+            "total_budget": 1000,
+            "base_currency": "USD",
+            "travel_style": "Culture",
+        },
+    )
+    assert create_res.status_code == 201
+    trip = create_res.json()
+    trip_id = trip["trip_id"]
+    assert trip["description"] == "Initial notes"
+    assert trip["travel_style"] == "Culture"
+
+    # Empty trip export should return valid structure with 0 activities
+    empty_export = client.get(f"/api/v1/trips/{trip_id}/export")
+    assert empty_export.status_code == 200
+    assert empty_export.json()["activities"] == []
+
+    # Explicitly clearing nullable trip fields via PATCH persists null
+    clear_trip = client.patch(
+        f"/api/v1/trips/{trip_id}",
+        json={"description": None, "travel_style": None, "version": 1},
+    )
+    assert clear_trip.status_code == 200
+    assert clear_trip.json()["description"] is None
+    assert clear_trip.json()["travel_style"] is None
+
+    # Create activity then append vs replace import
+    act = client.post(
+        f"/api/v1/trips/{trip_id}/activities",
+        json={
+            "title": "Existing Stop",
+            "day_index": 0,
+            "start_time": "08:00",
+            "end_time": "09:00",
+        },
+    )
+    assert act.status_code == 201
+
+    append_res = client.post(
+        f"/api/v1/trips/{trip_id}/import",
+        json={
+            "version": 1,
+            "replace_existing": False,
+            "activities": [
+                {
+                    "day_index": 1,
+                    "start_time": "10:00",
+                    "title": "Appended Lantern Walk",
+                    "category": "địa điểm tham quan",
+                }
+            ],
+        },
+    )
+    assert append_res.status_code == 200
+    assert append_res.json()["activity_count"] == 2
+
+    replace_res = client.post(
+        f"/api/v1/trips/{trip_id}/import",
+        json={
+            "version": 1,
+            "replace_existing": True,
+            "activities": [
+                {
+                    "day_index": 0,
+                    "start_time": "14:00",
+                    "title": "Replaced Coffee Stop",
+                    "category": "cafe",
+                }
+            ],
+        },
+    )
+    assert replace_res.status_code == 200
+    assert replace_res.json()["activity_count"] == 1
+    assert replace_res.json()["activities"][0]["title"] == "Replaced Coffee Stop"
+
+

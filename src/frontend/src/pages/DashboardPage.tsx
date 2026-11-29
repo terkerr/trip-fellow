@@ -14,7 +14,7 @@ export function DashboardPage() {
     mutationFn: authApi.logout,
     onSettled: () => {
       clearUser()
-      queryClient.removeQueries({ queryKey: ["auth", "me"] })
+      queryClient.clear()
       navigate("/login", { replace: true })
     },
   })

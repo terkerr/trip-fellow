@@ -1,7 +1,7 @@
 # Trip Fellow — Development Status
 
-**Current Milestone**: Milestone 2 — Trip & Schedule Creation with Seeded Location Catalog (**Completed**)  
-**Last Updated**: 2026-11-28
+**Current Milestone**: Milestone 2 — Trip & Schedule Creation with Seeded Location Catalog (**Completed & Hardened**)  
+**Last Updated**: 2026-11-29
 
 ---
 
@@ -25,12 +25,13 @@
   - `GET /api/v1/trips/{trip_id}/activities`, `POST`, `PATCH`, `POST /reorder`, `DELETE`, plus `GET`/`POST .../comments`.
   - Role-based checks (`leader` required for schedule/trip edits) and optimistic `version` conflict checks (`409`).
 - **Backend Automated Tests (`src/backend/tests/test_schedule_api.py`)**
-  - Verified with `pytest` (5 tests passing against SQLite in-memory DB + FastAPI `TestClient`): JSON seeding idempotency, destination/location search & filters, full trip/schedule/reorder/comment/export/import lifecycle, authorization boundaries, and Alembic migration chain validation.
+  - Verified with `pytest` (7 tests passing against SQLite in-memory DB + FastAPI `TestClient`): JSON seeding idempotency, destination/location search & filters, full trip/schedule/reorder/comment/export/import lifecycle, authorization boundaries, nullable field updates, append/replace import modes, and Alembic migration chain validation.
 - **Frontend Auth & Schedule Creation UI (`src/frontend/src/`)**
   - Preserved Figma *Nordic Cobalt & Sunlit Amber* auth UI (`LoginPage.tsx`, `RegisterPage.tsx`, `AuthLayout.tsx`, `ProtectedRoute.tsx`).
-  - `WorkspaceScreen.tsx` wired to real `tripsApi` and `locationsApi` for `My Trips` & `Overview` KPIs, search, and filters.
-  - `CreateTripModal.tsx`: create empty multi-day schedules or pick attractions/restaurants/cafés directly from the seeded database place catalog (no AI required).
-  - `PlannerView.tsx`, `ActivityModal.tsx`, `EditTripModal.tsx`: dynamic day-by-day Kanban board, drag-and-drop & up/down/move-day reordering, place details spotlight (rating, hours, address, website/menu/booking/Google Maps links), persisted activity comments, trip edit/delete, PDF print, and JSON export/import.
+  - `WorkspaceScreen.tsx` wired to real `tripsApi` and `locationsApi` for `My Trips` & `Overview` KPIs, search, filters, and live `user.created_at` join date (`Profile`).
+  - `CreateTripModal.tsx`: create empty multi-day schedules or pick attractions/restaurants/cafés directly from the seeded database place catalog; newly created trips open directly in the Planner.
+  - `PlannerView.tsx`, `ActivityModal.tsx`, `EditTripModal.tsx`: dynamic day-by-day Kanban board, drag-and-drop & up/down/move-day reordering, same-day overlap warning banner & toast, place details spotlight, persisted activity comments, trip edit/delete, empty-itinerary export warnings, PDF print, and JSON export/import with preview + Append/Replace confirmation.
+  - Verified with `tsc --noEmit`, `pnpm build` (Vite 8), and live Chromium Playwright E2E testing against Uvicorn (`LOGOUT` cache clearing + BUG-03/04/05/06/08 fixes).
 
 ## 2. Partially Implemented Features
 
@@ -50,7 +51,7 @@
 
 ## 4. Known Issues & Limitations
 
-- **Local Verification Environment**: `docker`, `node`/`pnpm`, and PostgreSQL were not installed on the build host, so backend API tests were verified with `pytest` against SQLite in-memory and Alembic script inspection; live Docker Compose build (`pnpm build` + `alembic upgrade head` against PostgreSQL 16) should be run in Docker.
+- **Local Verification Environment**: `docker` / `podman` are not installed on this workstation, so `docker compose up --build` against PostgreSQL 16 must be verified in a Docker-enabled environment; `pnpm` (`uv run --with nodejs-wheel`), `tsc --noEmit`, `pnpm build`, `pytest` (7/7), and headless Google Chrome Playwright E2E against Uvicorn + Vite proxy were executed and verified passing on 2026-11-29.
 - **Live Google OAuth Callback**: Implemented with Authlib, unconfigured fallback (`503` + disabled UI button) verified, live OAuth server login untested without Google credentials.
 - **UI Primitives**: `shadcn/ui` and Radix UI are in the target stack but not yet installed in `src/frontend/package.json`.
 

@@ -20,15 +20,16 @@
   - `GET /api/v1/auth/providers`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`, and optional Google OAuth `/google/login` & `/google/callback`.
 - **Backend Locations, Trips & Schedule API (`locations.py`, `trips.py`, `activities.py`)**
   - `GET /api/v1/locations/destinations`, `GET /api/v1/locations` (city/label/accent-insensitive search), `GET /api/v1/locations/{location_id}`, `POST /api/v1/locations`.
-  - `GET /api/v1/trips`, `POST /api/v1/trips` (empty workspace or pre-populated from selected catalog locations), `GET /api/v1/trips/{trip_id}`, `PATCH /api/v1/trips/{trip_id}`, `DELETE /api/v1/trips/{trip_id}`.
+  - `GET /api/v1/trips`, `POST /api/v1/trips` (empty workspace or pre-populated from selected catalog locations; assigns random 8-digit numeric `trip_code` via `0004_add_trip_code`), `GET /api/v1/trips/{trip_id}`, `PATCH /api/v1/trips/{trip_id}`, `DELETE /api/v1/trips/{trip_id}` (endpoints accept either UUID or `trip_code`).
   - `GET /api/v1/trips/{trip_id}/export` and `POST /api/v1/trips/{trip_id}/import` for JSON itinerary portability.
   - `GET /api/v1/trips/{trip_id}/activities`, `POST`, `PATCH`, `POST /reorder`, `DELETE`, plus `GET`/`POST .../comments`.
   - Role-based checks (`leader` required for schedule/trip edits) and optimistic `version` conflict checks (`409`).
 - **Backend Automated Tests (`src/backend/tests/test_schedule_api.py`)**
   - Verified with `pytest` (7 tests passing against SQLite in-memory DB + FastAPI `TestClient`): JSON seeding idempotency, destination/location search & filters, full trip/schedule/reorder/comment/export/import lifecycle, authorization boundaries, nullable field updates, append/replace import modes, and Alembic migration chain validation.
-- **Frontend Auth & Schedule Creation UI (`src/frontend/src/`)**
+- **Frontend Auth, Multi-Page Routing & Schedule UI (`src/frontend/src/`)**
   - Preserved Figma *Nordic Cobalt & Sunlit Amber* auth UI (`LoginPage.tsx`, `RegisterPage.tsx`, `AuthLayout.tsx`, `ProtectedRoute.tsx`).
-  - `WorkspaceScreen.tsx` wired to real `tripsApi` and `locationsApi` for `My Trips` & `Overview` KPIs, search, filters, and live `user.created_at` join date (`Profile`).
+  - Top navbar with **Dashboard** (`/dashboard`), **My Trips** (`/trip`), and **Profile** (`/profile`); **Expenses** and **Travel Buddies** moved into trip-scoped sub-navigation under `/trip/:tripCode` (`/trip/:tripCode`, `/trip/:tripCode/expenses`, `/trip/:tripCode/buddies`).
+  - `WorkspaceScreen.tsx` wired to real `tripsApi` and `locationsApi` for `Dashboard` & `My Trips` KPIs, search, filters, and live `user.created_at` join date (`Profile`).
   - `CreateTripModal.tsx`: create empty multi-day schedules or pick attractions/restaurants/cafés directly from the seeded database place catalog; newly created trips open directly in the Planner.
   - `PlannerView.tsx`, `ActivityModal.tsx`, `EditTripModal.tsx`: dynamic day-by-day Kanban board, drag-and-drop & up/down/move-day reordering, same-day overlap warning banner & toast, place details spotlight, persisted activity comments, trip edit/delete, empty-itinerary export warnings, PDF print, and JSON export/import with preview + Append/Replace confirmation.
   - Verified with `tsc --noEmit`, `pnpm build` (Vite 8), and live Chromium Playwright E2E testing against Uvicorn (`LOGOUT` cache clearing + BUG-03/04/05/06/08 fixes).

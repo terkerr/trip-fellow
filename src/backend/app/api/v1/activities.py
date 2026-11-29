@@ -56,12 +56,12 @@ def _resolve_activity_date(
 
 def _get_activity_or_404(
     db: Session,
-    trip_id: uuid.UUID,
+    trip_uuid: uuid.UUID,
     activity_id: uuid.UUID,
 ) -> Activity:
     stmt = (
         select(Activity)
-        .where(Activity.activity_id == activity_id, Activity.trip_id == trip_id)
+        .where(Activity.activity_id == activity_id, Activity.trip_id == trip_uuid)
         .options(
             selectinload(Activity.location),
             selectinload(Activity.comments).selectinload(ActivityComment.user),
@@ -78,7 +78,7 @@ def _get_activity_or_404(
 
 @router.get("", response_model=list[ActivityResponse])
 def list_activities(
-    trip_id: uuid.UUID,
+    trip_id: str,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[ActivityResponse]:
@@ -93,7 +93,7 @@ def list_activities(
 
 @router.post("", response_model=ActivityResponse, status_code=status.HTTP_201_CREATED)
 def create_activity(
-    trip_id: uuid.UUID,
+    trip_id: str,
     payload: ActivityCreateRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -139,7 +139,7 @@ def create_activity(
     )
 
     activity = Activity(
-        trip_id=trip_id,
+        trip_id=trip.trip_id,
         location_id=location.location_id if location else None,
         title=title,
         description=description,
@@ -156,13 +156,13 @@ def create_activity(
     trip.version += 1
     db.commit()
 
-    created = _get_activity_or_404(db, trip_id, activity.activity_id)
+    created = _get_activity_or_404(db, trip.trip_id, activity.activity_id)
     return serialize_activity(created, trip.start_date)
 
 
 @router.post("/reorder", response_model=list[ActivityResponse])
 def reorder_activities(
-    trip_id: uuid.UUID,
+    trip_id: str,
     payload: ActivityReorderRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -200,7 +200,7 @@ def reorder_activities(
 
 @router.patch("/{activity_id}", response_model=ActivityResponse)
 def update_activity(
-    trip_id: uuid.UUID,
+    trip_id: str,
     activity_id: uuid.UUID,
     payload: ActivityUpdateRequest,
     db: Session = Depends(get_db),
@@ -208,7 +208,7 @@ def update_activity(
 ) -> ActivityResponse:
     """Update an existing scheduled activity (Trip Leader only)."""
     trip, _ = get_trip_and_membership(db, trip_id, current_user, require_leader=True)
-    activity = _get_activity_or_404(db, trip_id, activity_id)
+    activity = _get_activity_or_404(db, trip.trip_id, activity_id)
 
     if payload.version is not None and payload.version != activity.version:
         raise HTTPException(
@@ -264,20 +264,20 @@ def update_activity(
     trip.version += 1
     db.commit()
 
-    refreshed = _get_activity_or_404(db, trip_id, activity_id)
+    refreshed = _get_activity_or_404(db, trip.trip_id, activity_id)
     return serialize_activity(refreshed, trip.start_date)
 
 
 @router.delete("/{activity_id}", response_model=MessageResponse)
 def delete_activity(
-    trip_id: uuid.UUID,
+    trip_id: str,
     activity_id: uuid.UUID,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> MessageResponse:
     """Remove an activity from the trip schedule (Trip Leader only)."""
     trip, _ = get_trip_and_membership(db, trip_id, current_user, require_leader=True)
-    activity = _get_activity_or_404(db, trip_id, activity_id)
+    activity = _get_activity_or_404(db, trip.trip_id, activity_id)
     db.delete(activity)
     trip.version += 1
     db.commit()
@@ -286,14 +286,14 @@ def delete_activity(
 
 @router.get("/{activity_id}/comments", response_model=list[ActivityCommentResponse])
 def list_activity_comments(
-    trip_id: uuid.UUID,
+    trip_id: str,
     activity_id: uuid.UUID,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[ActivityCommentResponse]:
     """List discussion comments for a trip activity."""
     get_trip_and_membership(db, trip_id, current_user)
-    activity = _get_activity_or_404(db, trip_id, activity_id)
+    activity = _get_activity_or_404(db, trip.trip_id, activity_id)
     return [
         ActivityCommentResponse(
             comment_id=comment.comment_id,
@@ -314,7 +314,7 @@ def list_activity_comments(
     status_code=status.HTTP_201_CREATED,
 )
 def add_activity_comment(
-    trip_id: uuid.UUID,
+    trip_id: str,
     activity_id: uuid.UUID,
     payload: ActivityCommentCreateRequest,
     db: Session = Depends(get_db),
@@ -322,7 +322,7 @@ def add_activity_comment(
 ) -> ActivityCommentResponse:
     """Post a discussion comment on a scheduled activity."""
     get_trip_and_membership(db, trip_id, current_user)
-    activity = _get_activity_or_404(db, trip_id, activity_id)
+    activity = _get_activity_or_404(db, trip.trip_id, activity_id)
 
     comment = ActivityComment(
         activity_id=activity.activity_id,

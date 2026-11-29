@@ -25,6 +25,11 @@ if TYPE_CHECKING:
     from app.models.user import User
 
 
+def generate_trip_code() -> str:
+    """Generate a random 8-digit numeric code for trip URLs and member invites."""
+    return str(secrets.randbelow(90_000_000) + 10_000_000)
+
+
 class Trip(Base):
     """Collaborative trip workspace and schedule container."""
 
@@ -34,6 +39,13 @@ class Trip(Base):
         UUID(as_uuid=True),
         primary_key=True,
         default=uuid.uuid4,
+    )
+    trip_code: Mapped[str] = mapped_column(
+        String(12),
+        unique=True,
+        index=True,
+        nullable=False,
+        default=generate_trip_code,
     )
     created_by: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),

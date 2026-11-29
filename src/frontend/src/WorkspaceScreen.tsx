@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { useLocation, useNavigate, useParams } from "react-router-dom"
 import { QRCodeSVG } from "qrcode.react"
 import { CreateTripModal } from "@/components/schedule/CreateTripModal"
 import { PlannerView } from "@/components/schedule/PlannerView"
@@ -672,7 +673,10 @@ export function WorkspaceScreen({
   onSignOut: () => void
 }) {
   const queryClient = useQueryClient()
-  const [screen, setScreen] = useState("My Trips"),
+  const routerNavigate = useNavigate()
+  const location = useLocation()
+  const { tripCode } = useParams<{ tripCode?: string }>()
+  const [subScreen, setSubScreen] = useState(""),
     [menu, setMenu] = useState(false),
     [modal, setModal] = useState(""),
     [notice, setNotice] = useState("")
@@ -761,17 +765,37 @@ export function WorkspaceScreen({
       setActiveTripId(trips[0].trip_id)
     }
   }, [trips, activeTripId, isFetchingTrips])
+  const baseScreen = location.pathname.startsWith("/trip/")
+    ? location.pathname.endsWith("/expenses")
+      ? "Expenses"
+      : location.pathname.endsWith("/buddies")
+        ? "Travel Buddies"
+        : "Planner"
+    : location.pathname === "/trip"
+      ? "My Trips"
+      : location.pathname === "/profile"
+        ? "Profile"
+        : "Dashboard"
+  const screen = subScreen || baseScreen
+
+  useEffect(() => {
+    setSubScreen("")
+    setMenu(false)
+  }, [location.pathname])
+
   useEffect(() => {
     if (!notice) return
     const id = setTimeout(() => setNotice(""), 5000)
     return () => clearTimeout(id)
   }, [notice])
-  useEffect(() => {
-    setMenu(false)
-  }, [screen])
 
   const activeTrip =
-    trips.find((t) => t.trip_id === activeTripId) || trips[0] || null
+    (tripCode
+      ? trips.find((t) => t.trip_code === tripCode || t.trip_id === tripCode)
+      : undefined) ||
+    trips.find((t) => t.trip_id === activeTripId) ||
+    trips[0] ||
+    null
   const trip = activeTrip
     ? { id: activeTrip.trip_id, title: activeTrip.title }
     : { id: "demo", title: initialTrips[0].title }
@@ -807,12 +831,50 @@ export function WorkspaceScreen({
           100,
       ) < 0.001)
   const navigate = (s: string) => {
-    setScreen(s)
     setSearch("")
+    setMenu(false)
+    const targetCode = tripCode || activeTrip?.trip_code || activeTrip?.trip_id
+    if (s === "Dashboard" || s === "Overview") {
+      setSubScreen("")
+      routerNavigate("/dashboard")
+      return
+    }
+    if (s === "My Trips") {
+      setSubScreen("")
+      routerNavigate("/trip")
+      return
+    }
+    if (s === "Profile") {
+      setSubScreen("")
+      routerNavigate("/profile")
+      return
+    }
+    if (s === "Planner") {
+      setSubScreen("")
+      routerNavigate(targetCode ? `/trip/${targetCode}` : "/trip")
+      return
+    }
+    if (s === "Expenses") {
+      setSubScreen("")
+      routerNavigate(targetCode ? `/trip/${targetCode}/expenses` : "/trip")
+      return
+    }
+    if (s === "Travel Buddies") {
+      setSubScreen("")
+      routerNavigate(targetCode ? `/trip/${targetCode}/buddies` : "/trip")
+      return
+    }
+    setSubScreen(s)
   }
-  const openTrip = (id: string) => {
-    setActiveTripId(id)
-    navigate("Planner")
+  const openTrip = (idOrCode: string) => {
+    const found = trips.find(
+      (t) => t.trip_id === idOrCode || t.trip_code === idOrCode,
+    )
+    if (found) setActiveTripId(found.trip_id)
+    const code = found?.trip_code || idOrCode
+    setSubScreen("")
+    setSearch("")
+    routerNavigate(`/trip/${code}`)
   }
   const primaryCurrency = trips[0]?.base_currency || "VND"
   const combinedBudget = trips
@@ -945,7 +1007,7 @@ export function WorkspaceScreen({
   return (
     <div className="app">
       <header className="top-navbar">
-        <button className="brand" onClick={() => navigate("My Trips")}>
+        <button className="brand" onClick={() => navigate("Dashboard")}>
           <span className="brand-mark">
             <Icon name="pin" size={24} />
           </span>
@@ -953,19 +1015,17 @@ export function WorkspaceScreen({
         </button>
         <nav aria-label="Main navigation">
           {[
-            ["Overview", "grid"],
+            ["Dashboard", "grid"],
             ["My Trips", "calendar"],
-            ["Expenses", "wallet"],
-            ["Travel Buddies", "people"],
             ["Profile", "user"],
           ].map(([item, icon]) => (
             <button
               key={item}
               className={
                 screen === item ||
-                (screen === "Planner" && item === "My Trips") ||
-                (screen === "Delete Account" && item === "Profile") ||
-                (screen === "Leave Trip" && item === "Travel Buddies")
+                (["Planner", "Expenses", "Travel Buddies", "Leave Trip", "Sync Center"].includes(screen) &&
+                  item === "My Trips") ||
+                (screen === "Delete Account" && item === "Profile")
                   ? "active"
                   : ""
               }
@@ -1034,7 +1094,57 @@ export function WorkspaceScreen({
         </div>
       </header>
       <main className={screen === "Planner" ? "main planner-main" : "main"}>
-        {(screen === "My Trips" || screen === "Overview") && (
+        {["Planner", "Expenses", "Travel Buddies"].includes(screen) && (activeTrip || tripCode) && (
+          <div
+            className="expense-subnav"
+            style={{
+              marginBottom: "20px",
+              paddingBottom: "14px",
+              borderBottom: "1px solid var(--border)",
+              flexWrap: "wrap",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => navigate("My Trips")}
+              >
+                ← My Trips
+              </button>
+              <span style={{ color: "var(--muted)" }}>/</span>
+              <strong style={{ fontSize: "14px", color: "var(--navy)" }}>
+                {activeTrip?.title || "Trip Workspace"}
+              </strong>
+              {(activeTrip?.trip_code || tripCode) && (
+                <span className="pill pill-blue">
+                  Code: {activeTrip?.trip_code || tripCode}
+                </span>
+              )}
+            </div>
+            <div className="segments" role="tablist" aria-label="Trip sections">
+              {(
+                [
+                  ["Planner", "Planner"],
+                  ["Expenses", "Expenses"],
+                  ["Travel Buddies", "Travel Buddies"],
+                ] as const
+              ).map(([tabKey, tabLabel]) => (
+                <button
+                  key={tabKey}
+                  type="button"
+                  role="tab"
+                  aria-selected={screen === tabKey}
+                  className={screen === tabKey ? "selected" : ""}
+                  onClick={() => navigate(tabKey)}
+                >
+                  {tabLabel}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {(screen === "My Trips" || screen === "Dashboard") && (
           <>
             {heading(
               "A LITTLE LESS PLANNING. A LOT MORE LIVING.",
@@ -1042,16 +1152,22 @@ export function WorkspaceScreen({
                 ? "Your next chapter starts here."
                 : "The whole adventure, at a glance.",
               "Create itineraries from curated Vietnamese destinations and organize every day.",
-              <div className="search-field">
-                <Icon name="search" size={17} />
-                <input
-                  aria-label="Search trips"
-                  placeholder="Search destinations, trips…"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-                <kbd>⌘ K</kbd>
-              </div>,
+              screen === "My Trips" ? (
+                <div className="search-field">
+                  <Icon name="search" size={17} />
+                  <input
+                    aria-label="Search trips"
+                    placeholder="Search destinations, trips…"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                  <kbd>⌘ K</kbd>
+                </div>
+              ) : (
+                <Button variant="outline" onClick={() => navigate("My Trips")}>
+                  View My Trips <Icon name="arrow" size={14} />
+                </Button>
+              ),
             )}
             <div className="kpi-grid">
               <KPI
@@ -1092,6 +1208,8 @@ export function WorkspaceScreen({
                 </p>
               </button>
             </div>
+            {screen === "My Trips" && (
+              <>
             <div className="list-toolbar">
               <div className="filter-tabs">
                 {["All", "Upcoming", "Past"].map((f) => (
@@ -1229,7 +1347,7 @@ export function WorkspaceScreen({
                             variant="outline"
                             onClick={() => {
                               setActiveTripId(t.trip_id)
-                              navigate("Expenses")
+                              routerNavigate(`/trip/${t.trip_code}/expenses`)
                             }}
                           >
                             Expenses
@@ -1265,6 +1383,8 @@ export function WorkspaceScreen({
                 </Button>
               </div>
             )}
+              </>
+            )}
             <div className="journey-note">
               <span className="note-icon">
                 <Icon name="pin" size={22} />
@@ -1281,7 +1401,7 @@ export function WorkspaceScreen({
                 Create a trip <Icon name="arrow" size={16} />
               </button>
             </div>
-            {screen === "Overview" && (
+            {screen === "Dashboard" && (
               <section className="surface activity-feed">
                 <div className="section-title">
                   <h2>Upcoming schedules</h2>
@@ -1318,9 +1438,9 @@ export function WorkspaceScreen({
           </>
         )}
         {screen === "Planner" && (
-          activeTrip ? (
+          activeTrip || tripCode ? (
             <PlannerView
-              tripId={activeTrip.trip_id}
+              tripId={activeTrip?.trip_id || tripCode || ""}
               destinations={destinations}
               onBack={() => navigate("My Trips")}
               onDeleted={() => {
@@ -2417,7 +2537,7 @@ export function WorkspaceScreen({
             queryClient.invalidateQueries({ queryKey: ["trips"] })
             setActiveTripId(created.trip_id)
             setModal("")
-            navigate("Planner")
+            routerNavigate(`/trip/${created.trip_code}`)
             notify("Trip & itinerary saved to PostgreSQL.")
           }}
         />

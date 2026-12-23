@@ -53,6 +53,14 @@ class Settings(BaseSettings):
     SMTP_FROM: str = "no-reply@tripfellow.local"
     SMTP_USE_TLS: bool = True
 
+    # Optional external planner APIs (deterministic fallbacks used when unset)
+    MAPBOX_ACCESS_TOKEN: str | None = None
+    OPENWEATHER_API_KEY: str | None = None
+    LLM_API_KEY: str | None = None
+    LLM_API_URL: str | None = None
+    LLM_MODEL: str = "gpt-4o-mini"
+    AI_DAILY_QUOTA_PER_USER: int = 20
+
     @property
     def google_oauth_enabled(self) -> bool:
         """Return True only when all required Google OAuth env vars are set."""
@@ -74,6 +82,21 @@ class Settings(BaseSettings):
     def expose_dev_otp(self) -> bool:
         """Return True in local/dev/test mode when SMTP is unconfigured."""
         return (not self.smtp_enabled) and self.APP_ENV.strip().lower() != "production"
+
+    @property
+    def openweather_enabled(self) -> bool:
+        """Return True when OpenWeather API key is configured."""
+        return bool(self.OPENWEATHER_API_KEY and self.OPENWEATHER_API_KEY.strip())
+
+    @property
+    def llm_enabled(self) -> bool:
+        """Return True when an external LLM endpoint and API key are configured."""
+        return bool(
+            self.LLM_API_KEY
+            and self.LLM_API_KEY.strip()
+            and self.LLM_API_URL
+            and self.LLM_API_URL.strip()
+        )
 
 
 settings = Settings()

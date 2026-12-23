@@ -31,6 +31,11 @@ async function dumpPageCoverage(page: Page, label: string): Promise<void> {
 
 export const test = base.extend({
   context: async ({ context }, use, testInfo) => {
+    // Prevent external Google Fonts requests from stalling Playwright 'load' events in local/offline tests
+    await context.route(/fonts\.(googleapis|gstatic)\.com/i, (route) =>
+      route.abort(),
+    )
+
     if (COVERAGE_ENABLED) {
       await context.addInitScript(() => {
         window.addEventListener("beforeunload", () => {

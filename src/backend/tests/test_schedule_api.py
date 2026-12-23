@@ -394,10 +394,11 @@ def test_alembic_migration_chain_is_linear_and_valid() -> None:
     script = ScriptDirectory.from_config(alembic_cfg)
 
     heads = script.get_heads()
-    assert heads == ["0005_auth_otp_sessions_profile"]
+    assert heads == ["0006_planner_extensions_tables"]
 
     revisions = [rev.revision for rev in script.walk_revisions()]
     assert revisions == [
+        "0006_planner_extensions_tables",
         "0005_auth_otp_sessions_profile",
         "0004_add_trip_code",
         "0003_seed_locations",

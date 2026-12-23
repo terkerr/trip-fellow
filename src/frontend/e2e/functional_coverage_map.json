@@ -1,6 +1,6 @@
 {
   "project": "Trip Fellow",
-  "version": "PA5-Part1-Auth",
+  "version": "PA5-Part1-Complete",
   "minimum_scenarios_per_uc": 5,
   "target_functional_coverage_pct": 80,
   "use_cases": [
@@ -95,14 +95,26 @@
       "name": "Create Workspace & Trip",
       "owner": "Diệp Minh Khánh Tuân",
       "status": "implemented",
-      "scenarios": []
+      "scenarios": [
+        { "id": "E2E-UC2.9-01", "title": "Create trip from Place Catalog with curated stops and persist across reload", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.9-02", "title": "Create empty manual trip workspace and filter in My Trips & Dashboard", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.9-03", "title": "Search and filter 98 seeded catalog places by city, category, and keyword", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.9-04", "title": "Validate inverted date range in UI and BVA (>30 days, negative budget) via API", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.9-05", "title": "Enforce unauthenticated 401 guard and blank title/destination 422 validation", "file": "trips_planner_core.spec.ts" }
+      ]
     },
     {
       "id": "UC 2.10",
       "name": "Manage Interactive Planner",
       "owner": "Diệp Minh Khánh Tuân",
       "status": "implemented",
-      "scenarios": []
+      "scenarios": [
+        { "id": "E2E-UC2.10-01", "title": "Add custom and catalog-linked activities with time-overlap warning", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.10-02", "title": "Edit activity details, unlink catalog place, and update trip metadata", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.10-03", "title": "Reorder activities within a day and move activity across days", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.10-04", "title": "Validate end_time <= start_time in UI plus 409 version lock & 403 RBAC via API", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.10-05", "title": "Delete single activity and delete entire trip workspace", "file": "trips_planner_core.spec.ts" }
+      ]
     },
     {
       "id": "UC 2.11",
@@ -116,14 +128,26 @@
       "name": "View Route Metrics & Mapping",
       "owner": "Diệp Minh Khánh Tuân",
       "status": "pending",
-      "scenarios": []
+      "scenarios": [
+        { "id": "E2E-UC2.12-01", "title": "Display geocoded Day 1 route metrics and leg-by-leg distance & duration", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.12-02", "title": "Toggle Driving vs Walking travel mode and verify longer walking ETA", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.12-03", "title": "Report custom stops without coordinates gracefully in missing-coords notice", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.12-04", "title": "Recompute route metrics dynamically after reordering stops", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.12-05", "title": "Expand Route Metrics & Map view, switch days, and verify API mode/RBAC guards", "file": "planner_extensions_offline.spec.ts" }
+      ]
     },
     {
       "id": "UC 2.13",
       "name": "Receive Weather Alerts",
       "owner": "Diệp Minh Khánh Tuân",
-      "status": "pending",
-      "scenarios": []
+      "status": "implemented",
+      "scenarios": [
+        { "id": "E2E-UC2.13-01", "title": "Display weather forecast banner and Outdoor Weather Risk badge on rainy day", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.13-02", "title": "Suppress outdoor risk alerts when all scheduled activities are indoor", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.13-03", "title": "Show extended-horizon forecast notice for trips beyond 7 days", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.13-04", "title": "Dismiss weather alert and persist dismissal across page reload", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.13-05", "title": "Mute weather alert notifications in Profile preferences and hide planner alerts", "file": "planner_extensions_offline.spec.ts" }
+      ]
     },
     {
       "id": "UC 2.14",
@@ -136,43 +160,79 @@
       "id": "UC 2.15",
       "name": "Generate AI Itinerary",
       "owner": "Hoàng Đức Thịnh",
-      "status": "pending",
-      "scenarios": []
+      "status": "implemented",
+      "scenarios": [
+        { "id": "E2E-UC2.15-01", "title": "Generate structured multi-day AI draft without mutating saved trip before import", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.15-02", "title": "Regenerate AI draft with changed travel style and custom preferences", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.15-03", "title": "Validate blank destination, invalid duration, and prompt-injection patterns", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.15-04", "title": "Auto-open AI Itinerary Studio from Create Trip modal with budget alignment", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.15-05", "title": "Enforce non-member 403 guard and valid structured JSON response on ai-generate API", "file": "planner_extensions_offline.spec.ts" }
+      ]
     },
     {
       "id": "UC 2.16",
       "name": "Import AI-Generated Itinerary",
       "owner": "Hoàng Đức Thịnh",
-      "status": "pending",
-      "scenarios": []
+      "status": "implemented",
+      "scenarios": [
+        { "id": "E2E-UC2.16-01", "title": "Import all generated AI stops in Append mode and persist across reload", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.16-02", "title": "Selectively uncheck AI draft items and import only the checked subset", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.16-03", "title": "Import AI itinerary in Replace mode overwriting existing activities", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.16-04", "title": "Disable Import when 0 stops are selected and re-enable on Select all", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.16-05", "title": "Reject out-of-bounds day_index (422), empty items (422), and non-member (403) on ai-import API", "file": "planner_extensions_offline.spec.ts" }
+      ]
     },
     {
       "id": "UC 2.17",
       "name": "Collaborate via In-App Commenting",
       "owner": "Hoàng Đức Thịnh",
       "status": "implemented",
-      "scenarios": []
+      "scenarios": [
+        { "id": "E2E-UC2.17-01", "title": "Post comment on scheduled activity and persist across reload", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.17-02", "title": "Support Vietnamese UTF-8 diacritics and emoji in comments", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.17-03", "title": "Ignore whitespace-only submission in UI and reject empty comment via API", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.17-04", "title": "Enforce comment length BVA (1 char, 2000 chars accepted; 2001 rejected)", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.17-05", "title": "Block non-member comment access (403) and nonexistent activity (404)", "file": "trips_planner_core.spec.ts" }
+      ]
     },
     {
       "id": "UC 2.18",
       "name": "Access Offline Viewing Mode",
       "owner": "Diệp Minh Khánh Tuân",
-      "status": "pending",
-      "scenarios": []
+      "status": "implemented",
+      "scenarios": [
+        { "id": "E2E-UC2.18-01", "title": "Cache loaded trip in localStorage, go offline, and render cached itinerary with banner", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.18-02", "title": "Switch days and inspect cached activity details offline while comments show offline notice", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.18-03", "title": "Disable online-only buttons (AI Assistant, Edit Trip, Delete, Create Trip) while offline", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.18-04", "title": "Show Trip not available offline yet for an uncached trip navigated while offline", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.18-05", "title": "Clear localStorage offline cache and queue upon signing out", "file": "planner_extensions_offline.spec.ts" }
+      ]
     },
     {
       "id": "UC 2.19",
       "name": "Export Trip",
       "owner": "Hoàng Đức Thịnh",
       "status": "implemented",
-      "scenarios": []
+      "scenarios": [
+        { "id": "E2E-UC2.19-01", "title": "Export populated trip as valid schema-v1 JSON via Export modal", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.19-02", "title": "Trigger Export PDF / Print view from Export modal", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.19-03", "title": "Show empty-itinerary warning banner when exporting 0-activity trip", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.19-04", "title": "Preserve Vietnamese UTF-8 diacritics, costs, and metadata in exported JSON", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.19-05", "title": "Reject unauthorized non-member export (403) and export custom destination cleanly", "file": "trips_planner_core.spec.ts" }
+      ]
     },
     {
       "id": "UC 2.20",
       "name": "Import Trip from JSON File",
       "owner": "Hoàng Đức Thịnh",
       "status": "implemented",
-      "scenarios": []
+      "scenarios": [
+        { "id": "E2E-UC2.20-01", "title": "Upload valid Trip Fellow JSON, inspect preview, and confirm import", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.20-02", "title": "Support Append mode vs Replace mode when importing into populated trip", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.20-03", "title": "Reject malformed JSON syntax upload without mutating DB", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.20-04", "title": "Reject JSON missing activities array or containing out-of-bounds day_index", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.20-05", "title": "Enforce unsupported schema version (422) and non-member RBAC (403) via API", "file": "trips_planner_core.spec.ts" }
+      ]
     },
     {
       "id": "UC 2.21",
@@ -225,8 +285,14 @@
       "id": "UC 2.26",
       "name": "Sync Changes After Reconnection",
       "owner": "Diệp Minh Khánh Tuân",
-      "status": "pending",
-      "scenarios": []
+      "status": "implemented",
+      "scenarios": [
+        { "id": "E2E-UC2.26-01", "title": "Queue offline activity creation, reconnect, Sync Now, and verify DB persistence", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.26-02", "title": "Persist queued offline mutations in localStorage across reload and replay", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.26-03", "title": "Detect 409 version conflict on sync and resolve with Keep Local", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.26-04", "title": "Detect 409 version conflict on sync and resolve with Use Server", "file": "planner_extensions_offline.spec.ts" },
+        { "id": "E2E-UC2.26-05", "title": "Handle 404 deleted remote target cleanly, drop failed op, and clear synced history", "file": "planner_extensions_offline.spec.ts" }
+      ]
     }
   ]
 }

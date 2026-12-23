@@ -32,7 +32,7 @@ interface DraftPick extends InitialActivityPayload {
 interface CreateTripModalProps {
   destinations: DestinationSummary[]
   onClose: () => void
-  onCreated: (trip: TripDetail) => void
+  onCreated: (trip: TripDetail, openAi?: boolean) => void
 }
 
 const DEFAULT_TIME_SLOTS = ["08:30", "11:00", "14:00", "16:30", "19:00"]
@@ -54,6 +54,7 @@ export function CreateTripModal({
   const [baseCurrency, setBaseCurrency] = useState("VND")
   const [travelStyle, setTravelStyle] = useState("Slow & local")
   const [description, setDescription] = useState("")
+  const [openAiAfterCreate, setOpenAiAfterCreate] = useState(false)
 
   // Place catalog filtering state
   const [catalogCity, setCatalogCity] = useState<string>(
@@ -91,7 +92,7 @@ export function CreateTripModal({
   const createMutation = useMutation({
     mutationFn: tripsApi.create,
     onSuccess: (created) => {
-      onCreated(created)
+      onCreated(created, openAiAfterCreate)
     },
   })
 
@@ -334,6 +335,15 @@ export function CreateTripModal({
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Goals, preferences, or arrival/departure reminders…"
               />
+            </label>
+
+            <label className="checkbox-label" style={{ marginTop: "8px" }}>
+              <input
+                type="checkbox"
+                checked={openAiAfterCreate}
+                onChange={(e) => setOpenAiAfterCreate(e.target.checked)}
+              />
+              Open AI Itinerary Studio immediately after creating this trip
             </label>
 
             {errorMessage && (

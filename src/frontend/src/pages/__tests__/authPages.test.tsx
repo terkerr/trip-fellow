@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { MemoryRouter, Route, Routes } from "react-router-dom"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import App from "@/App"
 import { ProtectedRoute } from "@/components/ProtectedRoute"
 import { ApiError, authApi } from "@/lib/api"
 import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage"
@@ -18,6 +19,7 @@ vi.mock("@/lib/api", async (importOriginal) => {
     authApi: {
       ...actual.authApi,
       getProviders: vi.fn(),
+      getMe: vi.fn(),
       login: vi.fn(),
       register: vi.fn(),
       verifyOtp: vi.fn(),
@@ -187,5 +189,20 @@ describe("Auth Pages & ProtectedRoute", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Invalid email or password.")
     expect(pwInput.value).toBe("")
+  })
+
+  it("[normal] mounts App root and hydrates authenticated session or falls back to login", async () => {
+    vi.mocked(authApi.getMe).mockRejectedValueOnce(new ApiError("Not authenticated.", 401))
+    window.history.pushState({}, "", "/login")
+    const { unmount } = render(<App />)
+    expect(await screen.findByText(/Welcome to Trip Fellow/i)).toBeInTheDocument()
+    unmount()
+
+    vi.mocked(authApi.getMe).mockResolvedValueOnce(mockUser)
+    window.history.pushState({}, "", "/login")
+    render(<App />)
+    await waitFor(() => {
+      expect(useAuthStore.getState().user?.email).toBe("huy@tripfellow.vn")
+    })
   })
 })

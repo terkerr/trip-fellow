@@ -1,3 +1,4 @@
+import hashlib
 import json
 import unicodedata
 from pathlib import Path
@@ -44,6 +45,15 @@ CITY_CATALOG: list[dict[str, str]] = [
     },
 ]
 
+# Geographic city centers (lat, lon) for deterministic coordinate backfill
+CITY_CENTERS: dict[str, tuple[float, float]] = {
+    "dalat": (11.9404, 108.4583),
+    "hanoi": (21.0285, 105.8542),
+    "hue": (16.4637, 107.5909),
+    "nhatrang": (12.2388, 109.1967),
+    "vungtau": (10.3460, 107.0843),
+}
+
 _CITY_ALIASES: dict[str, dict[str, str]] = {
     "dalat": CITY_CATALOG[0],
     "da lat": CITY_CATALOG[0],
@@ -77,6 +87,20 @@ def resolve_city_meta(destination: str | None) -> dict[str, str] | None:
     return None
 
 
+def compute_deterministic_coords(city_slug: str, place_name: str) -> tuple[float, float] | None:
+    """Compute realistic deterministic (latitude, longitude) coordinates near a city center."""
+    center = CITY_CENTERS.get(city_slug)
+    if not center:
+        return None
+    digest = hashlib.sha256(f"{city_slug}:{place_name.strip().lower()}".encode("utf-8")).digest()
+    # Deterministic offset within roughly +/- 0.032 deg (~3.5 km radius around city center)
+    lat_unit = int.from_bytes(digest[0:4], "big") / 0xFFFFFFFF
+    lon_unit = int.from_bytes(digest[4:8], "big") / 0xFFFFFFFF
+    lat = round(center[0] + (lat_unit - 0.5) * 0.064, 6)
+    lon = round(center[1] + (lon_unit - 0.5) * 0.064, 6)
+    return lat, lon
+
+
 def _clean_optional_str(value: Any) -> str | None:
     if value is None:
         return None
@@ -100,12 +124,24 @@ def load_catalog_records(data_dir: Path = DATA_DIR) -> list[dict[str, Any]]:
             continue
         items = json.loads(file_path.read_text(encoding="utf-8"))
         for item in items:
+            name = str(item["name"]).strip()
+            coords = compute_deterministic_coords(meta["city_slug"], name)
+            lat = (
+                float(item["latitude"])
+                if item.get("latitude") is not None
+                else (coords[0] if coords else None)
+            )
+            lon = (
+                float(item["longitude"])
+                if item.get("longitude") is not None
+                else (coords[1] if coords else None)
+            )
             records.append(
                 {
                     "city": meta["city"],
                     "city_slug": meta["city_slug"],
                     "label": str(item.get("label") or "địa điểm tham quan").strip(),
-                    "name": str(item["name"]).strip(),
+                    "name": name,
                     "rating": float(item["rating"]) if item.get("rating") is not None else None,
                     "review_count": (
                         int(item["review_count"])
@@ -121,6 +157,8 @@ def load_catalog_records(data_dir: Path = DATA_DIR) -> list[dict[str, Any]]:
                     "booking_time": _clean_hours(item.get("booking time")),
                     "google_maps_url": _clean_optional_str(item.get("google_maps_url")),
                     "description": _clean_optional_str(item.get("description")),
+                    "latitude": lat,
+                    "longitude": lon,
                     "is_catalog": True,
                     "source_file": meta["filename"],
                 }

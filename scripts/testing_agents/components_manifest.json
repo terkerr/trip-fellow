@@ -30,6 +30,19 @@
       "requires_mocks": false
     },
     {
+      "id": "backend-planner-extensions",
+      "name": "Smart Planner Extensions: Weather Alerts & AI Itinerary",
+      "use_cases": ["UC 2.13", "UC 2.15", "UC 2.16"],
+      "source_files": [
+        "app/api/v1/planner_extensions.py",
+        "app/services/weather.py",
+        "app/services/ai_planner.py",
+        "app/schemas/planner.py"
+      ],
+      "test_file": "tests/test_planner_extensions_unit.py",
+      "requires_mocks": true
+    },
+    {
       "id": "backend-expenses-domain",
       "name": "Expense Validation, FX Conversion & Debt Settlement Domain",
       "use_cases": ["UC 2.4", "UC 2.6", "UC 2.11", "UC 2.24", "UC 2.25"],
@@ -46,12 +59,32 @@
     {
       "id": "frontend-api-client",
       "name": "Typed API Client & Auth Store",
-      "use_cases": ["UC 2.1", "UC 2.2", "UC 2.3", "UC 2.7", "UC 2.8", "UC 2.21", "UC 2.22"],
+      "use_cases": ["UC 2.1", "UC 2.2", "UC 2.3", "UC 2.7", "UC 2.8", "UC 2.13", "UC 2.15", "UC 2.16", "UC 2.21", "UC 2.22"],
       "source_files": [
         "src/lib/api.ts",
         "src/stores/authStore.ts"
       ],
       "test_file": "src/lib/__tests__/api.test.ts",
+      "requires_mocks": true
+    },
+    {
+      "id": "frontend-schedule-utils",
+      "name": "Itinerary Formatting, Date Math & JSON Import Normalization Utilities",
+      "use_cases": ["UC 2.9", "UC 2.10", "UC 2.19", "UC 2.20"],
+      "source_files": [
+        "src/lib/scheduleUtils.ts"
+      ],
+      "test_file": "src/lib/__tests__/scheduleUtils.test.ts",
+      "requires_mocks": false
+    },
+    {
+      "id": "frontend-offline-store",
+      "name": "Offline Cache & Reconnection Sync Queue Store",
+      "use_cases": ["UC 2.18", "UC 2.26"],
+      "source_files": [
+        "src/stores/offlineStore.ts"
+      ],
+      "test_file": "src/stores/__tests__/offlineStore.test.ts",
       "requires_mocks": true
     },
     {
@@ -70,13 +103,37 @@
     },
     {
       "id": "frontend-profile-account",
-      "name": "Profile, Change Password, Logout Scope & Delete Account Flows",
-      "use_cases": ["UC 2.7", "UC 2.8", "UC 2.21", "UC 2.22"],
+      "name": "Profile, Change Password, Logout Scope, Delete Account & Sync Center",
+      "use_cases": ["UC 2.7", "UC 2.8", "UC 2.18", "UC 2.21", "UC 2.22", "UC 2.26"],
       "source_files": [
         "src/pages/DashboardPage.tsx",
         "src/WorkspaceScreen.tsx"
       ],
       "test_file": "src/pages/__tests__/profileAccount.test.tsx",
+      "requires_mocks": true
+    },
+    {
+      "id": "frontend-schedule-modals",
+      "name": "CreateTrip, Activity, EditTrip, AI Itinerary & Dialog Modals",
+      "use_cases": ["UC 2.9", "UC 2.10", "UC 2.15", "UC 2.16"],
+      "source_files": [
+        "src/components/schedule/CreateTripModal.tsx",
+        "src/components/schedule/ActivityModal.tsx",
+        "src/components/schedule/EditTripModal.tsx",
+        "src/components/schedule/AiItineraryModal.tsx",
+        "src/components/schedule/ModalDialog.tsx"
+      ],
+      "test_file": "src/components/schedule/__tests__/scheduleModals.test.tsx",
+      "requires_mocks": true
+    },
+    {
+      "id": "frontend-planner-view",
+      "name": "Interactive Planner Board, Weather Alerts, Comments & Offline View",
+      "use_cases": ["UC 2.10", "UC 2.13", "UC 2.17", "UC 2.18", "UC 2.19", "UC 2.20", "UC 2.26"],
+      "source_files": [
+        "src/components/schedule/PlannerView.tsx"
+      ],
+      "test_file": "src/components/schedule/__tests__/PlannerView.test.tsx",
       "requires_mocks": true
     }
   ]

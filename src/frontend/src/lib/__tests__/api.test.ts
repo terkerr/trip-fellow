@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { ApiError, activitiesApi, authApi, locationsApi, tripsApi } from "@/lib/api"
+import {
+  ApiError,
+  activitiesApi,
+  authApi,
+  locationsApi,
+  plannerExtensionsApi,
+  tripsApi,
+} from "@/lib/api"
 import { useAuthStore } from "@/stores/authStore"
 
 const mockFetch = vi.fn()
@@ -112,6 +119,64 @@ describe("Typed API Client & Auth Store", () => {
     mockFetch.mockReturnValueOnce(okJson([]))
     await activitiesApi.list("t1")
     expect(mockFetch.mock.calls.at(-1)?.[0]).toBe("/api/v1/trips/t1/activities")
+
+    mockFetch.mockReturnValueOnce(okJson({}))
+    await locationsApi.getDestinations()
+    mockFetch.mockReturnValueOnce(okJson({}))
+    await locationsApi.get("loc-1")
+    mockFetch.mockReturnValueOnce(okJson({}))
+    await locationsApi.create({ name: "Spot", address: "Da Lat" })
+
+    mockFetch.mockReturnValueOnce(okJson({}))
+    await tripsApi.get("t1")
+    mockFetch.mockReturnValueOnce(okJson({}))
+    await tripsApi.create({
+      title: "Trip",
+      destination: "Da Lat",
+      start_date: "2027-01-01",
+      end_date: "2027-01-02",
+      total_budget: 1000,
+      base_currency: "VND",
+    })
+    mockFetch.mockReturnValueOnce(okJson({}))
+    await tripsApi.update("t1", { title: "Updated" })
+    mockFetch.mockReturnValueOnce(okJson({ message: "Deleted" }))
+    await tripsApi.delete("t1")
+    mockFetch.mockReturnValueOnce(okJson({ version: 1, activities: [] }))
+    await tripsApi.exportJson("t1")
+    mockFetch.mockReturnValueOnce(okJson({}))
+    await tripsApi.importJson("t1", { version: 1, activities: [] })
+
+    mockFetch.mockReturnValueOnce(okJson({}))
+    await activitiesApi.create("t1", { start_time: "09:00", title: "A" })
+    mockFetch.mockReturnValueOnce(okJson({}))
+    await activitiesApi.update("t1", "a1", { title: "B" })
+    mockFetch.mockReturnValueOnce(okJson([]))
+    await activitiesApi.reorder("t1", { items: [{ activity_id: "a1", order_index: 0 }] })
+    mockFetch.mockReturnValueOnce(okJson({ message: "Removed" }))
+    await activitiesApi.delete("t1", "a1")
+    mockFetch.mockReturnValueOnce(okJson([]))
+    await activitiesApi.listComments("t1", "a1")
+    mockFetch.mockReturnValueOnce(okJson({}))
+    await activitiesApi.addComment("t1", "a1", "Nice!")
+
+    mockFetch.mockReturnValueOnce(okJson({}))
+    await plannerExtensionsApi.getWeather("t1", { simulate: "storm" })
+    expect(mockFetch.mock.calls.at(-1)?.[0]).toBe("/api/v1/trips/t1/weather?simulate=storm")
+    mockFetch.mockReturnValueOnce(okJson({}))
+    await plannerExtensionsApi.dismissWeatherAlert("t1", "al-1")
+    mockFetch.mockReturnValueOnce(okJson({}))
+    await plannerExtensionsApi.aiGenerate("t1", {
+      destination: "Đà Lạt",
+      duration_days: 2,
+      budget: 2000000,
+      travel_style: "Slow & local",
+    })
+    mockFetch.mockReturnValueOnce(okJson({}))
+    await plannerExtensionsApi.aiImport("t1", {
+      mode: "append",
+      items: [{ day_index: 0, start_time: "09:00", title: "AI Stop", category: "cafe" }],
+    })
 
     // Zustand auth store state transitions
     useAuthStore.getState().setInitialized(true)

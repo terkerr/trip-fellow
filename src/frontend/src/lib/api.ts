@@ -126,6 +126,8 @@ export interface LocationItem {
   booking_time: string[] | null
   google_maps_url: string | null
   description: string | null
+  latitude: number | null
+  longitude: number | null
   is_catalog: boolean
   created_at: string
 }
@@ -302,6 +304,94 @@ export interface TripImportPayload {
   activities: Array<{
     day_index?: number | null
     activity_date?: string | null
+    start_time: string
+    end_time?: string | null
+    title: string
+    location_id?: string | null
+    location_name?: string | null
+    category: string
+    estimated_cost?: number
+    description?: string | null
+    is_outdoor?: boolean
+  }>
+}
+
+export interface WeatherAlertItem {
+  alert_id: string
+  trip_id: string
+  activity_id: string | null
+  activity_title: string | null
+  alert_date: string
+  condition: string
+  severity: string
+  temperature_c: number | null
+  precipitation_prob: number | null
+  message: string
+  dismissed: boolean
+  fetched_at: string
+}
+
+export interface DayWeatherForecast {
+  day_index: number
+  forecast_date: string
+  condition: string
+  temperature_c: number
+  precipitation_prob: number
+  severity: string
+  is_extended_horizon: boolean
+  outdoor_activity_count: number
+  summary: string
+}
+
+export interface TripWeatherResponse {
+  trip_id: string
+  destination: string
+  provider: string
+  notifications_muted: boolean
+  fallback_notice: string | null
+  days: DayWeatherForecast[]
+  alerts: WeatherAlertItem[]
+}
+
+export interface AiDraftActivity {
+  draft_id: string
+  day_index: number
+  start_time: string
+  end_time: string | null
+  title: string
+  location_id: string | null
+  location_name: string | null
+  category: string
+  estimated_cost: number
+  description: string | null
+  is_outdoor: boolean
+}
+
+export interface AiGeneratePayload {
+  destination: string
+  duration_days: number
+  budget: number
+  travel_style: string
+  prompt_text?: string
+}
+
+export interface AiGenerateResponse {
+  prompt_id: string
+  provider: string
+  destination: string
+  duration_days: number
+  budget: number
+  travel_style: string
+  total_estimated_cost: number
+  summary: string
+  items: AiDraftActivity[]
+}
+
+export interface AiImportPayload {
+  prompt_id?: string | null
+  mode: "append" | "replace"
+  items: Array<{
+    day_index: number
     start_time: string
     end_time?: string | null
     title: string
@@ -520,4 +610,33 @@ export const activitiesApi = {
         body: JSON.stringify({ content }),
       },
     ),
+}
+
+export const plannerExtensionsApi = {
+  getWeather: (
+    tripId: string,
+    params?: { simulate?: "storm" | "rain" | "clear" },
+  ) => {
+    const search = new URLSearchParams()
+    if (params?.simulate) search.set("simulate", params.simulate)
+    const query = search.toString()
+    return apiFetch<TripWeatherResponse>(
+      `/api/v1/trips/${tripId}/weather${query ? `?${query}` : ""}`,
+    )
+  },
+  dismissWeatherAlert: (tripId: string, alertId: string) =>
+    apiFetch<WeatherAlertItem>(
+      `/api/v1/trips/${tripId}/weather/${alertId}/dismiss`,
+      { method: "PATCH" },
+    ),
+  aiGenerate: (tripId: string, payload: AiGeneratePayload) =>
+    apiFetch<AiGenerateResponse>(`/api/v1/trips/${tripId}/ai-generate`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  aiImport: (tripId: string, payload: AiImportPayload) =>
+    apiFetch<TripDetail>(`/api/v1/trips/${tripId}/ai-import`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 }

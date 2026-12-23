@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { QRCodeSVG } from "qrcode.react";
-import { ExpenseLedgerView } from "@/components/expenses/ExpenseLedgerView";
+import {
+	calculateSettlement,
+	DeferredWorkspaceTabs,
+} from "@/components/prototype/DeferredWorkspaceTabs";
 import { CreateTripModal } from "@/components/schedule/CreateTripModal";
 import { PlannerView } from "@/components/schedule/PlannerView";
 import {
@@ -14,353 +16,10 @@ import {
 	type TripSummary,
 } from "@/lib/api";
 import { formatDateRange, formatMoney } from "@/lib/scheduleUtils";
+import { useOfflineStore } from "@/stores/offlineStore";
 
-const initialMembers = [
-	{
-		name: "Alex Morgan",
-		initials: "AM",
-		role: "Trip Leader",
-		tags: "Culture lover · Early riser",
-	},
-	{
-		name: "Jamie Lin",
-		initials: "JL",
-		role: "Trip Member",
-		tags: "Vegetarian · Slow travel",
-	},
-	{
-		name: "Sarah Kim",
-		initials: "SK",
-		role: "Trip Member",
-		tags: "Coffee enthusiast · Nature",
-	},
-	{
-		name: "Max Ross",
-		initials: "MR",
-		role: "Trip Member",
-		tags: "Food explorer · Photography",
-	},
-];
-const initialTrips = [
-	{
-		id: 1,
-		title: "Kyoto, a little slower",
-		place: "Kyoto, Japan",
-		dates: "Oct 12 – 17, 2024",
-		budget: 2400,
-		spent: 1280,
-		status: "Upcoming",
-		badge: "Offline ready",
-		image: "/images/kyoto.jpg",
-		count: 4,
-	},
-	{
-		id: 2,
-		title: "A summer in Lisbon",
-		place: "Lisbon, Portugal",
-		dates: "Jul 8 – 14, 2025",
-		budget: 1800,
-		spent: 420,
-		status: "Upcoming",
-		badge: "Weather alert",
-		image: "/images/lisbon.jpg",
-		count: 2,
-	},
-	{
-		id: 3,
-		title: "Postcards from Portugal",
-		place: "Porto & Lisbon, Portugal",
-		dates: "May 4 – 9, 2024",
-		budget: 1650,
-		spent: 1650,
-		status: "Past",
-		badge: "Past memory",
-		image: "/images/lisbon.jpg",
-		count: 4,
-	},
-];
-type Expense = {
-	id: number;
-	name: string;
-	category: string;
-	payer: string;
-	amount: number;
-	date: string;
-	receipt: string;
-	currency: string;
-	shares: number[];
-	note?: string;
-};
-const initialExpenses: Expense[] = [
-	{
-		id: 1,
-		name: "Higashiyama guesthouse",
-		category: "Accommodation",
-		payer: "Alex Morgan",
-		amount: 840,
-		date: "2024-10-10",
-		receipt: "guesthouse.jpg",
-		currency: "USD",
-		shares: [210, 210, 210, 210],
-	},
-	{
-		id: 2,
-		name: "Welcome dinner at Gion",
-		category: "Food & drinks",
-		payer: "Jamie Lin",
-		amount: 128,
-		date: "2024-10-12",
-		receipt: "gion_dinner.jpg",
-		currency: "USD",
-		shares: [32, 32, 32, 32],
-	},
-	{
-		id: 3,
-		name: "JR train & local passes",
-		category: "Transport",
-		payer: "Max Ross",
-		amount: 160,
-		date: "2024-10-12",
-		receipt: "",
-		currency: "USD",
-		shares: [40, 40, 40, 40],
-	},
-	{
-		id: 4,
-		name: "Matcha & market discoveries",
-		category: "Food & drinks",
-		payer: "Sarah Kim",
-		amount: 152,
-		date: "2024-10-13",
-		receipt: "matcha.jpg",
-		currency: "USD",
-		shares: [38, 38, 38, 38],
-	},
-];
-type Activity = {
-	id: number;
-	day: number;
-	time: string;
-	title: string;
-	location: string;
-	category: string;
-	cost: number;
-	rain?: boolean;
-	comments: number;
-};
-const initialActivities: Activity[] = [
-	{
-		id: 1,
-		day: 0,
-		time: "09:00",
-		title: "Kiyomizu-dera Temple",
-		location: "Higashiyama, Kyoto",
-		category: "Culture",
-		cost: 5,
-		comments: 2,
-	},
-	{
-		id: 2,
-		day: 0,
-		time: "11:30",
-		title: "Wander through Ninenzaka",
-		location: "Ninenzaka, Kyoto",
-		category: "Explore",
-		cost: 0,
-		comments: 1,
-	},
-	{
-		id: 3,
-		day: 0,
-		time: "14:15",
-		title: "Maruyama Park Stroll",
-		location: "Maruyama Park, Kyoto",
-		category: "Outdoors",
-		cost: 0,
-		rain: true,
-		comments: 3,
-	},
-	{
-		id: 4,
-		day: 1,
-		time: "08:30",
-		title: "Fushimi Inari, before the crowds",
-		location: "Fushimi Ward, Kyoto",
-		category: "Culture",
-		cost: 0,
-		comments: 2,
-	},
-	{
-		id: 5,
-		day: 1,
-		time: "12:00",
-		title: "Lunch at Nishiki Market",
-		location: "Nakagyo Ward, Kyoto",
-		category: "Food & drinks",
-		cost: 22,
-		comments: 0,
-	},
-	{
-		id: 6,
-		day: 1,
-		time: "15:00",
-		title: "A little matcha moment",
-		location: "Gion, Kyoto",
-		category: "Food & drinks",
-		cost: 12,
-		comments: 1,
-	},
-	{
-		id: 7,
-		day: 2,
-		time: "09:00",
-		title: "Arashiyama Bamboo Grove",
-		location: "Arashiyama, Kyoto",
-		category: "Outdoors",
-		cost: 0,
-		comments: 2,
-	},
-	{
-		id: 8,
-		day: 2,
-		time: "12:30",
-		title: "Riverside lunch at Katsura",
-		location: "Katsura River, Kyoto",
-		category: "Food & drinks",
-		cost: 28,
-		comments: 0,
-	},
-	{
-		id: 9,
-		day: 2,
-		time: "15:00",
-		title: "A quiet afternoon at Tenryū-ji",
-		location: "Saga, Kyoto",
-		category: "Culture",
-		cost: 8,
-		comments: 1,
-	},
-];
-type Payment = {
-	id: number;
-	from: string;
-	to: string;
-	amount: number;
-	method: string;
-	date: string;
-	reference: string;
-	receipt: string;
-};
-type Transfer = {
-	from: string;
-	to: string;
-	amount: number;
-};
-const money = (n: number) =>
-	new Intl.NumberFormat("en-US", {
-		style: "currency",
-		currency: "USD",
-	}).format(n);
-const cents = (n: number) => Math.round(n * 100);
-function splitEqual(total: number, included: boolean[]) {
-	const count = included.filter(Boolean).length;
-	let remainder = cents(total) % count;
-	return included.map((on) =>
-		on && count
-			? (Math.floor(cents(total) / count) + (remainder-- > 0 ? 1 : 0)) /
-				100
-			: 0,
-	);
-}
-function splitPercentages(total: number, weights: number[]) {
-	if (
-		!Number.isFinite(total) ||
-		weights.some((w) => !Number.isFinite(w) || w < 0)
-	)
-		return weights.map(() => 0);
-	const raw = weights.map((w) => (cents(total) * w) / 100);
-	const result = raw.map(Math.floor);
-	if (Math.abs(weights.reduce((s, w) => s + w, 0) - 100) < 0.001) {
-		const order = raw
-			.map((value, index) => ({
-				index,
-				fraction: value - Math.floor(value),
-			}))
-			.sort((a, b) => b.fraction - a.fraction);
-		const remaining = cents(total) - result.reduce((s, n) => s + n, 0);
-		for (let i = 0; i < Math.min(remaining, order.length); i++)
-			result[order[i].index]++;
-	}
-	return result.map((n) => n / 100);
-}
-export function calculateSettlement(
-	expenses: Expense[],
-	payments: Payment[] = [],
-) {
-	const invalid = expenses.some(
-		(e) =>
-			!initialMembers.some((m) => m.name === e.payer) ||
-			!Number.isFinite(e.amount) ||
-			e.amount <= 0 ||
-			e.shares.length !== 4 ||
-			e.shares.some((s) => !Number.isFinite(s) || s < 0) ||
-			Math.abs(
-				e.shares.reduce((a, b) => a + cents(b), 0) - cents(e.amount),
-			) > 0,
-	);
-	if (invalid)
-		return {
-			error: true,
-			balances: initialMembers.map((m) => ({ ...m, paid: 0, net: 0 })),
-			transfers: [] as Transfer[],
-		};
-	const balances = initialMembers.map((m, i) => ({
-		...m,
-		paid: expenses
-			.filter((e) => e.payer === m.name)
-			.reduce((s, e) => s + e.amount, 0),
-		net:
-			(expenses.reduce(
-				(s, e) =>
-					s +
-					(e.payer === m.name ? cents(e.amount) : 0) -
-					cents(e.shares[i] || 0),
-				0,
-			) +
-				payments.reduce(
-					(s, p) =>
-						s +
-						(p.from === m.name ? cents(p.amount) : 0) -
-						(p.to === m.name ? cents(p.amount) : 0),
-					0,
-				)) /
-			100,
-	}));
-	const creditors = balances
-		.filter((b) => b.net > 0)
-		.map((b) => ({ name: b.name, remaining: cents(b.net) }))
-		.sort((a, b) => b.remaining - a.remaining);
-	const debtors = balances
-		.filter((b) => b.net < 0)
-		.map((b) => ({ name: b.name, remaining: -cents(b.net) }))
-		.sort((a, b) => b.remaining - a.remaining);
-	const transfers: Transfer[] = [];
-	let d = 0,
-		c = 0;
-	while (d < debtors.length && c < creditors.length) {
-		const value = Math.min(debtors[d].remaining, creditors[c].remaining);
-		transfers.push({
-			from: debtors[d].name,
-			to: creditors[c].name,
-			amount: value / 100,
-		});
-		debtors[d].remaining -= value;
-		creditors[c].remaining -= value;
-		if (!debtors[d].remaining) d++;
-		if (!creditors[c].remaining) c++;
-	}
-	return { error: invalid, balances, transfers };
-}
+export { calculateSettlement };
+
 function Icon({ name, size = 18 }: { name: string; size?: number }) {
 	const paths: Record<string, ReactNode> = {
 		pin: (
@@ -405,25 +64,8 @@ function Icon({ name, size = 18 }: { name: string; size?: number }) {
 				<path d='m15 15 5 5' />
 			</>
 		),
-		cloud: (
-			<>
-				<path d='M6 17a5 5 0 0 1-1-10 7 7 0 0 1 13-1 5 5 0 0 1 0 11Z' />
-				<path d='m8 21 1-2m5 2 1-2' />
-			</>
-		),
-		spark: (
-			<path d='m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z' />
-		),
-		download: (
-			<>
-				<path d='M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5' />
-			</>
-		),
-		bell: (
-			<>
-				<path d='M5 17h14l-2-4V9A5 5 0 0 0 7 9v4l-2 4Zm5 3h4' />
-			</>
-		),
+		download: <path d='M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5' />,
+		bell: <path d='M5 17h14l-2-4V9A5 5 0 0 0 7 9v4l-2 4Zm5 3h4' />,
 		user: (
 			<>
 				<circle cx='12' cy='8' r='4' />
@@ -437,7 +79,6 @@ function Icon({ name, size = 18 }: { name: string; size?: number }) {
 				<path d='m8 12 3 3 5-6' />
 			</>
 		),
-		chat: <path d='M21 11a8 8 0 0 1-8 8H7l-5 3 2-6a8 8 0 1 1 17-5Z' />,
 		route: (
 			<>
 				<circle cx='5' cy='5' r='2' />
@@ -461,6 +102,7 @@ function Icon({ name, size = 18 }: { name: string; size?: number }) {
 		</svg>
 	);
 }
+
 function Button({
 	children,
 	variant = "primary",
@@ -487,6 +129,7 @@ function Button({
 		</button>
 	);
 }
+
 function Pill({
 	children,
 	tone = "blue",
@@ -501,6 +144,7 @@ function Pill({
 		</span>
 	);
 }
+
 function Avatar({
 	name = "Traveler",
 	avatarUrl = null,
@@ -510,7 +154,6 @@ function Avatar({
 	avatarUrl?: string | null;
 	small?: boolean;
 }) {
-	const index = initialMembers.findIndex((m) => m.name === name);
 	if (avatarUrl) {
 		return (
 			<img
@@ -525,9 +168,7 @@ function Avatar({
 	return (
 		<span
 			title={name}
-			className={`avatar avatar-${Math.max(index, 0)} ${
-				small ? "avatar-small" : ""
-			}`}>
+			className={`avatar avatar-0 ${small ? "avatar-small" : ""}`}>
 			{name
 				.split(" ")
 				.filter(Boolean)
@@ -538,6 +179,7 @@ function Avatar({
 		</span>
 	);
 }
+
 function KPI({
 	label,
 	value,
@@ -562,6 +204,7 @@ function KPI({
 		</section>
 	);
 }
+
 function Safeguard({
 	children,
 	tone = "info",
@@ -581,6 +224,7 @@ function Safeguard({
 		</div>
 	);
 }
+
 function Modal({
 	title,
 	eyebrow,
@@ -626,65 +270,6 @@ function Modal({
 		</dialog>
 	);
 }
-function Upload({
-	label,
-	value,
-	onChange,
-}: {
-	label: string;
-	value: string;
-	onChange: (s: string) => void;
-}) {
-	return (
-		<label className='upload'>
-			<Icon name={value ? "check" : "download"} size={23} />
-			<strong>{value || label}</strong>
-			<small>
-				{value
-					? "Attached locally · Click to replace"
-					: "JPG, PNG or HEIC · Optional"}
-			</small>
-			<input
-				type='file'
-				accept='image/*'
-				onChange={(e) => onChange(e.target.files?.[0]?.name || "")}
-			/>
-		</label>
-	);
-}
-function Tabs({
-	items,
-	value,
-	onChange,
-}: {
-	items: string[];
-	value: string;
-	onChange: (s: string) => void;
-}) {
-	return (
-		<div className='segments'>
-			{items.map((item) => (
-				<button
-					type='button'
-					key={item}
-					className={value === item ? "selected" : ""}
-					onClick={() => onChange(item)}>
-					{item}
-				</button>
-			))}
-		</div>
-	);
-}
-function downloadJSON(name: string, data: unknown) {
-	const url = URL.createObjectURL(
-		new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
-	);
-	const a = document.createElement("a");
-	a.href = url;
-	a.download = name;
-	a.click();
-	URL.revokeObjectURL(url);
-}
 
 export function WorkspaceScreen({
 	user,
@@ -701,107 +286,110 @@ export function WorkspaceScreen({
 	const routerNavigate = useNavigate();
 	const location = useLocation();
 	const { tripCode } = useParams<{ tripCode?: string }>();
-	const [subScreen, setSubScreen] = useState(""),
-		[menu, setMenu] = useState(false),
-		[modal, setModal] = useState(""),
-		[notice, setNotice] = useState("");
-	const [activeTripId, setActiveTripId] = useState<string | null>(null),
-		[members, setMembers] = useState(initialMembers),
-		[expenses, setExpenses] = useState(initialExpenses),
-		[payments, setPayments] = useState<Payment[]>([]),
-		[activities, setActivities] = useState(initialActivities);
-	const [filter, setFilter] = useState("All"),
-		[search, setSearch] = useState(""),
-		[expenseView, setExpenseView] = useState("Shared Ledger"),
-		[categories, setCategories] = useState([
-			"Food & drinks",
-			"Transport",
-			"Accommodation",
-			"Activities",
-		]),
-		[categoryName, setCategoryName] = useState(""),
-		[editingCategory, setEditingCategory] = useState("");
+	const [subScreen, setSubScreen] = useState("");
+	const [menu, setMenu] = useState(false);
+	const [modal, setModal] = useState("");
+	const [notice, setNotice] = useState("");
+	const [activeTripId, setActiveTripId] = useState<string | null>(null);
+	const [filter, setFilter] = useState("All");
+	const [search, setSearch] = useState("");
 	const [profile, setProfile] = useState({
-			name: user?.full_name || "Traveler",
-			email: user?.email || "traveler@tripfellow.com",
-			bio: user?.bio || "",
-			avatarUrl: user?.avatar_url || "",
-		}),
-		[editName, setEditName] = useState(user?.full_name || "Traveler"),
-		[editBio, setEditBio] = useState(user?.bio || ""),
-		[editAvatarUrl, setEditAvatarUrl] = useState(user?.avatar_url || ""),
-		[profileFormError, setProfileFormError] = useState(""),
-		[currentPasswordInput, setCurrentPasswordInput] = useState(""),
-		[newPasswordInput, setNewPasswordInput] = useState(""),
-		[confirmPasswordInput, setConfirmPasswordInput] = useState(""),
-		[passwordFormError, setPasswordFormError] = useState(""),
-		[preferences, setPreferences] = useState([
-			Boolean(user?.notification_preferences?.trip_updates ?? true),
-			Boolean(user?.notification_preferences?.weather_alerts ?? true),
-			Boolean(user?.notification_preferences?.email_inspiration ?? false),
-		]),
-		[homeCurrency, setHomeCurrency] = useState(
-			String(user?.travel_preferences?.home_currency || "VND"),
-		),
-		[timezone, setTimezone] = useState(
-			String(user?.travel_preferences?.timezone || "Asia/Ho_Chi_Minh"),
-		),
-		[invite, setInvite] = useState(""),
-		[invites, setInvites] = useState<string[]>([]);
-	const [transfer, setTransfer] = useState<Transfer | null>(null),
-		[paymentMethod, setPaymentMethod] = useState("Bank Transfer"),
-		[paymentAmount, setPaymentAmount] = useState(""),
-		[paymentDate, setPaymentDate] = useState("2024-10-14"),
-		[reference, setReference] = useState(""),
-		[proof, setProof] = useState("");
-	const [successor, setSuccessor] = useState("Jamie Lin"),
-		[exitMode, setExitMode] = useState("leave"),
-		[notifyCrew, setNotifyCrew] = useState(true),
-		[deletePassword, setDeletePassword] = useState(""),
-		[deletePhrase, setDeletePhrase] = useState(""),
-		[deleteConfirm, setDeleteConfirm] = useState(false),
-		[showDeletePassword, setShowDeletePassword] = useState(false),
-		[deleteReason, setDeleteReason] = useState(""),
-		[deleteError, setDeleteError] = useState(""),
-		[logoutScope, setLogoutScope] = useState<"current" | "all">("current"),
-		[clearCache, setClearCache] = useState(false);
-	const [syncDone, setSyncDone] = useState(false),
-		[syncPaused, setSyncPaused] = useState(false),
-		[conflictChoice, setConflictChoice] = useState("remote");
-	const [expenseName, setExpenseName] = useState(""),
-		[amount, setAmount] = useState("12500"),
-		[currency, setCurrency] = useState("JPY"),
-		[category, setCategory] = useState("Food & drinks"),
-		[payer, setPayer] = useState("Alex Morgan"),
-		[expenseDate, setExpenseDate] = useState("2024-10-12"),
-		[expenseNote, setExpenseNote] = useState(""),
-		[receipt, setReceipt] = useState(""),
-		[splitMode, setSplitMode] = useState("Equal Split"),
-		[included, setIncluded] = useState([true, true, true, true]),
-		[allocations, setAllocations] = useState(["0", "0", "0", "0"]);
+		name: user?.full_name || "Traveler",
+		email: user?.email || "traveler@tripfellow.com",
+		bio: user?.bio || "",
+		avatarUrl: user?.avatar_url || "",
+	});
+	const [editName, setEditName] = useState(user?.full_name || "Traveler");
+	const [editBio, setEditBio] = useState(user?.bio || "");
+	const [editAvatarUrl, setEditAvatarUrl] = useState(user?.avatar_url || "");
+	const [profileFormError, setProfileFormError] = useState("");
+	const [currentPasswordInput, setCurrentPasswordInput] = useState("");
+	const [newPasswordInput, setNewPasswordInput] = useState("");
+	const [confirmPasswordInput, setConfirmPasswordInput] = useState("");
+	const [passwordFormError, setPasswordFormError] = useState("");
+	const [preferences, setPreferences] = useState([
+		Boolean(user?.notification_preferences?.trip_updates ?? true),
+		Boolean(user?.notification_preferences?.weather_alerts ?? true),
+		Boolean(user?.notification_preferences?.email_inspiration ?? false),
+	]);
+	const [homeCurrency, setHomeCurrency] = useState(
+		String(user?.travel_preferences?.home_currency || "VND"),
+	);
+	const [timezone, setTimezone] = useState(
+		String(user?.travel_preferences?.timezone || "Asia/Ho_Chi_Minh"),
+	);
+	const [deletePassword, setDeletePassword] = useState("");
+	const [deletePhrase, setDeletePhrase] = useState("");
+	const [deleteConfirm, setDeleteConfirm] = useState(false);
+	const [showDeletePassword, setShowDeletePassword] = useState(false);
+	const [deleteReason, setDeleteReason] = useState("");
+	const [deleteError, setDeleteError] = useState("");
+	const [logoutScope, setLogoutScope] = useState<"current" | "all">("current");
+	const [clearCache, setClearCache] = useState(false);
+	const [openAiOnLoad, setOpenAiOnLoad] = useState(false);
+	const [conflictChoice, setConflictChoice] = useState<
+		"keep_local" | "use_server"
+	>("keep_local");
 
 	const {
-		data: trips = [],
+		isOffline,
+		setOffline,
+		cachedTrips,
+		cacheTrips,
+		queue: offlineQueue,
+		isSyncing,
+		syncAuthPaused,
+		replayQueue,
+		resolveConflict,
+		clearSynced,
+		removeOperation,
+	} = useOfflineStore();
+
+	useEffect(() => {
+		const handleOnline = () => setOffline(false);
+		const handleOffline = () => setOffline(true);
+		setOffline(typeof navigator !== "undefined" && navigator.onLine === false);
+		window.addEventListener("online", handleOnline);
+		window.addEventListener("offline", handleOffline);
+		return () => {
+			window.removeEventListener("online", handleOnline);
+			window.removeEventListener("offline", handleOffline);
+		};
+	}, [setOffline]);
+
+	const {
+		data: remoteTrips,
 		isLoading: isLoadingTrips,
 		isFetching: isFetchingTrips,
 	} = useQuery({
 		queryKey: ["trips"],
 		queryFn: () => tripsApi.list(),
+		enabled: !isOffline,
 	});
+
+	useEffect(() => {
+		if (remoteTrips) cacheTrips(remoteTrips);
+	}, [remoteTrips, cacheTrips]);
+
+	const trips = isOffline ? cachedTrips : remoteTrips || cachedTrips;
+
 	const { data: destinations = [] } = useQuery({
 		queryKey: ["locations", "destinations"],
 		queryFn: locationsApi.getDestinations,
+		enabled: !isOffline,
 	});
 	const { data: activeSessions = [] } = useQuery({
 		queryKey: ["auth", "sessions"],
 		queryFn: authApi.getSessions,
-		enabled: Boolean(user),
+		enabled: Boolean(user && !isOffline),
 	});
 	const { data: deletionGuard } = useQuery({
 		queryKey: ["auth", "deletion-check"],
 		queryFn: authApi.getDeletionCheck,
-		enabled: Boolean(user),
+		enabled: Boolean(user && !isOffline),
 	});
+
+	const notify = (s: string) => setNotice(s);
 
 	const updateProfileMutation = useMutation({
 		mutationFn: authApi.updateMe,
@@ -881,7 +469,6 @@ export function WorkspaceScreen({
 		},
 	});
 
-	const notify = (s: string) => setNotice(s);
 	useEffect(() => {
 		if (user) {
 			setProfile({
@@ -893,9 +480,7 @@ export function WorkspaceScreen({
 			setPreferences([
 				Boolean(user.notification_preferences?.trip_updates ?? true),
 				Boolean(user.notification_preferences?.weather_alerts ?? true),
-				Boolean(
-					user.notification_preferences?.email_inspiration ?? false,
-				),
+				Boolean(user.notification_preferences?.email_inspiration ?? false),
 			]);
 			if (user.travel_preferences?.home_currency) {
 				setHomeCurrency(String(user.travel_preferences.home_currency));
@@ -905,6 +490,7 @@ export function WorkspaceScreen({
 			}
 		}
 	}, [user]);
+
 	useEffect(() => {
 		if (!activeTripId && trips.length > 0) {
 			setActiveTripId(trips[0].trip_id);
@@ -917,6 +503,7 @@ export function WorkspaceScreen({
 			setActiveTripId(trips[0].trip_id);
 		}
 	}, [trips, activeTripId, isFetchingTrips]);
+
 	const baseScreen = location.pathname.startsWith("/trip/")
 		? location.pathname.endsWith("/expenses")
 			? "Expenses"
@@ -950,47 +537,7 @@ export function WorkspaceScreen({
 		trips.find((t) => t.trip_id === activeTripId) ||
 		trips[0] ||
 		null;
-	const trip = activeTrip
-		? { id: activeTrip.trip_id, title: activeTrip.title }
-		: { id: "demo", title: initialTrips[0].title };
-	const total = expenses.reduce((s, e) => s + e.amount, 0),
-		settlement = calculateSettlement(expenses, payments);
-	const myBalance = settlement.balances[0]?.net || 0;
-	const leader = members.find((m) => m.role === "Trip Leader")?.name;
-	const isLeader = leader === "Alex Morgan";
-	const rates: Record<string, number> = {
-		USD: 1,
-		JPY: 0.00659,
-		EUR: 1.08,
-		GBP: 1.27,
-	};
-	const converted = Math.round(Number(amount) * rates[currency] * 100) / 100;
-	const equalShares = splitEqual(converted, included);
-	const shares =
-		splitMode === "Equal Split"
-			? equalShares
-			: splitMode === "Percentages (%)"
-				? splitPercentages(
-						converted,
-						allocations.map((v, i) =>
-							included[i] ? Number(v) : 0,
-						),
-					)
-				: allocations.map((v, i) => (included[i] ? Number(v) : 0));
-	const allocated = shares.reduce((s, v) => s + cents(v), 0) / 100;
-	const allocationValid =
-		Number.isFinite(converted) &&
-		converted > 0 &&
-		included.some(Boolean) &&
-		shares.every((v) => Number.isFinite(v) && v >= 0) &&
-		cents(allocated) === cents(converted) &&
-		(splitMode !== "Percentages (%)" ||
-			Math.abs(
-				allocations.reduce(
-					(s, v, i) => s + (included[i] ? Number(v) : 0),
-					0,
-				) - 100,
-			) < 0.001);
+
 	const navigate = (s: string) => {
 		setSearch("");
 		setMenu(false);
@@ -1018,20 +565,17 @@ export function WorkspaceScreen({
 		}
 		if (s === "Expenses") {
 			setSubScreen("");
-			routerNavigate(
-				targetCode ? `/trip/${targetCode}/expenses` : "/trip",
-			);
+			routerNavigate(targetCode ? `/trip/${targetCode}/expenses` : "/trip");
 			return;
 		}
 		if (s === "Travel Buddies") {
 			setSubScreen("");
-			routerNavigate(
-				targetCode ? `/trip/${targetCode}/buddies` : "/trip",
-			);
+			routerNavigate(targetCode ? `/trip/${targetCode}/buddies` : "/trip");
 			return;
 		}
 		setSubScreen(s);
 	};
+
 	const openTrip = (idOrCode: string) => {
 		const found = trips.find(
 			(t) => t.trip_id === idOrCode || t.trip_code === idOrCode,
@@ -1042,6 +586,7 @@ export function WorkspaceScreen({
 		setSearch("");
 		routerNavigate(`/trip/${code}`);
 	};
+
 	const primaryCurrency = trips[0]?.base_currency || "VND";
 	const combinedBudget = trips
 		.filter((t) => t.base_currency === primaryCurrency)
@@ -1065,68 +610,7 @@ export function WorkspaceScreen({
 				.toLowerCase()
 				.includes(search.toLowerCase()),
 	);
-	const changeSplit = (mode: string) => {
-		setSplitMode(mode);
-		setAllocations(
-			mode === "Percentages (%)"
-				? included.map((v, i) =>
-						v
-							? String(
-									i === included.lastIndexOf(true)
-										? 100 -
-												(Math.floor(
-													10000 /
-														included.filter(Boolean)
-															.length,
-												) /
-													100) *
-													(included.filter(Boolean)
-														.length -
-														1)
-										: Math.floor(
-												10000 /
-													included.filter(Boolean)
-														.length,
-											) / 100,
-								)
-							: "0",
-					)
-				: equalShares.map(String),
-		);
-	};
-	const autoBalance = () => {
-		const last = included.lastIndexOf(true);
-		if (last < 0) return;
-		const target = splitMode === "Percentages (%)" ? 100 : converted;
-		const sum = allocations.reduce(
-			(s, v, i) => s + (included[i] && i !== last ? Number(v) : 0),
-			0,
-		);
-		setAllocations(
-			allocations.map((v, i) =>
-				i === last ? Math.max(0, target - sum).toFixed(2) : v,
-			),
-		);
-	};
-	const print = () => window.print();
-	const openExpense = () => {
-		setExpenseName("");
-		setModal("expense");
-	};
-	const copyLink = async () => {
-		try {
-			await navigator.clipboard.writeText(
-				`${window.location.origin}/?invite=kyoto-demo`,
-			);
-			notify(
-				"Demo invitation link copied. No live invitations are sent.",
-			);
-		} catch {
-			notify(
-				"Clipboard unavailable. Select and copy the invitation link.",
-			);
-		}
-	};
+
 	const heading = (
 		eyebrow: string,
 		title: string,
@@ -1142,52 +626,7 @@ export function WorkspaceScreen({
 			{action}
 		</div>
 	);
-	const categoryControls = (
-		<>
-			<div className='category-chips'>
-				{categories.map((c) => (
-					<span key={c}>
-						{c}
-						<button
-							aria-label={`Edit ${c}`}
-							onClick={() => {
-								setEditingCategory(c);
-								setCategoryName(c);
-								setModal("category");
-							}}>
-							Edit
-						</button>
-						<button
-							aria-label={`Delete ${c}`}
-							onClick={() => {
-								setCategories(
-									categories.filter((v) => v !== c),
-								);
-								if (category === c)
-									setCategory(
-										categories.find((v) => v !== c) || "",
-									);
-								notify(
-									"Category removed. Existing expenses retain their category.",
-								);
-							}}>
-							×
-						</button>
-					</span>
-				))}
-			</div>
-			<Button
-				variant='secondary'
-				icon='plus'
-				onClick={() => {
-					setCategoryName("");
-					setEditingCategory("");
-					setModal("category");
-				}}>
-				New category
-			</Button>
-		</>
-	);
+
 	return (
 		<div className='app'>
 			<header className='top-navbar'>
@@ -1215,8 +654,7 @@ export function WorkspaceScreen({
 									"Sync Center",
 								].includes(screen) &&
 									item === "My Trips") ||
-								(screen === "Delete Account" &&
-									item === "Profile")
+								(screen === "Delete Account" && item === "Profile")
 									? "active"
 									: ""
 							}
@@ -1232,7 +670,10 @@ export function WorkspaceScreen({
 					))}
 				</nav>
 				<div className='nav-actions'>
-					<Button icon='plus' onClick={() => setModal("studio")}>
+					<Button
+						icon='plus'
+						disabled={isOffline}
+						onClick={() => setModal("studio")}>
 						Create Trip
 					</Button>
 					<div className='avatar-menu'>
@@ -1260,7 +701,23 @@ export function WorkspaceScreen({
 									</div>
 									<button onClick={() => navigate("Profile")}>
 										<Icon name='user' />
-										Profile & Preferences
+										Profile &amp; Preferences
+									</button>
+									<button
+										onClick={() => {
+											setMenu(false);
+											navigate("Sync Center");
+										}}>
+										<Icon name='route' />
+										Sync Center{" "}
+										<b>
+											{
+												offlineQueue.filter(
+													(op) =>
+														op.status !== "synced",
+												).length
+											}
+										</b>
 									</button>
 									<button
 										onClick={() => {
@@ -1286,8 +743,37 @@ export function WorkspaceScreen({
 					</div>
 				</div>
 			</header>
+
 			<main
 				className={screen === "Planner" ? "main planner-main" : "main"}>
+				{isOffline && screen !== "Planner" && (
+					<div
+						className='safeguard warning'
+						role='status'
+						data-testid='workspace-offline-banner'
+						style={{ marginBottom: "16px" }}>
+						<Icon name='bell' size={18} />
+						<div style={{ flex: 1 }}>
+							<strong>Offline Mode Active</strong>
+							<p>
+								Showing cached trips from local storage. Pending
+								offline queue:{" "}
+								{
+									offlineQueue.filter(
+										(op) => op.status !== "synced",
+									).length
+								}{" "}
+								operation(s).
+							</p>
+						</div>
+						<Button
+							variant='outline'
+							onClick={() => navigate("Sync Center")}>
+							Sync Center
+						</Button>
+					</div>
+				)}
+
 				{["Planner", "Expenses", "Travel Buddies"].includes(screen) &&
 					(activeTrip || tripCode) && (
 						<div
@@ -1352,6 +838,7 @@ export function WorkspaceScreen({
 							</div>
 						</div>
 					)}
+
 				{(screen === "My Trips" || screen === "Dashboard") && (
 					<>
 						{heading(
@@ -1411,6 +898,7 @@ export function WorkspaceScreen({
 							/>
 							<button
 								className='kpi kpi-button warning'
+								disabled={isOffline}
 								onClick={() => setModal("studio")}>
 								<div className='kpi-top'>
 									<span>DESTINATION CATALOG</span>
@@ -1423,6 +911,7 @@ export function WorkspaceScreen({
 								</p>
 							</button>
 						</div>
+
 						{screen === "My Trips" && (
 							<>
 								<div className='list-toolbar'>
@@ -1458,7 +947,7 @@ export function WorkspaceScreen({
 										<span className='sort-icon'>↓</span>
 									</span>
 								</div>
-								{isLoadingTrips ? (
+								{isLoadingTrips && trips.length === 0 ? (
 									<div className='surface'>
 										<p className='muted'>
 											Loading your trips from PostgreSQL…
@@ -1549,6 +1038,9 @@ export function WorkspaceScreen({
 													<div className='avatar-stack'>
 														<Avatar
 															name={profile.name}
+															avatarUrl={
+																profile.avatarUrl
+															}
 															small
 														/>
 													</div>
@@ -1586,76 +1078,31 @@ export function WorkspaceScreen({
 																0,
 														)}
 													/>
-													<small>
-														{t.status === "Past"
-															? "A completed chapter"
-															: Number(
-																		t.total_budget,
-																  ) > 0
-																? `${Math.min(
-																		100,
-																		Math.round(
-																			(Number(
-																				t.estimated_activities_cost ||
-																					0,
-																			) /
-																				Number(
-																					t.total_budget,
-																				)) *
-																				100,
-																		),
-																	)}% estimated in schedule`
-																: "No budget cap set"}
-													</small>
 												</div>
 												<div className='trip-actions'>
-													{t.status === "Past" ? (
-														<>
-															<Button
-																variant='outline'
-																icon='download'
-																onClick={print}>
-																Export PDF
-															</Button>
-															<Button
-																variant='outline'
-																onClick={() =>
-																	openTrip(
-																		t.trip_id,
-																	)
-																}>
-																View archive
-															</Button>
-														</>
-													) : (
-														<>
-															<Button
-																variant='outline'
-																onClick={() => {
-																	setActiveTripId(
-																		t.trip_id,
-																	);
-																	routerNavigate(
-																		`/trip/${t.trip_code}/expenses`,
-																	);
-																}}>
-																Expenses
-															</Button>
-															<Button
-																variant='secondary'
-																onClick={() =>
-																	openTrip(
-																		t.trip_id,
-																	)
-																}>
-																Open Planner{" "}
-																<Icon
-																	name='arrow'
-																	size={14}
-																/>
-															</Button>
-														</>
-													)}
+													<Button
+														variant='outline'
+														onClick={() => {
+															setActiveTripId(
+																t.trip_id,
+															);
+															routerNavigate(
+																`/trip/${t.trip_code}/expenses`,
+															);
+														}}>
+														Expenses
+													</Button>
+													<Button
+														variant='secondary'
+														onClick={() =>
+															openTrip(t.trip_id)
+														}>
+														Open Planner{" "}
+														<Icon
+															name='arrow'
+															size={14}
+														/>
+													</Button>
 												</div>
 											</article>
 										))}
@@ -1685,6 +1132,7 @@ export function WorkspaceScreen({
 									)}
 							</>
 						)}
+
 						<div className='journey-note'>
 							<span className='note-icon'>
 								<Icon name='pin' size={22} />
@@ -1700,10 +1148,13 @@ export function WorkspaceScreen({
 									stored in your database.
 								</p>
 							</div>
-							<button onClick={() => setModal("studio")}>
+							<button
+								disabled={isOffline}
+								onClick={() => setModal("studio")}>
 								Create a trip <Icon name='arrow' size={16} />
 							</button>
 						</div>
+
 						{screen === "Dashboard" && (
 							<section className='surface activity-feed'>
 								<div className='section-title'>
@@ -1721,7 +1172,10 @@ export function WorkspaceScreen({
 										<div
 											className='member-row'
 											key={t.trip_id}>
-											<Avatar name={profile.name} />
+											<Avatar
+												name={profile.name}
+												avatarUrl={profile.avatarUrl}
+											/>
 											<div>
 												<strong>{t.title}</strong>
 												<p>
@@ -1748,11 +1202,15 @@ export function WorkspaceScreen({
 						)}
 					</>
 				)}
+
 				{screen === "Planner" &&
 					(activeTrip || tripCode ? (
 						<PlannerView
 							tripId={activeTrip?.trip_id || tripCode || ""}
 							destinations={destinations}
+							initialOpenAi={openAiOnLoad}
+							onAiModalHandled={() => setOpenAiOnLoad(false)}
+							onOpenSyncCenter={() => navigate("Sync Center")}
 							onBack={() => navigate("My Trips")}
 							onDeleted={() => {
 								setActiveTripId(null);
@@ -1773,486 +1231,25 @@ export function WorkspaceScreen({
 							</Button>
 						</div>
 					))}
-				{screen === "Expenses" && (
-					<>
-						{heading(
-							"GOOD TIMES. CLEAR BALANCES.",
-							"A little clarity for a carefree trip.",
-							`${trip.title} · All amounts shown in USD`,
-							<div className='heading-actions'>
-								<Button
-									variant='outline'
-									icon='download'
-									onClick={() =>
-										downloadJSON(
-											"trip-fellow-settlement.json",
-											{
-												expenses,
-												payments,
-												balances: settlement.balances,
-												transfers: settlement.transfers,
-											},
-										)
-									}>
-									Export summary
-								</Button>
-								<Button icon='plus' onClick={openExpense}>
-									Add Expense
-								</Button>
-							</div>,
-						)}
-						<div className='expense-subnav'>
-							<Tabs
-								items={[
-									"Shared Ledger",
-									"Optimal Settlement",
-									"Custom Categories",
-								]}
-								value={expenseView}
-								onChange={setExpenseView}
-							/>
-							<Pill>Optimized · Largest balance first</Pill>
-						</div>
-						<div className='kpi-grid three'>
-							<KPI
-								label='TOTAL GROUP SPENDING'
-								value={money(total)}
-								detail={`${expenses.length} shared expenses · Base currency USD`}
-								icon='wallet'
-							/>
-							<KPI
-								label='AVERAGE SPENDING PER MEMBER'
-								value={money(total / 4)}
-								detail='Actual shares reflect your split selections'
-								icon='people'
-								tone='info'
-							/>
-							<KPI
-								label='TRANSFERS SIMPLIFIED'
-								value={`${settlement.transfers.length} transactions`}
-								detail='Largest-balance-first debt simplification'
-								icon='route'
-							/>
-						</div>
-						<div hidden={expenseView !== "Shared Ledger"}>
-							<ExpenseLedgerView
-								key={trip.id}
-								baseCurrency={{ code: "USD", fractionDigits: 2 }}
-								categories={categories.map((name) => ({ id: name, name }))}
-								entries={expenses.map((expense) => ({
-									id: String(expense.id),
-									description: expense.name,
-									expenseDate: expense.date,
-									category: { id: expense.category, name: expense.category },
-									payer: { id: expense.payer, name: expense.payer },
-									originalCurrency: expense.currency,
-									originalAmount: expense.currency === "USD" ? String(expense.amount) : undefined,
-									baseAmountMinor: BigInt(cents(expense.amount)),
-									note: expense.note,
-									receiptAttached: Boolean(expense.receipt),
-								}))}
-								onDeleteExpense={(id) =>
-									setExpenses((current) =>
-										current.filter((expense) => String(expense.id) !== id),
-									)
-								}
-							/>
-						</div>
-						{expenseView === "Optimal Settlement" && (
-							<div className='two-col settlement-layout'>
-								<section className='surface'>
-									<div className='section-title'>
-										<h2>Everyone, in balance.</h2>
-										<Pill tone='neutral'>4 members</Pill>
-									</div>
-									<p className='muted'>
-										A shared view of who’s paid and who’s
-										owed.
-									</p>
-									{settlement.balances.map((b) => (
-										<div
-											className='net-member'
-											key={b.name}>
-											<div className='member-row'>
-												<Avatar name={b.name} />
-												<div>
-													<strong>
-														{b.name}
-														{b.name ===
-															"Alex Morgan" && (
-															<small>
-																{" "}
-																(you)
-															</small>
-														)}
-													</strong>
-													<p>Paid {money(b.paid)}</p>
-												</div>
-												<b
-													className={
-														b.net >= 0
-															? "credit"
-															: "debit"
-													}>
-													{b.net >= 0 ? "+" : "−"}
-													{money(Math.abs(b.net))}
-												</b>
-											</div>
-											<div className='balance-bar'>
-												<i
-													className={
-														b.net >= 0
-															? "credit-bg"
-															: "debit-bg"
-													}
-													style={{
-														width: `${Math.max(2, (Math.abs(b.net) / Math.max(...settlement.balances.map((v) => Math.abs(v.net)), 1)) * 100)}%`,
-													}}
-												/>
-											</div>
-										</div>
-									))}
-									<div className='balance-legend'>
-										<span>
-											<i className='credit-bg' />
-											To receive
-										</span>
-										<span>
-											<i className='debit-bg' />
-											To pay
-										</span>
-									</div>
-									<Safeguard title='Fair shares, less back-and-forth'>
-										<p>
-											Balances use each expense’s actual
-											allocations, including unequal
-											splits and recorded payments.
-										</p>
-									</Safeguard>
-								</section>
-								<section className='surface'>
-									<div className='section-title'>
-										<h2>The simplest way to settle.</h2>
-										<span className='muted'>
-											{settlement.transfers.length}{" "}
-											transfers
-										</span>
-									</div>
-									<p className='muted'>
-										A few small transfers. One less thing to
-										think about.
-									</p>
-									{settlement.error ? (
-										<Safeguard
-											tone='warning'
-											title='We couldn’t calculate balances'>
-											<p>
-												Check expense amounts, payers,
-												and member allocations.
-											</p>
-										</Safeguard>
-									) : settlement.transfers.length === 0 ? (
-										<Safeguard
-											tone='warning'
-											title='All Settled — No Outstanding Debt'>
-											<p>
-												You’re all square. Here’s to the
-												next adventure together.
-											</p>
-										</Safeguard>
-									) : (
-										settlement.transfers.map((t, i) => (
-											<div
-												className='transfer-card'
-												key={t.from + t.to}>
-												<span className='transfer-number'>
-													{i + 1}
-												</span>
-												<div>
-													<div className='transfer-names'>
-														<strong>
-															{t.from}
-														</strong>
-														<Icon
-															name='arrow'
-															size={14}
-														/>
-														<strong>{t.to}</strong>
-													</div>
-													<small>
-														One simple transfer
-													</small>
-												</div>
-												<strong className='transfer-amount'>
-													{money(t.amount)}
-												</strong>
-												<button
-													className='settle-button'
-													onClick={() => {
-														setTransfer(t);
-														setPaymentAmount(
-															String(t.amount),
-														);
-														setReference("");
-														setProof("");
-														setModal("settle");
-													}}>
-													Mark settled
-												</button>
-											</div>
-										))
-									)}
-									{payments.length > 0 && (
-										<div className='audit-list'>
-											<h3>Settlement audit history</h3>
-											{payments.map((p) => (
-												<div key={p.id}>
-													<span>
-														<Icon
-															name='check'
-															size={14}
-														/>
-														{p.from} ·{" "}
-														{money(p.amount)}
-														<small>
-															{p.method} ·{" "}
-															{p.date}
-															{p.reference &&
-																` · ${p.reference}`}
-														</small>
-													</span>
-													<button
-														onClick={() =>
-															setPayments(
-																payments.filter(
-																	(v) =>
-																		v.id !==
-																		p.id,
-																),
-															)
-														}>
-														Settled · Undo
-													</button>
-												</div>
-											))}
-										</div>
-									)}
-									<div className='settlement-footnote'>
-										<Icon name='shield' size={16} />
-										<p>
-											Record a payment only after it’s
-											been received. No money moves
-											through this prototype.
-										</p>
-									</div>
-								</section>
-							</div>
-						)}
-						{expenseView === "Custom Categories" && (
-							<section className='surface'>
-								<h2>Your trip, your categories.</h2>
-								<p className='muted'>
-									Make room for the things your group loves.
-								</p>
-								{categoryControls}
-							</section>
-						)}
-					</>
+
+				{(screen === "Expenses" ||
+					screen === "Travel Buddies" ||
+					screen === "Leave Trip") && (
+					<DeferredWorkspaceTabs
+						screen={screen}
+						trip={
+							activeTrip
+								? {
+										id: activeTrip.trip_id,
+										title: activeTrip.title,
+									}
+								: { id: "demo", title: "Trip Workspace" }
+						}
+						onNavigate={navigate}
+						onNotify={notify}
+					/>
 				)}
-				{screen === "Travel Buddies" && (
-					<>
-						{heading(
-							"GREAT COMPANY MAKES THE JOURNEY.",
-							"Your people. One shared adventure.",
-							`${trip.title} · ${members.length} collaborators`,
-							<Button
-								variant='outline'
-								onClick={() => navigate("Leave Trip")}>
-								Leave trip / Transfer leader
-							</Button>,
-						)}
-						<div className='two-col'>
-							<section className='surface'>
-								<div className='section-title'>
-									<h2>There’s room for one more.</h2>
-									<Icon name='people' />
-								</div>
-								<p className='muted'>
-									Share the planning. Share the adventure.
-								</p>
-								<label>
-									Shareable demo invite link
-									<div className='input-action'>
-										<input
-											readOnly
-											value={`${window.location.origin}/?invite=kyoto-demo`}
-											aria-label='Invitation link'
-										/>
-										<Button
-											variant='secondary'
-											onClick={copyLink}>
-											Copy Link
-										</Button>
-									</div>
-								</label>
-								<div className='invite-qr'>
-									<QRCodeSVG
-										value={`${window.location.origin}/?invite=kyoto-demo`}
-										size={100}
-										marginSize={4}
-										title='Scan the demo invitation link'
-									/>
-									<div>
-										<strong>
-											A little easier to share.
-										</strong>
-										<p>
-											Scan to open this prototype on
-											another device.
-										</p>
-										<small>
-											Demo link only · Does not grant
-											workspace access
-										</small>
-									</div>
-								</div>
-								<form
-									className='invite-form'
-									onSubmit={(e) => {
-										e.preventDefault();
-										if (invites.includes(invite)) {
-											notify(
-												"This address already has a pending demo invite.",
-											);
-											return;
-										}
-										setInvites([...invites, invite]);
-										setInvite("");
-										notify(
-											"Invitation added locally. No email is sent.",
-										);
-									}}>
-									<label>
-										Or invite by email
-										<input
-											type='email'
-											required
-											value={invite}
-											onChange={(e) =>
-												setInvite(e.target.value)
-											}
-											placeholder='fellow@traveler.com'
-										/>
-									</label>
-									<Button type='submit' variant='outline'>
-										Invite buddy →
-									</Button>
-								</form>
-								{invites.map((email) => (
-									<div className='pending-invite' key={email}>
-										{email}
-										<Pill tone='amber'>Pending · Demo</Pill>
-										<button
-											aria-label={`Remove invite ${email}`}
-											onClick={() =>
-												setInvites(
-													invites.filter(
-														(v) => v !== email,
-													),
-												)
-											}>
-											×
-										</button>
-									</div>
-								))}
-								<Safeguard title='A shared space, thoughtfully managed'>
-									<p>
-										Invites and roles are illustrative. A
-										live invitation service and
-										server-enforced permissions are not
-										connected.
-									</p>
-								</Safeguard>
-							</section>
-							<section className='surface'>
-								<div className='section-title'>
-									<h2>The travel crew</h2>
-									<Pill>{members.length} collaborators</Pill>
-								</div>
-								{members.map((m) => (
-									<div
-										className='member-row crew-row'
-										key={m.name}>
-										<Avatar name={m.name} />
-										<div>
-											<strong>
-												{m.name}
-												{m.name === "Alex Morgan"
-													? " (you)"
-													: ""}
-											</strong>
-											<p>{m.tags}</p>
-										</div>
-										{m.role === "Trip Leader" ? (
-											<Pill>Trip Leader (Admin)</Pill>
-										) : (
-											<>
-												<select
-													aria-label={`Role for ${m.name}`}
-													value={m.role}
-													disabled={!isLeader}
-													onChange={() => {
-														setSuccessor(m.name);
-														navigate("Leave Trip");
-													}}>
-													<option>Trip Member</option>
-													<option>Trip Leader</option>
-												</select>
-												<button
-													className='danger-text'
-													disabled={!isLeader}
-													onClick={() => {
-														if (
-															expenses.some(
-																(e) =>
-																	e.payer ===
-																	m.name,
-															) ||
-															settlement.balances.find(
-																(b) =>
-																	b.name ===
-																	m.name,
-															)?.net
-														) {
-															notify(
-																"This member has shared expense history. Keep them in the ledger to preserve balances.",
-															);
-															return;
-														}
-														setMembers(
-															members.filter(
-																(v) =>
-																	v.name !==
-																	m.name,
-															),
-														);
-													}}>
-													Remove
-												</button>
-											</>
-										)}
-									</div>
-								))}
-								<Button
-									variant='outline'
-									onClick={() => navigate("Leave Trip")}>
-									Manage leadership & exit{" "}
-									<Icon name='arrow' size={15} />
-								</Button>
-							</section>
-						</div>
-					</>
-				)}
+
 				{screen === "Profile" && (
 					<>
 						{heading(
@@ -2334,16 +1331,6 @@ export function WorkspaceScreen({
 											Password
 										</Button>
 									</div>
-								</section>
-								<section className='surface'>
-									<div className='section-title'>
-										<h2>Custom expense categories</h2>
-										<Icon name='wallet' />
-									</div>
-									<p className='muted'>
-										A place for every little discovery.
-									</p>
-									{categoryControls}
 								</section>
 								<section className='surface danger-zone'>
 									<h2>Danger zone</h2>
@@ -2462,6 +1449,7 @@ export function WorkspaceScreen({
 						</div>
 					</>
 				)}
+
 				{screen === "Delete Account" && (
 					<>
 						<button
@@ -2515,20 +1503,6 @@ export function WorkspaceScreen({
 										accurate.
 									</p>
 								</Safeguard>
-								<h3>What will be permanently removed</h3>
-								<ul className='detail-list'>
-									<li>
-										Your personal profile and preferences
-									</li>
-									<li>
-										Your private solo trips and personal
-										saved content
-									</li>
-									<li>
-										Access to workspaces and all active
-										sessions
-									</li>
-								</ul>
 							</section>
 							<form
 								className='surface verification-panel'
@@ -2561,7 +1535,7 @@ export function WorkspaceScreen({
 										confirmation: deletePhrase.trim(),
 									});
 								}}>
-								<h2>Verify identity & confirm</h2>
+								<h2>Verify identity &amp; confirm</h2>
 								<p className='muted'>
 									This action cannot be undone.
 								</p>
@@ -2675,416 +1649,398 @@ export function WorkspaceScreen({
 						</div>
 					</>
 				)}
-				{screen === "Leave Trip" && (
-					<>
-						<button
-							className='back-link'
-							onClick={() => navigate("Travel Buddies")}>
-							← Back to Travel Buddies
-						</button>
-						{heading(
-							"ROLE GUARD ACTIVE",
-							"A smooth handoff. A new chapter.",
-							`${trip.title} · ${members.length} collaborators`,
-						)}
-						<div className='two-col'>
-							<section className='surface'>
-								<span className='step-label'>STEP 1</span>
-								<h2>Transfer leadership</h2>
-								<p className='muted'>
-									Keep the adventure in good hands.
-								</p>
-								<Pill>Current: {leader}</Pill>
-								<div className='successor-list'>
-									{members
-										.filter((m) => m.name !== "Alex Morgan")
-										.map((m) => (
-											<label
-												className={`choice-card ${
-													successor === m.name
-														? "chosen"
-														: ""
-												}`}
-												key={m.name}>
-												<input
-													type='radio'
-													name='successor'
-													checked={
-														successor === m.name
-													}
-													onChange={() =>
-														setSuccessor(m.name)
-													}
-												/>
-												<Avatar name={m.name} />
-												<div>
-													<strong>{m.name}</strong>
-													<small>
-														{successor === m.name
-															? "Selected leader"
-															: "Trip member"}
-													</small>
-												</div>
-											</label>
-										))}
-								</div>
-								<Safeguard title='Role transition summary'>
-									<p>
-										{successor} becomes Trip Leader. Alex
-										keeps access as a member until choosing
-										to leave.
-									</p>
-								</Safeguard>
-								<Button
-									variant='secondary'
-									disabled={!isLeader}
-									onClick={() => {
-										setMembers(
-											members.map((m) => ({
-												...m,
-												role:
-													m.name === successor
-														? "Trip Leader"
-														: "Trip Member",
-											})),
-										);
-										notify(
-											`Leadership transferred to ${successor}.`,
-										);
-									}}>
-									{isLeader
-										? `Transfer Leadership to ${successor}`
-										: "Leadership transferred"}
-									<Icon name='check' size={15} />
-								</Button>
-							</section>
-							<section className='surface'>
-								<span className='step-label'>STEP 2</span>
-								<h2>Your next step</h2>
-								<Safeguard
-									title={
-										isLeader
-											? "Leadership guard · Transfer required"
-											: "Leadership guard satisfied"
-									}
-									tone={isLeader ? "warning" : "info"}>
-									<p>
-										{isLeader
-											? "Choose a new leader to enable your exit."
-											: "Your crew has a new leader. You’re free to stay or leave."}
-									</p>
-								</Safeguard>
-								{Math.abs(myBalance) > 0.005 && (
+
+				{screen === "Sync Center" &&
+					(() => {
+						const pendingOps = offlineQueue.filter(
+							(op) => op.status === "pending",
+						);
+						const conflictOps = offlineQueue.filter(
+							(op) => op.status === "conflict",
+						);
+						const syncedOps = offlineQueue.filter(
+							(op) => op.status === "synced",
+						);
+						const failedOps = offlineQueue.filter(
+							(op) => op.status === "failed",
+						);
+						const totalOps = offlineQueue.length;
+						const syncPct =
+							totalOps === 0
+								? 100
+								: Math.round(
+										(syncedOps.length / totalOps) * 100,
+									);
+						const activeConflict = conflictOps[0] || null;
+						const allClean =
+							pendingOps.length === 0 &&
+							conflictOps.length === 0 &&
+							failedOps.length === 0;
+
+						const handleReplayNow = async () => {
+							if (isOffline) {
+								notify(
+									"Reconnect to the internet to sync queued edits.",
+								);
+								return;
+							}
+							const res = await replayQueue();
+							queryClient.invalidateQueries({
+								queryKey: ["trips"],
+							});
+							if (activeTrip?.trip_id) {
+								queryClient.invalidateQueries({
+									queryKey: ["trip", activeTrip.trip_id],
+								});
+							}
+							if (tripCode) {
+								queryClient.invalidateQueries({
+									queryKey: ["trip", tripCode],
+								});
+							}
+							if (res.authPaused) {
+								notify(
+									"Session expired during sync. Please sign in again.",
+								);
+							} else if (res.conflicts > 0) {
+								notify(
+									`${res.synced} synced, ${res.conflicts} conflict(s) require your choice.`,
+								);
+							} else if (res.failed > 0) {
+								notify(
+									`${res.synced} synced, ${res.failed} operation(s) failed.`,
+								);
+							} else {
+								notify(
+									res.synced > 0
+										? `Synced ${res.synced} offline change(s) to PostgreSQL.`
+										: "Workspace is already up to date.",
+								);
+							}
+						};
+
+						return (
+							<>
+								<button
+									className='back-link'
+									onClick={() => navigate("Planner")}>
+									← Back to planner
+								</button>
+								{heading(
+									"RECONNECTION & SYNC CENTER",
+									"Pick up right where you left off.",
+									isOffline
+										? "Currently offline · Queued edits are stored safely in local storage."
+										: "Online · Replay queued offline mutations and resolve version conflicts.",
+									<div className='heading-actions'>
+										{syncedOps.length > 0 && (
+											<Button
+												variant='outline'
+												onClick={() => {
+													clearSynced();
+													notify(
+														"Cleared completed sync history.",
+													);
+												}}>
+												Clear Synced
+											</Button>
+										)}
+										<Button
+											variant='secondary'
+											disabled={isOffline || isSyncing}
+											onClick={handleReplayNow}>
+											{isSyncing
+												? "Syncing..."
+												: "Sync Now"}
+										</Button>
+									</div>,
+								)}
+								{syncAuthPaused && (
 									<Safeguard
 										tone='warning'
-										title={`Outstanding group balance: ${money(Math.abs(myBalance))}`}>
+										title='Authentication required to resume sync'>
 										<p>
-											{myBalance > 0
-												? "This amount is still owed to you."
-												: "You still owe this amount."}{" "}
-											Your shared expense history remains
-											after leaving.
+											Your session expired while offline.
+											Sign in again to replay the
+											remaining queued operations.
 										</p>
 									</Safeguard>
 								)}
-								{[
-									["stay", "Transfer role & stay as member"],
-									["leave", "Transfer role & leave trip"],
-								].map(([value, label]) => (
-									<label
-										className={`choice-card ${
-											exitMode === value ? "chosen" : ""
-										}`}
-										key={value}>
-										<input
-											type='radio'
-											name='exit-mode'
-											checked={exitMode === value}
-											onChange={() => setExitMode(value)}
-										/>
-										<strong>{label}</strong>
-									</label>
-								))}
-								<label className='checkbox-label'>
-									<input
-										type='checkbox'
-										checked={notifyCrew}
-										onChange={(e) =>
-											setNotifyCrew(e.target.checked)
-										}
-									/>
-									Notify collaborators about this change
-								</label>
-								<div className='modal-actions'>
-									<Button
-										variant='outline'
-										onClick={() =>
-											navigate("Travel Buddies")
-										}>
-										Cancel
-									</Button>
-									<Button
-										disabled={isLeader}
-										onClick={() => {
-											if (exitMode === "leave") {
-												setMembers(
-													members.filter(
-														(m) =>
-															m.name !==
-															"Alex Morgan",
-													),
-												);
-												navigate("My Trips");
-												notify(
-													"You left the demo trip. Shared ledger history is retained.",
-												);
-											} else {
-												navigate("Travel Buddies");
-												notify(
-													"You’re staying in the trip as a member.",
-												);
-											}
-										}}>
-										Confirm &{" "}
-										{exitMode === "leave"
-											? "Leave Trip"
-											: "Stay"}{" "}
-										<Icon name='arrow' size={15} />
-									</Button>
-								</div>
-							</section>
-						</div>
-					</>
-				)}
-				{screen === "Sync Center" && (
-					<>
-						<button
-							className='back-link'
-							onClick={() => navigate("Planner")}>
-							← Back to planner
-						</button>
-						{heading(
-							"RECONNECTION & SYNC CENTER",
-							"Pick up right where you left off.",
-							"Simulated reconnection · No live cloud connection or offline storage",
-							<Button
-								variant='secondary'
-								onClick={() => {
-									if (syncDone)
-										notify("Demo cache is up to date.");
-									else
-										notify(
-											"Resolve the pending conflict before refreshing the demo cache.",
-										);
-								}}>
-								Refresh Cache
-							</Button>,
-						)}
-						<div className='sync-status'>
-							<div>
-								<Pill tone={syncDone ? "blue" : "amber"}>
-									{syncDone
-										? "Workspace up to date"
-										: "Back Online · Syncing (2/3)"}
-								</Pill>
-								<p>
-									{syncDone
-										? "All 3 demo changes have been resolved."
-										: "RECONNECTED · 3 queued offline edits · 67% complete"}
-								</p>
-							</div>
-							<Button
-								variant='outline'
-								disabled={syncDone}
-								onClick={() => setSyncPaused(!syncPaused)}>
-								{syncPaused ? "Resume" : "Pause"} Auto-Sync
-							</Button>
-							<Pill tone={syncDone ? "blue" : "coral"}>
-								{syncDone ? "0 conflicts" : "1 Conflict Paused"}
-							</Pill>
-						</div>
-						<div className='two-col'>
-							<section className='surface'>
-								<div className='section-title'>
-									<h2>Your offline queue</h2>
-									<strong className='credit'>
-										{syncDone ? "100" : "67"}%
-									</strong>
-								</div>
-								<progress max='3' value={syncDone ? 3 : 2} />
-								{[
-									"Offline expense · Gion lunch",
-									"Activity comment · Day 2",
-									"Itinerary conflict · Day 1 (14:15)",
-								].map((text, i) => (
-									<div
-										key={text}
-										className={`queue-card ${
-											i === 2 && !syncDone
-												? "conflict"
-												: ""
-										}`}>
-										<span className='transfer-number'>
-											{i + 1}
-										</span>
-										<div>
-											<strong>{text}</strong>
-											<p>
-												{i === 2 && !syncDone
-													? "Your group changed the same activity while you were away."
-													: "Changes reconciled in this demo workspace."}
-											</p>
-										</div>
+								<div
+									className='sync-status'
+									data-testid='sync-status-bar'>
+									<div>
 										<Pill
 											tone={
-												i === 2 && !syncDone
+												isOffline
 													? "amber"
-													: "blue"
+													: allClean
+														? "blue"
+														: "amber"
 											}>
-											{i === 2 && !syncDone
-												? "Needs choice"
-												: "Synced"}
+											{isOffline
+												? "Offline · Queueing locally"
+												: allClean
+													? "Workspace up to date"
+													: `Online · ${pendingOps.length} pending`}
 										</Pill>
-									</div>
-								))}
-							</section>
-							<section className='surface'>
-								<div className='section-title'>
-									<h2>
-										{syncDone
-											? "All caught up."
-											: "One little overlap to resolve."}
-									</h2>
-									<Icon name='route' />
-								</div>
-								{syncDone ? (
-									<Safeguard title='All changes synced in this demo'>
 										<p>
-											Your chosen version has been applied
-											to the planner.
+											{totalOps === 0
+												? "No offline operations queued."
+												: `${syncedOps.length}/${totalOps} synced · ${pendingOps.length} pending · ${conflictOps.length} conflict(s)`}
 										</p>
-									</Safeguard>
-								) : (
-									<>
-										<p className='muted'>
-											Choose which plan feels right for
-											your group.
-										</p>
-										{[
-											[
-												"local",
-												"Your Offline Edit",
-												"Maruyama Park Stroll",
-												"14:15 · Outdoors · Rain risk",
-											],
-											[
-												"remote",
-												"Remote Cloud Edit",
-												"A traditional tea ceremony",
-												"14:15 · Indoors · Recommended rain swap",
-											],
-										].map(
-											([value, label, title, detail]) => (
+									</div>
+									<Pill
+										tone={
+											conflictOps.length === 0
+												? "blue"
+												: "coral"
+										}>
+										{conflictOps.length} conflict
+										{conflictOps.length === 1 ? "" : "s"}
+									</Pill>
+								</div>
+								<div className='two-col'>
+									<section className='surface'>
+										<div className='section-title'>
+											<h2>Your offline queue</h2>
+											<strong className='credit'>
+												{syncPct}%
+											</strong>
+										</div>
+										<progress
+											max={Math.max(totalOps, 1)}
+											value={
+												totalOps === 0
+													? 1
+													: syncedOps.length
+											}
+										/>
+										{offlineQueue.length === 0 ? (
+											<p
+												className='muted'
+												style={{ marginTop: "12px" }}>
+												No queued offline mutations.
+												Edits made while offline will
+												appear here and survive page
+												reloads.
+											</p>
+										) : (
+											offlineQueue.map((op, i) => (
+												<div
+													key={op.id}
+													data-testid='sync-queue-item'
+													className={`queue-card ${
+														op.status === "conflict"
+															? "conflict"
+															: ""
+													}`}>
+													<span className='transfer-number'>
+														{i + 1}
+													</span>
+													<div>
+														<strong>
+															{op.label}
+														</strong>
+														<p>
+															{op.tripTitle}
+															{op.errorMessage
+																? ` · ${op.errorMessage}`
+																: ""}
+														</p>
+													</div>
+													<div
+														style={{
+															display: "flex",
+															gap: "6px",
+															alignItems:
+																"center",
+														}}>
+														<Pill
+															tone={
+																op.status ===
+																"synced"
+																	? "blue"
+																	: op.status ===
+																		  "conflict"
+																		? "coral"
+																		: "amber"
+															}>
+															{op.status ===
+															"synced"
+																? "Synced"
+																: op.status ===
+																	  "conflict"
+																	? "409 Conflict"
+																	: op.status ===
+																		  "failed"
+																		? "Failed"
+																		: "Pending"}
+														</Pill>
+														{(op.status ===
+															"failed" ||
+															op.status ===
+																"pending") && (
+															<button
+																type='button'
+																className='text-button'
+																onClick={() =>
+																	removeOperation(
+																		op.id,
+																	)
+																}>
+																Drop
+															</button>
+														)}
+													</div>
+												</div>
+											))
+										)}
+									</section>
+									<section className='surface'>
+										<div className='section-title'>
+											<h2>
+												{activeConflict
+													? "Resolve 409 Version Conflict"
+													: "All caught up."}
+											</h2>
+											<Icon name='route' />
+										</div>
+										{!activeConflict ? (
+											<Safeguard title='No unresolved conflicts'>
+												<p>
+													{pendingOps.length > 0
+														? 'Click "Sync Now" once online to push your queued changes to PostgreSQL.'
+														: "Every local change matches the server state."}
+												</p>
+											</Safeguard>
+										) : (
+											<div data-testid='conflict-resolver'>
+												<p className='muted'>
+													A collaborator updated this
+													activity while you were
+													offline. Choose which
+													version to keep:
+												</p>
 												<label
 													className={`choice-card conflict-choice ${
-														conflictChoice === value
+														conflictChoice ===
+														"keep_local"
 															? "chosen"
 															: ""
-													}`}
-													key={value}>
+													}`}>
 													<input
 														type='radio'
 														name='conflict'
 														checked={
 															conflictChoice ===
-															value
+															"keep_local"
 														}
 														onChange={() =>
 															setConflictChoice(
-																value,
+																"keep_local",
 															)
 														}
 													/>
 													<div>
-														<small>{label}</small>
-														<strong>{title}</strong>
-														<p>{detail}</p>
+														<small>Keep Local</small>
+														<strong>
+															{activeConflict
+																.updatePayload
+																?.title ||
+																activeConflict.label}
+														</strong>
+														<p>
+															Re-apply your
+															offline edit on top
+															of the latest server
+															version.
+														</p>
 													</div>
 												</label>
-											),
+												<label
+													className={`choice-card conflict-choice ${
+														conflictChoice ===
+														"use_server"
+															? "chosen"
+															: ""
+													}`}>
+													<input
+														type='radio'
+														name='conflict'
+														checked={
+															conflictChoice ===
+															"use_server"
+														}
+														onChange={() =>
+															setConflictChoice(
+																"use_server",
+															)
+														}
+													/>
+													<div>
+														<small>Use Server</small>
+														<strong>
+															{activeConflict
+																.serverActivity
+																?.title ||
+																"Latest Server Version"}
+														</strong>
+														<p>
+															Discard your
+															conflicting offline
+															edit and keep the
+															server version.
+														</p>
+													</div>
+												</label>
+												<div className='modal-actions'>
+													<Button
+														disabled={isOffline}
+														onClick={async () => {
+															const ok =
+																await resolveConflict(
+																	activeConflict.id,
+																	conflictChoice,
+																);
+															if (ok) {
+																queryClient.invalidateQueries(
+																	{
+																		queryKey:
+																			[
+																				"trip",
+																				activeConflict.tripId,
+																			],
+																	},
+																);
+																notify(
+																	conflictChoice ===
+																		"keep_local"
+																		? "Conflict resolved: local edit applied to server."
+																		: "Conflict resolved: server version kept.",
+																);
+															} else {
+																notify(
+																	"Unable to resolve conflict right now.",
+																);
+															}
+														}}>
+														Apply Choice &amp;
+														Resolve{" "}
+														<Icon
+															name='arrow'
+															size={15}
+														/>
+													</Button>
+												</div>
+											</div>
 										)}
-										<Safeguard title='After resolving'>
-											<p>
-												{conflictChoice === "remote"
-													? "Indoor alternative · Route preview: 4.2 km · Weather risk removed."
-													: "Original park stroll · Route preview: 4.8 km · Rain warning retained."}{" "}
-												Metrics are illustrative.
-											</p>
-										</Safeguard>
-										<div className='modal-actions'>
-											<Button
-												variant='outline'
-												disabled={syncPaused}
-												onClick={() => {
-													setActivities([
-														...activities,
-														{
-															...initialActivities[2],
-															id: Date.now(),
-															title: "Tea ceremony · Alternative",
-															category: "Culture",
-															rain: false,
-														},
-													]);
-													setSyncDone(true);
-													notify(
-														"Both plans kept as alternatives in the demo planner.",
-													);
-												}}>
-												Keep both as alternatives
-											</Button>
-											<Button
-												disabled={syncPaused}
-												onClick={() => {
-													setActivities(
-														activities.map((a) =>
-															a.id === 3
-																? conflictChoice ===
-																	"remote"
-																	? {
-																			...a,
-																			title: "A traditional tea ceremony",
-																			location:
-																				"Gion Tea House, Kyoto",
-																			category:
-																				"Culture",
-																			rain: false,
-																		}
-																	: initialActivities[2]
-																: a,
-														),
-													);
-													setSyncDone(true);
-													notify(
-														"Conflict resolved. Demo workspace is up to date.",
-													);
-												}}>
-												Apply Choice & Sync{" "}
-												<Icon name='arrow' size={15} />
-											</Button>
-										</div>
-										{syncPaused && (
-											<p className='field-error'>
-												Resume auto-sync to apply your
-												choice.
-											</p>
-										)}
-									</>
-								)}
-							</section>
-						</div>
-					</>
-				)}
+									</section>
+								</div>
+							</>
+						);
+					})()}
+
 				<footer>
 					<span className='footer-brand'>
 						<Icon name='pin' size={14} /> Made for the journey,
@@ -3093,16 +2049,19 @@ export function WorkspaceScreen({
 					<span>
 						Schedules &amp; place catalog backed by PostgreSQL
 					</span>
-					<button onClick={() => setModal("studio")}>
+					<button
+						disabled={isOffline}
+						onClick={() => setModal("studio")}>
 						Plan a new trip <Icon name='plus' size={13} />
 					</button>
 				</footer>
 			</main>
+
 			{modal === "studio" && (
 				<CreateTripModal
 					destinations={destinations}
 					onClose={() => setModal("")}
-					onCreated={(created) => {
+					onCreated={(created, openAi) => {
 						queryClient.setQueryData<TripSummary[]>(
 							["trips"],
 							(prev = []) => [
@@ -3118,570 +2077,14 @@ export function WorkspaceScreen({
 						);
 						queryClient.invalidateQueries({ queryKey: ["trips"] });
 						setActiveTripId(created.trip_id);
+						setOpenAiOnLoad(Boolean(openAi));
 						setModal("");
 						routerNavigate(`/trip/${created.trip_code}`);
 						notify("Trip & itinerary saved to PostgreSQL.");
 					}}
 				/>
 			)}
-			{modal === "expense" && (
-				<Modal
-					title='Add a shared expense'
-					eyebrow='SHARED SPENDING · A LITTLE CLARITY FOR EVERYONE'
-					onClose={() => setModal("")}>
-					<form
-						onSubmit={(e) => {
-							e.preventDefault();
-							if (!allocationValid) return;
-							setExpenses([
-								...expenses,
-								{
-									id: Date.now(),
-									name: expenseName,
-									category,
-									payer,
-									amount: converted,
-									date: expenseDate,
-									receipt,
-									currency,
-									shares,
-									note: expenseNote,
-								},
-							]);
-							setModal("");
-							notify(
-								`${money(converted)} added to the shared ledger. Balances recalculated.`,
-							);
-						}}>
-						<div className='modal-columns'>
-							<div className='modal-pane'>
-								<label>
-									What was it for?
-									<input
-										autoFocus
-										required
-										value={expenseName}
-										onChange={(e) =>
-											setExpenseName(e.target.value)
-										}
-										placeholder='e.g. A lovely lunch in Gion'
-									/>
-								</label>
-								<div className='form-two'>
-									<label>
-										Amount
-										<input
-											type='number'
-											min='.01'
-											step='.01'
-											required
-											value={amount}
-											onChange={(e) =>
-												setAmount(e.target.value)
-											}
-										/>
-									</label>
-									<label>
-										Currency
-										<select
-											value={currency}
-											onChange={(e) =>
-												setCurrency(e.target.value)
-											}>
-											{["USD", "JPY", "EUR", "GBP"].map(
-												(c) => (
-													<option key={c}>{c}</option>
-												),
-											)}
-										</select>
-									</label>
-								</div>
-								<div className='fx-preview'>
-									<div>
-										<Icon name='wallet' size={16} />
-										<strong>Exchange rate preview</strong>
-										<Pill tone='amber'>Simulated</Pill>
-									</div>
-									<p>
-										1 {currency} ={" "}
-										{rates[currency].toFixed(5)} USD
-									</p>
-									<h3>
-										≈{" "}
-										{money(
-											Number.isFinite(converted)
-												? converted
-												: 0,
-										)}{" "}
-										<span>USD</span>
-									</h3>
-									<small>
-										Illustrative rate · Not a live currency
-										quote
-									</small>
-								</div>
-								<label>
-									<span className='label-row'>
-										Category
-										<button
-											type='button'
-											onClick={() => {
-												setCategoryName("");
-												setEditingCategory("");
-												setModal("expense-category");
-											}}>
-											+ Custom
-										</button>
-									</span>
-									<select
-										required
-										value={category}
-										onChange={(e) =>
-											setCategory(e.target.value)
-										}>
-										{categories.map((c) => (
-											<option key={c}>{c}</option>
-										))}
-									</select>
-								</label>
-								<label>
-									Paid by
-									<select
-										value={payer}
-										onChange={(e) =>
-											setPayer(e.target.value)
-										}>
-										{initialMembers.map((m) => (
-											<option key={m.name}>
-												{m.name}
-											</option>
-										))}
-									</select>
-								</label>
-								<div className='form-two'>
-									<label>
-										Date
-										<input
-											required
-											type='date'
-											value={expenseDate}
-											onChange={(e) =>
-												setExpenseDate(e.target.value)
-											}
-										/>
-									</label>
-									<label>
-										Optional note
-										<input
-											value={expenseNote}
-											onChange={(e) =>
-												setExpenseNote(e.target.value)
-											}
-											placeholder='A little context…'
-										/>
-									</label>
-								</div>
-								{splitMode !== "Equal Split" && (
-									<div className='info-banner'>
-										Percentage equivalent
-										<p>
-											{shares
-												.map((v, i) =>
-													included[i]
-														? `${initialMembers[i].name.split(" ")[0]} ${
-																converted
-																	? (
-																			(v /
-																				converted) *
-																			100
-																		).toFixed(
-																			1,
-																		)
-																	: 0
-															}%`
-														: null,
-												)
-												.filter(Boolean)
-												.join(" · ")}
-										</p>
-									</div>
-								)}
-							</div>
-							<div className='modal-pane'>
-								<div className='section-title'>
-									<h3>Split among trip members</h3>
-									<span className='muted'>Base USD</span>
-								</div>
-								<Tabs
-									items={[
-										"Equal Split",
-										"Exact Amounts",
-										"Percentages (%)",
-									]}
-									value={splitMode}
-									onChange={changeSplit}
-								/>
-								<div className='split-heading'>
-									<span>
-										{included.filter(Boolean).length} of 4
-										selected
-									</span>
-									{splitMode !== "Equal Split" && (
-										<button
-											type='button'
-											onClick={autoBalance}>
-											Auto-balance
-										</button>
-									)}
-								</div>
-								<div className='split-members'>
-									{initialMembers.map((m, i) => (
-										<div
-											className={`split-member ${
-												!included[i] ? "excluded" : ""
-											}`}
-											key={m.name}>
-											<input
-												type='checkbox'
-												aria-label={`Include ${m.name}`}
-												checked={included[i]}
-												onChange={() => {
-													setIncluded(
-														included.map((v, j) =>
-															i === j ? !v : v,
-														),
-													);
-													setAllocations(
-														allocations.map(
-															(v, j) =>
-																i === j
-																	? "0"
-																	: v,
-														),
-													);
-												}}
-											/>
-											<Avatar name={m.name} />
-											<div>
-												<strong>{m.name}</strong>
-												<small>
-													{!included[i]
-														? "Excluded"
-														: splitMode ===
-															  "Equal Split"
-															? "Equal share"
-															: `${
-																	converted
-																		? (
-																				(shares[
-																					i
-																				] /
-																					converted) *
-																				100
-																			).toFixed(
-																				1,
-																			)
-																		: 0
-																}% of total`}
-												</small>
-											</div>
-											{splitMode === "Equal Split" ? (
-												<b>{money(shares[i])}</b>
-											) : (
-												<div className='share-input'>
-													<span>
-														{splitMode ===
-														"Percentages (%)"
-															? "%"
-															: "$"}
-													</span>
-													<input
-														type='number'
-														step='.01'
-														min='0'
-														disabled={!included[i]}
-														aria-label={`${m.name} ${
-															splitMode ===
-															"Percentages (%)"
-																? "percentage"
-																: "share in USD"
-														}`}
-														value={allocations[i]}
-														onChange={(e) =>
-															setAllocations(
-																allocations.map(
-																	(v, j) =>
-																		i === j
-																			? e
-																					.target
-																					.value
-																			: v,
-																),
-															)
-														}
-													/>
-												</div>
-											)}
-										</div>
-									))}
-								</div>
-								<div
-									className={`allocation-status ${
-										allocationValid ? "valid" : "invalid"
-									}`}
-									role='status'>
-									<Icon
-										name={
-											allocationValid ? "check" : "wallet"
-										}
-										size={16}
-									/>
-									<div>
-										<strong>
-											Allocated {money(allocated)} of{" "}
-											{money(converted)}
-										</strong>
-										<small>
-											{money(converted - allocated)}{" "}
-											remaining
-											{splitMode === "Percentages (%)" &&
-												` · ${allocations.reduce((s, v, i) => s + (included[i] ? Number(v) : 0), 0).toFixed(2)}% total`}
-										</small>
-									</div>
-								</div>
-								<Upload
-									label='Attach a receipt photo'
-									value={receipt}
-									onChange={setReceipt}
-								/>
-								<div className='modal-actions'>
-									<button
-										className='text-button'
-										type='button'
-										onClick={() => {
-											setIncluded([
-												true,
-												true,
-												true,
-												true,
-											]);
-											setSplitMode("Equal Split");
-										}}>
-										Reset to Equal
-									</button>
-									<Button
-										variant='outline'
-										onClick={() => setModal("")}>
-										Cancel
-									</Button>
-									<Button
-										type='submit'
-										disabled={!allocationValid}>
-										{splitMode === "Equal Split"
-											? "Convert & Add Expense"
-											: "Save Unequal Split"}{" "}
-										({money(converted)}){" "}
-										<Icon name='arrow' size={14} />
-									</Button>
-								</div>
-							</div>
-						</div>
-					</form>
-				</Modal>
-			)}
-			{modal === "settle" && transfer && (
-				<Modal
-					title='One step closer to all square.'
-					eyebrow='PAYMENT VERIFICATION · MARK DEBT AS SETTLED'
-					onClose={() => setModal("")}>
-					<form
-						onSubmit={(e) => {
-							e.preventDefault();
-							if (
-								cents(Number(paymentAmount)) !==
-								cents(transfer.amount)
-							)
-								return;
-							setPayments([
-								...payments,
-								{
-									id: Date.now(),
-									...transfer,
-									method: paymentMethod,
-									date: paymentDate,
-									reference,
-									receipt: proof,
-								},
-							]);
-							setModal("");
-							notify(
-								"Payment recorded locally. Net balances have been updated.",
-							);
-						}}>
-						<div className='modal-columns'>
-							<div className='modal-pane'>
-								<div className='payment-summary'>
-									<div>
-										<Avatar name={transfer.from} />
-										<Icon name='arrow' size={18} />
-										<Avatar name={transfer.to} />
-									</div>
-									<p>
-										{transfer.from} → {transfer.to}
-									</p>
-									<h2>{money(transfer.amount)}</h2>
-								</div>
-								<label>Payment method</label>
-								<div className='focus-tags'>
-									{[
-										"Bank Transfer",
-										"Cash",
-										"Revolut / Card",
-										"Other",
-									].map((m) => (
-										<button
-											type='button'
-											key={m}
-											className={
-												paymentMethod === m
-													? "selected"
-													: ""
-											}
-											onClick={() => setPaymentMethod(m)}>
-											{m}
-										</button>
-									))}
-								</div>
-								<div className='form-two'>
-									<label>
-										Settlement date
-										<input
-											type='date'
-											required
-											value={paymentDate}
-											onChange={(e) =>
-												setPaymentDate(e.target.value)
-											}
-										/>
-									</label>
-									<label>
-										Confirmed amount (USD)
-										<input
-											required
-											min='.01'
-											step='.01'
-											type='number'
-											value={paymentAmount}
-											onChange={(e) =>
-												setPaymentAmount(e.target.value)
-											}
-										/>
-									</label>
-								</div>
-								<label>
-									Transfer reference / note
-									<input
-										value={reference}
-										onChange={(e) =>
-											setReference(e.target.value)
-										}
-										placeholder='e.g. Bank transfer reference'
-									/>
-								</label>
-								<Upload
-									label='Payment screenshot (optional)'
-									value={proof}
-									onChange={setProof}
-								/>
-							</div>
-							<div className='modal-pane'>
-								<h3>Live net balance preview</h3>
-								<p className='muted'>
-									How this payment changes the group’s
-									balances.
-								</p>
-								{[transfer.from, transfer.to].map((name) => {
-									const before =
-										settlement.balances.find(
-											(b) => b.name === name,
-										)?.net || 0;
-									const after =
-										before +
-										(name === transfer.from
-											? transfer.amount
-											: -transfer.amount);
-									return (
-										<div
-											className='balance-diff'
-											key={name}>
-											<div className='member-row'>
-												<Avatar name={name} />
-												<strong>{name}</strong>
-											</div>
-											<div>
-												<span>{money(before)}</span>
-												<Icon name='arrow' />
-												<strong>{money(after)}</strong>
-												<Pill
-													tone={
-														Math.abs(after) < 0.005
-															? "blue"
-															: "neutral"
-													}>
-													{Math.abs(after) < 0.005
-														? "Settled"
-														: "Remaining"}
-												</Pill>
-											</div>
-										</div>
-									);
-								})}
-								<Safeguard
-									tone='warning'
-									title={`${payments.length + 1} payment${
-										payments.length ? "s" : ""
-									} recorded after this step`}>
-									<p>
-										When every outstanding balance reaches
-										zero, your group earns the “All Settled”
-										milestone.
-									</p>
-								</Safeguard>
-								<Safeguard title='A record, not a money transfer'>
-									<p>
-										Confirm only after the payment has been
-										received. You can undo this record from
-										the audit history.
-									</p>
-								</Safeguard>
-								{cents(Number(paymentAmount)) !==
-									cents(transfer.amount) && (
-									<p className='field-error'>
-										Confirmed amount must match{" "}
-										{money(transfer.amount)}.
-									</p>
-								)}
-								<div className='modal-actions'>
-									<Button
-										variant='outline'
-										onClick={() => setModal("")}>
-										Cancel
-									</Button>
-									<Button
-										type='submit'
-										disabled={
-											cents(Number(paymentAmount)) !==
-											cents(transfer.amount)
-										}>
-										Mark {money(transfer.amount)} as Settled{" "}
-										<Icon name='arrow' size={14} />
-									</Button>
-								</div>
-							</div>
-						</div>
-					</form>
-				</Modal>
-			)}
+
 			{modal === "logout" && (
 				<Modal
 					title='Until the next adventure.'
@@ -3768,8 +2171,10 @@ export function WorkspaceScreen({
 										{
 											session_id: "current",
 											user_agent: "Current browser",
-											created_at: new Date().toISOString(),
-											expires_at: new Date().toISOString(),
+											created_at:
+												new Date().toISOString(),
+											expires_at:
+												new Date().toISOString(),
 											is_current: true,
 										},
 									]
@@ -3777,10 +2182,9 @@ export function WorkspaceScreen({
 								<div className='device-row' key={s.session_id}>
 									<Icon name='shield' />
 									<span>
-										{(s.user_agent || "Browser session").slice(
-											0,
-											48,
-										)}
+										{(
+											s.user_agent || "Browser session"
+										).slice(0, 48)}
 										<small>
 											{s.is_current
 												? "Current device"
@@ -3810,7 +2214,7 @@ export function WorkspaceScreen({
 													"tripfellow_offline_cache_v1",
 												);
 											} catch {
-												// ignore storage errors
+												// ignore
 											}
 										}
 										setModal("");
@@ -3823,86 +2227,7 @@ export function WorkspaceScreen({
 					</div>
 				</Modal>
 			)}
-			{(modal === "category" || modal === "expense-category") && (
-				<Modal
-					title={
-						editingCategory
-							? "Edit category"
-							: "A category of your own."
-					}
-					eyebrow='CUSTOM EXPENSE CATEGORIES'
-					onClose={() =>
-						setModal(modal === "expense-category" ? "expense" : "")
-					}>
-					<form
-						className='simple-form'
-						onSubmit={(e) => {
-							e.preventDefault();
-							const value = categoryName.trim();
-							if (
-								!value ||
-								categories.some(
-									(c) =>
-										c.toLowerCase() ===
-											value.toLowerCase() &&
-										c !== editingCategory,
-								)
-							) {
-								notify("Choose a unique category name.");
-								return;
-							}
-							setCategories(
-								editingCategory
-									? categories.map((c) =>
-											c === editingCategory ? value : c,
-										)
-									: [...categories, value],
-							);
-							if (editingCategory) {
-								setExpenses(
-									expenses.map((e) =>
-										e.category === editingCategory
-											? { ...e, category: value }
-											: e,
-									),
-								);
-								if (category === editingCategory)
-									setCategory(value);
-							} else setCategory(value);
-							setModal(
-								modal === "expense-category" ? "expense" : "",
-							);
-						}}>
-						<label>
-							Category name
-							<input
-								required
-								maxLength={40}
-								autoFocus
-								value={categoryName}
-								onChange={(e) =>
-									setCategoryName(e.target.value)
-								}
-								placeholder='e.g. Little luxuries'
-							/>
-						</label>
-						<div className='modal-actions'>
-							<Button
-								variant='outline'
-								onClick={() =>
-									setModal(
-										modal === "expense-category"
-											? "expense"
-											: "",
-									)
-								}>
-								Cancel
-							</Button>
-							<Button type='submit'>Save category</Button>
-						</div>
-					</form>
-				</Modal>
-			)}
+
 			{modal === "profile" && (
 				<Modal
 					title='The little details, updated.'
@@ -4042,6 +2367,7 @@ export function WorkspaceScreen({
 					</form>
 				</Modal>
 			)}
+
 			{modal === "password" && (
 				<Modal
 					title='A fresh password.'
@@ -4137,6 +2463,7 @@ export function WorkspaceScreen({
 					</form>
 				</Modal>
 			)}
+
 			{notice && (
 				<div className='toast' role='status'>
 					<Icon name='check' size={18} />

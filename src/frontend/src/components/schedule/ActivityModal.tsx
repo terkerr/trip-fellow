@@ -31,6 +31,12 @@ interface ActivityModalProps {
   destinations: DestinationSummary[]
   initialDayIndex: number
   editingActivity?: ActivityItem | null
+  isOffline?: boolean
+  onQueueOffline?: (
+    kind: "create_activity" | "update_activity",
+    payload: Record<string, unknown>,
+    editing?: ActivityItem | null,
+  ) => void
   onClose: () => void
   onSaved: (saved: ActivityItem, overlapCount?: number) => void
 }
@@ -82,6 +88,8 @@ export function ActivityModal({
   destinations,
   initialDayIndex,
   editingActivity,
+  isOffline = false,
+  onQueueOffline,
   onClose,
   onSaved,
 }: ActivityModalProps) {
@@ -229,6 +237,41 @@ export function ActivityModal({
         onSubmit={(e) => {
           e.preventDefault()
           if (invalidEndTime) return
+          if (isOffline && onQueueOffline) {
+            const cleanedEnd = endTime.trim() || null
+            if (editingActivity) {
+              onQueueOffline(
+                "update_activity",
+                {
+                  title: title.trim(),
+                  category,
+                  location_name: locationName.trim() || null,
+                  day_index: dayIndex,
+                  start_time: startTime,
+                  end_time: cleanedEnd,
+                  estimated_cost: Math.max(0, Number(estimatedCost) || 0),
+                  is_outdoor: isOutdoor,
+                  description: description.trim() || null,
+                  version: editingActivity.version,
+                },
+                editingActivity,
+              )
+            } else {
+              onQueueOffline("create_activity", {
+                title: title.trim(),
+                category,
+                location_id: selectedLocation ? selectedLocation.location_id : null,
+                location_name: locationName.trim() || null,
+                day_index: dayIndex,
+                start_time: startTime,
+                end_time: cleanedEnd,
+                estimated_cost: Math.max(0, Number(estimatedCost) || 0),
+                is_outdoor: isOutdoor,
+                description: description.trim() || null,
+              })
+            }
+            return
+          }
           saveMutation.mutate()
         }}
       >
@@ -557,9 +600,11 @@ export function ActivityModal({
               >
                 {saveMutation.isPending
                   ? "Saving…"
-                  : isEditing
-                    ? "Save Changes"
-                    : "Add to Schedule"}
+                  : isOffline
+                    ? "Queue Offline Change"
+                    : isEditing
+                      ? "Save Changes"
+                      : "Add to Schedule"}
               </button>
             </div>
           </div>

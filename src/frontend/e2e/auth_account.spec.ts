@@ -204,6 +204,8 @@ test.describe("UC 2.3 — Password Recovery System", () => {
     await page.getByRole("button", { name: /Sign Out Now/i }).click()
 
     await page.getByRole("link", { name: /Forgot password\?/i }).click()
+    await expect(page).toHaveURL(/\/forgot-password/)
+    await expect(page.getByRole("heading", { name: /Recover your account/i })).toBeVisible()
     await page.getByPlaceholder("you@example.com").fill(email)
     await page.getByRole("button", { name: /Send recovery code/i }).click()
 

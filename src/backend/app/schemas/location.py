@@ -25,6 +25,8 @@ class LocationResponse(BaseModel):
     booking_time: list[str] | None = None
     google_maps_url: str | None = None
     description: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
     is_catalog: bool
     created_at: datetime
 

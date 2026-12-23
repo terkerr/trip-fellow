@@ -6,3 +6,11 @@ __pycache__/
 venv/
 src/.env
 .DS_Store
+.coverage
+.coverage.*
+coverage.xml
+reports/
+src/frontend/.nyc_output/
+src/frontend/coverage/
+src/frontend/playwright-report/
+src/frontend/test-results/

@@ -1,0 +1,34 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = "-ra --strict-markers"
+markers = [
+    "normal: Normal happy-path unit test cases",
+    "bva: Boundary value analysis unit test cases",
+    "error: Error and exception handling unit test cases",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["app"]
+omit = [
+    "app/__init__.py",
+    "app/api/__init__.py",
+    "app/api/v1/__init__.py",
+    "app/core/__init__.py",
+    "app/models/__init__.py",
+    "app/schemas/__init__.py",
+    "app/expenses/__init__.py",
+    "app/services/__init__.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+precision = 2
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+]

@@ -3,6 +3,9 @@ export interface AuthUser {
   email: string
   full_name: string
   avatar_url: string | null
+  bio: string | null
+  travel_preferences: Record<string, unknown> | null
+  notification_preferences: Record<string, unknown> | null
   auth_provider: string
   is_verified: boolean
   created_at: string
@@ -23,6 +26,79 @@ export interface RegisterPayload {
   full_name: string
   email: string
   password: string
+}
+
+export interface RegisterResponse {
+  user: AuthUser
+  requires_verification: boolean
+  message: string
+  otp_expires_in_seconds: number
+  dev_otp: string | null
+}
+
+export interface OtpActionResponse {
+  message: string
+  otp_expires_in_seconds: number
+  dev_otp: string | null
+}
+
+export interface VerifyOtpPayload {
+  email: string
+  code: string
+}
+
+export interface ResendOtpPayload {
+  email: string
+  purpose?: "verify_email" | "reset_password"
+}
+
+export interface ForgotPasswordPayload {
+  email: string
+}
+
+export interface ResetPasswordPayload {
+  email: string
+  code: string
+  new_password: string
+}
+
+export interface LogoutPayload {
+  scope?: "current" | "all"
+}
+
+export interface UserUpdatePayload {
+  full_name?: string
+  avatar_url?: string | null
+  bio?: string | null
+  travel_preferences?: Record<string, unknown> | null
+  notification_preferences?: Record<string, unknown> | null
+}
+
+export interface ChangePasswordPayload {
+  current_password: string
+  new_password: string
+}
+
+export interface DeleteAccountPayload {
+  password: string
+  confirmation: string
+}
+
+export interface AuthSessionItem {
+  session_id: string
+  user_agent: string | null
+  created_at: string
+  expires_at: string
+  is_current: boolean
+}
+
+export interface DeletionGuardStatus {
+  can_delete: boolean
+  blocking_trips: Array<{
+    trip_id: string
+    trip_code: string
+    title: string
+  }>
 }
 
 export interface DestinationSummary {
@@ -287,13 +363,55 @@ export const authApi = {
       body: JSON.stringify(payload),
     }),
   register: (payload: RegisterPayload) =>
-    apiFetch<AuthUser>("/api/v1/auth/register", {
+    apiFetch<RegisterResponse>("/api/v1/auth/register", {
       method: "POST",
       body: JSON.stringify(payload),
     }),
-  logout: () =>
+  verifyOtp: (payload: VerifyOtpPayload) =>
+    apiFetch<AuthUser>("/api/v1/auth/verify-otp", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  resendOtp: (payload: ResendOtpPayload) =>
+    apiFetch<OtpActionResponse>("/api/v1/auth/resend-otp", {
+      method: "POST",
+      body: JSON.stringify({
+        email: payload.email,
+        purpose: payload.purpose ?? "verify_email",
+      }),
+    }),
+  forgotPassword: (payload: ForgotPasswordPayload) =>
+    apiFetch<OtpActionResponse>("/api/v1/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  resetPassword: (payload: ResetPasswordPayload) =>
+    apiFetch<{ message: string }>("/api/v1/auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  logout: (payload?: LogoutPayload) =>
     apiFetch<{ message: string }>("/api/v1/auth/logout", {
       method: "POST",
+      body: JSON.stringify({ scope: payload?.scope ?? "current" }),
+    }),
+  getSessions: () => apiFetch<AuthSessionItem[]>("/api/v1/auth/sessions"),
+  updateMe: (payload: UserUpdatePayload) =>
+    apiFetch<AuthUser>("/api/v1/auth/me", {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  changePassword: (payload: ChangePasswordPayload) =>
+    apiFetch<{ message: string }>("/api/v1/auth/change-password", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getDeletionCheck: () =>
+    apiFetch<DeletionGuardStatus>("/api/v1/auth/me/deletion-check"),
+  deleteMe: (payload: DeleteAccountPayload) =>
+    apiFetch<{ message: string }>("/api/v1/auth/me", {
+      method: "DELETE",
+      body: JSON.stringify(payload),
     }),
   getGoogleLoginUrl: () => `${API_BASE}/api/v1/auth/google/login`,
 }

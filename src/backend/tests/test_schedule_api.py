@@ -1,5 +1,6 @@
 import sys
 from collections.abc import Generator
+from datetime import date, timedelta
 from pathlib import Path
 
 from alembic.config import Config
@@ -72,8 +73,16 @@ def _register_and_login(
         },
     )
     assert res.status_code == 201, res.text
+    dev_otp = res.json().get("dev_otp")
+    assert dev_otp, "Expected dev_otp in local test mode"
+    verify_res = client.post(
+        "/api/v1/auth/verify-otp",
+        json={"email": email, "code": dev_otp},
+    )
+    assert verify_res.status_code == 200, verify_res.text
 
 
+@pytest.mark.normal
 def test_seed_locations_loads_all_five_json_files_idempotently(db_session: Session) -> None:
     records = load_catalog_records()
     assert len(records) == 98
@@ -294,6 +303,8 @@ def test_trip_and_schedule_full_lifecycle(client: TestClient) -> None:
     assert forbidden_res.status_code == 403
 
 
+@pytest.mark.bva
+@pytest.mark.error
 def test_trip_update_delete_and_validation_edge_cases(client: TestClient) -> None:
     # Unauthenticated requests must fail with 401
     assert client.get("/api/v1/trips").status_code == 401
@@ -315,14 +326,16 @@ def test_trip_update_delete_and_validation_edge_cases(client: TestClient) -> Non
     )
     assert bad_trip.status_code == 422
 
-    # Create valid trip
+    # Create valid upcoming trip (dynamic future dates so test never expires)
+    future_start = (date.today() + timedelta(days=10)).isoformat()
+    future_end = (date.today() + timedelta(days=12)).isoformat()
     res = client.post(
         "/api/v1/trips",
         json={
             "title": "Vũng Tàu Cuối Tuần",
             "destination": "Vũng Tàu",
-            "start_date": "2026-12-10",
-            "end_date": "2026-12-12",
+            "start_date": future_start,
+            "end_date": future_end,
             "total_budget": 3000000,
             "base_currency": "VND",
         },
@@ -381,10 +394,12 @@ def test_alembic_migration_chain_is_linear_and_valid() -> None:
     script = ScriptDirectory.from_config(alembic_cfg)
 
     heads = script.get_heads()
-    assert heads == ["0003_seed_locations"]
+    assert heads == ["0005_auth_otp_sessions_profile"]
 
     revisions = [rev.revision for rev in script.walk_revisions()]
     assert revisions == [
+        "0005_auth_otp_sessions_profile",
+        "0004_add_trip_code",
         "0003_seed_locations",
         "0002_create_schedule_tables",
         "0001_create_users",

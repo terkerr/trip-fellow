@@ -9,6 +9,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom"
 import { ProtectedRoute } from "@/components/ProtectedRoute"
 import { authApi } from "@/lib/api"
 import { DashboardPage } from "@/pages/DashboardPage"
+import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage"
 import { LoginPage } from "@/pages/LoginPage"
 import { RegisterPage } from "@/pages/RegisterPage"
 import { useAuthStore } from "@/stores/authStore"
@@ -57,6 +58,16 @@ function AppRoutes() {
             <Navigate to="/dashboard" replace />
           ) : (
             <RegisterPage />
+          )
+        }
+      />
+      <Route
+        path="/forgot-password"
+        element={
+          isInitialized && user ? (
+            <Navigate to="/dashboard" replace />
+          ) : (
+            <ForgotPasswordPage />
           )
         }
       />

@@ -8,10 +8,11 @@ import { useAuthStore } from "@/stores/authStore"
 export function DashboardPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const { user, clearUser } = useAuthStore()
+  const { user, setUser, clearUser } = useAuthStore()
 
   const logoutMutation = useMutation({
-    mutationFn: authApi.logout,
+    mutationFn: (scope: "current" | "all" = "current") =>
+      authApi.logout({ scope }),
     onSettled: () => {
       clearUser()
       queryClient.clear()
@@ -22,7 +23,16 @@ export function DashboardPage() {
   return (
     <WorkspaceScreen
       user={user}
-      onSignOut={() => logoutMutation.mutate()}
+      onUserUpdated={(updated) => {
+        setUser(updated)
+        queryClient.setQueryData(["auth", "me"], updated)
+      }}
+      onSignOut={(scope = "current") => logoutMutation.mutate(scope)}
+      onAccountDeleted={() => {
+        clearUser("/login?deleted=1")
+        queryClient.clear()
+        navigate("/login?deleted=1", { replace: true })
+      }}
     />
   )
 }

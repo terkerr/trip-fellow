@@ -1,0 +1,232 @@
+{
+  "project": "Trip Fellow",
+  "version": "PA5-Part1-Auth",
+  "minimum_scenarios_per_uc": 5,
+  "target_functional_coverage_pct": 80,
+  "use_cases": [
+    {
+      "id": "UC 2.1",
+      "name": "Register account via Email",
+      "owner": "Lê Trần Quang Huy",
+      "status": "implemented",
+      "scenarios": [
+        { "id": "E2E-UC2.1-01", "title": "Register new user with 6-digit OTP verification and activate dashboard", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.1-02", "title": "Reject duplicate email registration (case-insensitive) with Sign in link", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.1-03", "title": "Reject short 7-char password and blank full name via client validation", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.1-04", "title": "Reject wrong 6-digit OTP then resend fresh code to complete activation", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.1-05", "title": "Block login before email OTP verification completes", "file": "auth_account.spec.ts" }
+      ]
+    },
+    {
+      "id": "UC 2.2",
+      "name": "Log In",
+      "owner": "Lê Trần Quang Huy",
+      "status": "implemented",
+      "scenarios": [
+        { "id": "E2E-UC2.2-01", "title": "Log in with valid credentials and set HTTP-only session cookie", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.2-02", "title": "Reject invalid password without enumeration and clear password input", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.2-03", "title": "Validate blank email and blank password on Login form", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.2-04", "title": "Display disabled Google OAuth button with configuration notice when unconfigured", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.2-05", "title": "Redirect unauthenticated /dashboard to /login and show Forgot password link", "file": "auth_account.spec.ts" }
+      ]
+    },
+    {
+      "id": "UC 2.3",
+      "name": "Password Recovery System",
+      "owner": "Lê Trần Quang Huy",
+      "status": "implemented",
+      "scenarios": [
+        { "id": "E2E-UC2.3-01", "title": "Complete forgot-password OTP flow and sign in with new password", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.3-02", "title": "Show generic anti-enumeration response for unknown email", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.3-03", "title": "Reject wrong recovery OTP and succeed after resending code", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.3-04", "title": "Enforce 8-char minimum and matching confirmation on password reset", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.3-05", "title": "Password reset revokes active peer browser session", "file": "auth_account.spec.ts" }
+      ]
+    },
+    {
+      "id": "UC 2.4",
+      "name": "Manage Custom Expense Categories",
+      "owner": "Trần Viết Bảo",
+      "status": "pending",
+      "scenarios": []
+    },
+    {
+      "id": "UC 2.5",
+      "name": "Manage Workspace Members & Roles",
+      "owner": "Hoàng Đức Thịnh",
+      "status": "pending",
+      "scenarios": []
+    },
+    {
+      "id": "UC 2.6",
+      "name": "Calculate Optimal Debt Settlement",
+      "owner": "Trần Viết Bảo",
+      "status": "pending",
+      "scenarios": []
+    },
+    {
+      "id": "UC 2.7",
+      "name": "View Profile Information",
+      "owner": "Lê Trần Quang Huy",
+      "status": "implemented",
+      "scenarios": [
+        { "id": "E2E-UC2.7-01", "title": "Display authenticated user Full Name, Email, and Verified badge", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.7-02", "title": "Display real member join month and year from created_at", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.7-03", "title": "Render initials avatar fallback when avatar_url is null", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.7-04", "title": "Redirect unauthenticated user accessing /profile to /login", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.7-05", "title": "Render /profile cleanly on 390x844 mobile viewport without horizontal overflow", "file": "auth_account.spec.ts" }
+      ]
+    },
+    {
+      "id": "UC 2.8",
+      "name": "Update Profile Information",
+      "owner": "Lê Trần Quang Huy",
+      "status": "implemented",
+      "scenarios": [
+        { "id": "E2E-UC2.8-01", "title": "Update Full Name and Bio and persist across page reload", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.8-02", "title": "Save travel & notification preferences and persist across reload", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.8-03", "title": "Cancel Edit Profile discards unsaved changes", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.8-04", "title": "Change password from Profile and sign in with updated password", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.8-05", "title": "Reject incorrect current password in Change Password modal", "file": "auth_account.spec.ts" }
+      ]
+    },
+    {
+      "id": "UC 2.9",
+      "name": "Create Workspace & Trip",
+      "owner": "Diệp Minh Khánh Tuân",
+      "status": "implemented",
+      "scenarios": []
+    },
+    {
+      "id": "UC 2.10",
+      "name": "Manage Interactive Planner",
+      "owner": "Diệp Minh Khánh Tuân",
+      "status": "implemented",
+      "scenarios": []
+    },
+    {
+      "id": "UC 2.11",
+      "name": "Manage Shared Expenses",
+      "owner": "Trần Viết Bảo",
+      "status": "pending",
+      "scenarios": []
+    },
+    {
+      "id": "UC 2.12",
+      "name": "View Route Metrics & Mapping",
+      "owner": "Diệp Minh Khánh Tuân",
+      "status": "pending",
+      "scenarios": []
+    },
+    {
+      "id": "UC 2.13",
+      "name": "Receive Weather Alerts",
+      "owner": "Diệp Minh Khánh Tuân",
+      "status": "pending",
+      "scenarios": []
+    },
+    {
+      "id": "UC 2.14",
+      "name": "Receive Notifications",
+      "owner": "Hoàng Đức Thịnh",
+      "status": "pending",
+      "scenarios": []
+    },
+    {
+      "id": "UC 2.15",
+      "name": "Generate AI Itinerary",
+      "owner": "Hoàng Đức Thịnh",
+      "status": "pending",
+      "scenarios": []
+    },
+    {
+      "id": "UC 2.16",
+      "name": "Import AI-Generated Itinerary",
+      "owner": "Hoàng Đức Thịnh",
+      "status": "pending",
+      "scenarios": []
+    },
+    {
+      "id": "UC 2.17",
+      "name": "Collaborate via In-App Commenting",
+      "owner": "Hoàng Đức Thịnh",
+      "status": "implemented",
+      "scenarios": []
+    },
+    {
+      "id": "UC 2.18",
+      "name": "Access Offline Viewing Mode",
+      "owner": "Diệp Minh Khánh Tuân",
+      "status": "pending",
+      "scenarios": []
+    },
+    {
+      "id": "UC 2.19",
+      "name": "Export Trip",
+      "owner": "Hoàng Đức Thịnh",
+      "status": "implemented",
+      "scenarios": []
+    },
+    {
+      "id": "UC 2.20",
+      "name": "Import Trip from JSON File",
+      "owner": "Hoàng Đức Thịnh",
+      "status": "implemented",
+      "scenarios": []
+    },
+    {
+      "id": "UC 2.21",
+      "name": "Log Out",
+      "owner": "Lê Trần Quang Huy",
+      "status": "implemented",
+      "scenarios": [
+        { "id": "E2E-UC2.21-01", "title": "Sign out current device via avatar menu and confirmation modal", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.21-02", "title": "Cancel logout via Stay signed in preserves session", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.21-03", "title": "Block protected routes and APIs immediately after logout", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.21-04", "title": "Sign out All active devices revokes separate peer browser session", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.21-05", "title": "Sign out end-to-end on mobile viewport (390x844)", "file": "auth_account.spec.ts" }
+      ]
+    },
+    {
+      "id": "UC 2.22",
+      "name": "Delete Account",
+      "owner": "Lê Trần Quang Huy",
+      "status": "implemented",
+      "scenarios": [
+        { "id": "E2E-UC2.22-01", "title": "Permanently delete account with password and DELETE confirmation", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.22-02", "title": "Keep Delete submit disabled when phrase is lowercase or checkbox unchecked", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.22-03", "title": "Reject incorrect password on Delete Account and preserve account", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.22-04", "title": "Cancel Delete Account via Keep my account returns to Profile", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.22-05", "title": "Delete account cleanly when user owns a solo trip", "file": "auth_account.spec.ts" }
+      ]
+    },
+    {
+      "id": "UC 2.23",
+      "name": "Leave Trip & Transfer Leader Role",
+      "owner": "Hoàng Đức Thịnh",
+      "status": "pending",
+      "scenarios": []
+    },
+    {
+      "id": "UC 2.24",
+      "name": "Mark Debt as Settled",
+      "owner": "Trần Viết Bảo",
+      "status": "pending",
+      "scenarios": []
+    },
+    {
+      "id": "UC 2.25",
+      "name": "Split Shared Expense Unequally",
+      "owner": "Trần Viết Bảo",
+      "status": "pending",
+      "scenarios": []
+    },
+    {
+      "id": "UC 2.26",
+      "name": "Sync Changes After Reconnection",
+      "owner": "Diệp Minh Khánh Tuân",
+      "status": "pending",
+      "scenarios": []
+    }
+  ]
+}

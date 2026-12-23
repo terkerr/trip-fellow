@@ -33,6 +33,7 @@ ROLES = {A: "member", B: "member", C: "member", D: "leader"}
 PAYMENT_DATE = date(2026, 11, 29)
 
 
+@pytest.mark.normal
 def test_category_normalization_duplicates_quota_and_rename() -> None:
     active = {UUID(int=i): f"Category {i}" for i in range(10, 29)}
     assert validate_custom_category(
@@ -92,6 +93,8 @@ def test_fx_uses_exact_rate_rounding_and_same_currency() -> None:
     ).converted_minor == 1
 
 
+@pytest.mark.bva
+@pytest.mark.error
 @pytest.mark.parametrize("amount", ["0", "-1", "NaN", "Infinity", "0.001"])
 def test_fx_rejects_invalid_amounts(amount: str) -> None:
     with pytest.raises(ValueError):

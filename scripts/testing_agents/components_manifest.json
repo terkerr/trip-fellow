@@ -1,0 +1,83 @@
+{
+  "version": "1.0",
+  "required_categories": ["normal", "bva", "error"],
+  "backend_components": [
+    {
+      "id": "backend-auth-security",
+      "name": "Authentication, Security, OTP, Sessions, Profile & Account Lifecycle",
+      "use_cases": ["UC 2.1", "UC 2.2", "UC 2.3", "UC 2.7", "UC 2.8", "UC 2.21", "UC 2.22"],
+      "source_files": [
+        "app/api/v1/auth.py",
+        "app/api/deps.py",
+        "app/core/security.py",
+        "app/services/email.py",
+        "app/schemas/auth.py"
+      ],
+      "test_file": "tests/test_auth_unit.py",
+      "requires_mocks": true
+    },
+    {
+      "id": "backend-schedule-api",
+      "name": "Locations, Trips, Interactive Planner, Comments, Export & Import API",
+      "use_cases": ["UC 2.9", "UC 2.10", "UC 2.17", "UC 2.19", "UC 2.20"],
+      "source_files": [
+        "app/api/v1/locations.py",
+        "app/api/v1/trips.py",
+        "app/api/v1/activities.py",
+        "app/core/seed.py"
+      ],
+      "test_file": "tests/test_schedule_api.py",
+      "requires_mocks": false
+    },
+    {
+      "id": "backend-expenses-domain",
+      "name": "Expense Validation, FX Conversion & Debt Settlement Domain",
+      "use_cases": ["UC 2.4", "UC 2.6", "UC 2.11", "UC 2.24", "UC 2.25"],
+      "source_files": [
+        "app/expenses/money.py",
+        "app/expenses/settlements.py",
+        "app/expenses/validation.py"
+      ],
+      "test_file": "tests/test_expenses.py",
+      "requires_mocks": false
+    }
+  ],
+  "frontend_components": [
+    {
+      "id": "frontend-api-client",
+      "name": "Typed API Client & Auth Store",
+      "use_cases": ["UC 2.1", "UC 2.2", "UC 2.3", "UC 2.7", "UC 2.8", "UC 2.21", "UC 2.22"],
+      "source_files": [
+        "src/lib/api.ts",
+        "src/stores/authStore.ts"
+      ],
+      "test_file": "src/lib/__tests__/api.test.ts",
+      "requires_mocks": true
+    },
+    {
+      "id": "frontend-auth-pages",
+      "name": "Login, Register OTP, Forgot Password & ProtectedRoute Components",
+      "use_cases": ["UC 2.1", "UC 2.2", "UC 2.3"],
+      "source_files": [
+        "src/pages/LoginPage.tsx",
+        "src/pages/RegisterPage.tsx",
+        "src/pages/ForgotPasswordPage.tsx",
+        "src/components/ProtectedRoute.tsx",
+        "src/components/AuthLayout.tsx"
+      ],
+      "test_file": "src/pages/__tests__/authPages.test.tsx",
+      "requires_mocks": true
+    },
+    {
+      "id": "frontend-profile-account",
+      "name": "Profile, Change Password, Logout Scope & Delete Account Flows",
+      "use_cases": ["UC 2.7", "UC 2.8", "UC 2.21", "UC 2.22"],
+      "source_files": [
+        "src/pages/DashboardPage.tsx",
+        "src/WorkspaceScreen.tsx"
+      ],
+      "test_file": "src/pages/__tests__/profileAccount.test.tsx",
+      "requires_mocks": true
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import { Navigate, Outlet } from "react-router-dom"
 import { useAuthStore } from "@/stores/authStore"
 
 export function ProtectedRoute() {
-  const { user, isInitialized } = useAuthStore()
+  const { user, isInitialized, loginRedirect } = useAuthStore()
 
   if (!isInitialized) {
     return (
@@ -19,7 +19,7 @@ export function ProtectedRoute() {
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />
+    return <Navigate to={loginRedirect || "/login"} replace />
   }
 
   return <Outlet />

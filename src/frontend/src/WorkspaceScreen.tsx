@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { ExpenseLedgerView } from "@/components/expenses/ExpenseLedgerView";
 import { CreateTripModal } from "@/components/schedule/CreateTripModal";
 import { PlannerView } from "@/components/schedule/PlannerView";
 import {
+	ApiError,
+	authApi,
 	locationsApi,
 	tripsApi,
 	type AuthUser,
@@ -501,12 +503,25 @@ function Pill({
 }
 function Avatar({
 	name = "Traveler",
+	avatarUrl = null,
 	small = false,
 }: {
 	name?: string;
+	avatarUrl?: string | null;
 	small?: boolean;
 }) {
 	const index = initialMembers.findIndex((m) => m.name === name);
+	if (avatarUrl) {
+		return (
+			<img
+				src={avatarUrl}
+				alt={name}
+				title={name}
+				className={`avatar ${small ? "avatar-small" : ""}`}
+				style={{ objectFit: "cover" }}
+			/>
+		);
+	}
 	return (
 		<span
 			title={name}
@@ -673,10 +688,14 @@ function downloadJSON(name: string, data: unknown) {
 
 export function WorkspaceScreen({
 	user,
+	onUserUpdated,
 	onSignOut,
+	onAccountDeleted,
 }: {
 	user?: AuthUser | null;
-	onSignOut: () => void;
+	onUserUpdated?: (user: AuthUser) => void;
+	onSignOut: (scope?: "current" | "all") => void;
+	onAccountDeleted?: () => void;
 }) {
 	const queryClient = useQueryClient();
 	const routerNavigate = useNavigate();
@@ -705,8 +724,28 @@ export function WorkspaceScreen({
 	const [profile, setProfile] = useState({
 			name: user?.full_name || "Traveler",
 			email: user?.email || "traveler@tripfellow.com",
+			bio: user?.bio || "",
+			avatarUrl: user?.avatar_url || "",
 		}),
-		[preferences, setPreferences] = useState([true, true, false]),
+		[editName, setEditName] = useState(user?.full_name || "Traveler"),
+		[editBio, setEditBio] = useState(user?.bio || ""),
+		[editAvatarUrl, setEditAvatarUrl] = useState(user?.avatar_url || ""),
+		[profileFormError, setProfileFormError] = useState(""),
+		[currentPasswordInput, setCurrentPasswordInput] = useState(""),
+		[newPasswordInput, setNewPasswordInput] = useState(""),
+		[confirmPasswordInput, setConfirmPasswordInput] = useState(""),
+		[passwordFormError, setPasswordFormError] = useState(""),
+		[preferences, setPreferences] = useState([
+			Boolean(user?.notification_preferences?.trip_updates ?? true),
+			Boolean(user?.notification_preferences?.weather_alerts ?? true),
+			Boolean(user?.notification_preferences?.email_inspiration ?? false),
+		]),
+		[homeCurrency, setHomeCurrency] = useState(
+			String(user?.travel_preferences?.home_currency || "VND"),
+		),
+		[timezone, setTimezone] = useState(
+			String(user?.travel_preferences?.timezone || "Asia/Ho_Chi_Minh"),
+		),
 		[invite, setInvite] = useState(""),
 		[invites, setInvites] = useState<string[]>([]);
 	const [transfer, setTransfer] = useState<Transfer | null>(null),
@@ -723,7 +762,8 @@ export function WorkspaceScreen({
 		[deleteConfirm, setDeleteConfirm] = useState(false),
 		[showDeletePassword, setShowDeletePassword] = useState(false),
 		[deleteReason, setDeleteReason] = useState(""),
-		[logoutScope, setLogoutScope] = useState("device"),
+		[deleteError, setDeleteError] = useState(""),
+		[logoutScope, setLogoutScope] = useState<"current" | "all">("current"),
 		[clearCache, setClearCache] = useState(false);
 	const [syncDone, setSyncDone] = useState(false),
 		[syncPaused, setSyncPaused] = useState(false),
@@ -752,11 +792,117 @@ export function WorkspaceScreen({
 		queryKey: ["locations", "destinations"],
 		queryFn: locationsApi.getDestinations,
 	});
+	const { data: activeSessions = [] } = useQuery({
+		queryKey: ["auth", "sessions"],
+		queryFn: authApi.getSessions,
+		enabled: Boolean(user),
+	});
+	const { data: deletionGuard } = useQuery({
+		queryKey: ["auth", "deletion-check"],
+		queryFn: authApi.getDeletionCheck,
+		enabled: Boolean(user),
+	});
+
+	const updateProfileMutation = useMutation({
+		mutationFn: authApi.updateMe,
+		onSuccess: (updated) => {
+			setProfile({
+				name: updated.full_name,
+				email: updated.email,
+				bio: updated.bio || "",
+				avatarUrl: updated.avatar_url || "",
+			});
+			onUserUpdated?.(updated);
+			queryClient.setQueryData(["auth", "me"], updated);
+			setProfileFormError("");
+			setModal("");
+			notify("Profile updated and saved.");
+		},
+		onError: (err) => {
+			setProfileFormError(
+				err instanceof ApiError
+					? err.message
+					: "Unable to save profile right now.",
+			);
+		},
+	});
+
+	const updatePreferencesMutation = useMutation({
+		mutationFn: authApi.updateMe,
+		onSuccess: (updated) => {
+			onUserUpdated?.(updated);
+			queryClient.setQueryData(["auth", "me"], updated);
+			notify("Preferences saved to your account.");
+		},
+		onError: (err) => {
+			notify(
+				err instanceof ApiError
+					? err.message
+					: "Unable to save preferences.",
+			);
+		},
+	});
+
+	const changePasswordMutation = useMutation({
+		mutationFn: authApi.changePassword,
+		onSuccess: (res) => {
+			setCurrentPasswordInput("");
+			setNewPasswordInput("");
+			setConfirmPasswordInput("");
+			setPasswordFormError("");
+			setModal("");
+			notify(res.message);
+		},
+		onError: (err) => {
+			setPasswordFormError(
+				err instanceof ApiError
+					? err.message
+					: "Unable to update password right now.",
+			);
+		},
+	});
+
+	const deleteAccountMutation = useMutation({
+		mutationFn: authApi.deleteMe,
+		onSuccess: () => {
+			setDeleteError("");
+			if (onAccountDeleted) {
+				onAccountDeleted();
+			} else {
+				onSignOut("all");
+			}
+		},
+		onError: (err) => {
+			setDeleteError(
+				err instanceof ApiError
+					? err.message
+					: "Unable to delete account right now.",
+			);
+		},
+	});
 
 	const notify = (s: string) => setNotice(s);
 	useEffect(() => {
 		if (user) {
-			setProfile({ name: user.full_name, email: user.email });
+			setProfile({
+				name: user.full_name,
+				email: user.email,
+				bio: user.bio || "",
+				avatarUrl: user.avatar_url || "",
+			});
+			setPreferences([
+				Boolean(user.notification_preferences?.trip_updates ?? true),
+				Boolean(user.notification_preferences?.weather_alerts ?? true),
+				Boolean(
+					user.notification_preferences?.email_inspiration ?? false,
+				),
+			]);
+			if (user.travel_preferences?.home_currency) {
+				setHomeCurrency(String(user.travel_preferences.home_currency));
+			}
+			if (user.travel_preferences?.timezone) {
+				setTimezone(String(user.travel_preferences.timezone));
+			}
 		}
 	}, [user]);
 	useEffect(() => {
@@ -1095,7 +1241,10 @@ export function WorkspaceScreen({
 							aria-label='Open account menu'
 							aria-expanded={menu}
 							onClick={() => setMenu(!menu)}>
-							<Avatar name={profile.name} />
+							<Avatar
+								name={profile.name}
+								avatarUrl={profile.avatarUrl}
+							/>
 						</button>
 						{menu && (
 							<>
@@ -1119,7 +1268,8 @@ export function WorkspaceScreen({
 											setModal("logout");
 										}}>
 										<Icon name='shield' />
-										Active Sessions <b>3</b>
+										Active Sessions{" "}
+										<b>{activeSessions.length || 1}</b>
 									</button>
 									<button
 										className='danger-text'
@@ -2114,10 +2264,23 @@ export function WorkspaceScreen({
 							<div className='stack'>
 								<section className='surface'>
 									<div className='profile-summary'>
-										<Avatar name={profile.name} />
+										<Avatar
+											name={profile.name}
+											avatarUrl={profile.avatarUrl}
+										/>
 										<div>
 											<h2>{profile.name}</h2>
 											<p>{profile.email}</p>
+											{profile.bio && (
+												<p
+													style={{
+														marginTop: "4px",
+														color: "var(--muted)",
+														fontSize: "13px",
+													}}>
+													{profile.bio}
+												</p>
+											)}
 											<small>
 												{user?.created_at &&
 												!Number.isNaN(
@@ -2137,21 +2300,37 @@ export function WorkspaceScreen({
 													: "Fellow traveler"}
 											</small>
 										</div>
-										<Pill>Verified</Pill>
+										<Pill>
+											{user?.is_verified
+												? "Verified"
+												: "Pending"}
+										</Pill>
 									</div>
 									<div className='button-row'>
 										<Button
 											variant='outline'
 											icon='user'
-											onClick={() => setModal("profile")}>
+											onClick={() => {
+												setEditName(profile.name);
+												setEditBio(profile.bio);
+												setEditAvatarUrl(
+													profile.avatarUrl,
+												);
+												setProfileFormError("");
+												setModal("profile");
+											}}>
 											Edit Profile
 										</Button>
 										<Button
 											variant='outline'
 											icon='shield'
-											onClick={() =>
-												setModal("password")
-											}>
+											onClick={() => {
+												setCurrentPasswordInput("");
+												setNewPasswordInput("");
+												setConfirmPasswordInput("");
+												setPasswordFormError("");
+												setModal("password");
+											}}>
 											Password
 										</Button>
 									</div>
@@ -2223,33 +2402,62 @@ export function WorkspaceScreen({
 								))}
 								<label>
 									Home currency
-									<select defaultValue='USD'>
-										<option>USD</option>
-										<option>EUR</option>
-										<option>GBP</option>
-										<option>JPY</option>
+									<select
+										value={homeCurrency}
+										onChange={(e) =>
+											setHomeCurrency(e.target.value)
+										}>
+										<option value='VND'>VND</option>
+										<option value='USD'>USD</option>
+										<option value='EUR'>EUR</option>
+										<option value='GBP'>GBP</option>
+										<option value='JPY'>JPY</option>
 									</select>
 								</label>
 								<label>
 									Timezone
-									<select defaultValue='Asia/Tokyo'>
-										<option>Asia/Tokyo</option>
-										<option>Europe/London</option>
-										<option>America/New_York</option>
+									<select
+										value={timezone}
+										onChange={(e) =>
+											setTimezone(e.target.value)
+										}>
+										<option value='Asia/Ho_Chi_Minh'>
+											Asia/Ho_Chi_Minh
+										</option>
+										<option value='Asia/Tokyo'>
+											Asia/Tokyo
+										</option>
+										<option value='Europe/London'>
+											Europe/London
+										</option>
+										<option value='America/New_York'>
+											America/New_York
+										</option>
 									</select>
 								</label>
 								<Button
+									disabled={
+										updatePreferencesMutation.isPending
+									}
 									onClick={() =>
-										notify(
-											"Preferences applied in this preview. Changes reset on refresh.",
-										)
+										updatePreferencesMutation.mutate({
+											travel_preferences: {
+												home_currency: homeCurrency,
+												timezone,
+											},
+											notification_preferences: {
+												trip_updates: preferences[0],
+												weather_alerts: preferences[1],
+												email_inspiration:
+													preferences[2],
+											},
+										})
 									}>
-									Save Preferences{" "}
+									{updatePreferencesMutation.isPending
+										? "Saving..."
+										: "Save Preferences"}{" "}
 									<Icon name='check' size={16} />
 								</Button>
-								<p className='prototype-note'>
-									Preferences are local to this prototype.
-								</p>
 							</section>
 						</div>
 					</>
@@ -2270,33 +2478,33 @@ export function WorkspaceScreen({
 							<section className='surface'>
 								<h2>Pre-deletion safeguards</h2>
 								<div className='member-row'>
-									<Avatar name={profile.name} />
+									<Avatar
+										name={profile.name}
+										avatarUrl={profile.avatarUrl}
+									/>
 									<div>
 										<strong>{profile.name}</strong>
 										<p>{profile.email}</p>
 									</div>
 								</div>
-								{isLeader ? (
+								{deletionGuard && !deletionGuard.can_delete ? (
 									<Safeguard
 										tone='warning'
-										title='1 owned workspace requires transfer'>
+										title={`${deletionGuard.blocking_trips.length} shared workspace(s) require leadership transfer`}>
 										<p>
-											Your Kyoto group needs a trip leader
-											before you can delete your account.
+											Transfer Trip Leader ownership on:{" "}
+											{deletionGuard.blocking_trips
+												.map((t) => t.title)
+												.join(", ")}{" "}
+											before deleting your account.
 										</p>
-										<button
-											className='text-button'
-											onClick={() =>
-												navigate("Leave Trip")
-											}>
-											Transfer Leader →
-										</button>
 									</Safeguard>
 								) : (
 									<Safeguard title='Leadership safeguard satisfied'>
 										<p>
-											Your shared workspace has a new
-											leader.
+											You do not lead any active
+											multi-member shared trips blocking
+											deletion.
 										</p>
 									</Safeguard>
 								)}
@@ -2313,30 +2521,45 @@ export function WorkspaceScreen({
 										Your personal profile and preferences
 									</li>
 									<li>
-										Your private trips and personal saved
-										content
+										Your private solo trips and personal
+										saved content
 									</li>
 									<li>
-										Access to workspaces and active sessions
+										Access to workspaces and all active
+										sessions
 									</li>
 								</ul>
-								<p className='prototype-note'>
-									Prototype only: confirms the flow and
-									returns to sign-in. No real account exists.
-								</p>
 							</section>
 							<form
 								className='surface verification-panel'
 								onSubmit={(e) => {
 									e.preventDefault();
-									if (
-										!isLeader &&
-										deletePassword &&
-										deletePhrase === "DELETE MY ACCOUNT" &&
-										deleteConfirm
-									) {
-										onSignOut();
+									setDeleteError("");
+									const blocked =
+										deletionGuard &&
+										!deletionGuard.can_delete;
+									if (blocked) {
+										setDeleteError(
+											"Transfer workspace leadership before deleting your account.",
+										);
+										return;
 									}
+									if (deletePhrase.trim() !== "DELETE") {
+										setDeleteError(
+											'Type "DELETE" in uppercase to confirm account deletion.',
+										);
+										return;
+									}
+									if (!deletePassword || !deleteConfirm) {
+										setDeleteError(
+											"Enter your current password and confirm permanent deletion.",
+										);
+										return;
+									}
+									deleteAccountMutation.mutate({
+										password: deletePassword,
+										confirmation: deletePhrase.trim(),
+									});
 								}}>
 								<h2>Verify identity & confirm</h2>
 								<p className='muted'>
@@ -2352,7 +2575,6 @@ export function WorkspaceScreen({
 													: "password"
 											}
 											required
-											minLength={8}
 											value={deletePassword}
 											onChange={(e) =>
 												setDeletePassword(
@@ -2374,14 +2596,14 @@ export function WorkspaceScreen({
 									</div>
 								</label>
 								<label>
-									Type DELETE MY ACCOUNT
+									Type DELETE to confirm
 									<input
 										required
 										value={deletePhrase}
 										onChange={(e) =>
 											setDeletePhrase(e.target.value)
 										}
-										placeholder='DELETE MY ACCOUNT'
+										placeholder='DELETE'
 									/>
 								</label>
 								<label>
@@ -2412,11 +2634,19 @@ export function WorkspaceScreen({
 									I understand this action is permanent and
 									irreversible.
 								</label>
-								{isLeader && (
+								{deletionGuard && !deletionGuard.can_delete && (
 									<p className='field-error'>
 										Transfer workspace leadership before
 										continuing.
 									</p>
+								)}
+								{deleteError && (
+									<div
+										className='auth-error'
+										role='alert'
+										style={{ marginBottom: "10px" }}>
+										{deleteError}
+									</div>
 								)}
 								<div className='modal-actions'>
 									<Button
@@ -2427,13 +2657,18 @@ export function WorkspaceScreen({
 									<Button
 										type='submit'
 										disabled={
-											isLeader ||
+											deleteAccountMutation.isPending ||
+											Boolean(
+												deletionGuard &&
+													!deletionGuard.can_delete,
+											) ||
 											!deleteConfirm ||
-											deletePhrase !==
-												"DELETE MY ACCOUNT" ||
-											deletePassword.length < 8
+											deletePhrase.trim() !== "DELETE" ||
+											deletePassword.length < 1
 										}>
-										Delete Account Permanently
+										{deleteAccountMutation.isPending
+											? "Deleting..."
+											: "Delete Account Permanently"}
 									</Button>
 								</div>
 							</form>
@@ -3455,30 +3690,35 @@ export function WorkspaceScreen({
 					<div className='modal-columns'>
 						<div className='modal-pane'>
 							<div className='member-row'>
-								<Avatar name={profile.name} />
+								<Avatar
+									name={profile.name}
+									avatarUrl={profile.avatarUrl}
+								/>
 								<div>
 									<strong>{profile.name}</strong>
 									<p>
-										{isLeader
-											? "Trip Leader"
-											: "Trip Member"}{" "}
-										· Verified
+										{profile.email} ·{" "}
+										{user?.is_verified
+											? "Verified"
+											: "Unverified"}
 									</p>
 								</div>
 							</div>
 							<h3>Where would you like to sign out?</h3>
-							{[
+							{(
 								[
-									"device",
-									"This device only",
-									"Chrome · Linux · Current session",
-								],
-								[
-									"all",
-									"All active devices",
-									"3 illustrative sessions",
-								],
-							].map(([value, title, detail]) => (
+									[
+										"current",
+										"This device only",
+										"Revoke only your current browser session",
+									],
+									[
+										"all",
+										"All active devices",
+										`Revoke all ${activeSessions.length || 1} active session(s) on the server`,
+									],
+								] as const
+							).map(([value, title, detail]) => (
 								<label
 									className={`choice-card ${
 										logoutScope === value ? "chosen" : ""
@@ -3507,38 +3747,51 @@ export function WorkspaceScreen({
 								Clear local offline trip cache from this shared
 								browser
 							</label>
-							<p className='prototype-note'>
-								Sessions and cache controls are simulated. This
-								prototype only stores temporary in-memory state.
-							</p>
 						</div>
 						<div className='modal-pane'>
 							<Safeguard
-								tone='warning'
-								title='Sync & data safety check passed'>
+								tone='info'
+								title='Server-tracked session revocation'>
 								<p>
-									0 unsynced real items. Your prototype data
-									resets when you sign out.
+									Signing out immediately revokes your JWT
+									session token in PostgreSQL and clears
+									cached workspace queries.
 								</p>
 							</Safeguard>
-							<h3>Active session devices</h3>
-							{[
-								"Chrome · Linux",
-								"Safari · iPhone 15",
-								"Chrome · iPad Air",
-							].map((d, i) => (
-								<div className='device-row' key={d}>
+							<h3>
+								Active session devices (
+								{activeSessions.length || 1})
+							</h3>
+							{(activeSessions.length > 0
+								? activeSessions
+								: [
+										{
+											session_id: "current",
+											user_agent: "Current browser",
+											created_at: new Date().toISOString(),
+											expires_at: new Date().toISOString(),
+											is_current: true,
+										},
+									]
+							).map((s) => (
+								<div className='device-row' key={s.session_id}>
 									<Icon name='shield' />
 									<span>
-										{d}
+										{(s.user_agent || "Browser session").slice(
+											0,
+											48,
+										)}
 										<small>
-											{i === 0
+											{s.is_current
 												? "Current device"
-												: "Illustrative session"}
+												: "Signed-in device"}
 										</small>
 									</span>
-									<Pill tone={i === 0 ? "blue" : "neutral"}>
-										{i === 0 ? "Current" : "Demo"}
+									<Pill
+										tone={
+											s.is_current ? "blue" : "neutral"
+										}>
+										{s.is_current ? "Current" : "Active"}
 									</Pill>
 								</div>
 							))}
@@ -3548,7 +3801,21 @@ export function WorkspaceScreen({
 									onClick={() => setModal("")}>
 									Stay signed in
 								</Button>
-								<Button icon='logout' onClick={onSignOut}>
+								<Button
+									icon='logout'
+									onClick={() => {
+										if (clearCache) {
+											try {
+												window.localStorage.removeItem(
+													"tripfellow_offline_cache_v1",
+												);
+											} catch {
+												// ignore storage errors
+											}
+										}
+										setModal("");
+										onSignOut(logoutScope);
+									}}>
 									Sign Out Now <Icon name='arrow' size={15} />
 								</Button>
 							</div>
@@ -3640,43 +3907,137 @@ export function WorkspaceScreen({
 				<Modal
 					title='The little details, updated.'
 					eyebrow='EDIT PROFILE'
-					onClose={() => setModal("")}>
+					onClose={() => {
+						setProfileFormError("");
+						setModal("");
+					}}>
 					<form
 						className='simple-form'
 						onSubmit={(e) => {
 							e.preventDefault();
-							const data = new FormData(e.currentTarget);
-							setProfile({
-								name: String(data.get("name")),
-								email: String(data.get("email")),
+							const trimmedName = editName.trim();
+							if (!trimmedName) {
+								setProfileFormError(
+									"Full name cannot be empty.",
+								);
+								return;
+							}
+							if (editBio.trim().length > 500) {
+								setProfileFormError(
+									"Bio must be 500 characters or fewer.",
+								);
+								return;
+							}
+							setProfileFormError("");
+							updateProfileMutation.mutate({
+								full_name: trimmedName,
+								bio: editBio.trim() || null,
+								avatar_url: editAvatarUrl.trim() || null,
 							});
-							setModal("");
-							notify("Profile updated in this preview.");
 						}}>
 						<label>
 							Full name
 							<input
 								name='name'
 								required
-								defaultValue={profile.name}
+								maxLength={255}
+								value={editName}
+								onChange={(e) => setEditName(e.target.value)}
 							/>
 						</label>
 						<label>
-							Email
+							Email (immutable)
 							<input
 								name='email'
 								type='email'
-								required
-								defaultValue={profile.email}
+								disabled
+								value={profile.email}
 							/>
 						</label>
+						<label>
+							Bio ({editBio.length}/500)
+							<textarea
+								name='bio'
+								rows={3}
+								maxLength={500}
+								placeholder='Tell your travel crew a bit about your travel style...'
+								value={editBio}
+								onChange={(e) => setEditBio(e.target.value)}
+							/>
+						</label>
+						<label>
+							Avatar URL (optional)
+							<input
+								name='avatar_url'
+								placeholder='https://... or upload an image below'
+								value={
+									editAvatarUrl.startsWith("data:")
+										? "(Uploaded image attached)"
+										: editAvatarUrl
+								}
+								onChange={(e) =>
+									setEditAvatarUrl(e.target.value)
+								}
+							/>
+						</label>
+						<label>
+							Upload avatar image (PNG/JPEG/WebP, max 5 MB)
+							<input
+								type='file'
+								accept='image/png,image/jpeg,image/webp'
+								onChange={(e) => {
+									const file = e.target.files?.[0];
+									if (!file) return;
+									if (
+										![
+											"image/png",
+											"image/jpeg",
+											"image/webp",
+										].includes(file.type)
+									) {
+										setProfileFormError(
+											"Avatar must be a PNG, JPEG, or WebP image.",
+										);
+										return;
+									}
+									if (file.size > 5 * 1024 * 1024) {
+										setProfileFormError(
+											"Avatar image must be 5 MB or smaller.",
+										);
+										return;
+									}
+									setProfileFormError("");
+									const reader = new FileReader();
+									reader.onload = () => {
+										if (typeof reader.result === "string") {
+											setEditAvatarUrl(reader.result);
+										}
+									};
+									reader.readAsDataURL(file);
+								}}
+							/>
+						</label>
+						{profileFormError && (
+							<div className='auth-error' role='alert'>
+								{profileFormError}
+							</div>
+						)}
 						<div className='modal-actions'>
 							<Button
 								variant='outline'
-								onClick={() => setModal("")}>
+								onClick={() => {
+									setProfileFormError("");
+									setModal("");
+								}}>
 								Cancel
 							</Button>
-							<Button type='submit'>Save profile</Button>
+							<Button
+								type='submit'
+								disabled={updateProfileMutation.isPending}>
+								{updateProfileMutation.isPending
+									? "Saving..."
+									: "Save profile"}
+							</Button>
 						</div>
 					</form>
 				</Modal>
@@ -3684,25 +4045,44 @@ export function WorkspaceScreen({
 			{modal === "password" && (
 				<Modal
 					title='A fresh password.'
-					eyebrow='ACCOUNT SECURITY · DEMO ONLY'
-					onClose={() => setModal("")}>
+					eyebrow='ACCOUNT SECURITY'
+					onClose={() => {
+						setPasswordFormError("");
+						setModal("");
+					}}>
 					<form
 						className='simple-form'
 						onSubmit={(e) => {
 							e.preventDefault();
-							const d = new FormData(e.currentTarget);
-							if (d.get("new") !== d.get("confirm")) {
-								notify("Your new passwords don’t match.");
+							if (newPasswordInput.length < 8) {
+								setPasswordFormError(
+									"New password must be at least 8 characters.",
+								);
 								return;
 							}
-							setModal("");
-							notify(
-								"Password change simulated. No real credentials have been updated.",
-							);
+							if (newPasswordInput !== confirmPasswordInput) {
+								setPasswordFormError(
+									"Your new passwords don’t match.",
+								);
+								return;
+							}
+							setPasswordFormError("");
+							changePasswordMutation.mutate({
+								current_password: currentPasswordInput,
+								new_password: newPasswordInput,
+							});
 						}}>
 						<label>
 							Current password
-							<input type='password' required minLength={8} />
+							<input
+								type='password'
+								name='current'
+								required
+								value={currentPasswordInput}
+								onChange={(e) =>
+									setCurrentPasswordInput(e.target.value)
+								}
+							/>
 						</label>
 						<label>
 							New password
@@ -3711,6 +4091,11 @@ export function WorkspaceScreen({
 								name='new'
 								required
 								minLength={8}
+								maxLength={128}
+								value={newPasswordInput}
+								onChange={(e) =>
+									setNewPasswordInput(e.target.value)
+								}
 							/>
 						</label>
 						<label>
@@ -3720,15 +4105,34 @@ export function WorkspaceScreen({
 								name='confirm'
 								required
 								minLength={8}
+								maxLength={128}
+								value={confirmPasswordInput}
+								onChange={(e) =>
+									setConfirmPasswordInput(e.target.value)
+								}
 							/>
 						</label>
+						{passwordFormError && (
+							<div className='auth-error' role='alert'>
+								{passwordFormError}
+							</div>
+						)}
 						<div className='modal-actions'>
 							<Button
 								variant='outline'
-								onClick={() => setModal("")}>
+								onClick={() => {
+									setPasswordFormError("");
+									setModal("");
+								}}>
 								Cancel
 							</Button>
-							<Button type='submit'>Update password</Button>
+							<Button
+								type='submit'
+								disabled={changePasswordMutation.isPending}>
+								{changePasswordMutation.isPending
+									? "Updating..."
+									: "Update password"}
+							</Button>
 						</div>
 					</form>
 				</Modal>

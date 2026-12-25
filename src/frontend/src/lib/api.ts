@@ -403,3 +403,109 @@ export const activitiesApi = {
       },
     ),
 }
+
+export interface AiCityOption {
+  city: string
+  city_slug: string
+  data_file: string
+}
+
+export interface AiStatusResponse {
+  configured: boolean
+  model: string
+  message: string | null
+}
+
+export interface AdvancedPreferencesPayload {
+  indoor_outdoor?: "indoor" | "outdoor" | "mixed" | null
+  crowd_level?: "low" | "high" | null
+  travel_pace?: "relaxed" | "balanced" | "explore" | null
+  low_walking?: boolean
+  family_friendly?: boolean
+  low_weather_dependency?: boolean
+  prefer_free_or_budget?: boolean
+}
+
+export interface AnalyzeTripPayload {
+  prompt: string
+  city?: string | null
+  duration_days?: number | null
+  budget?: number | null
+  currency?: string
+  travelers_group?: string | null
+  interests?: string[]
+  advanced_preferences?: AdvancedPreferencesPayload | null
+}
+
+export interface ParsedTripRequirements {
+  trip_info: {
+    city: string | null
+    duration_days: number | null
+    budget: number | null
+    currency: string
+    travelers_group: string | null
+    travel_pace: string | null
+  }
+  hard_constraints: {
+    must_visit: string[]
+    must_visit_schedule: string[]
+    avoid_categories: string[]
+  }
+  preferences: {
+    interests: string[]
+    categories: string[]
+    tags: string[]
+    price_levels: string[]
+    suitable_for: string[]
+    preferred_places: string[]
+    indoor_outdoor: string | null
+    crowd_level: string | null
+    travel_pace: string | null
+    low_walking: boolean
+    family_friendly: boolean
+    low_weather_dependency: boolean
+    prefer_free_or_budget: boolean
+  }
+  notes: string | null
+}
+
+export interface FilteredLocationItem {
+  id: string
+  name: string
+  label: string | null
+  category: string | null
+  rating: number | null
+  opening_hours: string[] | null
+  estimated_visit_duration: {
+    min_minutes: number | null
+    max_minutes: number | null
+    recommended_minutes: number | null
+  } | null
+  price_level: string | null
+  latitude: number | null
+  longitude: number | null
+  description: string | null
+  match_type: "must_visit" | "preferred" | "filtered"
+  match_reasons: string[]
+  score: number
+}
+
+export interface AnalyzeTripResponse {
+  parsed: ParsedTripRequirements
+  city: string
+  data_file: string
+  total_available: number
+  total_matched: number
+  unmet_hard_constraints: string[]
+  locations: FilteredLocationItem[]
+}
+
+export const aiApi = {
+  getStatus: () => apiFetch<AiStatusResponse>("/api/v1/ai/status"),
+  getCities: () => apiFetch<AiCityOption[]>("/api/v1/ai/cities"),
+  analyzeTrip: (payload: AnalyzeTripPayload) =>
+    apiFetch<AnalyzeTripResponse>("/api/v1/ai/analyze-trip", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+}

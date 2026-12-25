@@ -1,219 +1,983 @@
 [
   {
+    "id": "hue-chua-thien-mu",
+    "aliases": [
+      "Chùa Thiên Mụ",
+      "Linh Mụ Tự",
+      "Thien Mu Pagoda",
+      "Pagoda of the Celestial Lady"
+    ],
+    "city": "Huế",
     "label": "địa điểm tham quan",
     "name": "Chùa Thiên Mụ - Linh Mụ Tự",
     "rating": 4.6,
     "review_count": 20545,
-    "address": "Kim Long, Huế 532761, Việt Nam",
+    "address": "Kim Long, Huế, Việt Nam",
+    "latitude": 16.4536,
+    "longitude": 107.5448,
+    "category": "attraction",
+    "tags": [
+      "pagoda",
+      "heritage",
+      "culture",
+      "river_view",
+      "history",
+      "photography"
+    ],
+    "atmosphere": [
+      "peaceful",
+      "spiritual",
+      "historic",
+      "scenic"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 5:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "early_morning",
+      "late_afternoon"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "groups",
+      "seniors"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "high",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Nên ăn mặc lịch sự, kín đáo khi vào khu vực chánh điện. Có thể kết hợp đi thuyền rồng trên sông Hương.",
     "phone_number": null,
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ0wVgLJemQTERunn1THqLJvc",
     "description": "Ngôi chùa 7 tầng nổi tiếng này là nơi cư trú của các nhà sư, có cảnh quan đẹp, được xây dựng vào năm 1601.Ngôi chùa 7 tầng nổi tiếng này là nơi cư trú của các nhà sư, có cảnh quan đẹp, được xây dựng vào năm 1601."
   },
   {
+    "id": "hue-lang-khai-dinh",
+    "aliases": [
+      "Lăng Khải Định",
+      "Ứng Lăng",
+      "Tomb of Khai Dinh",
+      "Khai Dinh Mausoleum"
+    ],
+    "city": "Huế",
     "label": "địa điểm tham quan",
     "name": "Lăng Khải Định - Ứng Lăng",
     "rating": 4.5,
     "review_count": 17374,
-    "address": "Núi, Châu Chữ, Thủy Xuân, Huế 530000, Việt Nam",
+    "address": "Núi, Châu Chữ, Thủy Xuân, Huế, Việt Nam",
+    "latitude": 16.39895,
+    "longitude": 107.59028,
+    "category": "attraction",
+    "tags": [
+      "royal_tomb",
+      "unesco",
+      "architecture",
+      "history",
+      "mosaic",
+      "photography"
+    ],
+    "atmosphere": [
+      "grand",
+      "historic",
+      "ornate"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 5:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "late_afternoon"
+    ],
+    "price_level": "moderate",
+    "average_spending": 150000,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "groups",
+      "history_lovers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "high",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Giá vé tham quan tham khảo: 150.000 VNĐ/người lớn, 30.000 VNĐ/trẻ em (7–12 tuổi); có vé tuyến gộp tiết kiệm. Khu lăng có nhiều bậc thang dốc.",
     "phone_number": null,
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJlyBqsJujQTER6Y6YxlpXTfQ",
     "description": "Lăng mộ của một hoàng đế Việt Nam với kiến ​​trúc phức tạp và các chi tiết trang trí công phu."
   },
   {
+    "id": "hue-lang-minh-mang",
+    "aliases": [
+      "Lăng Minh Mạng",
+      "Hiếu Lăng",
+      "Tomb of Minh Mang",
+      "Minh Mang Mausoleum"
+    ],
+    "city": "Huế",
     "label": "địa điểm tham quan",
     "name": "Lăng Hoàng đế Minh Mạng - Hiếu Lăng",
     "rating": 4.5,
     "review_count": 6369,
     "address": "ấp An Bằng, Kim Long, Huế, Việt Nam",
+    "latitude": 16.38772,
+    "longitude": 107.56825,
+    "category": "attraction",
+    "tags": [
+      "royal_tomb",
+      "unesco",
+      "architecture",
+      "history",
+      "lake",
+      "garden"
+    ],
+    "atmosphere": [
+      "serene",
+      "majestic",
+      "historic",
+      "spacious"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 5PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 120,
+      "recommended_minutes": 90
+    },
+    "best_visit_times": [
+      "morning",
+      "early_afternoon"
+    ],
+    "price_level": "moderate",
+    "average_spending": 150000,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "groups",
+      "history_lovers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Giá vé tham quan tham khảo: 150.000 VNĐ/người lớn, 30.000 VNĐ/trẻ em (7–12 tuổi); có vé tuyến gộp. Khuôn viên rộng, nên mang giày đi bộ thoải mái và ô/mũ.",
     "phone_number": "0234 3523 237",
     "website": "https://hueworldheritage.org.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ-fS8cYGkQTERiPoFuVSt_K4",
     "description": "Khu lăng mộ tráng lệ của vị hoàng đế vào thế kỷ 19 nổi bật với quần thể đền thờ thanh bình nằm ven hồ."
   },
   {
+    "id": "hue-lang-tu-duc",
+    "aliases": [
+      "Lăng Tự Đức",
+      "Khiêm Lăng",
+      "Tomb of Tu Duc",
+      "Tu Duc Mausoleum"
+    ],
+    "city": "Huế",
     "label": "địa điểm tham quan",
     "name": "Lăng Tự Đức",
     "rating": 4.5,
     "review_count": 10809,
-    "address": "tổ dân phố Thượng Ba, Quảng Điền, Huế 530000, Việt Nam",
+    "address": "tổ dân phố Thượng Ba, Quảng Điền, Huế, Việt Nam",
+    "latitude": 16.43256,
+    "longitude": 107.56581,
+    "category": "attraction",
+    "tags": [
+      "royal_tomb",
+      "unesco",
+      "architecture",
+      "history",
+      "lotus_pond",
+      "garden"
+    ],
+    "atmosphere": [
+      "poetic",
+      "peaceful",
+      "historic",
+      "shaded"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 5:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 120,
+      "recommended_minutes": 90
+    },
+    "best_visit_times": [
+      "morning",
+      "late_afternoon"
+    ],
+    "price_level": "moderate",
+    "average_spending": 150000,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "groups",
+      "history_lovers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Giá vé tham quan tham khảo: 150.000 VNĐ/người lớn, 30.000 VNĐ/trẻ em (7–12 tuổi); có vé tuyến gộp. Có thể kết hợp tham quan Làng Hương Thủy Xuân và Đồi Vọng Cảnh gần đó.",
     "phone_number": null,
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJx9bGiwOkQTERDjpyrH8ydlk",
     "description": "Quần thể lăng mộ và đền thờ tôn vinh một vị vua thế kỷ 19 với khung cảnh nên thơ và hồ sen."
   },
   {
+    "id": "hue-doi-vong-canh",
+    "aliases": [
+      "Đồi Vọng Cảnh",
+      "Vong Canh Hill"
+    ],
+    "city": "Huế",
     "label": "địa điểm tham quan",
     "name": "Đồi Vọng Cảnh",
     "rating": 4.6,
     "review_count": 2373,
     "address": "102 Huyền Trân Công Chúa, Thủy Xuân, Huế, Việt Nam",
+    "latitude": 16.4272,
+    "longitude": 107.5649,
+    "category": "attraction",
+    "tags": [
+      "viewpoint",
+      "sunset",
+      "river_view",
+      "nature",
+      "photography",
+      "pine_forest"
+    ],
+    "atmosphere": [
+      "scenic",
+      "relaxing",
+      "romantic",
+      "breezy"
+    ],
     "opening_hours": [
       "Mon-Sun: Open 24 hours"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 60,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "early_morning",
+      "sunset"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "friends",
+      "photographers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Thích hợp ngắm hoàng hôn trên sông Hương. Nên mang theo nước uống và giày thoải mái để đi bộ lên đồi.",
     "phone_number": null,
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ2XItfwWkQTER4GeJERabNiI",
     "description": "Đỉnh đồi có tàn tích của hầm trú ẩn cũ, nhìn ra sông, ngắm hoàng hôn và những ngọn núi phía xa từ trên cao."
   },
-{
+  {
+    "id": "hue-cho-dong-ba",
+    "aliases": [
+      "Chợ Đông Ba",
+      "Dong Ba Market"
+    ],
+    "city": "Huế",
     "label": "địa điểm mua sắm",
     "name": "Chợ Đông Ba",
     "rating": 4.2,
     "review_count": 3636,
     "address": "2 Trần Hưng Đạo, Phú Xuân, Huế, Việt Nam",
+    "latitude": 16.4726,
+    "longitude": 107.5885,
+    "category": "market",
+    "tags": [
+      "market",
+      "shopping",
+      "local_food",
+      "souvenirs",
+      "culture",
+      "traditional"
+    ],
+    "atmosphere": [
+      "bustling",
+      "lively",
+      "local"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 7PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "groups",
+      "foodies"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "high",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Nên giữ gìn tư trang ở khu vực đông người và hỏi giá trước khi mua sắm đặc sản hoặc quà lưu niệm.",
     "phone_number": "0234 3523 991",
     "website": "http://chodongba.com.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ72zuj9WhQTER79-ldHt0UeQ",
     "description": "Ngôi chợ truyền thống lớn và lâu đời bên bờ sông Hương, nổi tiếng với đặc sản địa phương, ẩm thực Huế và hàng thủ công."
   },
   {
+    "id": "hue-vuon-quoc-gia-bach-ma",
+    "aliases": [
+      "Vườn Quốc Gia Bạch Mã",
+      "Bach Ma National Park",
+      "VQG Bạch Mã"
+    ],
+    "city": "Huế",
     "label": "địa điểm tham quan",
     "name": "Vườn Quốc Gia Bạch Mã",
     "rating": 4.4,
     "review_count": 394,
     "address": "tt. Phú Lộc, Phú Lộc, Huế, Việt Nam",
+    "latitude": 16.197,
+    "longitude": 107.8658,
+    "category": "nature",
+    "tags": [
+      "national_park",
+      "trekking",
+      "waterfall",
+      "wildlife",
+      "nature",
+      "mountain"
+    ],
+    "atmosphere": [
+      "wild",
+      "cool",
+      "adventurous",
+      "tranquil"
+    ],
     "opening_hours": [
       "Mon-Sun: 7:30AM - 5PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 240,
+      "max_minutes": 480,
+      "recommended_minutes": 360
+    },
+    "best_visit_times": [
+      "early_morning",
+      "morning"
+    ],
+    "price_level": "budget",
+    "average_spending": 65000,
+    "family_friendly": false,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "nature_lovers",
+      "hikers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "low",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Giá vé vào cổng tham khảo: 65.000 VNĐ/người lớn, 25.000 VNĐ/học sinh–sinh viên–trẻ em–người cao tuổi. Xe máy và ô tô trên 16 chỗ không được tự đi lên đỉnh; cần thuê xe trung chuyển tại cổng.",
     "phone_number": "0836 356 669",
     "website": "http://www.bachmapark.com.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJAffBLFaMQTERd9T1pJxKOuw",
     "description": "Khu vực tự nhiên nằm quanh tàn tích của biệt thự thời thuộc địa trên đồi, có các loài chim hiếm như gà lôi lam mào trắng."
   },
   {
+    "id": "hue-lang-huong-thuy-xuan",
+    "aliases": [
+      "Làng Hương Thủy Xuân",
+      "Làng Hương Thuỷ Xuân",
+      "Thuy Xuan Incense Village"
+    ],
+    "city": "Huế",
     "label": "địa điểm tham quan",
     "name": "Làng Hương Thuỷ Xuân",
     "rating": 4.3,
     "review_count": 1304,
     "address": "62 Huyền Trân Công Chúa, Thủy Xuân, Huế, Việt Nam",
+    "latitude": 16.4275,
+    "longitude": 107.5755,
+    "category": "craft_village",
+    "tags": [
+      "craft_village",
+      "incense",
+      "culture",
+      "photography",
+      "traditional",
+      "souvenirs"
+    ],
+    "atmosphere": [
+      "colorful",
+      "vibrant",
+      "traditional"
+    ],
     "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 60,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "morning",
+      "late_afternoon"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "friends",
+      "photographers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Tham quan chụp ảnh tự do; có thể ủng hộ các hộ làm hương bằng cách mua nhang trầm hoặc thuê trang phục chụp ảnh. Giờ mở cửa tùy từng hộ gia đình.",
     "phone_number": null,
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ1wFe7FOlQTERFjNFcQ-6o_k",
     "description": "Làng nghề làm hương trầm truyền thống nổi tiếng với những bó chân hương nhiều màu sắc rực rỡ."
   },
   {
+    "id": "hue-dai-noi-hue",
+    "aliases": [
+      "Đại Nội Huế",
+      "Hoàng Thành Huế",
+      "Imperial City of Hue",
+      "Hue Citadel"
+    ],
+    "city": "Huế",
     "label": "địa điểm tham quan",
     "name": "Đại Nội Huế (Hoàng Thành Huế)",
     "rating": 4.6,
     "review_count": 24795,
     "address": "Huế, Việt Nam",
+    "latitude": 16.4672,
+    "longitude": 107.5792,
+    "category": "attraction",
+    "tags": [
+      "unesco",
+      "citadel",
+      "palace",
+      "history",
+      "culture",
+      "architecture",
+      "must_visit"
+    ],
+    "atmosphere": [
+      "imperial",
+      "historic",
+      "grand",
+      "spacious"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 5:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 120,
+      "max_minutes": 240,
+      "recommended_minutes": 150
+    },
+    "best_visit_times": [
+      "early_morning",
+      "late_afternoon"
+    ],
+    "price_level": "moderate",
+    "average_spending": 200000,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "groups",
+      "history_lovers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "high",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Giá vé tham quan tham khảo: 200.000 VNĐ/người lớn, 40.000 VNĐ/trẻ em (7–12 tuổi); có vé tuyến gộp với các lăng tẩm. Khuôn viên rất rộng, nên đi sớm để tránh nắng.",
     "phone_number": "0234 3523 237",
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ-zZHO4GhQTER8_Eb9kDoaEE",
     "description": "Hoàng thành cổ từ thế kỷ 19 có cung điện tráng lệ, tường thành, hào bảo vệ, miếu thờ và hơn thế nữa."
   },
   {
+    "id": "hue-pha-tam-giang",
+    "aliases": [
+      "Phá Tam Giang",
+      "Tam Giang Lagoon"
+    ],
+    "city": "Huế",
     "label": "địa điểm tham quan",
     "name": "Phá Tam Giang",
     "rating": 4.6,
     "review_count": 489,
     "address": "Tp. Huế, Huế, Việt Nam",
+    "latitude": 16.6056,
+    "longitude": 107.5338,
+    "category": "nature",
+    "tags": [
+      "lagoon",
+      "sunset",
+      "sunrise",
+      "seafood",
+      "photography",
+      "nature"
+    ],
+    "atmosphere": [
+      "peaceful",
+      "scenic",
+      "vast",
+      "rustic"
+    ],
     "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 90,
+      "max_minutes": 180,
+      "recommended_minutes": 120
+    },
+    "best_visit_times": [
+      "sunrise",
+      "sunset"
+    ],
+    "price_level": "unknown",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "friends",
+      "photographers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "low",
+    "weather_dependency": "high",
+    "reservation_required": null,
+    "booking_url": null,
+    "visit_notes": "Đầm phá rộng lớn nằm cách trung tâm Huế; thời điểm đẹp nhất là bình minh hoặc hoàng hôn. Chi phí phụ thuộc dịch vụ đi thuyền hoặc ăn hải sản.",
     "phone_number": null,
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJl9poGdgIQTERuti9Ok1vzN8",
     "description": "Đầm phá mênh mông nằm giữa hai con sông, nổi tiếng với nhiều loại hải sản và một khu chợ nổi."
   },
   {
+    "id": "hue-com-hen-hoa-dong",
+    "aliases": [
+      "Cơm hến Hoa Đông",
+      "Cơm Hến Hoa Đông Cồn Hến"
+    ],
+    "city": "Huế",
     "label": "quán ăn",
     "name": "Cơm hến Hoa Đông",
     "rating": 4.4,
     "review_count": 2582,
     "address": "64 Kiệt 7 Ưng Bình, Vỹ Dạ, Huế, Việt Nam",
+    "latitude": 16.4783958,
+    "longitude": 107.593283,
+    "category": "restaurant",
+    "tags": [
+      "local_food",
+      "com_hen",
+      "bun_hen",
+      "hue_specialty",
+      "casual"
+    ],
+    "atmosphere": [
+      "casual",
+      "local",
+      "authentic"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 9:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 20,
+      "max_minutes": 45,
+      "recommended_minutes": 30
+    },
+    "best_visit_times": [
+      "morning",
+      "lunch"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "friends",
+      "foodies"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Quán nằm trong kiệt khu vực Cồn Hến; món ăn đặc trưng có vị cay, có thể dặn quán giảm cay nếu cần.",
     "phone_number": "0234 3848 359",
     "website": "http://facebook.com/hothihoa08121962",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJw-bA7iChQTERuhJwR1CpO14",
     "description": "Quán ăn bình dân lâu năm tại khu vực Cồn Hến, chuyên phục vụ cơm hến, bún hến và mì hến truyền thống xứ Huế."
   },
   {
+    "id": "hue-quan-an-an-tam",
+    "aliases": [
+      "Quán ăn An Tâm",
+      "An Tam Restaurant"
+    ],
+    "city": "Huế",
     "label": "quán ăn",
     "name": "Quán ăn An Tâm",
     "rating": 4.8,
     "review_count": 1027,
-    "address": "Kiệt 33 Nguyễn Công Trứ, tổ 14, Thuận Hóa, Huế 52000, Việt Nam",
+    "address": "Kiệt 33 Nguyễn Công Trứ, tổ 14, Thuận Hóa, Huế, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "local_food",
+      "family_meal",
+      "hue_specialty",
+      "vietnamese"
+    ],
+    "atmosphere": [
+      "casual",
+      "homey",
+      "local"
+    ],
     "opening_hours": [
       "Mon-Sun: 9AM - 9PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 75,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "lunch",
+      "dinner"
+    ],
+    "price_level": "unknown",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "groups"
+    ],
+    "indoor_outdoor": "unknown",
+    "crowd_level": "unknown",
+    "weather_dependency": "low",
+    "reservation_required": null,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0935 596 960",
     "website": "https://www.facebook.com/QUANANANTAM",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJVaYZvPqhQTERLVZe0BZ5Ebk",
     "description": "Quán ăn địa phương tại Huế phục vụ các món ăn đặc sản và cơm gia đình."
   },
   {
+    "id": "hue-quan-banh-beo-nam-loc-hue-xua",
+    "aliases": [
+      "Quán Bánh Bèo Nậm Lọc Huế Xưa",
+      "Huế Xưa"
+    ],
+    "city": "Huế",
     "label": "quán ăn",
     "name": "Quán Bánh Bèo Nậm Lọc Huế Xưa",
     "rating": 4.8,
     "review_count": 1688,
     "address": "1 Nguyễn Bỉnh Khiêm, Phú Xuân, Huế, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "local_food",
+      "banh_beo",
+      "banh_nam",
+      "banh_loc",
+      "banh_ram_it",
+      "hue_specialty"
+    ],
+    "atmosphere": [
+      "casual",
+      "local",
+      "traditional"
+    ],
     "opening_hours": [
       "Mon-Sun: 8AM - 8:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 60,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "lunch",
+      "afternoon",
+      "dinner"
+    ],
+    "price_level": "unknown",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "friends",
+      "foodies"
+    ],
+    "indoor_outdoor": "unknown",
+    "crowd_level": "unknown",
+    "weather_dependency": "low",
+    "reservation_required": null,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0948 628 001",
     "website": "http://www.facebook.com/BanhBeoNamLocHueXua",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJj6_QhNigQTER9tjNs7kG564",
     "description": "Quán chuyên các loại bánh truyền thống Huế như bánh bèo, bánh nậm, bánh lọc và bánh ram ít."
   },
   {
+    "id": "hue-quan-hanh",
+    "aliases": [
+      "Quán Hạnh",
+      "Bánh Khoái Hạnh",
+      "Quan Hanh"
+    ],
+    "city": "Huế",
     "label": "quán ăn",
     "name": "Quán Hạnh",
     "rating": 4.3,
     "review_count": 4251,
     "address": "11-15 Đường Phó Đức Chính, Thuận Hóa, Huế, Việt Nam",
+    "latitude": 16.466391,
+    "longitude": 107.595107,
+    "category": "restaurant",
+    "tags": [
+      "local_food",
+      "banh_khoai",
+      "nem_lui",
+      "banh_beo",
+      "banh_nam",
+      "banh_loc",
+      "hue_specialty"
+    ],
+    "atmosphere": [
+      "casual",
+      "lively",
+      "local"
+    ],
     "opening_hours": [
       "Mon-Sun: 10AM - 9PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "lunch",
+      "dinner"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "groups",
+      "foodies"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "high",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0358 306 650",
     "website": "http://facebook.com/banhkhoaihanh111315pdc",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJU9pqrT2hQTERVjWXDOOcO8w",
     "description": "Nhà hàng đặc sản Huế phục vụ bánh khoái, nem lụi, bánh bèo, bánh nậm và bánh lọc."
   },
   {
+    "id": "hue-khong-gian-xua",
+    "aliases": [
+      "Không Gian Xưa",
+      "Nhà hàng Không Gian Xưa"
+    ],
+    "city": "Huế",
     "label": "quán ăn",
     "name": "Không Gian Xưa",
     "rating": 4.8,
     "review_count": 3731,
-    "address": "205 Điện Biên Phủ, Thuận Hóa, Huế 350000, Việt Nam",
+    "address": "205 Điện Biên Phủ, Thuận Hóa, Huế, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "royal_cuisine",
+      "hue_specialty",
+      "nha_ruong",
+      "traditional_architecture",
+      "vietnamese"
+    ],
+    "atmosphere": [
+      "traditional",
+      "cultural",
+      "elegant",
+      "historic"
+    ],
     "opening_hours": [
       "Mon-Sun: 9AM - 9PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 120,
+      "recommended_minutes": 90
+    },
+    "best_visit_times": [
+      "lunch",
+      "dinner"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "couples",
+      "families",
+      "groups",
+      "seniors"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "unknown",
+    "weather_dependency": "low",
+    "reservation_required": null,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0795 538 754",
     "website": "http://khonggianxuahue.com.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ0R-LwlGhQTERCab1LdJxHcY",
     "description": "Nhà hàng mang kiến trúc nhà rường cổ truyền thống Huế, phục vụ ẩm thực cung đình và đặc sản địa phương."
   },
   {
+    "id": "hue-dame-cafe",
+    "aliases": [
+      "Đa:mê Café",
+      "Đa:mê Café - Coffee & Breakfast",
+      "Dame Cafe Hue"
+    ],
+    "city": "Huế",
     "label": "cafe",
     "name": "Đa:mê Café - Coffee & Breakfast",
     "rating": 4.8,
     "review_count": 1489,
-    "address": "34 Chu Văn An, Thuận Hóa, Huế 49118, Việt Nam",
+    "address": "34 Chu Văn An, Thuận Hóa, Huế, Việt Nam",
+    "latitude": 16.469485,
+    "longitude": 107.593317,
+    "category": "cafe",
+    "tags": [
+      "cafe",
+      "coffee",
+      "breakfast",
+      "brunch"
+    ],
+    "atmosphere": [],
     "opening_hours": [
       "Mon-Sun: 6:30AM - 10PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "unknown",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "families"
+    ],
+    "indoor_outdoor": "unknown",
+    "crowd_level": "unknown",
+    "weather_dependency": "low",
+    "reservation_required": null,
+    "booking_url": null,
+    "visit_notes": null,
     "menu": "https://www.facebook.com/damecafe.vn/menu",
     "phone_number": "0901 111 696",
     "website": "https://www.damecafe.vn/",
@@ -221,28 +985,119 @@
     "description": "Quán cà phê kết hợp phục vụ điểm tâm sáng tại Huế."
   },
   {
+    "id": "hue-tan-cafe",
+    "aliases": [
+      "tan. cafe",
+      "Tân Cafe",
+      "Tân Coffee"
+    ],
+    "city": "Huế",
     "label": "cafe",
     "name": "tan. cafe",
     "rating": 4.5,
     "review_count": 1264,
     "address": "86 Đinh Tiên Hoàng, Phú Xuân, Huế, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "cafe",
+    "tags": [
+      "cafe",
+      "specialty_coffee",
+      "roastery",
+      "vintage"
+    ],
+    "atmosphere": [
+      "rustic",
+      "nostalgic",
+      "cozy"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 10PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "unknown",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends"
+    ],
+    "indoor_outdoor": "unknown",
+    "crowd_level": "unknown",
+    "weather_dependency": "low",
+    "reservation_required": null,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0777 167 610",
     "website": "https://tan-co.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJXdpvp2qhQTERt0eAcB5riuY",
     "description": "Quán cà phê rang xay mang phong cách mộc mạc, hoài cổ tại trung tâm Huế."
   },
   {
+    "id": "hue-vy-da-xua",
+    "aliases": [
+      "Vỹ Dạ Xưa",
+      "Vy Da Xua Garden Cafe"
+    ],
+    "city": "Huế",
     "label": "cafe",
     "name": "Vỹ Dạ Xưa",
     "rating": 4.8,
     "review_count": 2281,
-    "address": "131 Nguyễn Sinh Cung, Vỹ Dạ, Huế 530000, Việt Nam",
+    "address": "131 Nguyễn Sinh Cung, Vỹ Dạ, Huế, Việt Nam",
+    "latitude": 16.480581,
+    "longitude": 107.595737,
+    "category": "cafe",
+    "tags": [
+      "cafe",
+      "garden_cafe",
+      "nha_ruong",
+      "river_view",
+      "traditional_architecture"
+    ],
+    "atmosphere": [
+      "peaceful",
+      "historic",
+      "garden",
+      "scenic"
+    ],
     "opening_hours": [
       "Mon-Sun: 6:15AM - 6PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "unknown",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "groups",
+      "seniors"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "unknown",
+    "weather_dependency": "moderate",
+    "reservation_required": null,
+    "booking_url": null,
+    "visit_notes": null,
     "menu": "https://drive.google.com/drive/folders/1FUdE885ZpIFYLW7oLkw2keUg3wOyIx_J?usp=sharing",
     "phone_number": "0889 289 229",
     "website": "https://www.facebook.com/nhahangvydaxua/",
@@ -250,31 +1105,735 @@
     "description": "Quán cà phê sân vườn mang kiến trúc nhà rường Huế cổ kính nằm ven sông Hương."
   },
   {
+    "id": "hue-zone-7-coffee-restaurant",
+    "aliases": [
+      "Zone 7 Coffee & Restaurant",
+      "Zone 7 Hue"
+    ],
+    "city": "Huế",
     "label": "cafe",
     "name": "Zone 7 Coffee & Restaurant",
     "rating": 4.3,
     "review_count": 83,
-    "address": "11 Phong Châu, Thuận Hóa, Huế 530000, Việt Nam",
+    "address": "11 Phong Châu, Thuận Hóa, Huế, Việt Nam",
+    "latitude": 16.46034,
+    "longitude": 107.5987,
+    "category": "cafe",
+    "tags": [
+      "cafe",
+      "restaurant",
+      "coffee"
+    ],
+    "atmosphere": [
+      "spacious"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 11:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon",
+      "evening"
+    ],
+    "price_level": "unknown",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "families",
+      "groups"
+    ],
+    "indoor_outdoor": "unknown",
+    "crowd_level": "unknown",
+    "weather_dependency": "low",
+    "reservation_required": null,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0905 770 899",
     "website": "https://www.facebook.com/zone7coffee",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJcVsNLBihQTERRt2D_V4R7TA",
     "description": "Tổ hợp cà phê và nhà hàng có không gian rộng rãi tại Huế."
   },
-{
-  "label": "cafe",
-  "name": "ChocoHouse Hue_chocolate and coffee",
-  "rating": 4.9,
-  "review_count": 1447,
-  "address": "20 Nguyễn Tri Phương, Thuận Hóa, Huế 530000, Việt Nam",
-  "opening_hours": [
-    "Mon-Sun: 7AM - 9PM"
-  ],
-  "phone_number": "0988 889 911",
-  "website": "https://www.facebook.com/ChocoHouseHue",
-  "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ_Wgir7yhQTER6xX7soq5s5E",
-  "description": "Quán cà phê và sô-cô-la thủ công tại trung tâm Huế."
-}
+  {
+    "id": "hue-chocohouse-hue",
+    "aliases": [
+      "ChocoHouse Hue_chocolate and coffee",
+      "ChocoHouse Hue"
+    ],
+    "city": "Huế",
+    "label": "cafe",
+    "name": "ChocoHouse Hue_chocolate and coffee",
+    "rating": 4.9,
+    "review_count": 1447,
+    "address": "20 Nguyễn Tri Phương, Thuận Hóa, Huế, Việt Nam",
+    "latitude": 16.46441,
+    "longitude": 107.59208,
+    "category": "cafe",
+    "tags": [
+      "cafe",
+      "chocolate",
+      "artisan",
+      "dessert",
+      "coffee"
+    ],
+    "atmosphere": [],
+    "opening_hours": [
+      "Mon-Sun: 7AM - 9PM"
+    ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 90,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "afternoon",
+      "evening"
+    ],
+    "price_level": "unknown",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "families"
+    ],
+    "indoor_outdoor": "unknown",
+    "crowd_level": "unknown",
+    "weather_dependency": "low",
+    "reservation_required": null,
+    "booking_url": null,
+    "visit_notes": null,
+    "phone_number": "0988 889 911",
+    "website": "https://www.facebook.com/ChocoHouseHue",
+    "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ_Wgir7yhQTER6xX7soq5s5E",
+    "description": "Quán cà phê và sô-cô-la thủ công tại trung tâm Huế."
+  },
+  {
+    "id": "hue-bao-tang-co-vat-cung-dinh",
+    "aliases": [
+      "Bảo tàng Cổ vật Cung đình Huế",
+      "Hue Royal Antiquities Museum",
+      "Điện Long An"
+    ],
+    "city": "Huế",
+    "label": "địa điểm tham quan",
+    "name": "Bảo tàng Cổ vật Cung đình Huế",
+    "rating": null,
+    "review_count": null,
+    "address": "3 Lê Trực, Phú Xuân, Huế, Việt Nam",
+    "latitude": 16.4713,
+    "longitude": 107.5819,
+    "category": "museum",
+    "tags": [
+      "museum",
+      "royal_artifacts",
+      "heritage",
+      "history",
+      "architecture"
+    ],
+    "atmosphere": [
+      "quiet",
+      "historic",
+      "educational"
+    ],
+    "opening_hours": [
+      "Mon-Sun: 7AM - 5:30PM"
+    ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "history_lovers"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "low",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Lý tưởng để tham quan vào ngày mưa hoặc trưa nắng vì không gian trong nhà yên tĩnh, mát mẻ.",
+    "phone_number": null,
+    "website": "https://hueworldheritage.org.vn/",
+    "google_maps_url": null,
+    "description": "Bảo tàng đặt tại Điện Long An cổ kính, lưu giữ và trưng bày hàng nghìn cổ vật triều Nguyễn như gốm sứ, pháp lam, trang phục và đồ ngự dụng."
+  },
+  {
+    "id": "hue-cau-truong-tien-pho-di-bo",
+    "aliases": [
+      "Cầu Trường Tiền",
+      "Cầu Tràng Tiền",
+      "Truong Tien Bridge",
+      "Phố đi bộ Nguyễn Đình Chiểu"
+    ],
+    "city": "Huế",
+    "label": "địa điểm tham quan",
+    "name": "Cầu Trường Tiền & Phố đi bộ Nguyễn Đình Chiểu",
+    "rating": null,
+    "review_count": null,
+    "address": "Đường Nguyễn Đình Chiểu, Thuận Hóa, Huế, Việt Nam",
+    "latitude": 16.4689,
+    "longitude": 107.5889,
+    "category": "park",
+    "tags": [
+      "landmark",
+      "bridge",
+      "promenade",
+      "river_view",
+      "night_walk",
+      "photography"
+    ],
+    "atmosphere": [
+      "lively",
+      "romantic",
+      "scenic",
+      "breezy"
+    ],
+    "opening_hours": [
+      "Mon-Sun: Open 24 hours"
+    ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 120,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "sunset",
+      "evening",
+      "night"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "friends",
+      "seniors",
+      "youth",
+      "budget_travelers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "high",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Buổi tối cầu đổi màu rực rỡ và tuyến đi bộ ven sông có nhiều quầy lưu niệm, đồ ăn vặt.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Biểu tượng lịch sử bắc qua sông Hương gắn liền với tuyến phố đi bộ Nguyễn Đình Chiểu nhộn nhịp về đêm."
+  },
+  {
+    "id": "hue-cau-ngoi-thanh-toan",
+    "aliases": [
+      "Cầu Ngói Thanh Toàn",
+      "Thanh Toan Tile Roof Bridge"
+    ],
+    "city": "Huế",
+    "label": "địa điểm tham quan",
+    "name": "Cầu Ngói Thanh Toàn",
+    "rating": null,
+    "review_count": null,
+    "address": "Thủy Thanh, Hương Thủy, Huế, Việt Nam",
+    "latitude": 16.4667,
+    "longitude": 107.6427,
+    "category": "craft_village",
+    "tags": [
+      "heritage",
+      "countryside",
+      "bridge",
+      "photography",
+      "cycling",
+      "local_market"
+    ],
+    "atmosphere": [
+      "peaceful",
+      "rustic",
+      "authentic",
+      "historic"
+    ],
+    "opening_hours": [
+      "Mon-Sun: Open 24 hours"
+    ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "early_morning",
+      "late_afternoon"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "photographers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "low",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Rất thích hợp đạp xe qua đồng lúa ngoại ô Huế vào sáng sớm hoặc chiều mát; gần cầu có Nhà trưng bày nông cụ và chợ quê.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Cây cầu gỗ mái ngói ống lưu ly cổ kính từ thế kỷ 18 nằm giữa khung cảnh làng quê yên bình ngoại ô Huế."
+  },
+  {
+    "id": "hue-bien-thuan-an",
+    "aliases": [
+      "Biển Thuận An",
+      "Thuan An Beach"
+    ],
+    "city": "Huế",
+    "label": "địa điểm tham quan",
+    "name": "Biển Thuận An",
+    "rating": null,
+    "review_count": null,
+    "address": "Thuận An, Huế, Việt Nam",
+    "latitude": 16.5683,
+    "longitude": 107.6367,
+    "category": "beach",
+    "tags": [
+      "beach",
+      "swimming",
+      "seafood",
+      "sunset",
+      "coastal"
+    ],
+    "atmosphere": [
+      "breezy",
+      "relaxing",
+      "open",
+      "casual"
+    ],
+    "opening_hours": [
+      "Mon-Sun: Open 24 hours"
+    ],
+    "estimated_visit_duration": {
+      "min_minutes": 90,
+      "max_minutes": 240,
+      "recommended_minutes": 150
+    },
+    "best_visit_times": [
+      "early_morning",
+      "late_afternoon",
+      "sunset"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "groups",
+      "friends",
+      "youth",
+      "couples",
+      "budget_travelers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Cách trung tâm Huế khoảng 15 km; thích hợp tắm biển và thưởng thức hải sản bình dân ven bờ.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Bãi biển gần trung tâm thành phố Huế với bờ cát trải dài, nước biển trong và nhiều hàng hải sản địa phương."
+  },
+  {
+    "id": "hue-alba-wellness-thanh-tan",
+    "aliases": [
+      "Suối khoáng nóng Thanh Tân",
+      "Alba Wellness Valley by Fusion",
+      "Thanh Tan Hot Springs"
+    ],
+    "city": "Huế",
+    "label": "khu nghỉ dưỡng",
+    "name": "Suối khoáng nóng Thanh Tân (Alba Wellness Valley)",
+    "rating": null,
+    "review_count": null,
+    "address": "Phong Sơn, Phong Điền, Huế, Việt Nam",
+    "latitude": 16.492,
+    "longitude": 107.4027,
+    "category": "wellness",
+    "tags": [
+      "hot_spring",
+      "onsen",
+      "spa",
+      "resort",
+      "wellness",
+      "zipline"
+    ],
+    "atmosphere": [
+      "relaxing",
+      "upscale",
+      "tranquil",
+      "nature"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 180,
+      "max_minutes": 480,
+      "recommended_minutes": 300
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "upscale",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "couples",
+      "families",
+      "seniors",
+      "groups",
+      "wellness_seekers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "low",
+    "weather_dependency": "moderate",
+    "reservation_required": true,
+    "booking_url": null,
+    "visit_notes": "Nên đặt trước vé tắm khoáng nóng, onsen hoặc lưu trú, đặc biệt vào dịp cuối tuần và lễ.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Khu nghỉ dưỡng suối khoáng nóng thiên nhiên dưới chân núi Trường Sơn, nổi bật với dịch vụ onsen, spa và trò chơi ngoài trời."
+  },
+  {
+    "id": "hue-chua-tu-hieu",
+    "aliases": [
+      "Chùa Từ Hiếu",
+      "Tu Hieu Pagoda"
+    ],
+    "city": "Huế",
+    "label": "địa điểm tham quan",
+    "name": "Chùa Từ Hiếu",
+    "rating": null,
+    "review_count": null,
+    "address": "Thủy Xuân, Huế, Việt Nam",
+    "latitude": 16.4389,
+    "longitude": 107.572,
+    "category": "temple",
+    "tags": [
+      "pagoda",
+      "zen",
+      "spiritual",
+      "pine_forest",
+      "history",
+      "quiet"
+    ],
+    "atmosphere": [
+      "serene",
+      "spiritual",
+      "peaceful",
+      "shaded"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "early_morning",
+      "morning"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "seniors",
+      "families",
+      "meditation_seekers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "low",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Nơi giữ gìn không gian thiền định yên tĩnh dưới rừng thông; du khách nên giữ trật tự và ăn mặc trang nhã.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Tổ đình cổ kính ẩn mình giữa rừng thông xanh mát với hồ bán nguyệt, là nơi gắn bó với Thiền sư Thích Nhất Hạnh."
+  },
+  {
+    "id": "hue-doi-thien-an",
+    "aliases": [
+      "Đồi Thiên An",
+      "Thien An Hill",
+      "Rừng thông Thiên An"
+    ],
+    "city": "Huế",
+    "label": "địa điểm tham quan",
+    "name": "Đồi Thiên An",
+    "rating": null,
+    "review_count": null,
+    "address": "Thủy Bằng, Huế, Việt Nam",
+    "latitude": 16.425,
+    "longitude": 107.565,
+    "category": "nature",
+    "tags": [
+      "pine_forest",
+      "nature",
+      "picnic",
+      "photography",
+      "cycling"
+    ],
+    "atmosphere": [
+      "peaceful",
+      "cool",
+      "romantic",
+      "scenic"
+    ],
+    "opening_hours": [
+      "Mon-Sun: Open 24 hours"
+    ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "early_morning",
+      "late_afternoon",
+      "sunset"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "youth",
+      "nature_lovers",
+      "photographers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "low",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Đường dốc uốn lượn qua rừng thông xanh mát; giữ gìn vệ sinh chung và tránh đi một mình khi trời tối muộn.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Ngọn đồi phủ kín rừng thông xanh mát nằm gần Đan viện Thiên An, được ví như Đà Lạt thu nhỏ giữa lòng Huế."
+  },
+  {
+    "id": "hue-nha-hang-chay-lien-hoa",
+    "aliases": [
+      "Nhà hàng chay Liên Hoa",
+      "Quán chay Liên Hoa",
+      "Lien Hoa Vegetarian Restaurant"
+    ],
+    "city": "Huế",
+    "label": "quán ăn",
+    "name": "Nhà hàng chay Liên Hoa",
+    "rating": null,
+    "review_count": null,
+    "address": "3 Lê Quý Đôn, Thuận Hóa, Huế, Việt Nam",
+    "latitude": 16.4649,
+    "longitude": 107.5973,
+    "category": "vegetarian_restaurant",
+    "tags": [
+      "vegetarian",
+      "vegan_friendly",
+      "hue_cuisine",
+      "healthy",
+      "buddhist_cuisine"
+    ],
+    "atmosphere": [
+      "peaceful",
+      "cozy",
+      "casual"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "lunch",
+      "dinner"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "vegetarians"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Thường đông khách vào ngày rằm và mùng 1 âm lịch.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Quán ăn chay nổi tiếng tại Huế phục vụ thực đơn phong phú các món chay truyền thống, nấm và đặc sản xứ Huế."
+  },
+  {
+    "id": "hue-pho-tay-pham-ngu-lao",
+    "aliases": [
+      "Phố Tây Huế",
+      "Phố đi bộ Phạm Ngũ Lão",
+      "Hue Walking Street"
+    ],
+    "city": "Huế",
+    "label": "địa điểm tham quan",
+    "name": "Phố Tây Huế (Phạm Ngũ Lão – Chu Văn An – Võ Thị Sáu)",
+    "rating": null,
+    "review_count": null,
+    "address": "Phạm Ngũ Lão – Chu Văn An – Võ Thị Sáu, Thuận Hóa, Huế, Việt Nam",
+    "latitude": 16.4675,
+    "longitude": 107.5945,
+    "category": "nightlife",
+    "tags": [
+      "nightlife",
+      "bars",
+      "street_food",
+      "live_music",
+      "walking_street",
+      "youth"
+    ],
+    "atmosphere": [
+      "vibrant",
+      "bustling",
+      "energetic",
+      "social"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 180,
+      "recommended_minutes": 120
+    },
+    "best_visit_times": [
+      "evening",
+      "night"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": false,
+    "suitable_for": [
+      "youth",
+      "friends",
+      "couples",
+      "groups",
+      "night_owls",
+      "solo"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "high",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Sôi động nhất vào tối cuối tuần (thứ 6, thứ 7, chủ nhật) khi các tuyến phố cấm xe để tổ chức phố đi bộ.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Khu phố đêm sôi động bậc nhất trung tâm Huế với hàng loạt quán bar, pub, nhà hàng quốc tế và nhạc sống."
+  },
+  {
+    "id": "hue-le-ba-dang-memory-space",
+    "aliases": [
+      "Lê Bá Đảng Memory Space",
+      "Lebadang Memory Space",
+      "Không gian lưu niệm Lê Bá Đảng"
+    ],
+    "city": "Huế",
+    "label": "địa điểm tham quan",
+    "name": "Lê Bá Đảng Memory Space",
+    "rating": null,
+    "review_count": null,
+    "address": "Kim Sơn, Thủy Bằng, Huế, Việt Nam",
+    "latitude": 16.4172,
+    "longitude": 107.5456,
+    "category": "museum",
+    "tags": [
+      "art",
+      "contemporary_art",
+      "gallery",
+      "architecture",
+      "photography"
+    ],
+    "atmosphere": [
+      "artistic",
+      "minimalist",
+      "quiet",
+      "inspiring"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 120,
+      "recommended_minutes": 90
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "art_lovers",
+      "photographers",
+      "seniors",
+      "youth"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "low",
+    "weather_dependency": "low",
+    "reservation_required": null,
+    "booking_url": null,
+    "visit_notes": "Nằm trên vùng đồi Thủy Bằng ngoại ô Huế; có thể kết hợp tham quan cùng Đồi Thiên An hoặc các lăng tẩm gần đó.",
+    "phone_number": null,
+    "website": "https://lebadang.fr/",
+    "google_maps_url": null,
+    "description": "Không gian nghệ thuật đương đại rộng lớn trưng bày các tác phẩm hội họa, điêu khắc và kiến trúc độc đáo của họa sĩ Lê Bá Đảng."
+  }
 ]

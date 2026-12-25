@@ -66,6 +66,7 @@ function AppRoutes() {
         <Route path="/trip/:tripCode" element={<DashboardPage />} />
         <Route path="/trip/:tripCode/expenses" element={<DashboardPage />} />
         <Route path="/trip/:tripCode/buddies" element={<DashboardPage />} />
+        <Route path="/ai-planner" element={<DashboardPage />} />
         <Route path="/profile" element={<DashboardPage />} />
         <Route path="/trips" element={<Navigate to="/trip" replace />} />
       </Route>

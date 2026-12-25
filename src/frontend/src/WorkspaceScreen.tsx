@@ -5,6 +5,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { ExpenseLedgerView } from "@/components/expenses/ExpenseLedgerView";
 import { CreateTripModal } from "@/components/schedule/CreateTripModal";
 import { PlannerView } from "@/components/schedule/PlannerView";
+import { AiPlannerView } from "@/components/ai/AiPlannerView";
 import {
 	locationsApi,
 	tripsApi,
@@ -779,9 +780,11 @@ export function WorkspaceScreen({
 				: "Planner"
 		: location.pathname === "/trip"
 			? "My Trips"
-			: location.pathname === "/profile"
-				? "Profile"
-				: "Dashboard";
+			: location.pathname === "/ai-planner"
+				? "AI Planner"
+				: location.pathname === "/profile"
+					? "Profile"
+					: "Dashboard";
 	const screen = subScreen || baseScreen;
 
 	useEffect(() => {
@@ -858,6 +861,11 @@ export function WorkspaceScreen({
 		if (s === "My Trips") {
 			setSubScreen("");
 			routerNavigate("/trip");
+			return;
+		}
+		if (s === "AI Planner") {
+			setSubScreen("");
+			routerNavigate("/ai-planner");
 			return;
 		}
 		if (s === "Profile") {
@@ -1055,6 +1063,7 @@ export function WorkspaceScreen({
 					{[
 						["Dashboard", "grid"],
 						["My Trips", "calendar"],
+						["AI Planner", "spark"],
 						["Profile", "user"],
 					].map(([item, icon]) => (
 						<button
@@ -2103,6 +2112,7 @@ export function WorkspaceScreen({
 						</div>
 					</>
 				)}
+				{screen === "AI Planner" && <AiPlannerView />}
 				{screen === "Profile" && (
 					<>
 						{heading(

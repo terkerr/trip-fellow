@@ -1,97 +1,426 @@
 [
   {
+    "id": "dalat-thac-datanla",
+    "aliases": [
+      "Thác Datanla",
+      "Datanla Waterfall",
+      "KDL Thác Datanla"
+    ],
+    "city": "Đà Lạt",
     "label": "địa điểm tham quan",
     "name": "Khu du lịch Thác Datanla",
     "rating": 4.4,
     "review_count": 25696,
     "address": "QL20 Đèo Prenn, Xuân Hương - Đà Lạt, Lâm Đồng 66000, Việt Nam",
+    "latitude": 11.9145,
+    "longitude": 108.4428,
+    "category": "nature",
+    "tags": [
+      "waterfall",
+      "adventure",
+      "alpine_coaster",
+      "canyoning",
+      "pine_forest"
+    ],
+    "atmosphere": [
+      "lively",
+      "adventurous",
+      "cool",
+      "scenic"
+    ],
     "opening_hours": [
       "Mon-Sun: 7:30AM - 4:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 180,
+      "recommended_minutes": 120
+    },
+    "best_visit_times": [
+      "morning",
+      "early_afternoon"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "youth",
+      "friends",
+      "families",
+      "couples",
+      "groups",
+      "adventure_seekers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "high",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Có nhiều gói trò chơi (máng trượt xuyên rừng, zipline, vượt thác) tính phí riêng ngoài vé vào cổng.",
     "phone_number": "0981 166 068",
     "website": "https://dalattourist.com.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJQTO5pKEUcTERZcAVKbeOzvg",
     "description": "Khu thắng cảnh nhộn nhịp có nhiều thác nước nhỏ, tàu lượn siêu tốc, tuyến cáp treo và các con đường mòn đi bộ."
   },
   {
+    "id": "dalat-duong-ham-dieu-khac",
+    "aliases": [
+      "Đường Hầm Điêu Khắc",
+      "Đường Hầm Đất Sét",
+      "Clay Tunnel"
+    ],
+    "city": "Đà Lạt",
     "label": "địa điểm tham quan",
     "name": "Đường Hầm Điêu Khắc",
     "rating": 4.2,
     "review_count": 16705,
     "address": "Thành phố Đà Lạt, Lâm Đồng 66000, Việt Nam",
+    "latitude": 11.8952,
+    "longitude": 108.4311,
+    "category": "attraction",
+    "tags": [
+      "sculpture",
+      "art",
+      "photography",
+      "lake_view",
+      "family_attraction"
+    ],
+    "atmosphere": [
+      "artistic",
+      "playful",
+      "scenic"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 5PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 75
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "couples",
+      "friends",
+      "groups",
+      "photographers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "high",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Nổi bật với Hồ Vô Cực chụp ảnh check-in; nằm trong khu vực hồ Tuyền Lâm, thuận tiện kết hợp cùng Thiền Viện Trúc Lâm.",
     "phone_number": "0338 985 899",
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJv2dGwzhrcTERWbixSfB_mD0",
     "description": "Khu trưng bày nghệ thuật với các tác phẩm điêu khắc bằng đất sét khổng lồ đủ thể loại từ thằn lằn đến tàu hỏa."
   },
   {
+    "id": "dalat-cap-treo-doi-robin",
+    "aliases": [
+      "Cáp treo Đà Lạt",
+      "Đồi Robin",
+      "Dalat Cable Car"
+    ],
+    "city": "Đà Lạt",
     "label": "địa điểm tham quan",
     "name": "Khu Du Lịch Cáp Treo Đà Lạt",
     "rating": 4.4,
     "review_count": 5558,
     "address": "WCFV+5HC Đồi Robin, Xuân Hương - Đà Lạt, Lâm Đồng 66116, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "attraction",
+    "tags": [
+      "cable_car",
+      "panoramic_view",
+      "pine_forest",
+      "photography"
+    ],
+    "atmosphere": [
+      "scenic",
+      "relaxing",
+      "breezy"
+    ],
     "opening_hours": [
       "Mon-Wed, Fri: 7:30 - 11:45AM, 1 - 4:45PM, Thu: 7:30 - 11:45AM, Sat-Sun: 7:30AM - 4:45PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 90,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "couples",
+      "seniors",
+      "groups",
+      "solo"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Thứ 5 chỉ hoạt động buổi sáng; có nghỉ trưa từ 11:45 đến 13:00 vào các ngày trong tuần.",
     "phone_number": "0966 984 212",
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJE8cuCEcTcTERB0WLwyEghrw",
     "description": "Cáp treo nhiều màu sắc nhìn ra toàn cảnh thành phố và rừng thông, ngoài ra còn đi đến Thiền Viện Trúc Lâm."
   },
   {
+    "id": "dalat-thien-vien-truc-lam",
+    "aliases": [
+      "Thiền Viện Trúc Lâm",
+      "Truc Lam Zen Monastery"
+    ],
+    "city": "Đà Lạt",
     "label": "địa điểm tham quan",
     "name": "Thiền Viện Trúc lâm Đà Lạt",
     "rating": 4.6,
     "review_count": 4021,
     "address": "WC3M+7MG, Trúc Lâm Yên Tử, Xuân Hương - Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": 11.9042,
+    "longitude": 108.4349,
+    "category": "temple",
+    "tags": [
+      "monastery",
+      "zen",
+      "spiritual",
+      "garden",
+      "lake_view",
+      "pine_forest"
+    ],
+    "atmosphere": [
+      "peaceful",
+      "spiritual",
+      "serene",
+      "cool"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 5PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "early_morning",
+      "morning"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "meditation_seekers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Nên mặc trang phục lịch sự và giữ yên tĩnh. Có thể đi cáp treo từ Đồi Robin hoặc đi đường bộ qua hồ Tuyền Lâm.",
     "phone_number": "0263 3827 565",
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJkXq2pDgVcTERV-WGDk9NtRQ",
     "description": "Thiền viện Phật giáo truyền thống nằm trên một ngọn đồi, nơi có các khu vườn và cảnh núi non đẹp như bích họa."
   },
   {
+    "id": "dalat-thung-lung-tinh-yeu",
+    "aliases": [
+      "Thung lũng Tình Yêu",
+      "Valley of Love"
+    ],
+    "city": "Đà Lạt",
     "label": "địa điểm tham quan",
     "name": "Thung lũng Tình Yêu",
     "rating": 4.4,
     "review_count": 20579,
     "address": "3-5-7 Đường Mai Anh Đào, Lâm Viên - Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": 11.9782,
+    "longitude": 108.4499,
+    "category": "attraction",
+    "tags": [
+      "park",
+      "lake",
+      "flower_garden",
+      "romantic",
+      "photography"
+    ],
+    "atmosphere": [
+      "romantic",
+      "scenic",
+      "spacious"
+    ],
     "opening_hours": [
       "Mon-Sun: 7:30AM - 5PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 90,
+      "max_minutes": 210,
+      "recommended_minutes": 120
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "couples",
+      "families",
+      "groups",
+      "seniors"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "high",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": "https://ticketssee.com/thunglungtinhyeu/",
+    "visit_notes": null,
     "phone_number": null,
     "website": "https://ticketssee.com/thunglungtinhyeu/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJc6HmQ70ScTER9nFcY5EPR7k",
     "description": "Công viên lãng mạn có tác phẩm ng.thuật kỳ lạ, vườn đặc sắc và hồ nước có những chiếc thuyền hình thiên nga."
   },
   {
+    "id": "dalat-dinh-1-bao-dai",
+    "aliases": [
+      "Dinh I Vua Bảo Đại",
+      "Dinh 1 Đà Lạt",
+      "Bao Dai Palace 1"
+    ],
+    "city": "Đà Lạt",
     "label": "địa điểm tham quan",
     "name": "Dinh I Vua Bảo Đại",
     "rating": 4.3,
     "review_count": 6408,
     "address": "Dinh I, hẻm 01 Trần Quang Diệu, Xuân Hương - Đà Lạt, Lâm Đồng 66122, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "attraction",
+    "tags": [
+      "palace",
+      "history",
+      "colonial_architecture",
+      "pine_forest",
+      "photography"
+    ],
+    "atmosphere": [
+      "historic",
+      "classic",
+      "peaceful"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 5:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "history_lovers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0788 311 177",
     "website": "http://dinhbaodai.com/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJES1bgwETcTERmuKW99fNdIc",
     "description": "Dinh thự đồ sộ kiểu Âu giữa rừng thông, từng là nơi ở của vị vua cuối cùng ở Việt Nam."
   },
   {
+    "id": "dalat-vuon-hoa-thanh-pho",
+    "aliases": [
+      "Vườn hoa Đà Lạt",
+      "Vườn hoa thành phố Đà Lạt",
+      "Dalat Flower Park"
+    ],
+    "city": "Đà Lạt",
     "label": "địa điểm tham quan",
     "name": "Vườn hoa Đà Lạt",
     "rating": 4.2,
     "review_count": 4384,
     "address": "02 Đ. Trần Nhân Tông, Lâm Viên - Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": 11.9589,
+    "longitude": 108.4414,
+    "category": "park",
+    "tags": [
+      "flower_garden",
+      "botanical",
+      "lake_side",
+      "photography",
+      "nature"
+    ],
+    "atmosphere": [
+      "colorful",
+      "relaxing",
+      "family_friendly"
+    ],
     "opening_hours": [
       "Mon-Sun: 6:30AM - 6PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "seniors",
+      "couples",
+      "groups",
+      "photographers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "menu": null,
     "phone_number": "0263 3837 771",
     "website": "https://vuonhoathanhphodalat.com.vn/",
@@ -99,70 +428,303 @@
     "description": "Vườn hoa trung tâm thành phố nằm cạnh hồ Xuân Hương, trưng bày hàng trăm loài hoa đặc trưng của cao nguyên Lâm Viên."
   },
   {
+    "id": "dalat-cao-nguyen-hoa",
+    "aliases": [
+      "Cao Nguyên Hoa Đà Lạt",
+      "KDL Sinh Thái Cao Nguyên Hoa"
+    ],
+    "city": "Đà Lạt",
     "label": "địa điểm tham quan",
     "name": "KDL Sinh Thái Cao Nguyên Hoa Đà Lạt",
     "rating": 4.5,
     "review_count": 4289,
     "address": "Đèo, Tiểu khu 158, Cam Ly - Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "nature",
+    "tags": [
+      "ecotourism",
+      "pine_forest",
+      "rose_garden",
+      "valley_view",
+      "photography"
+    ],
+    "atmosphere": [
+      "scenic",
+      "fresh",
+      "spacious"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 4:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 90,
+      "max_minutes": 180,
+      "recommended_minutes": 120
+    },
+    "best_visit_times": [
+      "morning",
+      "early_afternoon"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "couples",
+      "friends",
+      "groups",
+      "photographers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0983 855 556",
     "website": "https://www.facebook.com/KDLSinhThaiCaoNguyenHoaDaLat/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJy0IMmMttcTERFDhXzzS1jB4",
     "description": "Khu du lịch sinh thái nằm trên đèo Tà Nung với rừng thông nguyên sinh, vườn hoa hồng và nhiều điểm ngắm cảnh thung lũng."
   },
   {
+    "id": "dalat-lang-hoa-van-thanh",
+    "aliases": [
+      "Làng hoa Vạn Thành",
+      "Vạn Hoa Đà Lạt",
+      "Van Thanh Flower Village"
+    ],
+    "city": "Đà Lạt",
     "label": "địa điểm tham quan",
     "name": "Làng hoa Vạn Thành - Khu du lịch VẠN HOA ĐÀ LẠT",
     "rating": 4.4,
     "review_count": 1795,
     "address": "40 Vạn Thành, Cam Ly - Đà Lạt, Lâm Đồng 66113, Việt Nam",
+    "latitude": 11.9482,
+    "longitude": 108.4187,
+    "category": "craft_village",
+    "tags": [
+      "flower_village",
+      "strawberry_farm",
+      "agriculture",
+      "photography",
+      "local_produce"
+    ],
+    "atmosphere": [
+      "colorful",
+      "rural",
+      "fresh"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 5PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "seniors",
+      "couples",
+      "groups",
+      "photographers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0931 119 903",
     "website": "https://vanhoadalat.com.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ81XqLIttcTERxaKfjsUtgdc",
     "description": "Làng nghề trồng hoa truyền thống lâu đời kết hợp khu tham quan vườn hoa, dâu tây và nông sản công nghệ cao."
   },
   {
+    "id": "dalat-cho-dem",
+    "aliases": [
+      "Chợ Đêm Đà Lạt",
+      "Chợ Âm Phủ",
+      "Da Lat Night Market"
+    ],
+    "city": "Đà Lạt",
     "label": "địa điểm tham quan",
     "name": "Chợ Đêm Đà Lạt",
     "rating": 4.2,
     "review_count": 19492,
     "address": "Đường Nguyễn Thị Minh Khai, Xuân Hương - Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": 11.9415,
+    "longitude": 108.4373,
+    "category": "market",
+    "tags": [
+      "night_market",
+      "street_food",
+      "shopping",
+      "local_specialties",
+      "souvenirs"
+    ],
+    "atmosphere": [
+      "bustling",
+      "lively",
+      "vibrant",
+      "cool"
+    ],
     "opening_hours": [
       "Mon-Sun: 5:30PM - 12AM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 90
+    },
+    "best_visit_times": [
+      "evening",
+      "night"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "friends",
+      "youth",
+      "foodies",
+      "budget_travelers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "high",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Rất đông vào buổi tối cuối tuần; nên mang áo ấm và giữ gìn tư trang cẩn thận.",
     "phone_number": "0263 3821 586",
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJw-dBTv8TcTERPCSnIa35zyE",
     "description": "Khu chợ tấp nập các quầy hàng bán đồ gia dụng, đồ khô và món ăn địa phương chế biến sẵn."
   },
   {
+    "id": "dalat-banh-uot-long-ga-long",
+    "aliases": [
+      "Bánh ướt lòng gà Long",
+      "Bánh ướt lòng gà LONG CHUYÊN"
+    ],
+    "city": "Đà Lạt",
     "label": "quán ăn",
     "name": "Bánh ướt lòng gà LONG CHUYÊN",
     "rating": 4.0,
     "review_count": 4209,
     "address": "Hẻm 202 Phan Đình Phùng, Xuân Hương - Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "local_food",
+      "banh_uot_long_ga",
+      "dalat_specialty",
+      "casual"
+    ],
+    "atmosphere": [
+      "casual",
+      "local",
+      "lively"
+    ],
     "opening_hours": [
       "Mon-Sun: 6:30AM - 9PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 20,
+      "max_minutes": 45,
+      "recommended_minutes": 30
+    },
+    "best_visit_times": [
+      "morning",
+      "lunch",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "friends",
+      "families",
+      "foodies",
+      "budget_travelers"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "high",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0382 529 116",
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ-dzQdtcScTERxpEUfFEbefY",
     "description": "Quán ăn nhỏ dân dã, phục vụ các món thịt, hải sản và đặc sản bánh ướt lòng gà."
   },
   {
+    "id": "dalat-lien-banh-uot-long-ga",
+    "aliases": [
+      "Liên Bánh Ướt Lòng Gà 44 Tăng Bạt Hổ",
+      "Bánh ướt lòng gà Liên"
+    ],
+    "city": "Đà Lạt",
     "label": "quán ăn",
     "name": "Liên Bánh Ướt Lòng Gà 44 Tăng Bạt Hổ",
     "rating": 4.4,
     "review_count": 1047,
     "address": "44 Đường Tăng Bạt Hổ, Xuân Hương - Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "local_food",
+      "banh_uot_long_ga",
+      "dalat_specialty"
+    ],
+    "atmosphere": [
+      "casual",
+      "local"
+    ],
     "opening_hours": [
       "Mon-Sun: 6:30AM - 9:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 20,
+      "max_minutes": 45,
+      "recommended_minutes": 30
+    },
+    "best_visit_times": [
+      "morning",
+      "lunch",
+      "dinner"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "families",
+      "foodies"
+    ],
+    "indoor_outdoor": "unknown",
+    "crowd_level": "unknown",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "menu": "http://tiktok.com/@lien.banh.uotlongga44",
     "phone_number": "0886 243 345",
     "website": "https://www.facebook.com/profile.php?id=100086292140170&mibextid=ZbWKwL",
@@ -170,28 +732,115 @@
     "description": "Quán bánh ướt lòng gà nổi tiếng gần khu Hòa Bình với phần thịt gà xé, lòng gà và nước mắm pha đậm vị."
   },
   {
+    "id": "dalat-banh-uot-long-ga-goc-pho",
+    "aliases": [
+      "Bánh ướt lòng gà Góc Phố Đà Lạt"
+    ],
+    "city": "Đà Lạt",
     "label": "quán ăn",
     "name": "Bánh ướt lòng gà GÓC PHỐ ĐÀ LẠT",
     "rating": 4.8,
     "review_count": 155,
     "address": "94 Xô Viết Nghệ Tĩnh, Lâm Viên - Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "local_food",
+      "banh_uot_long_ga",
+      "dalat_specialty"
+    ],
+    "atmosphere": [
+      "casual",
+      "clean"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 5PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 20,
+      "max_minutes": 45,
+      "recommended_minutes": 30
+    },
+    "best_visit_times": [
+      "morning",
+      "lunch"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "families"
+    ],
+    "indoor_outdoor": "unknown",
+    "crowd_level": "unknown",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0392 839 919",
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJBy1GAgATcTERCak0VQckiUk",
     "description": "Quán ăn địa phương phục vụ món bánh ướt lòng gà nóng hổi với không gian sạch sẽ, phục vụ nhanh gọn."
   },
   {
+    "id": "dalat-lau-ga-la-e-668",
+    "aliases": [
+      "Lẩu gà lá é 668",
+      "Lẩu gà lá é-gà nướng lu 668"
+    ],
+    "city": "Đà Lạt",
     "label": "quán ăn",
     "name": "Lẩu gà lá é-gà nướng lu 668",
     "rating": 4.7,
     "review_count": 1623,
     "address": "2b Đường Chu Văn An, Xuân Hương - Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "hotpot",
+      "lau_ga_la_e",
+      "grilled_chicken",
+      "local_food",
+      "group_dining"
+    ],
+    "atmosphere": [
+      "cozy",
+      "warm",
+      "casual"
+    ],
     "opening_hours": [
       "Mon-Sun: 10AM - 11PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "lunch",
+      "dinner",
+      "evening"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "couples",
+      "friends",
+      "families",
+      "groups"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "unknown",
+    "weather_dependency": "low",
+    "reservation_required": null,
+    "booking_url": null,
+    "visit_notes": null,
     "menu": null,
     "phone_number": "0949 647 129",
     "website": "https://www.facebook.com/KIMHOANG.TR",
@@ -199,28 +848,119 @@
     "description": "Quán chuyên lẩu gà lá é, gà nướng lu và các món đặc sản địa phương ấm nóng phù hợp thời tiết se lạnh Đà Lạt."
   },
   {
+    "id": "dalat-ga-nuong-com-lam-khuong-duy-2",
+    "aliases": [
+      "Quán Khương Duy 2",
+      "Gà nướng cơm lam Khương Duy 2"
+    ],
+    "city": "Đà Lạt",
     "label": "quán ăn",
     "name": "Gà nướng cơm lam Đà Lạt - Quán Khương Duy 2",
     "rating": 4.3,
     "review_count": 371,
     "address": "Vạn Thành, Làng Hoa, Cam Ly - Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "grilled_chicken",
+      "com_lam",
+      "central_highlands_cuisine",
+      "group_dining"
+    ],
+    "atmosphere": [
+      "casual",
+      "rustic"
+    ],
     "opening_hours": [
       "Mon-Sun: 8AM - 10PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "lunch",
+      "dinner"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "friends",
+      "groups"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "unknown",
+    "weather_dependency": "low",
+    "reservation_required": null,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0868 274 998",
     "website": "https://www.facebook.com/khuongduyquandalat?mibextid=LQQJ4d",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJHfZvhHNtcTER-tZZOs7tMOg",
     "description": "Quán ẩm thực Tây Nguyên gần làng hoa Vạn Thành, nổi bật với gà nướng nguyên con và cơm lam dẻo thơm."
   },
   {
+    "id": "dalat-tiem-ca-phe-tui-mo-to",
+    "aliases": [
+      "Tiệm Cà Phê Túi Mơ To",
+      "Tui Mo To Garden"
+    ],
+    "city": "Đà Lạt",
     "label": "cafe",
     "name": "Tiệm Cà Phê Túi Mơ To",
     "rating": 4.5,
     "review_count": 4007,
     "address": "Hẻm 31 Sào Nam, Xuân Trường - Đà Lạt, Lâm Đồng 66100, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "cafe",
+    "tags": [
+      "cafe",
+      "garden_cafe",
+      "greenhouse",
+      "valley_view",
+      "daisy_garden",
+      "photography"
+    ],
+    "atmosphere": [
+      "romantic",
+      "scenic",
+      "cozy",
+      "popular"
+    ],
     "opening_hours": [
       "Mon-Sun: 7:30AM - 9:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 75
+    },
+    "best_visit_times": [
+      "morning",
+      "sunset",
+      "evening"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "couples",
+      "friends",
+      "youth",
+      "photographers",
+      "solo"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "high",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": "https://www.facebook.com/tuimotogarden?mibextid=wwXIfr",
+    "visit_notes": null,
     "booking": "https://www.facebook.com/tuimotogarden?mibextid=wwXIfr",
     "phone_number": "0814 481 994",
     "website": "https://www.facebook.com/tiemcaphe.tuimoto",
@@ -228,60 +968,840 @@
     "description": "Quán cà phê sân vườn nổi tiếng với ngôi nhà lồng kính, vườn cúc họa mi và tầm nhìn xuống thung lũng đèn về đêm."
   },
   {
+    "id": "dalat-view-coffee",
+    "aliases": [
+      "Đà Lạt View",
+      "Dalat View Coffee"
+    ],
+    "city": "Đà Lạt",
     "label": "cafe",
     "name": "Đà Lạt View",
     "rating": 4.0,
     "review_count": 2357,
     "address": "49 Khe Sanh, Xuân Hương - Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "cafe",
+    "tags": [
+      "cafe",
+      "heaven_gate",
+      "pine_forest",
+      "viewpoint",
+      "photography"
+    ],
+    "atmosphere": [
+      "scenic",
+      "spacious",
+      "touristy"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 9PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "sunset"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "couples",
+      "friends",
+      "families",
+      "groups",
+      "photographers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0888 888 081",
     "website": "http://dalatview.com/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJt0EWeAATcTERkSAcfLZoDBs",
     "description": "Quán cà phê trên đồi Khe Sanh nổi bật với tiểu cảnh Cổng Trời, cầu đỏ và tầm nhìn ngắm rừng thông."
   },
   {
+    "id": "dalat-tiem-ca-phe-cheo-veooo",
+    "aliases": [
+      "Cheo veooo",
+      "Tiệm cà phê Cheo veooo"
+    ],
+    "city": "Đà Lạt",
     "label": "cafe",
     "name": "Tiệm cà phê Cheo veooo",
     "rating": 4.6,
     "review_count": 2109,
     "address": "116 Đ. Hùng Vương, Xuân Trường - Đà Lạt, Lâm Đồng 66000, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "cafe",
+    "tags": [
+      "cafe",
+      "sunset",
+      "pine_forest",
+      "wooden_house",
+      "quiet"
+    ],
+    "atmosphere": [
+      "peaceful",
+      "cozy",
+      "chill",
+      "scenic"
+    ],
     "opening_hours": [
       "Mon-Sun: 7:30AM - 7:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 75
+    },
+    "best_visit_times": [
+      "afternoon",
+      "sunset"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "youth"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0793 451 601",
     "website": "https://www.facebook.com/cheoveooo/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ-xejkDsTcTERpFMfI6ZLr5A",
     "description": "Quán cà phê gỗ nhỏ nhắn ẩn mình bên sườn đồi đường Hùng Vương, là điểm ngắm hoàng hôn yên tĩnh giữa rừng thông."
   },
   {
+    "id": "dalat-nha-long-coffee",
+    "aliases": [
+      "Nhà Lồng Coffee"
+    ],
+    "city": "Đà Lạt",
     "label": "cafe",
     "name": "Nhà Lồng Coffee",
     "rating": 4.7,
     "review_count": 1604,
     "address": "6A Trần Hưng Đạo, Xuân Hương - Đà Lạt, Lâm Đồng 670000, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "cafe",
+    "tags": [
+      "cafe",
+      "morning_coffee",
+      "open_space"
+    ],
+    "atmosphere": [
+      "airy",
+      "relaxed"
+    ],
     "opening_hours": [
       "Mon-Sun: 6:30AM - 1PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "early_morning",
+      "morning"
+    ],
+    "price_level": "unknown",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "digital_nomads"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "unknown",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Chỉ mở cửa buổi sáng đến 13:00.",
     "phone_number": "0974 324 243",
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJAasYgEATcTERB7rxd1bvPDc",
     "description": "Quán cà phê thiết kế không gian mở thoáng đãng trên đường Trần Hưng Đạo, chuyên phục vụ cà phê buổi sáng."
   },
   {
+    "id": "dalat-quan-cua-thoi-thanh-xuan",
+    "aliases": [
+      "Quán Của Thời Thanh Xuân",
+      "Nhà Của Thời Thanh Xuân"
+    ],
+    "city": "Đà Lạt",
     "label": "cafe",
     "name": "Quán Của Thời Thanh Xuân",
     "rating": 4.9,
     "review_count": 3411,
     "address": "9 Đường Triệu Việt Vương, Xuân Hương - Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "cafe",
+    "tags": [
+      "cafe",
+      "tea",
+      "social_enterprise",
+      "handmade",
+      "wooden_house",
+      "meaningful"
+    ],
+    "atmosphere": [
+      "warm",
+      "peaceful",
+      "inspiring",
+      "cozy"
+    ],
     "opening_hours": [
       "Mon-Sun: 7:30AM - 10PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "families",
+      "seniors"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Nhân viên là các bạn trẻ khiếm thính; giao tiếp nhẹ nhàng bằng bảng viết hoặc ký hiệu đơn giản.",
     "menu": "https://www.facebook.com/quancuathoithanhxuan?mibextid=LQQJ4d",
     "phone_number": "0914 142 850",
     "website": "http://nhacuathoithanhxuan.com/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJw6D__a8TcTERqUhnflvGR7s",
     "description": "Ngôi nhà gỗ mộc mạc kết hợp không gian trà, cà phê và xưởng làm tinh dầu, xà phòng thủ công của các bạn trẻ khiếm thính."
+  },
+  {
+    "id": "dalat-nui-langbiang",
+    "aliases": [
+      "Núi Langbiang",
+      "Langbiang Mountain"
+    ],
+    "city": "Đà Lạt",
+    "label": "địa điểm tham quan",
+    "name": "Núi Langbiang",
+    "rating": null,
+    "review_count": null,
+    "address": "Thị trấn Lạc Dương, Lâm Đồng, Việt Nam",
+    "latitude": 12.04726,
+    "longitude": 108.44058,
+    "category": "nature",
+    "tags": [
+      "mountain",
+      "trekking",
+      "jeep_tour",
+      "viewpoint",
+      "adventure"
+    ],
+    "atmosphere": [
+      "wild",
+      "adventurous",
+      "breezy",
+      "panoramic"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 120,
+      "max_minutes": 360,
+      "recommended_minutes": 180
+    },
+    "best_visit_times": [
+      "early_morning",
+      "morning"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": false,
+    "suitable_for": [
+      "youth",
+      "friends",
+      "hikers",
+      "nature_lovers",
+      "solo"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Có thể chọn đi xe jeep lên đỉnh Radar hoặc trekking chinh phục đỉnh cao hơn; nên mang áo khoác gió và giày bám tốt.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Ngọn núi cao biểu tượng của cao nguyên Lâm Viên với khung cảnh mây núi hùng vĩ và các hoạt động trekking, xe jeep."
+  },
+  {
+    "id": "dalat-ho-tuyen-lam",
+    "aliases": [
+      "Hồ Tuyền Lâm",
+      "Tuyen Lam Lake"
+    ],
+    "city": "Đà Lạt",
+    "label": "địa điểm tham quan",
+    "name": "Hồ Tuyền Lâm",
+    "rating": null,
+    "review_count": null,
+    "address": "Phường 4, Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": 11.893,
+    "longitude": 108.425,
+    "category": "nature",
+    "tags": [
+      "lake",
+      "kayaking",
+      "sup",
+      "camping",
+      "pine_forest",
+      "photography"
+    ],
+    "atmosphere": [
+      "peaceful",
+      "scenic",
+      "cool",
+      "romantic"
+    ],
+    "opening_hours": [
+      "Mon-Sun: Open 24 hours"
+    ],
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 240,
+      "recommended_minutes": 120
+    },
+    "best_visit_times": [
+      "sunrise",
+      "early_morning",
+      "sunset"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "couples",
+      "families",
+      "friends",
+      "seniors",
+      "nature_lovers",
+      "photographers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "low",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Miễn phí dạo chơi ven hồ; các dịch vụ chèo SUP, kayak, cắm trại hoặc đi thuyền có tính phí riêng.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Hồ nước ngọt rộng lớn và thơ mộng bậc nhất Đà Lạt, bao quanh bởi rừng thông xanh mát và nhiều ốc đảo nhỏ."
+  },
+  {
+    "id": "dalat-ga-da-lat",
+    "aliases": [
+      "Ga Đà Lạt",
+      "Da Lat Railway Station"
+    ],
+    "city": "Đà Lạt",
+    "label": "địa điểm tham quan",
+    "name": "Ga Đà Lạt",
+    "rating": null,
+    "review_count": null,
+    "address": "1 Quang Trung, Phường 9, Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": 11.94222,
+    "longitude": 108.45556,
+    "category": "attraction",
+    "tags": [
+      "heritage",
+      "railway_station",
+      "vintage",
+      "architecture",
+      "photography"
+    ],
+    "atmosphere": [
+      "nostalgic",
+      "historic",
+      "charming"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 90,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "photographers",
+      "history_lovers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Có tuyến tàu cổ du lịch đi Trại Mát (chùa Linh Phước) với vé mua riêng.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Nhà ga cổ kính mang kiến trúc Art Deco với ba mái chóp đặc trưng mô phỏng đỉnh núi Langbiang."
+  },
+  {
+    "id": "dalat-crazy-house",
+    "aliases": [
+      "Biệt thự Hằng Nga",
+      "Crazy House"
+    ],
+    "city": "Đà Lạt",
+    "label": "địa điểm tham quan",
+    "name": "Biệt thự Hằng Nga (Crazy House)",
+    "rating": null,
+    "review_count": null,
+    "address": "03 Huỳnh Thúc Kháng, Phường 4, Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": 11.94042,
+    "longitude": 108.45831,
+    "category": "attraction",
+    "tags": [
+      "architecture",
+      "art",
+      "unique",
+      "photography",
+      "landmark"
+    ],
+    "atmosphere": [
+      "quirky",
+      "artistic",
+      "imaginative"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "youth",
+      "friends",
+      "art_lovers",
+      "photographers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "high",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Có nhiều cầu thang hẹp và uốn lượn trên cao; không phù hợp lắm với người lớn tuổi gặp khó khăn khi leo bậc.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Công trình kiến trúc siêu thực nổi tiếng thế giới lấy cảm hứng từ thiên nhiên và những gốc cây khổng lồ."
+  },
+  {
+    "id": "dalat-nha-tho-con-ga",
+    "aliases": [
+      "Nhà thờ Con Gà",
+      "Nhà thờ Chính tòa Đà Lạt",
+      "Dalat Cathedral"
+    ],
+    "city": "Đà Lạt",
+    "label": "địa điểm tham quan",
+    "name": "Nhà thờ Chính tòa Đà Lạt (Nhà thờ Con Gà)",
+    "rating": null,
+    "review_count": null,
+    "address": "13 Trần Phú, Phường 3, Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": 11.9469,
+    "longitude": 108.4325,
+    "category": "attraction",
+    "tags": [
+      "cathedral",
+      "architecture",
+      "heritage",
+      "photography",
+      "landmark"
+    ],
+    "atmosphere": [
+      "historic",
+      "serene",
+      "classic"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 20,
+      "max_minutes": 45,
+      "recommended_minutes": 30
+    },
+    "best_visit_times": [
+      "morning",
+      "late_afternoon"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "photographers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Giữ trật tự và ăn mặc lịch sự nếu tham quan bên trong, tránh làm phiền giờ lễ.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Nhà thờ Công giáo lớn nhất Đà Lạt mang phong cách Roman với tháp chuông cao gắn biểu tượng con gà trên đỉnh."
+  },
+  {
+    "id": "dalat-quang-truong-lam-vien",
+    "aliases": [
+      "Quảng trường Lâm Viên",
+      "Lam Vien Square"
+    ],
+    "city": "Đà Lạt",
+    "label": "địa điểm tham quan",
+    "name": "Quảng trường Lâm Viên",
+    "rating": null,
+    "review_count": null,
+    "address": "Trần Quốc Toản, Phường Xuân Hương, Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": 11.9388,
+    "longitude": 108.4445,
+    "category": "park",
+    "tags": [
+      "square",
+      "landmark",
+      "lake_side",
+      "night_walk",
+      "photography"
+    ],
+    "atmosphere": [
+      "lively",
+      "open",
+      "social",
+      "breezy"
+    ],
+    "opening_hours": [
+      "Mon-Sun: Open 24 hours"
+    ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 90,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "late_afternoon",
+      "sunset",
+      "evening"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "friends",
+      "youth",
+      "seniors",
+      "budget_travelers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "high",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Điểm biểu tượng với nụ hoa Atiso và bông hoa Dã Quỳ khổng lồ ngay cạnh hồ Xuân Hương.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Quảng trường trung tâm rộng lớn ven hồ Xuân Hương, là điểm gặp gỡ, dạo bộ và check-in biểu tượng của Đà Lạt."
+  },
+  {
+    "id": "dalat-doi-che-cau-dat",
+    "aliases": [
+      "Đồi chè Cầu Đất",
+      "Cau Dat Tea Hill",
+      "Cầu Đất Farm"
+    ],
+    "city": "Đà Lạt",
+    "label": "địa điểm tham quan",
+    "name": "Đồi chè Cầu Đất",
+    "rating": null,
+    "review_count": null,
+    "address": "Thôn Cầu Đất, Xuân Trường, Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": 11.8711,
+    "longitude": 108.5833,
+    "category": "nature",
+    "tags": [
+      "tea_plantation",
+      "sunrise",
+      "cloud_hunting",
+      "nature",
+      "photography"
+    ],
+    "atmosphere": [
+      "fresh",
+      "scenic",
+      "vast",
+      "cool"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 180,
+      "recommended_minutes": 120
+    },
+    "best_visit_times": [
+      "sunrise",
+      "early_morning"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "couples",
+      "friends",
+      "youth",
+      "nature_lovers",
+      "photographers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Cách trung tâm khoảng 25 km; rất lạnh vào sáng sớm nếu đi săn mây, nên mặc áo ấm.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Những đồi chè xanh mướt trải dài nối tiếp nhau ở vùng ngoại ô Đà Lạt, nổi tiếng là điểm săn mây và đón bình minh."
+  },
+  {
+    "id": "dalat-bao-tang-lam-dong",
+    "aliases": [
+      "Bảo tàng Lâm Đồng",
+      "Lam Dong Museum",
+      "Dinh Nguyễn Hữu Hào"
+    ],
+    "city": "Đà Lạt",
+    "label": "địa điểm tham quan",
+    "name": "Bảo tàng Lâm Đồng",
+    "rating": null,
+    "review_count": null,
+    "address": "4 Hùng Vương, Phường 10, Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": 11.945,
+    "longitude": 108.4619,
+    "category": "museum",
+    "tags": [
+      "museum",
+      "history",
+      "culture",
+      "ethnic_heritage",
+      "educational"
+    ],
+    "atmosphere": [
+      "quiet",
+      "educational",
+      "historic"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "families",
+      "seniors",
+      "history_lovers"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "low",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Lựa chọn phù hợp khi Đà Lạt đổ mưa.",
+    "phone_number": null,
+    "website": "http://baotanglamdong.com.vn/",
+    "google_maps_url": null,
+    "description": "Bảo tàng trưng bày hàng nghìn hiện vật về lịch sử, khảo cổ và văn hóa các dân tộc bản địa vùng cao nguyên Lâm Đồng."
+  },
+  {
+    "id": "dalat-100-roofs-cafe",
+    "aliases": [
+      "100 Roofs Cafe",
+      "Maze Bar Đà Lạt",
+      "Quán Bar Mê Cung"
+    ],
+    "city": "Đà Lạt",
+    "label": "cafe",
+    "name": "100 Roofs Cafe (Maze Bar)",
+    "rating": null,
+    "review_count": null,
+    "address": "57 Phan Bội Châu, Phường 1, Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "nightlife",
+    "tags": [
+      "bar",
+      "nightlife",
+      "maze",
+      "unique",
+      "rooftop"
+    ],
+    "atmosphere": [
+      "quirky",
+      "mysterious",
+      "lively",
+      "social"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 75
+    },
+    "best_visit_times": [
+      "evening",
+      "night"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": false,
+    "suitable_for": [
+      "youth",
+      "friends",
+      "couples",
+      "night_owls",
+      "solo"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Lối đi bên trong dạng mê cung nhiều tầng khá tối và hẹp, không phù hợp với trẻ nhỏ hoặc người sợ không gian kín.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Quán bar và cà phê nổi tiếng với kiến trúc mê cung nhiều tầng độc đáo như hang động dẫn lên sân thượng ngắm Đà Lạt."
+  },
+  {
+    "id": "dalat-nha-hang-chay-hoa-sen",
+    "aliases": [
+      "Nhà hàng chay Hoa Sen",
+      "Hoa Sen Vegetarian Restaurant"
+    ],
+    "city": "Đà Lạt",
+    "label": "quán ăn",
+    "name": "Nhà hàng chay Hoa Sen",
+    "rating": null,
+    "review_count": null,
+    "address": "62 Phan Đình Phùng, Phường 1, Đà Lạt, Lâm Đồng, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "vegetarian_restaurant",
+    "tags": [
+      "vegetarian",
+      "vegan_friendly",
+      "healthy",
+      "vietnamese"
+    ],
+    "atmosphere": [
+      "peaceful",
+      "casual",
+      "cozy"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 75,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "lunch",
+      "dinner"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "vegetarians"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Nhà hàng chay lâu năm tại trung tâm Đà Lạt phục vụ đa dạng các món chay chế biến từ rau củ tươi địa phương."
   }
 ]

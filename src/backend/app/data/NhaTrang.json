@@ -1,266 +1,1656 @@
 [
   {
+    "id": "nhatrang-thap-ba-ponagar",
+    "aliases": [
+      "Tháp Bà Ponagar",
+      "Po Nagar Cham Towers"
+    ],
+    "city": "Nha Trang",
     "label": "địa điểm tham quan",
     "name": "Tháp Bà Ponagar",
     "rating": 4.5,
     "review_count": 33030,
     "address": "61 Hai Tháng Tư, Bắc Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "latitude": 12.2653,
+    "longitude": 109.1953,
+    "category": "attraction",
+    "tags": [
+      "cham_tower",
+      "heritage",
+      "history",
+      "architecture",
+      "culture",
+      "river_view"
+    ],
+    "atmosphere": [
+      "historic",
+      "spiritual",
+      "peaceful",
+      "scenic"
+    ],
     "opening_hours": [
       "Mon-Sun: 6AM - 6PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "early_morning",
+      "late_afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "history_lovers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "high",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": "https://expresstickets.shop/ve/thap-ba-ponagar-nha-trang",
+    "visit_notes": "Nên ăn mặc lịch sự, kín đáo khi vào khu vực tháp thờ.",
     "phone_number": null,
     "website": "https://expresstickets.shop/ve/thap-ba-ponagar-nha-trang",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJUfK4YYxncDERfB2v8ZdvXxE",
     "description": "Ngôi đền 3 tầng thanh bình nằm trên đỉnh núi với 2 tháp nhà thờ là nơi trưng bày hiện vật & hình ảnh lịch sử."
   },
   {
+    "id": "nhatrang-chua-long-son",
+    "aliases": [
+      "Chùa Long Sơn",
+      "Long Son Pagoda"
+    ],
+    "city": "Nha Trang",
     "label": "địa điểm tham quan",
     "name": "Chùa Long Sơn",
     "rating": 4.3,
     "review_count": 15855,
     "address": "22 Đ. 23 Tháng 10, Tây Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "latitude": 12.2511,
+    "longitude": 109.1806,
+    "category": "temple",
+    "tags": [
+      "pagoda",
+      "buddha_statue",
+      "panoramic_view",
+      "spiritual",
+      "heritage"
+    ],
+    "atmosphere": [
+      "peaceful",
+      "spiritual",
+      "reverent"
+    ],
     "opening_hours": [
       "Mon-Sun: Open 24 hours"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 75,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "early_morning",
+      "late_afternoon"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Cần leo bậc thang để lên tượng Kim Thân Phật Tổ trên đỉnh đồi.",
     "phone_number": null,
     "website": "https://iigo.vn/chua-long-son",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ6VnfP3ldcDERHoQBNdIRQhs",
     "description": "Ngôi chùa thờ Phật hiện đại với một tượng Phật lớn trên đỉnh đồi và tầm nhìn toàn cảnh thành phố."
   },
   {
+    "id": "nhatrang-bao-tang-hai-duong-hoc",
+    "aliases": [
+      "Bảo Tàng Hải Dương Học",
+      "Viện Hải dương học Nha Trang",
+      "Institute of Oceanography"
+    ],
+    "city": "Nha Trang",
     "label": "địa điểm tham quan",
     "name": "Bảo Tàng Hải Dương Học",
     "rating": 4.2,
     "review_count": 2966,
     "address": "1 Cầu Đá - Hòn Một, Cầu Đá, Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "latitude": 12.2131,
+    "longitude": 109.2136,
+    "category": "museum",
+    "tags": [
+      "museum",
+      "aquarium",
+      "marine_life",
+      "educational",
+      "family_attraction"
+    ],
+    "atmosphere": [
+      "educational",
+      "classic",
+      "family_friendly"
+    ],
     "opening_hours": [
       "Mon-Sun: 6AM - 6PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 120,
+      "recommended_minutes": 90
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "solo",
+      "couples",
+      "students",
+      "seniors"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0258 3590 037",
     "website": "https://baotanghdh.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ____YjZncDERGNP0e4TWvWw",
     "description": "Các hiện vật gồm bộ xương cá voi, mô hình tàu thuyền và thủy cung có rùa, cá nhiệt đới và nhiều loài vật khác."
   },
   {
+    "id": "nhatrang-hon-chong",
+    "aliases": [
+      "Hòn Chồng",
+      "Hon Chong Promontory"
+    ],
+    "city": "Nha Trang",
     "label": "địa điểm tham quan",
     "name": "Hòn Chồng",
     "rating": 4.3,
     "review_count": 8189,
     "address": "Bắc Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "latitude": 12.2725,
+    "longitude": 109.2003,
+    "category": "attraction",
+    "tags": [
+      "rock_formation",
+      "coastal",
+      "photography",
+      "sunrise",
+      "traditional_music"
+    ],
+    "atmosphere": [
+      "scenic",
+      "breezy",
+      "relaxing"
+    ],
     "opening_hours": [
       "Mon-Sun: 6AM - 6PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "sunrise",
+      "early_morning",
+      "late_afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "photographers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": null,
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ4fNk9-tncDEREaH8DVQWkmY",
     "description": "Điểm du lịch có những cụm đá tuyệt đẹp ở ven biển, hoạt động bơi lội và tiết mục âm nhạc truyền thống."
   },
   {
+    "id": "nhatrang-nha-tho-nui",
+    "aliases": [
+      "Nhà thờ Núi",
+      "Nhà thờ Đá Nha Trang",
+      "Christ the King Cathedral"
+    ],
+    "city": "Nha Trang",
     "label": "địa điểm tham quan",
     "name": "Nhà thờ Núi",
     "rating": 4.1,
     "review_count": 3309,
     "address": "01 Thái Nguyên, Thành phố, Khánh Hòa 650000, Việt Nam",
+    "latitude": 12.24679,
+    "longitude": 109.18813,
+    "category": "attraction",
+    "tags": [
+      "cathedral",
+      "gothic_architecture",
+      "heritage",
+      "photography"
+    ],
+    "atmosphere": [
+      "historic",
+      "serene",
+      "classic"
+    ],
     "opening_hours": [
       "Mon-Sat: 8 - 11:30AM, 2 - 4PM, Sun: 5 - 7AM, 11:30AM - 4:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 20,
+      "max_minutes": 45,
+      "recommended_minutes": 30
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "photographers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Trang phục lịch sự khi vào nhà thờ; tránh làm ồn trong giờ thánh lễ.",
     "phone_number": null,
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJR0Cr4n9dcDERhrCYXyjifKQ",
     "description": "Nhà thờ Tân-Gothic có tháp chuông lộng lẫy, trần nhà mái vòm và những chiếc cửa sổ kính màu đẹp mắt."
   },
   {
+    "id": "nhatrang-thap-tram-huong",
+    "aliases": [
+      "Tháp Trầm Hương",
+      "Agarwood Tower",
+      "Quảng trường 2/4"
+    ],
+    "city": "Nha Trang",
     "label": "địa điểm tham quan",
     "name": "Tháp Trầm Hương",
     "rating": 4.5,
     "review_count": 13427,
     "address": "Trần Phú Hai tháng Tư, Quảng trường, Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "latitude": 12.24048,
+    "longitude": 109.1968,
+    "category": "attraction",
+    "tags": [
+      "landmark",
+      "coastal",
+      "square",
+      "photography",
+      "night_walk"
+    ],
+    "atmosphere": [
+      "lively",
+      "iconic",
+      "breezy"
+    ],
     "opening_hours": [
       "Mon-Sun: Open 24 hours"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 15,
+      "max_minutes": 45,
+      "recommended_minutes": 30
+    },
+    "best_visit_times": [
+      "sunset",
+      "evening"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "friends",
+      "budget_travelers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "high",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": null,
     "website": "https://ticket-stations.com/tour-1-day-nha-trang",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJEwTU1HtncDERBl13UGJnQ3Y",
     "description": "Tòa tháp và công trình kiến trúc nằm ven biển, nổi tiếng với tông màu cam và hình hoa sen độc đáo."
   },
   {
+    "id": "nhatrang-vinwonders",
+    "aliases": [
+      "VinWonders Nha Trang",
+      "Vinpearl Land Nha Trang"
+    ],
+    "city": "Nha Trang",
     "label": "công viên giải trí",
     "name": "VinWonders Nha Trang",
     "rating": 4.8,
     "review_count": 21904,
     "address": "Đảo Hòn Tre, Nha Trang, Khánh Hòa, Việt Nam",
+    "latitude": 12.21749,
+    "longitude": 109.24114,
+    "category": "entertainment",
+    "tags": [
+      "theme_park",
+      "water_park",
+      "cable_car",
+      "island",
+      "shows",
+      "family_attraction"
+    ],
+    "atmosphere": [
+      "exciting",
+      "vibrant",
+      "energetic",
+      "family_friendly"
+    ],
     "opening_hours": [
       "Mon-Thu, Sat-Sun: 9AM - 8PM, Fri: 9AM - 8:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 300,
+      "max_minutes": 600,
+      "recommended_minutes": 480
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon",
+      "evening"
+    ],
+    "price_level": "upscale",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "youth",
+      "friends",
+      "couples",
+      "groups"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "high",
+    "weather_dependency": "moderate",
+    "reservation_required": true,
+    "booking_url": "https://booking.vinwonders.com/en-USD/search?code=NTVW1&usingDate=31-10-2025&style=b&VinWonderTagGroupCode=all&utm_source=GG_Business_SEO&utm_medium=&utm_campaign=En__VW_NhaTrang__booking_Website_yennt90&utm_id=&utm_content=",
+    "visit_notes": "Nên dành trọn 1 ngày trên đảo Hòn Tre và ở lại xem show diễn Tata Show buổi tối.",
     "phone_number": null,
     "website": "https://booking.vinwonders.com/en-USD/search?code=NTVW1&usingDate=31-10-2025&style=b&VinWonderTagGroupCode=all&utm_source=GG_Business_SEO&utm_medium=&utm_campaign=En__VW_NhaTrang__booking_Website_yennt90&utm_id=&utm_content=",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJUXQmxMdncDERI-V3_g5la4I",
     "description": "Tổ hợp công viên giải trí quy mô lớn trên đảo Hòn Tre với nhiều phân khu trò chơi cảm giác mạnh, công viên nước và show diễn thực cảnh."
   },
   {
+    "id": "nhatrang-bai-tranh",
+    "aliases": [
+      "Bãi Tranh",
+      "Bãi Tranh Nha Trang"
+    ],
+    "city": "Nha Trang",
     "label": "địa điểm tham quan",
     "name": "Bãi Tranh Nha Trang",
     "rating": 4.1,
     "review_count": 2862,
     "address": "Nha Trang, Khánh Hòa, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "beach",
+    "tags": [
+      "beach",
+      "island",
+      "water_sports",
+      "snorkeling",
+      "swimming"
+    ],
+    "atmosphere": [
+      "lively",
+      "tropical",
+      "scenic"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 5PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 120,
+      "max_minutes": 240,
+      "recommended_minutes": 180
+    },
+    "best_visit_times": [
+      "morning",
+      "early_afternoon"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "friends",
+      "youth",
+      "couples",
+      "groups"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "high",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0905 279 979",
     "website": "https://www.facebook.com/baitranhnhatrang",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJs1Dr-dpgcDERpoTmal9PkHc",
     "description": "Bãi biển nhỏ có núi bao quanh nổi tiếng với trò lặn biển & môn thể thao dưới nước cũng như phong cảnh núi non."
   },
   {
+    "id": "nhatrang-kings-garden-vinwonders",
+    "aliases": [
+      "King's Garden VinWonders Nha Trang",
+      "Vườn thú King's Garden"
+    ],
+    "city": "Nha Trang",
     "label": "địa điểm tham quan",
     "name": "Vườn thú King's Garden VinWonders Nha Trang",
     "rating": 4.6,
     "review_count": 673,
     "address": "Hòn Tre, Nha Trang, Khánh Hòa, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "entertainment",
+    "tags": [
+      "zoo",
+      "wildlife",
+      "family_attraction",
+      "island",
+      "bird_show"
+    ],
+    "atmosphere": [
+      "family_friendly",
+      "green",
+      "educational"
+    ],
     "opening_hours": [
       "Mon-Sun: 10AM - 5:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 120,
+      "recommended_minutes": 90
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "upscale",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "couples",
+      "groups",
+      "children"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": "https://vinpearl.com/vi/vinwonders-vinpearl-safari",
+    "visit_notes": "Nằm bên trong tổ hợp VinWonders Nha Trang trên đảo Hòn Tre.",
     "phone_number": "1900 6677 ext. 2",
     "website": "https://vinpearl.com/vi/vinwonders-vinpearl-safari",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ62sV_lBncDEROXGhIMf0TgE",
     "description": "Vườn thú mở trên đảo Hòn Tre quy tụ nhiều loài động vật quý hiếm cùng chương trình biểu diễn chim và trải nghiệm tương tác."
   },
   {
+    "id": "nhatrang-hon-mun",
+    "aliases": [
+      "Hòn Mun",
+      "Đảo Hòn Mun",
+      "Hon Mun Island"
+    ],
+    "city": "Nha Trang",
     "label": "địa điểm tham quan",
     "name": "Hòn Mun",
     "rating": 4.2,
     "review_count": 235,
     "address": "Nha Trang, Khánh Hòa, Việt Nam",
+    "latitude": 12.16918,
+    "longitude": 109.29722,
+    "category": "beach",
+    "tags": [
+      "island",
+      "snorkeling",
+      "diving",
+      "coral_reef",
+      "marine_reserve"
+    ],
+    "atmosphere": [
+      "tropical",
+      "scenic",
+      "adventurous"
+    ],
     "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 180,
+      "max_minutes": 360,
+      "recommended_minutes": 240
+    },
+    "best_visit_times": [
+      "morning"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "couples",
+      "friends",
+      "youth",
+      "nature_lovers",
+      "divers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "high",
+    "reservation_required": true,
+    "booking_url": null,
+    "visit_notes": "Cần đi cano/tàu tour ra đảo; nên đặt tour trước để kết hợp lặn ngắm san hô.",
     "phone_number": null,
     "website": null,
     "google_maps_url": "https://maps.app.goo.gl/uY3Dp472bwzdyGMX7",
     "description": "Hòn đảo thơ mộng nổi tiếng với dịch vụ lặn ống thở và lặn có bình dưỡng khí, cùng những bãi biển nên thơ và mỏm đá đen tuyền kì lạ."
   },
   {
+    "id": "nhatrang-nem-nuong-dang-van-quyen",
+    "aliases": [
+      "Nem Nướng Đặng Văn Quyên"
+    ],
+    "city": "Nha Trang",
     "label": "quán ăn",
     "name": "Nem Nướng Đặng Văn Quyên",
     "rating": 4.1,
     "review_count": 6067,
     "address": "16A Lãn Ông, Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "nem_nuong",
+      "nhatrang_specialty",
+      "local_food"
+    ],
+    "atmosphere": [
+      "casual",
+      "lively",
+      "local"
+    ],
     "opening_hours": [
       "Mon-Sun: 7:30AM - 8:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 60,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "lunch",
+      "dinner"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "groups",
+      "foodies"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "high",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0258 3826 737",
     "website": "https://nemdangvanquyen.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJrYhLgoZncDER6fpXnhTtHH8",
     "description": "Quán ăn bình dân phục vụ nhiều món ăn truyền thống của Việt Nam, từ bánh mì đến phở."
   },
   {
+    "id": "nhatrang-bun-ca-nguyen-loan",
+    "aliases": [
+      "Bún Cá Nguyên Loan"
+    ],
+    "city": "Nha Trang",
     "label": "quán ăn",
     "name": "Bún Cá Nguyên Loan",
     "rating": 4.0,
     "review_count": 1605,
     "address": "123 Ngô Gia Tự, Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "bun_ca",
+      "bun_sua",
+      "nhatrang_specialty",
+      "local_food"
+    ],
+    "atmosphere": [
+      "casual",
+      "local"
+    ],
     "opening_hours": [
       "Mon-Sun: 5AM - 10PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 20,
+      "max_minutes": 45,
+      "recommended_minutes": 30
+    },
+    "best_visit_times": [
+      "early_morning",
+      "morning",
+      "lunch"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "families",
+      "groups",
+      "foodies"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0935 556 588",
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJv8aX-rlncDERV4JzMncK9g4",
     "description": "Quán bún cá sứa nổi tiếng trên đường Ngô Gia Tự với nước dùng thanh ngọt từ cá biển và chả cá dai ngon."
   },
   {
+    "id": "nhatrang-ngon-ninh-hoa",
+    "aliases": [
+      "Ngon Ninh Hòa"
+    ],
+    "city": "Nha Trang",
     "label": "quán ăn",
     "name": "Nem nướng, Bún cá - Ngon Ninh Hòa",
     "rating": 4.7,
     "review_count": 101,
     "address": "Kiot A11 Mai Xuân Thưởng, Bắc Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "nem_nuong",
+      "bun_ca",
+      "local_food"
+    ],
+    "atmosphere": [
+      "casual",
+      "local"
+    ],
     "opening_hours": [
       "Mon-Sun: 6AM - 9:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 25,
+      "max_minutes": 50,
+      "recommended_minutes": 35
+    },
+    "best_visit_times": [
+      "morning",
+      "lunch",
+      "dinner"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "budget_travelers"
+    ],
+    "indoor_outdoor": "unknown",
+    "crowd_level": "unknown",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0985 350 410",
     "website": "https://ngonninhhoa.taphoa.so/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJFcEXBvNpcDERjALmL7jhOP0",
     "description": "Quán ăn địa phương khu vực phía bắc Nha Trang chuyên phục vụ nem nướng Ninh Hòa và bún cá chuẩn vị."
   },
   {
+    "id": "nhatrang-nem-nuong-mi-an",
+    "aliases": [
+      "NEM NƯỚNG MĨ AN"
+    ],
+    "city": "Nha Trang",
     "label": "quán ăn",
     "name": "NEM NƯỚNG MĨ AN-Nem Phần và Bún Thịt Nướng",
     "rating": 4.7,
     "review_count": 294,
     "address": "73 Đường Nguyễn Khuyến, Bắc Nha Trang, Khánh Hòa 651230, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "nem_nuong",
+      "bun_thit_nuong",
+      "local_food"
+    ],
+    "atmosphere": [
+      "casual",
+      "local"
+    ],
     "opening_hours": [
       "Mon-Sun: 9AM - 2PM, 3:30 - 8:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 25,
+      "max_minutes": 50,
+      "recommended_minutes": 35
+    },
+    "best_visit_times": [
+      "lunch",
+      "dinner"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "friends"
+    ],
+    "indoor_outdoor": "unknown",
+    "crowd_level": "unknown",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Nghỉ giữa ca từ 14:00 đến 15:30.",
     "phone_number": "0968 444 079",
     "website": "https://www.facebook.com/profile.php?id=100090508788745",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJdXMcojZncDERiZra5AAURRM",
     "description": "Quán chuyên nem phần cuốn bánh tráng và bún thịt nướng được người dân địa phương ưa chuộng tại đường Nguyễn Khuyến."
   },
   {
+    "id": "nhatrang-iced-coffee-tran-phu",
+    "aliases": [
+      "ICED COFFEE - 38 TRẦN PHÚ"
+    ],
+    "city": "Nha Trang",
     "label": "cafe",
     "name": "ICED COFFEE - 38 TRẦN PHÚ",
     "rating": 4.3,
     "review_count": 1332,
     "address": "Khách sạn Havana Nha Trang, 38 Trần Phú, Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "latitude": 12.2407,
+    "longitude": 109.1955,
+    "category": "cafe",
+    "tags": [
+      "cafe",
+      "sea_view",
+      "modern"
+    ],
+    "atmosphere": [
+      "modern",
+      "lively",
+      "coastal"
+    ],
     "opening_hours": [
       "Mon-Sun: 6:30AM - 10:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon",
+      "evening"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "families",
+      "digital_nomads"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0258 6262 666",
     "website": "https://icedcoffee.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ-1F0YntncDERQJFXhQmEaf8",
     "description": "Quán cà phê không gian hiện đại nằm ngay mặt tiền biển Trần Phú, thuận tiện ngắm biển và nghỉ chân."
   },
   {
+    "id": "nhatrang-an-cafe",
+    "aliases": [
+      "AN Cafe Nha Trang"
+    ],
+    "city": "Nha Trang",
     "label": "cafe",
     "name": "AN Cafe",
     "rating": 4.2,
     "review_count": 1600,
     "address": "40 Đ. Lê Đại Hành, Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "cafe",
+    "tags": [
+      "cafe",
+      "garden_cafe",
+      "breakfast",
+      "rustic"
+    ],
+    "atmosphere": [
+      "green",
+      "peaceful",
+      "cozy"
+    ],
     "opening_hours": [
       "Mon-Sun: 6:30AM - 10PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "families",
+      "digital_nomads"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0888 794 558",
     "website": "https://www.facebook.com/ancafenhatrang/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJnUVl9n1ncDER1Zi7BBQEY2s",
     "description": "Quán cà phê sân vườn xanh mát mang phong cách mộc mạc ở trung tâm Nha Trang, có phục vụ cà phê và điểm tâm."
   },
   {
+    "id": "nhatrang-nora-coffee-roastery",
+    "aliases": [
+      "Nora Coffee Roastery - Bạch Đằng"
+    ],
+    "city": "Nha Trang",
     "label": "cafe",
     "name": "Nora Coffee Roastery - Bạch Đằng",
     "rating": 4.8,
     "review_count": 236,
     "address": "12 Bạch Đằng, Nha Trang, Khánh Hòa 57000, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "cafe",
+    "tags": [
+      "specialty_coffee",
+      "roastery",
+      "work_friendly",
+      "quiet"
+    ],
+    "atmosphere": [
+      "quiet",
+      "minimalist",
+      "focused"
+    ],
     "opening_hours": [
       "Mon-Sun: 6:30AM - 10PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 120,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "digital_nomads",
+      "couples"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "low",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0798 811 779",
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ8QRpdCdncDERhrLh58ISE_I",
     "description": "Xưởng rang xay và quán cà phê đặc sản yên tĩnh trên đường Bạch Đằng, phù hợp thưởng thức cà phê thủ công và làm việc."
   },
   {
+    "id": "nhatrang-view-ty-do-coffee",
+    "aliases": [
+      "View Tỷ Đô Coffee"
+    ],
+    "city": "Nha Trang",
     "label": "cafe",
     "name": "View Tỷ Đô Coffee",
     "rating": 4.8,
     "review_count": 301,
     "address": "Đường Nguyễn Cơ Thạch, Đường Đệ, Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "cafe",
+    "tags": [
+      "cafe",
+      "panoramic_view",
+      "sea_view",
+      "sunset",
+      "photography"
+    ],
+    "atmosphere": [
+      "scenic",
+      "breezy",
+      "chill"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 10PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "late_afternoon",
+      "sunset",
+      "evening"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "couples",
+      "friends",
+      "youth",
+      "photographers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "unknown",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0935 954 499",
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJdw5sc4VdcDER6g97zm6QcXk",
     "description": "Quán cà phê trên sườn núi khu vực Đường Đệ với tầm nhìn toàn cảnh vịnh Nha Trang và bến du thuyền từ trên cao."
   },
   {
+    "id": "nhatrang-amor-coffee-tea",
+    "aliases": [
+      "Amor Coffee & Tea"
+    ],
+    "city": "Nha Trang",
     "label": "cafe",
     "name": "Amor Coffee & Tea",
     "rating": 4.9,
     "review_count": 62,
     "address": "Chung cư CT4 VCN, 46C Đ. Vũ Lăng, Nam Nha Trang, Khánh Hòa 650000, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "cafe",
+    "tags": [
+      "cafe",
+      "fruit_tea",
+      "cozy"
+    ],
+    "atmosphere": [
+      "cozy",
+      "calm"
+    ],
     "opening_hours": [
       "Mon-Sun: 6:30AM - 10:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon",
+      "evening"
+    ],
+    "price_level": "unknown",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "unknown",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0919 298 870",
     "website": "https://www.facebook.com/amorcoffee.nhatrang",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJm9sF2DddcDERKujIrfkaOp8",
     "description": "Quán cà phê và trà trái cây không gian ấm cúng tại khu đô thị VCN Phước Hải phía nam Nha Trang."
+  },
+  {
+    "id": "nhatrang-cho-dam",
+    "aliases": [
+      "Chợ Đầm",
+      "Chợ Đầm Nha Trang",
+      "Dam Market"
+    ],
+    "city": "Nha Trang",
+    "label": "địa điểm mua sắm",
+    "name": "Chợ Đầm Nha Trang",
+    "rating": null,
+    "review_count": null,
+    "address": "Bến Chợ, Vạn Thạnh, Nha Trang, Khánh Hòa, Việt Nam",
+    "latitude": 12.25495,
+    "longitude": 109.19182,
+    "category": "market",
+    "tags": [
+      "market",
+      "shopping",
+      "dried_seafood",
+      "souvenirs",
+      "local_food"
+    ],
+    "atmosphere": [
+      "bustling",
+      "local",
+      "lively"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "groups",
+      "seniors",
+      "solo",
+      "budget_travelers"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "high",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Địa điểm phổ biến để mua hải sản khô, chả cá và quà lưu niệm Nha Trang; nên hỏi giá trước khi mua.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Khu chợ trung tâm lớn nhất Nha Trang nổi bật với kiến trúc hình hoa sen và đa dạng đặc sản miền biển."
+  },
+  {
+    "id": "nhatrang-i-resort-mud-bath",
+    "aliases": [
+      "I-Resort Nha Trang",
+      "Tắm bùn I-Resort"
+    ],
+    "city": "Nha Trang",
+    "label": "khu nghỉ dưỡng",
+    "name": "Khu nghỉ dưỡng tắm bùn I-Resort",
+    "rating": null,
+    "review_count": null,
+    "address": "Tổ 19, thôn Xuân Ngọc, Vĩnh Ngọc, Nha Trang, Khánh Hòa, Việt Nam",
+    "latitude": 12.27319,
+    "longitude": 109.17578,
+    "category": "wellness",
+    "tags": [
+      "mud_bath",
+      "hot_spring",
+      "spa",
+      "wellness",
+      "water_park"
+    ],
+    "atmosphere": [
+      "relaxing",
+      "tropical",
+      "upscale",
+      "tranquil"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 120,
+      "max_minutes": 300,
+      "recommended_minutes": 180
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "couples",
+      "seniors",
+      "groups",
+      "wellness_seekers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "moderate",
+    "reservation_required": true,
+    "booking_url": null,
+    "visit_notes": "Nên đặt trước gói bồn bùn riêng hoặc combo spa vào dịp cuối tuần.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Khu tắm bùn khoáng nóng và công viên nước khoáng thiết kế theo kiến trúc tự nhiên bằng gỗ, đá và lá dừa."
+  },
+  {
+    "id": "nhatrang-dao-hon-tam",
+    "aliases": [
+      "Đảo Hòn Tằm",
+      "Hon Tam Island"
+    ],
+    "city": "Nha Trang",
+    "label": "địa điểm tham quan",
+    "name": "Đảo Hòn Tằm",
+    "rating": null,
+    "review_count": null,
+    "address": "Vịnh Nha Trang, Vĩnh Nguyên, Nha Trang, Khánh Hòa, Việt Nam",
+    "latitude": 12.1786,
+    "longitude": 109.2356,
+    "category": "beach",
+    "tags": [
+      "island",
+      "beach",
+      "mud_bath",
+      "resort",
+      "water_sports"
+    ],
+    "atmosphere": [
+      "tropical",
+      "relaxing",
+      "upscale",
+      "scenic"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 240,
+      "max_minutes": 480,
+      "recommended_minutes": 360
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "upscale",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "couples",
+      "families",
+      "seniors",
+      "groups",
+      "wellness_seekers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "high",
+    "reservation_required": true,
+    "booking_url": null,
+    "visit_notes": "Di chuyển bằng cano từ cảng du lịch; nổi tiếng với khu tắm bùn trên đảo lớn nhất Việt Nam.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Hòn đảo nghỉ dưỡng nổi tiếng trên vịnh Nha Trang với bãi cát trắng mịn, nước trong xanh và khu tắm bùn khoáng hướng biển."
+  },
+  {
+    "id": "nhatrang-bai-bien-tran-phu",
+    "aliases": [
+      "Bãi biển Nha Trang",
+      "Bãi biển Trần Phú",
+      "Nha Trang Beach"
+    ],
+    "city": "Nha Trang",
+    "label": "địa điểm tham quan",
+    "name": "Bãi biển Nha Trang (Đường Trần Phú)",
+    "rating": null,
+    "review_count": null,
+    "address": "Đường Trần Phú, Nha Trang, Khánh Hòa, Việt Nam",
+    "latitude": 12.2363,
+    "longitude": 109.1979,
+    "category": "beach",
+    "tags": [
+      "beach",
+      "swimming",
+      "sunrise",
+      "coastal_walk",
+      "public_beach"
+    ],
+    "atmosphere": [
+      "lively",
+      "breezy",
+      "open",
+      "scenic"
+    ],
+    "opening_hours": [
+      "Mon-Sun: Open 24 hours"
+    ],
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 180,
+      "recommended_minutes": 120
+    },
+    "best_visit_times": [
+      "sunrise",
+      "early_morning",
+      "late_afternoon"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "youth",
+      "friends",
+      "budget_travelers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "high",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Bãi biển công cộng trải dài ngay trung tâm thành phố, đẹp nhất lúc bình minh và chiều mát.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Bãi biển trung tâm hình lưỡi liềm dọc đường Trần Phú với bờ cát vàng và hàng dừa xanh mát."
+  },
+  {
+    "id": "nhatrang-cho-dem",
+    "aliases": [
+      "Chợ đêm Nha Trang",
+      "Nha Trang Night Market"
+    ],
+    "city": "Nha Trang",
+    "label": "địa điểm mua sắm",
+    "name": "Chợ đêm Nha Trang",
+    "rating": null,
+    "review_count": null,
+    "address": "46 Trần Phú, Lộc Thọ, Nha Trang, Khánh Hòa, Việt Nam",
+    "latitude": 12.2415,
+    "longitude": 109.1936,
+    "category": "market",
+    "tags": [
+      "night_market",
+      "street_food",
+      "souvenirs",
+      "shopping",
+      "night_walk"
+    ],
+    "atmosphere": [
+      "bustling",
+      "vibrant",
+      "lively"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "evening",
+      "night"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "friends",
+      "youth",
+      "budget_travelers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "high",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Tuyến chợ đêm nhộn nhịp gần Quảng trường 2/4 với nhiều quầy đồ thủ công mỹ nghệ, thời trang đi biển và ẩm thực đường phố."
+  },
+  {
+    "id": "nhatrang-skylight-rooftop",
+    "aliases": [
+      "Skylight Nha Trang",
+      "Skylight Rooftop Beach Club"
+    ],
+    "city": "Nha Trang",
+    "label": "địa điểm tham quan",
+    "name": "Skylight Nha Trang",
+    "rating": null,
+    "review_count": null,
+    "address": "Tầng thượng Khách sạn Havana, 38 Trần Phú, Nha Trang, Khánh Hòa, Việt Nam",
+    "latitude": 12.2407,
+    "longitude": 109.1955,
+    "category": "nightlife",
+    "tags": [
+      "rooftop_bar",
+      "nightlife",
+      "skydeck",
+      "panoramic_view",
+      "music"
+    ],
+    "atmosphere": [
+      "vibrant",
+      "upscale",
+      "energetic",
+      "modern"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 180,
+      "recommended_minutes": 120
+    },
+    "best_visit_times": [
+      "sunset",
+      "evening",
+      "night"
+    ],
+    "price_level": "upscale",
+    "average_spending": null,
+    "family_friendly": false,
+    "suitable_for": [
+      "youth",
+      "friends",
+      "couples",
+      "night_owls",
+      "groups"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "high",
+    "weather_dependency": "high",
+    "reservation_required": true,
+    "booking_url": null,
+    "visit_notes": "Trang phục lịch sự khi lên skydeck và rooftop club; không phù hợp cho trẻ nhỏ vào khung giờ club đêm.",
+    "phone_number": null,
+    "website": "https://skylightnhatrang.com/",
+    "google_maps_url": null,
+    "description": "Đài quan sát 360 độ và beach club trên tầng thượng cao nhất trung tâm Nha Trang nhìn toàn cảnh vịnh biển về đêm."
+  },
+  {
+    "id": "nhatrang-suoi-khoang-nong-thap-ba",
+    "aliases": [
+      "Suối khoáng nóng Tháp Bà",
+      "Thap Ba Hot Spring Center"
+    ],
+    "city": "Nha Trang",
+    "label": "khu nghỉ dưỡng",
+    "name": "Khu du lịch Suối Khoáng Nóng Tháp Bà",
+    "rating": null,
+    "review_count": null,
+    "address": "438 Ngô Đến, Ngọc Hiệp, Nha Trang, Khánh Hòa, Việt Nam",
+    "latitude": 12.2701,
+    "longitude": 109.177,
+    "category": "wellness",
+    "tags": [
+      "mud_bath",
+      "hot_spring",
+      "spa",
+      "wellness",
+      "relaxation"
+    ],
+    "atmosphere": [
+      "relaxing",
+      "natural",
+      "family_friendly"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 90,
+      "max_minutes": 240,
+      "recommended_minutes": 150
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "seniors",
+      "couples",
+      "groups",
+      "wellness_seekers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Nên mang đồ bơi cá nhân và tránh ngâm khoáng nóng quá lâu nếu có tiền sử huyết áp cao.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Khu tắm bùn khoáng nóng truyền thống lâu đời nhất Nha Trang với hệ thống hồ khoáng và dịch vụ trị liệu thư giãn."
+  },
+  {
+    "id": "nhatrang-bao-tang-alexandre-yersin",
+    "aliases": [
+      "Bảo tàng Alexandre Yersin",
+      "Viện Pasteur Nha Trang"
+    ],
+    "city": "Nha Trang",
+    "label": "địa điểm tham quan",
+    "name": "Bảo tàng Alexandre Yersin (Viện Pasteur)",
+    "rating": null,
+    "review_count": null,
+    "address": "10 Trần Phú, Xương Huân, Nha Trang, Khánh Hòa, Việt Nam",
+    "latitude": 12.25176,
+    "longitude": 109.19591,
+    "category": "museum",
+    "tags": [
+      "museum",
+      "science",
+      "history",
+      "educational"
+    ],
+    "atmosphere": [
+      "quiet",
+      "historic",
+      "educational"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 60,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "seniors",
+      "students",
+      "history_lovers"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "low",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Điểm tham quan trong nhà yên tĩnh, thích hợp kết hợp ngày mưa.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Bảo tàng nằm trong khuôn viên Viện Pasteur Nha Trang, lưu giữ thư viện, dụng cụ nghiên cứu và kỷ vật của bác sĩ Alexandre Yersin."
+  },
+  {
+    "id": "nhatrang-bai-dai-cam-ranh",
+    "aliases": [
+      "Bãi Dài",
+      "Bãi Dài Cam Ranh",
+      "Dai Beach"
+    ],
+    "city": "Nha Trang",
+    "label": "địa điểm tham quan",
+    "name": "Bãi Dài Cam Ranh",
+    "rating": null,
+    "review_count": null,
+    "address": "Cam Hải Đông, Cam Lâm, Khánh Hòa, Việt Nam",
+    "latitude": 11.98,
+    "longitude": 109.215,
+    "category": "beach",
+    "tags": [
+      "beach",
+      "swimming",
+      "resorts",
+      "seafood",
+      "coastal"
+    ],
+    "atmosphere": [
+      "peaceful",
+      "vast",
+      "scenic",
+      "relaxing"
+    ],
+    "opening_hours": [
+      "Mon-Sun: Open 24 hours"
+    ],
+    "estimated_visit_duration": {
+      "min_minutes": 120,
+      "max_minutes": 300,
+      "recommended_minutes": 180
+    },
+    "best_visit_times": [
+      "morning",
+      "late_afternoon"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "couples",
+      "groups",
+      "seniors",
+      "youth"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "low",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Gần sân bay quốc tế Cam Ranh; bãi biển thoai thoải và ít đông đúc hơn trung tâm.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": null,
+    "description": "Bãi biển dài hoang sơ với làn nước trong vắt và bãi cát trắng mịn nằm giữa Nha Trang và sân bay Cam Ranh."
   }
 ]

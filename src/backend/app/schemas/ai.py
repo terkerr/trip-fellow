@@ -1,3 +1,4 @@
+from datetime import date as DateType
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -25,6 +26,7 @@ class AnalyzeTripRequest(BaseModel):
     currency: str = Field(default="VND", max_length=10)
     travelers_group: str | None = Field(default=None, max_length=100)
     interests: list[str] = Field(default_factory=list, max_length=20)
+    vegetarian_only: bool = False
     advanced_preferences: AdvancedPreferencesInput | None = None
 
 
@@ -45,6 +47,7 @@ class HardConstraintsParsed(BaseModel):
     must_visit: list[str] = Field(default_factory=list)
     must_visit_schedule: list[str] = Field(default_factory=list)
     avoid_categories: list[str] = Field(default_factory=list)
+    vegetarian_only: bool = False
 
 
 class SoftPreferencesParsed(BaseModel):
@@ -127,3 +130,73 @@ class AnalyzeTripResponse(BaseModel):
     total_matched: int
     unmet_hard_constraints: list[str] = Field(default_factory=list)
     locations: list[FilteredLocationItem]
+
+
+class GenerateItineraryRequest(AnalyzeTripRequest):
+    """Request to analyze trip requirements and generate a preview itinerary."""
+
+    start_date: DateType | None = None
+    variation_seed: int | None = None
+
+
+class ItineraryActivityPreview(BaseModel):
+    """Single validated stop inside an AI-generated day preview."""
+
+    location_id: str
+    name: str
+    label: str | None = None
+    category: str | None = None
+    start_time: str = "09:00"
+    end_time: str | None = None
+    duration_minutes: int | None = None
+    description: str | None = None
+    reason: str | None = None
+    match_type: Literal["must_visit", "preferred", "suggested"] = "suggested"
+    estimated_cost: float = 0.0
+    latitude: float | None = None
+    longitude: float | None = None
+    is_outdoor: bool = False
+    is_generic: bool = False
+
+
+class ItineraryDayPreview(BaseModel):
+    """Single day in an AI-generated itinerary preview."""
+
+    day_number: int = Field(..., ge=1)
+    day_index: int = Field(..., ge=0)
+    date: DateType | None = None
+    title: str
+    summary: str | None = None
+    activities: list[ItineraryActivityPreview] = Field(default_factory=list)
+
+
+class GenerateItineraryResponse(BaseModel):
+    """Complete AI itinerary preview (not yet persisted to PostgreSQL)."""
+
+    title: str
+    summary: str | None = None
+    city: str
+    data_file: str
+    duration_days: int
+    budget: float | None = None
+    currency: str = "VND"
+    travelers_group: str | None = None
+    travel_pace: str | None = None
+    start_date: DateType | None = None
+    days: list[ItineraryDayPreview] = Field(default_factory=list)
+    unmet_hard_constraints: list[str] = Field(default_factory=list)
+    notes: str | None = None
+
+
+class ConfirmAiTripRequest(BaseModel):
+    """Payload submitted when the user clicks Confirm on an AI itinerary preview."""
+
+    title: str = Field(..., min_length=1, max_length=255)
+    destination: str = Field(..., min_length=1, max_length=255)
+    description: str | None = None
+    start_date: DateType | None = None
+    duration_days: int = Field(..., ge=1, le=30)
+    total_budget: float = Field(default=0.0, ge=0)
+    base_currency: str = Field(default="VND", min_length=3, max_length=10)
+    travel_style: str | None = Field(default=None, max_length=100)
+    days: list[ItineraryDayPreview] = Field(default_factory=list)

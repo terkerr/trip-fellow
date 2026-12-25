@@ -434,6 +434,7 @@ export interface AnalyzeTripPayload {
   currency?: string
   travelers_group?: string | null
   interests?: string[]
+  vegetarian_only?: boolean
   advanced_preferences?: AdvancedPreferencesPayload | null
 }
 
@@ -450,6 +451,7 @@ export interface ParsedTripRequirements {
     must_visit: string[]
     must_visit_schedule: string[]
     avoid_categories: string[]
+    vegetarian_only: boolean
   }
   preferences: {
     interests: string[]
@@ -500,11 +502,81 @@ export interface AnalyzeTripResponse {
   locations: FilteredLocationItem[]
 }
 
+export interface GenerateItineraryPayload extends AnalyzeTripPayload {
+  start_date?: string | null
+  variation_seed?: number | null
+}
+
+export interface ItineraryActivityPreview {
+  location_id: string
+  name: string
+  label: string | null
+  category: string | null
+  start_time: string
+  end_time: string | null
+  duration_minutes: number | null
+  description: string | null
+  reason: string | null
+  match_type: "must_visit" | "preferred" | "suggested"
+  estimated_cost: number
+  latitude: number | null
+  longitude: number | null
+  is_outdoor: boolean
+  is_generic?: boolean
+}
+
+export interface ItineraryDayPreview {
+  day_number: number
+  day_index: number
+  date: string | null
+  title: string
+  summary: string | null
+  activities: ItineraryActivityPreview[]
+}
+
+export interface GenerateItineraryResponse {
+  title: string
+  summary: string | null
+  city: string
+  data_file: string
+  duration_days: number
+  budget: number | null
+  currency: string
+  travelers_group: string | null
+  travel_pace: string | null
+  start_date: string | null
+  days: ItineraryDayPreview[]
+  unmet_hard_constraints: string[]
+  notes: string | null
+}
+
+export interface ConfirmAiTripPayload {
+  title: string
+  destination: string
+  description?: string | null
+  start_date?: string | null
+  duration_days: number
+  total_budget: number
+  base_currency: string
+  travel_style?: string | null
+  days: ItineraryDayPreview[]
+}
+
 export const aiApi = {
   getStatus: () => apiFetch<AiStatusResponse>("/api/v1/ai/status"),
   getCities: () => apiFetch<AiCityOption[]>("/api/v1/ai/cities"),
   analyzeTrip: (payload: AnalyzeTripPayload) =>
     apiFetch<AnalyzeTripResponse>("/api/v1/ai/analyze-trip", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  generateItinerary: (payload: GenerateItineraryPayload) =>
+    apiFetch<GenerateItineraryResponse>("/api/v1/ai/generate-itinerary", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  confirmTrip: (payload: ConfirmAiTripPayload) =>
+    apiFetch<TripDetail>("/api/v1/ai/confirm-trip", {
       method: "POST",
       body: JSON.stringify(payload),
     }),

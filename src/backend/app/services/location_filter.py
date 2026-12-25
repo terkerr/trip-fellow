@@ -166,6 +166,12 @@ def filter_locations(
         if category and category in avoid_categories:
             continue
 
+        # Hard dietary constraint: when vegetarian_only is enabled, exclude non-vegetarian restaurants
+        if hard.vegetarian_only and category == "restaurant":
+            raw_tags = {_normalize(t) for t in (place.get("tags") or [])}
+            if not (raw_tags & {"vegetarian", "vegan", "vegan_friendly", "vegetarian_options"}):
+                continue
+
         # Soft preference scoring (never hard-exclude!)
         score = 0
         reasons: list[str] = []

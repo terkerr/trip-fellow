@@ -57,6 +57,7 @@ def _build_prompt(request: AnalyzeTripRequest) -> str:
         "currency": request.currency,
         "travelers_group": request.travelers_group,
         "interests": request.interests,
+        "vegetarian_only": request.vegetarian_only,
         "advanced_preferences": adv,
     }
     return f"""You are a travel requirement parser for a Vietnam trip planner.
@@ -75,12 +76,13 @@ CRITICAL DISTINCTION:
   - "must_visit": specific places the user insists on visiting ("phải đi", "bắt buộc", "chắc chắn ghé", "must visit").
   - "must_visit_schedule": any mandatory day/time requirement (e.g., "Đại Nội Huế vào ngày 1").
   - "avoid_categories": categories the user explicitly forbids/wants to exclude.
+  - "vegetarian_only": true if the user strictly eats vegetarian/vegan food ("ăn chay", "chay", "vegetarian", "vegan").
 - "preferences": ALL soft preferences used to prioritize and rank locations (NOT hard exclusions):
   - indoor/outdoor, crowd_level, travel_pace, low_walking, family_friendly, low_weather_dependency, prefer_free_or_budget
   - categories, tags, price_levels, suitable_for, interests, preferred_places ("muốn đi", "ưu tiên", "nếu tiện").
 
 Rules:
-1. Form values take priority when specified; otherwise infer from the prompt.
+1. Form values are AUTHORITATIVE and MUST ALWAYS win when they conflict with the prompt (e.g., if form says 4 days and prompt says 3 days, use 4 days). Use the prompt only for extra interests, special requests, and details not specified in the form.
 2. Do NOT invent places that the user did not mention.
 3. Return ONLY raw JSON with no markdown code fences.
 
@@ -97,7 +99,8 @@ Required JSON schema:
   "hard_constraints": {{
     "must_visit": [string],
     "must_visit_schedule": [string],
-    "avoid_categories": [string]
+    "avoid_categories": [string],
+    "vegetarian_only": boolean
   }},
   "preferences": {{
     "interests": [string],
@@ -148,17 +151,19 @@ def analyze_trip_requirements(request: AnalyzeTripRequest) -> ParsedTripRequirem
             status_code=502,
         ) from exc
 
-    # Preserve explicit form trip_info fields
-    if request.city and not parsed.trip_info.city:
+    # Form values are authoritative: unconditionally override Gemini output when provided
+    if request.city:
         parsed.trip_info.city = request.city
-    if request.duration_days is not None and parsed.trip_info.duration_days is None:
+    if request.duration_days is not None:
         parsed.trip_info.duration_days = request.duration_days
-    if request.budget is not None and parsed.trip_info.budget is None:
+    if request.budget is not None:
         parsed.trip_info.budget = request.budget
     if request.currency:
         parsed.trip_info.currency = request.currency
-    if request.travelers_group and not parsed.trip_info.travelers_group:
+    if request.travelers_group:
         parsed.trip_info.travelers_group = request.travelers_group
+    if request.vegetarian_only:
+        parsed.hard_constraints.vegetarian_only = True
 
     # Merge explicit advanced_preferences form fields (soft preferences only)
     adv = request.advanced_preferences

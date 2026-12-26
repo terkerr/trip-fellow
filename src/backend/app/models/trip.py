@@ -13,6 +13,7 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.dialects.postgresql import UUID
@@ -22,6 +23,7 @@ from app.core.database import Base
 
 if TYPE_CHECKING:
     from app.models.activity import Activity
+    from app.models.expense import Expense, ExpenseSettlement
     from app.models.user import User
 
 
@@ -112,6 +114,24 @@ class Trip(Base):
         cascade="all, delete-orphan",
         order_by="(Activity.activity_date, Activity.order_index, Activity.start_time)",
     )
+    expenses: Mapped[list["Expense"]] = relationship(
+        "Expense",
+        back_populates="trip",
+        cascade="all, delete-orphan",
+        order_by="(Expense.expense_date.desc(), Expense.created_at.desc())",
+    )
+    settlements: Mapped[list["ExpenseSettlement"]] = relationship(
+        "ExpenseSettlement",
+        back_populates="trip",
+        cascade="all, delete-orphan",
+        order_by="ExpenseSettlement.created_at.desc()",
+    )
+    invitations: Mapped[list["TripInvitation"]] = relationship(
+        "TripInvitation",
+        back_populates="trip",
+        cascade="all, delete-orphan",
+        order_by="TripInvitation.created_at.desc()",
+    )
 
 
 class TripMember(Base):
@@ -138,3 +158,61 @@ class TripMember(Base):
 
     trip: Mapped["Trip"] = relationship("Trip", back_populates="members")
     user: Mapped["User"] = relationship("User", foreign_keys=[user_id])
+
+
+class TripInvitation(Base):
+    """Email-targeted invitation allowing only invited email accounts to join a trip."""
+
+    __tablename__ = "trip_invitations"
+    __table_args__ = (
+        UniqueConstraint(
+            "trip_id",
+            "invited_email",
+            name="uq_trip_invitations_trip_email",
+        ),
+    )
+
+    invitation_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+    )
+    trip_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("trips.trip_id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    invited_email: Mapped[str] = mapped_column(
+        String(255),
+        index=True,
+        nullable=False,
+    )
+    invite_token: Mapped[str] = mapped_column(
+        String(64),
+        unique=True,
+        nullable=False,
+        default=lambda: secrets.token_urlsafe(16),
+    )
+    invited_by: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("users.user_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    status: Mapped[str] = mapped_column(
+        String(32),
+        nullable=False,
+        default="pending",
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+    accepted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+    trip: Mapped["Trip"] = relationship("Trip", back_populates="invitations")
+    inviter: Mapped["User"] = relationship("User", foreign_keys=[invited_by])

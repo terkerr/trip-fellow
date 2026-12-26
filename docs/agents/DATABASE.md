@@ -13,7 +13,7 @@
 
 ## 2. Implemented Schema (Actual Tables)
 
-Six tables currently exist in PostgreSQL, managed by Alembic revisions `0001_create_users`, `0002_create_schedule_tables`, `0003_seed_locations`, and `0004_add_trip_code`.
+Ten tables currently exist in PostgreSQL, managed by Alembic revisions `0001_create_users`, `0002_create_schedule_tables`, `0003_seed_locations`, `0004_add_trip_code`, and `0005_expenses_and_coords`.
 
 ### Table: `users` (`0001_create_users`)
 
@@ -53,8 +53,8 @@ Defined in `src/backend/app/models/location.py` (`Location`). Stores the 98 cura
 | `google_maps_url` | `VARCHAR(512)` | `YES` | `NULL` | Google Maps URL |
 | `description` | `TEXT` | `YES` | `NULL` | Place description |
 | `mapbox_place_id` | `VARCHAR(255)` | `YES` | `NULL` | Reserved for Mapbox geocoding integration |
-| `latitude` | `FLOAT` | `YES` | `NULL` | Reserved for geographic coordinates |
-| `longitude` | `FLOAT` | `YES` | `NULL` | Reserved for geographic coordinates |
+| `latitude` | `FLOAT` | `YES` | `NULL` | Geographic latitude (populated for all 98 catalog places via `0005_expenses_and_coords` & `seed.py`) |
+| `longitude` | `FLOAT` | `YES` | `NULL` | Geographic longitude (populated for all 98 catalog places via `0005_expenses_and_coords` & `seed.py`) |
 | `is_catalog` | `BOOLEAN` | `NO` | `False` | `True` for JSON-seeded catalog places |
 | `source_file` | `VARCHAR(100)` | `YES` | `NULL` | Source JSON filename (e.g., `DaLat.json`) |
 | `created_at` | `TIMESTAMPTZ` | `NO` | `now()` (`server_default`) | Creation timestamp |
@@ -119,6 +119,14 @@ Defined in `src/backend/app/models/activity.py` (`Activity`).
 ### Table: `activity_comments` (`0002_create_schedule_tables`)
 
 Defined in `src/backend/app/models/activity.py` (`ActivityComment`). Stores `comment_id` (PK), `activity_id` (`FK -> activities.activity_id`, `CASCADE`), `user_id` (`FK -> users.user_id`, `CASCADE`), `content`, and `created_at`.
+
+### Tables: `trip_invitations`, `expenses`, `expense_splits`, `expense_settlements` (`0005_expenses_and_coords`)
+
+Defined in `src/backend/app/models/trip.py` (`TripInvitation`) and `src/backend/app/models/expense.py` (`Expense`, `ExpenseSplit`, `ExpenseSettlement`):
+- **`trip_invitations`**: `invitation_id` (UUID PK), `trip_id` (`FK -> trips.trip_id`, `CASCADE`), `invited_email` (indexed lowercase email), `invite_token` (unique), `invited_by` (`FK -> users.user_id`), `status` (`"pending" | "accepted"`), `created_at`, `accepted_at`, with unique `(trip_id, invited_email)`. Only accounts whose email has a pending invitation can join a trip via `/join/:token` or in-app acceptance.
+- **`expenses`**: `expense_id` (UUID PK), `trip_id` (`FK -> trips.trip_id`, `CASCADE`), `paid_by` (`FK -> users.user_id`), `created_by` (`FK -> users.user_id`), `description`, `category`, `amount` (`NUMERIC(14,2)` in trip `base_currency`), `currency`, `original_amount`, `split_mode` (`"equal" | "exact" | "percentage"`), `expense_date`, `note`, `created_at`.
+- **`expense_splits`**: Composite PK `(expense_id, user_id)` with `share_amount` (`NUMERIC(14,2)`) storing each participating member's allocated share (summed per user as `my_spent` against `trips.total_budget`).
+- **`expense_settlements`**: `settlement_id` (UUID PK), `trip_id`, `from_user_id`, `to_user_id`, `amount`, `payment_method`, `payment_date`, `reference`, `recorded_by`, `created_at`.
 
 ---
 

@@ -25,6 +25,8 @@ class LocationResponse(BaseModel):
     booking_time: list[str] | None = None
     google_maps_url: str | None = None
     description: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
     is_catalog: bool
     created_at: datetime
 
@@ -41,6 +43,8 @@ class LocationCreateRequest(BaseModel):
     website: str | None = Field(default=None, max_length=512)
     google_maps_url: str | None = Field(default=None, max_length=512)
     description: str | None = None
+    latitude: float | None = Field(default=None, ge=-90.0, le=90.0)
+    longitude: float | None = Field(default=None, ge=-180.0, le=180.0)
 
     @field_validator("city", "label", "name", "address")
     @classmethod

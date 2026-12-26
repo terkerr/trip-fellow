@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
+import { TripBuddiesView } from "@/components/buddies/TripBuddiesView";
 import { ExpenseLedgerView } from "@/components/expenses/ExpenseLedgerView";
+import { TripExpensesPanel } from "@/components/expenses/TripExpensesPanel";
 import { CreateTripModal } from "@/components/schedule/CreateTripModal";
 import { PlannerView } from "@/components/schedule/PlannerView";
 import {
@@ -752,6 +754,35 @@ export function WorkspaceScreen({
 		queryKey: ["locations", "destinations"],
 		queryFn: locationsApi.getDestinations,
 	});
+	const { data: myPendingInvites = [] } = useQuery({
+		queryKey: ["my-invitations"],
+		queryFn: tripsApi.listMyInvitations,
+	});
+	const acceptInviteMutation = useMutation({
+		mutationFn: (token: string) => tripsApi.joinByInvite(token),
+		onSuccess: (joined) => {
+			queryClient.invalidateQueries({ queryKey: ["my-invitations"] });
+			queryClient.invalidateQueries({ queryKey: ["trips"] });
+			queryClient.setQueryData(["trip", joined.trip_id], joined);
+			queryClient.setQueryData(["trip", joined.trip_code], joined);
+			setActiveTripId(joined.trip_id);
+			notify(`Joined "${joined.title}" as a Trip Member!`);
+			routerNavigate(`/trip/${joined.trip_code}`);
+		},
+		onError: (err) => {
+			notify(
+				err instanceof Error ? err.message : "Could not join this trip.",
+			);
+		},
+	});
+	const declineInviteMutation = useMutation({
+		mutationFn: (invitationId: string) =>
+			tripsApi.declineMyInvitation(invitationId),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: ["my-invitations"] });
+			notify("Invitation declined.");
+		},
+	});
 
 	const notify = (s: string) => setNotice(s);
 	useEffect(() => {
@@ -787,7 +818,14 @@ export function WorkspaceScreen({
 	useEffect(() => {
 		setSubScreen("");
 		setMenu(false);
-	}, [location.pathname]);
+		const params = new URLSearchParams(location.search);
+		const inviteParam = params.get("invite");
+		if (inviteParam && inviteParam.trim() && inviteParam !== "kyoto-demo") {
+			routerNavigate(`/join/${encodeURIComponent(inviteParam.trim())}`, {
+				replace: true,
+			});
+		}
+	}, [location.pathname, location.search, routerNavigate]);
 
 	useEffect(() => {
 		if (!notice) return;
@@ -795,15 +833,15 @@ export function WorkspaceScreen({
 		return () => clearTimeout(id);
 	}, [notice]);
 
-	const activeTrip =
-		(tripCode
-			? trips.find(
-					(t) => t.trip_code === tripCode || t.trip_id === tripCode,
-				)
-			: undefined) ||
-		trips.find((t) => t.trip_id === activeTripId) ||
-		trips[0] ||
-		null;
+	const matchedUrlTrip = tripCode
+		? trips.find(
+				(t) => t.trip_code === tripCode || t.trip_id === tripCode,
+			) || null
+		: null;
+	const activeTrip = tripCode
+		? matchedUrlTrip
+		: trips.find((t) => t.trip_id === activeTripId) || trips[0] || null;
+	const targetTripRef = tripCode || activeTrip?.trip_id || "";
 	const trip = activeTrip
 		? { id: activeTrip.trip_id, title: activeTrip.title }
 		: { id: "demo", title: initialTrips[0].title };
@@ -900,6 +938,9 @@ export function WorkspaceScreen({
 	const combinedBudget = trips
 		.filter((t) => t.base_currency === primaryCurrency)
 		.reduce((sum, t) => sum + Number(t.total_budget || 0), 0);
+	const combinedMySpent = trips
+		.filter((t) => t.base_currency === primaryCurrency)
+		.reduce((sum, t) => sum + Number(t.my_spent || 0), 0);
 	const totalPlannedActivities = trips.reduce(
 		(sum, t) => sum + t.activity_count,
 		0,
@@ -1232,6 +1273,82 @@ export function WorkspaceScreen({
 								</Button>
 							),
 						)}
+						{myPendingInvites.length > 0 && (
+							<section
+								className='surface'
+								style={{
+									marginBottom: "18px",
+									borderLeft: "4px solid var(--ocean)",
+								}}>
+								<div className='section-title'>
+									<h2>
+										You have {myPendingInvites.length}{" "}
+										pending trip{" "}
+										{myPendingInvites.length === 1
+											? "invitation"
+											: "invitations"}
+									</h2>
+									<Pill tone='amber'>Invited by Email</Pill>
+								</div>
+								<div
+									style={{
+										display: "grid",
+										gap: "10px",
+										marginTop: "10px",
+									}}>
+									{myPendingInvites.map((inv) => (
+										<div
+											key={inv.invitation_id}
+											className='member-row'
+											style={{
+												display: "flex",
+												alignItems: "center",
+												justifyContent: "space-between",
+												gap: "12px",
+												flexWrap: "wrap",
+											}}>
+											<div>
+												<strong>{inv.title}</strong>
+												<p className='muted'>
+													{inv.destination} ·{" "}
+													{formatDateRange(
+														inv.start_date,
+														inv.end_date,
+													)}{" "}
+													· Invited by{" "}
+													<strong>
+														{inv.inviter_name}
+													</strong>
+												</p>
+											</div>
+											<div
+												style={{
+													display: "flex",
+													gap: "8px",
+												}}>
+												<Button
+													variant='outline'
+													onClick={() =>
+														declineInviteMutation.mutate(
+															inv.invitation_id,
+														)
+													}>
+													Decline
+												</Button>
+												<Button
+													onClick={() =>
+														acceptInviteMutation.mutate(
+															inv.invite_token,
+														)
+													}>
+													Accept &amp; Join Trip →
+												</Button>
+											</div>
+										</div>
+									))}
+								</div>
+							</section>
+						)}
 						<div className='kpi-grid'>
 							<KPI
 								label='ACTIVE TRIPS'
@@ -1240,14 +1357,17 @@ export function WorkspaceScreen({
 								icon='calendar'
 							/>
 							<KPI
-								label='COMBINED BUDGETS'
-								value={formatMoney(
+								label='MY BUDGET USAGE'
+								value={`${formatMoney(
+									combinedMySpent,
+									primaryCurrency,
+								)} / ${formatMoney(
 									combinedBudget,
 									primaryCurrency,
-								)}
+								)}`}
 								detail={
 									trips.length > 0
-										? `Across ${trips.length} planned trips (${primaryCurrency})`
+										? `Your share across ${trips.length} planned ${trips.length === 1 ? "trip" : "trips"} (${primaryCurrency})`
 										: "Create a trip to set a budget"
 								}
 								icon='wallet'
@@ -1407,8 +1527,7 @@ export function WorkspaceScreen({
 													<strong>
 														{formatMoney(
 															Number(
-																t.estimated_activities_cost ||
-																	0,
+																t.my_spent || 0,
 															),
 															t.base_currency,
 														)}{" "}
@@ -1431,30 +1550,38 @@ export function WorkspaceScreen({
 															),
 															1,
 														)}
-														value={Number(
-															t.estimated_activities_cost ||
-																0,
+														value={Math.min(
+															Number(
+																t.my_spent || 0,
+															),
+															Math.max(
+																Number(
+																	t.total_budget ||
+																		0,
+																),
+																1,
+															),
 														)}
 													/>
 													<small>
-														{t.status === "Past"
-															? "A completed chapter"
-															: Number(
-																		t.total_budget,
-																  ) > 0
-																? `${Math.min(
+														{Number(
+															t.total_budget,
+														) > 0
+															? `${Math.round(
+																	(Number(
+																		t.my_spent ||
+																			0,
+																	) /
+																		Number(
+																			t.total_budget,
+																		)) *
 																		100,
-																		Math.round(
-																			(Number(
-																				t.estimated_activities_cost ||
-																					0,
-																			) /
-																				Number(
-																					t.total_budget,
-																				)) *
-																				100,
-																		),
-																	)}% estimated in schedule`
+																)}% of budget used (${t.expense_count || 0} ${(t.expense_count || 0) === 1 ? "expense" : "expenses"})`
+															: Number(
+																		t.my_spent ||
+																			0,
+																  ) > 0
+																? `Your share across ${t.expense_count || 0} expenses`
 																: "No budget cap set"}
 													</small>
 												</div>
@@ -1581,7 +1708,23 @@ export function WorkspaceScreen({
 														? "day"
 														: "days"}{" "}
 													· {t.activity_count}{" "}
-													scheduled activities
+													scheduled activities · Budget{" "}
+													<strong>
+														{formatMoney(
+															Number(
+																t.my_spent || 0,
+															),
+															t.base_currency,
+														)}{" "}
+														/{" "}
+														{formatMoney(
+															Number(
+																t.total_budget ||
+																	0,
+															),
+															t.base_currency,
+														)}
+													</strong>
 												</p>
 											</div>
 											<Button
@@ -1599,9 +1742,9 @@ export function WorkspaceScreen({
 					</>
 				)}
 				{screen === "Planner" &&
-					(activeTrip || tripCode ? (
+					(targetTripRef ? (
 						<PlannerView
-							tripId={activeTrip?.trip_id || tripCode || ""}
+							tripId={targetTripRef}
 							destinations={destinations}
 							onBack={() => navigate("My Trips")}
 							onDeleted={() => {
@@ -1623,7 +1766,53 @@ export function WorkspaceScreen({
 							</Button>
 						</div>
 					))}
-				{screen === "Expenses" && (
+				{screen === "Expenses" &&
+					(targetTripRef ? (
+						<TripExpensesPanel
+							tripRef={targetTripRef}
+							currentUser={user}
+							onBackToTrips={() => navigate("My Trips")}
+							onNotify={notify}
+						/>
+					) : (
+						<div className='empty-state'>
+							<Icon name='wallet' size={28} />
+							<h3>No trip selected</h3>
+							<p>
+								Select or create a trip first to manage shared
+								expenses and track your personal budget.
+							</p>
+							<Button onClick={() => navigate("My Trips")}>
+								Go to My Trips
+							</Button>
+						</div>
+					))}
+				{screen === "Travel Buddies" &&
+					(targetTripRef ? (
+						<TripBuddiesView
+							tripRef={targetTripRef}
+							currentUser={user}
+							onBackToTrips={() => navigate("My Trips")}
+							onLeftTrip={() => {
+								setActiveTripId(null);
+								navigate("My Trips");
+							}}
+							onNotify={notify}
+						/>
+					) : (
+						<div className='empty-state'>
+							<Icon name='people' size={28} />
+							<h3>No trip selected</h3>
+							<p>
+								Select or create a trip first to invite your
+								travel buddies.
+							</p>
+							<Button onClick={() => navigate("My Trips")}>
+								Go to My Trips
+							</Button>
+						</div>
+					))}
+				{false && screen === "Expenses_LegacyPrototype" && (
 					<>
 						{heading(
 							"GOOD TIMES. CLEAR BALANCES.",
@@ -1909,7 +2098,7 @@ export function WorkspaceScreen({
 						)}
 					</>
 				)}
-				{screen === "Travel Buddies" && (
+				{false && screen === "Travel Buddies_LegacyPrototype" && (
 					<>
 						{heading(
 							"GREAT COMPANY MAKES THE JOURNEY.",

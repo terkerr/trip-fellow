@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState, type CSSProperties } from "react"
 import { useMutation } from "@tanstack/react-query"
 import { Check, RefreshCw, Sparkles } from "lucide-react"
 
@@ -10,6 +10,13 @@ import {
   type TripDetail,
 } from "@/lib/api"
 import { formatMoney, getCategoryTagClass } from "@/lib/scheduleUtils"
+
+const AI_GENERATION_STEPS = [
+  "Analyzing destination & travel vibe…",
+  "Curating top local stops & hidden gems…",
+  "Balancing daily timing & target budget…",
+  "Finalizing your draft itinerary…",
+]
 
 interface AiItineraryModalProps {
   trip: TripDetail
@@ -33,6 +40,7 @@ export function AiItineraryModal({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [importMode, setImportMode] = useState<"append" | "replace">("append")
   const [clientError, setClientError] = useState("")
+  const [stepIndex, setStepIndex] = useState(0)
 
   const generateMutation = useMutation({
     mutationFn: () =>
@@ -49,6 +57,17 @@ export function AiItineraryModal({
       setSelectedIds(new Set(res.items.map((item) => item.draft_id)))
     },
   })
+
+  useEffect(() => {
+    if (!generateMutation.isPending) {
+      setStepIndex(0)
+      return
+    }
+    const id = window.setInterval(() => {
+      setStepIndex((prev) => (prev + 1) % AI_GENERATION_STEPS.length)
+    }, 900)
+    return () => window.clearInterval(id)
+  }, [generateMutation.isPending])
 
   const importMutation = useMutation({
     mutationFn: () => {
@@ -211,7 +230,10 @@ export function AiItineraryModal({
               disabled={generateMutation.isPending}
             >
               {generateMutation.isPending ? (
-                "Generating draft..."
+                <>
+                  <Sparkles size={14} className="ai-sparkle-spin" />
+                  Generating draft...
+                </>
               ) : draft ? (
                 <>
                   <RefreshCw size={14} /> Regenerate Draft
@@ -228,23 +250,55 @@ export function AiItineraryModal({
         <div className="modal-pane preview-pane">
           <div className="section-title">
             <div>
-              <span className="eyebrow">
-                {draft ? `PREVIEW · ${draft.provider.toUpperCase()}` : "PREVIEW PANEL"}
+              <span
+                className={`eyebrow ${generateMutation.isPending || draft ? "ai-eyebrow-shimmer" : ""}`}
+              >
+                {generateMutation.isPending
+                  ? "AI PLANNER · THINKING"
+                  : draft
+                    ? `PREVIEW · ${draft.provider.toUpperCase()}`
+                    : "PREVIEW PANEL"}
               </span>
               <h3>
-                {draft
-                  ? `${selectedItems.length} of ${draft.items.length} stops selected`
-                  : "Review before importing"}
+                {generateMutation.isPending
+                  ? "Crafting your itinerary…"
+                  : draft
+                    ? `${selectedItems.length} of ${draft.items.length} stops selected`
+                    : "Review before importing"}
               </h3>
             </div>
-            {draft && (
+            {draft && !generateMutation.isPending && (
               <span className="pill pill-blue">
                 Est. {formatMoney(selectedTotalCost, trip.base_currency)}
               </span>
             )}
           </div>
 
-          {!draft ? (
+          {generateMutation.isPending ? (
+            <div
+              className="ai-loading-stage"
+              role="status"
+              aria-live="polite"
+              data-testid="ai-loading-stage"
+            >
+              <div className="ai-orb" aria-hidden="true">
+                <span className="ai-orb-ring" />
+                <span className="ai-orb-ring ring-two" />
+                <Sparkles size={28} className="ai-orb-icon" />
+              </div>
+              <p className="ai-step-text" key={stepIndex}>
+                {AI_GENERATION_STEPS[stepIndex]}
+              </p>
+              <div className="ai-progress-track" aria-hidden="true">
+                <div className="ai-progress-fill" />
+              </div>
+              <div className="ai-skeleton-list" aria-hidden="true">
+                <div className="ai-skeleton-card" />
+                <div className="ai-skeleton-card" />
+                <div className="ai-skeleton-card" />
+              </div>
+            </div>
+          ) : !draft ? (
             <div className="safeguard">
               <div>
                 <strong>Nothing saved until you approve</strong>
@@ -287,13 +341,18 @@ export function AiItineraryModal({
               </div>
 
               <div className="catalog-results" style={{ maxHeight: "230px" }}>
-                {draft.items.map((item) => {
+                {draft.items.map((item, idx) => {
                   const checked = selectedIds.has(item.draft_id)
                   return (
                     <label
                       key={item.draft_id}
-                      className={`catalog-card ${checked ? "chosen" : ""}`}
-                      style={{ cursor: "pointer" }}
+                      className={`catalog-card ai-draft-enter ${checked ? "chosen" : ""}`}
+                      style={
+                        {
+                          cursor: "pointer",
+                          "--stagger-idx": idx,
+                        } as CSSProperties
+                      }
                     >
                       <div className="catalog-card-head">
                         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>

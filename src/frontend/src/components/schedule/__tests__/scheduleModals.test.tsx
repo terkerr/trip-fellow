@@ -378,4 +378,53 @@ describe("Schedule Modals (CreateTripModal, ActivityModal, EditTripModal, AiItin
     await user.click(screen.getByRole("button", { name: /Save Trip Changes/i }))
     expect(await screen.findByText(/Version conflict/i)).toBeInTheDocument()
   })
+
+  it("[normal] renders AI loading animation stage while generating draft and CreateTripModal AI overlay", async () => {
+    const user = userEvent.setup()
+    let resolveGenerate!: (value: unknown) => void
+    vi.mocked(plannerExtensionsApi.aiGenerate).mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveGenerate = resolve
+      }) as never,
+    )
+
+    const aiView = wrap(<AiItineraryModal trip={sampleTrip} onClose={vi.fn()} onImported={vi.fn()} />)
+    await user.click(screen.getByRole("button", { name: /Generate AI Itinerary/i }))
+    expect(await screen.findByTestId("ai-loading-stage")).toBeInTheDocument()
+    expect(screen.getByText(/Analyzing destination/i)).toBeInTheDocument()
+
+    resolveGenerate({
+      prompt_id: "p-anim",
+      provider: "catalog_planner",
+      destination: "Đà Lạt",
+      duration_days: 3,
+      budget: 5000000,
+      travel_style: "Slow & local",
+      total_estimated_cost: 0,
+      summary: "Animated draft",
+      items: [],
+    })
+    expect(await screen.findByText(/Animated draft/i)).toBeInTheDocument()
+    aiView.unmount()
+
+    let resolveCreate!: (value: unknown) => void
+    vi.mocked(tripsApi.create).mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveCreate = resolve
+      }) as never,
+    )
+    wrap(
+      <CreateTripModal
+        destinations={destinations}
+        onClose={vi.fn()}
+        onCreated={vi.fn()}
+      />,
+    )
+    await user.type(screen.getByPlaceholderText(/Đà Lạt 3 ngày/i), "AI Launch Trip")
+    await user.click(screen.getByLabelText(/Open AI Itinerary Studio/i))
+    await user.click(screen.getByRole("button", { name: /Create Trip Workspace/i }))
+    expect(await screen.findByTestId("create-trip-ai-overlay")).toBeInTheDocument()
+    expect(screen.getByText(/launching AI Studio/i)).toBeInTheDocument()
+    resolveCreate(sampleTrip)
+  })
 })

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { useMutation, useQuery } from "@tanstack/react-query"
-import { MapPin, Plus, Search, Star, Trash2 } from "lucide-react"
+import { MapPin, Plus, Search, Sparkles, Star, Trash2 } from "lucide-react"
 
 import { ModalDialog } from "@/components/schedule/ModalDialog"
 import {
@@ -198,7 +198,34 @@ export function CreateTripModal({
       titleId="create-trip-title"
       onClose={onClose}
     >
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className="modal-relative">
+        {createMutation.isPending && (
+          <div
+            className="ai-create-overlay"
+            role="status"
+            aria-live="polite"
+            data-testid="create-trip-ai-overlay"
+          >
+            <div className="ai-orb" aria-hidden="true">
+              <span className="ai-orb-ring" />
+              <span className="ai-orb-ring ring-two" />
+              <Sparkles size={26} className="ai-orb-icon" />
+            </div>
+            <h3>
+              {openAiAfterCreate
+                ? "Creating trip & launching AI Studio…"
+                : "Building your trip workspace…"}
+            </h3>
+            <p>
+              {openAiAfterCreate
+                ? `Setting up "${title.trim() || destination.trim()}" and preparing smart itinerary suggestions.`
+                : `Setting up your ${durationDays}-day itinerary board for ${destination.trim()}.`}
+            </p>
+            <div className="ai-progress-track" aria-hidden="true">
+              <div className="ai-progress-fill" />
+            </div>
+          </div>
+        )}
         <div className="modal-columns studio-columns">
           <div className="modal-pane">
             <div className="segments">
@@ -337,13 +364,18 @@ export function CreateTripModal({
               />
             </label>
 
-            <label className="checkbox-label" style={{ marginTop: "8px" }}>
+            <label
+              className={`checkbox-label ai-launch-card ${openAiAfterCreate ? "active" : ""}`}
+            >
               <input
                 type="checkbox"
                 checked={openAiAfterCreate}
                 onChange={(e) => setOpenAiAfterCreate(e.target.checked)}
               />
-              Open AI Itinerary Studio immediately after creating this trip
+              <Sparkles size={15} aria-hidden="true" />
+              <span>
+                Open AI Itinerary Studio immediately after creating this trip
+              </span>
             </label>
 
             {errorMessage && (

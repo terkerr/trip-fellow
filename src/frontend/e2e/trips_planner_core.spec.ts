@@ -251,7 +251,7 @@ test.describe("UC 2.10 — Manage Interactive Planner", () => {
     await page.getByLabel(/Start time/i).fill("09:00")
     await page.getByLabel(/End time/i).fill("11:00")
     await page.getByLabel(/Est\. cost/i).fill("120000")
-    await page.getByRole("button", { name: /Add to Schedule/i }).click()
+    await page.getByRole("button", { name: /Add to Draft/i }).click()
     await expect(page.getByRole("heading", { name: "Morning Pine Walk" }).first()).toBeVisible()
 
     // Add second catalog-linked activity overlapping 10:00 - 11:30
@@ -262,9 +262,12 @@ test.describe("UC 2.10 — Manage Interactive Planner", () => {
     await page.getByLabel(/Start time/i).fill("10:00")
     await page.getByLabel(/End time/i).fill("11:30")
     await expect(page.getByText(/overlaps with/i)).toBeVisible()
-    await page.getByRole("button", { name: /Add to Schedule/i }).click()
+    await page.getByRole("button", { name: /Add to Draft/i }).click()
 
     await expect(page.locator(".page-heading p")).toContainText("2 activities")
+    await expect(page.getByTestId("unsaved-changes-bar")).toBeVisible()
+    await page.getByTestId("save-trip-changes-btn").click()
+    await expect(page.getByTestId("unsaved-changes-bar")).toBeHidden()
     await page.reload()
     await expect(page.locator(".page-heading p")).toContainText("2 activities")
   })
@@ -297,7 +300,7 @@ test.describe("UC 2.10 — Manage Interactive Planner", () => {
     await page.getByRole("button", { name: new RegExp(`Edit ${locs[0].name}`, "i") }).click()
     await page.getByRole("button", { name: /Unlink/i }).click()
     await page.getByPlaceholder(/Pick from catalog/i).fill("Custom Renamed Stop")
-    await page.getByRole("button", { name: /Save Changes/i }).click()
+    await page.getByRole("button", { name: /Apply to Draft/i }).click()
     await expect(page.getByRole("heading", { name: "Custom Renamed Stop" }).first()).toBeVisible()
 
     // Edit Trip metadata (including destination, currency, travel style, notes)
@@ -309,8 +312,12 @@ test.describe("UC 2.10 — Manage Interactive Planner", () => {
     await page.getByLabel(/Currency/i).selectOption("VND")
     await page.getByLabel(/Travel style/i).selectOption("Culture & discovery")
     await page.getByLabel(/Notes/i).fill("Refreshed notes for Dalat")
-    await page.getByRole("button", { name: /Save Trip Changes/i }).click()
+    await page.getByRole("button", { name: /Apply to Draft/i }).click()
     await expect(page.getByRole("heading", { name: "Updated Dalat Trip" })).toBeVisible()
+
+    // Save staged edits manually
+    await page.getByTestId("save-trip-changes-btn").click()
+    await expect(page.getByTestId("unsaved-changes-bar")).toBeHidden()
 
     // Toggle details drawer closed and open
     await page.getByRole("button", { name: /Close drawer/i }).click()
@@ -351,6 +358,11 @@ test.describe("UC 2.10 — Manage Interactive Planner", () => {
       expect(day2Titles).toContain("First Stop")
     }).toPass()
 
+    // Verify unsaved banner appears and changes are NOT autosaved yet
+    await expect(page.getByTestId("unsaved-changes-bar")).toBeVisible()
+    await page.getByTestId("save-trip-changes-btn").click()
+    await expect(page.getByTestId("unsaved-changes-bar")).toBeHidden()
+
     // Confirm persisted across reload
     await page.reload()
     const day2After = await page.locator(".kanban-column").nth(1).locator("article h3").allInnerTexts()
@@ -377,7 +389,7 @@ test.describe("UC 2.10 — Manage Interactive Planner", () => {
     await page.getByLabel(/Start time/i).fill("14:00")
     await page.getByLabel(/End time/i).fill("13:00")
     await expect(page.getByText(/End time must be after start time/i)).toBeVisible()
-    await expect(page.getByRole("button", { name: /Add to Schedule/i })).toBeDisabled()
+    await expect(page.getByRole("button", { name: /Add to Draft/i })).toBeDisabled()
 
     // Optimistic lock 409 check
     const staleUpdate = await page.request.patch(`/api/v1/trips/${trip.trip_id}/activities/${actId}`, {
@@ -408,9 +420,11 @@ test.describe("UC 2.10 — Manage Interactive Planner", () => {
     await page.goto(`/trip/${trip.trip_code}`)
     await expect(page.getByRole("heading", { name: "Temp Coffee" }).first()).toBeVisible()
 
-    // Remove activity
+    // Remove activity (staged in draft, then saved)
     await page.getByRole("button", { name: /Remove Temp Coffee/i }).click()
     await expect(page.locator(".page-heading p")).toContainText("0 activities")
+    await page.getByTestId("save-trip-changes-btn").click()
+    await expect(page.getByTestId("unsaved-changes-bar")).toBeHidden()
 
     // Delete entire trip
     await page.getByRole("button", { name: /^Delete$/i }).click()

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { render, screen, waitFor } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -21,12 +21,15 @@ vi.mock("@/lib/api", async (importOriginal) => {
     tripsApi: {
       ...actual.tripsApi,
       get: vi.fn(),
+      update: vi.fn(),
       delete: vi.fn(),
       exportJson: vi.fn(),
       importJson: vi.fn(),
     },
     activitiesApi: {
       ...actual.activitiesApi,
+      create: vi.fn(),
+      update: vi.fn(),
       delete: vi.fn(),
       reorder: vi.fn(),
       listComments: vi.fn(),
@@ -270,19 +273,24 @@ describe("PlannerView Component (UC 2.10, 2.13, 2.15-2.20, 2.26)", () => {
       expect(activitiesApi.addComment).toHaveBeenCalledWith("trip-1", "act-1", "See you at 8:30!")
     })
 
-    // Reorder within day & move across days
+    // Reorder within day & move across days (draft mode — NO autosave yet!)
     vi.mocked(activitiesApi.reorder).mockResolvedValue(sampleTrip.activities)
+    vi.mocked(activitiesApi.delete).mockResolvedValueOnce({ message: "Removed" })
     await user.click(screen.getByRole("button", { name: /Move Evening Hotpot up/i }))
     await user.selectOptions(screen.getByLabelText(/Move Datanla Waterfall to day/i), "1")
-    await waitFor(() => {
-      expect(activitiesApi.reorder).toHaveBeenCalledTimes(2)
-    })
-
-    // Delete activity online
-    vi.mocked(activitiesApi.delete).mockResolvedValueOnce({ message: "Removed" })
     await user.click(screen.getByRole("button", { name: /Remove Evening Hotpot/i }))
+
+    // Verify manual save bar appears and APIs are NOT called before clicking Save Changes
+    expect(await screen.findByTestId("unsaved-changes-bar")).toBeInTheDocument()
+    expect(screen.getByTestId("planner-save-status")).toHaveTextContent(/Unsaved changes/i)
+    expect(activitiesApi.reorder).not.toHaveBeenCalled()
+    expect(activitiesApi.delete).not.toHaveBeenCalled()
+
+    // Click Save Changes to persist staged edits to PostgreSQL
+    await user.click(screen.getByTestId("save-trip-changes-btn"))
     await waitFor(() => {
       expect(activitiesApi.delete).toHaveBeenCalledWith("trip-1", "act-2")
+      expect(activitiesApi.reorder).toHaveBeenCalledTimes(1)
     })
 
     // Export / Import modal + Export JSON + Delete Trip confirm + AI modal open
@@ -409,5 +417,111 @@ describe("PlannerView Component (UC 2.10, 2.13, 2.15-2.20, 2.26)", () => {
     vi.mocked(tripsApi.get).mockRejectedValueOnce(new ApiError("Access denied.", 403))
     renderPlanner({ tripId: "forbidden-trip" })
     expect(await screen.findByText(/Access denied/i)).toBeInTheDocument()
+  })
+
+  it("[normal] stages modal edits, supports drag-and-drop, discard, and leave confirmation", async () => {
+    const user = userEvent.setup()
+    const onBack = vi.fn()
+    const onNotify = vi.fn()
+    renderPlanner({ onBack, onNotify })
+
+    expect(await screen.findByRole("heading", { name: "Đà Lạt Planner Test" })).toBeInTheDocument()
+
+    // Add activity in draft mode via modal
+    await user.click(screen.getByRole("button", { name: /New Activity/i }))
+    await user.type(screen.getByPlaceholderText(/Pick from catalog/i), "Draft Sunset Cafe")
+    await user.click(screen.getByRole("button", { name: /Add to Draft/i }))
+    expect((await screen.findAllByRole("heading", { name: "Draft Sunset Cafe" })).length).toBeGreaterThanOrEqual(1)
+    expect(activitiesApi.create).not.toHaveBeenCalled()
+
+    // Edit newly created draft activity
+    await user.click(screen.getByRole("button", { name: /Edit Draft Sunset Cafe/i }))
+    await user.clear(screen.getByPlaceholderText(/Pick from catalog/i))
+    await user.type(screen.getByPlaceholderText(/Pick from catalog/i), "Draft Morning Tea")
+    await user.click(screen.getByRole("button", { name: /Apply to Draft/i }))
+    expect((await screen.findAllByRole("heading", { name: "Draft Morning Tea" })).length).toBeGreaterThanOrEqual(1)
+
+    // Edit persisted activity in draft mode
+    await user.click(screen.getByRole("button", { name: /Edit Evening Hotpot/i }))
+    await user.clear(screen.getByPlaceholderText(/Pick from catalog/i))
+    await user.type(screen.getByPlaceholderText(/Pick from catalog/i), "Evening Hotpot Edited")
+    await user.click(screen.getByRole("button", { name: /Apply to Draft/i }))
+    expect((await screen.findAllByRole("heading", { name: "Evening Hotpot Edited" })).length).toBeGreaterThanOrEqual(1)
+    expect(activitiesApi.update).not.toHaveBeenCalled()
+
+    // Edit trip metadata in draft mode
+    await user.click(screen.getByRole("button", { name: /Edit Trip/i }))
+    await user.clear(screen.getByLabelText(/Trip title/i))
+    await user.type(screen.getByLabelText(/Trip title/i), "Staged Trip Title")
+    await user.click(screen.getByRole("button", { name: /Apply to Draft/i }))
+    expect(await screen.findByRole("heading", { name: "Staged Trip Title" })).toBeInTheDocument()
+    expect(tripsApi.update).not.toHaveBeenCalled()
+
+    // Drag and drop Evening Hotpot Edited onto Datanla Waterfall
+    const dataTransfer = {
+      effectAllowed: "move",
+      dropEffect: "move",
+      setData: vi.fn(),
+      getData: vi.fn(() => "act-2"),
+    }
+    const cards = document.querySelectorAll("article.activity-card")
+    expect(cards.length).toBeGreaterThanOrEqual(2)
+    fireEvent.dragStart(cards[1], { dataTransfer })
+    fireEvent.dragOver(cards[0], { dataTransfer, clientY: 0 })
+    fireEvent.drop(cards[0], { dataTransfer, clientY: 0 })
+    fireEvent.dragEnd(cards[1], { dataTransfer })
+    expect(activitiesApi.reorder).not.toHaveBeenCalled()
+
+    // Leaving while dirty triggers confirmation modal -> Discard & Leave
+    await user.click(screen.getByRole("button", { name: /^My Trips$/i }))
+    expect(await screen.findByText(/You have unsaved changes/i)).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: /Keep Editing/i }))
+
+    // Delete draft-only activity and discard remaining changes
+    await user.click(screen.getByRole("button", { name: /Remove Draft Morning Tea/i }))
+    await user.click(screen.getByRole("button", { name: /^Discard$/i }))
+    expect(screen.queryByTestId("unsaved-changes-bar")).not.toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Đà Lạt Planner Test" })).toBeInTheDocument()
+  })
+
+  it("[error] preserves staged draft when Save Changes fails and allows Save & Leave flow", async () => {
+    const user = userEvent.setup()
+    const onBack = vi.fn()
+    vi.mocked(tripsApi.update).mockRejectedValueOnce(new ApiError("Version conflict", 409))
+    vi.mocked(activitiesApi.create).mockResolvedValueOnce({
+      ...sampleTrip.activities[0],
+      activity_id: "real-new-id",
+      title: "Saved After Retry",
+    })
+    vi.mocked(activitiesApi.update).mockResolvedValueOnce(sampleTrip.activities[1])
+    vi.mocked(activitiesApi.reorder).mockResolvedValueOnce(sampleTrip.activities)
+
+    renderPlanner({ onBack })
+    expect(await screen.findByRole("heading", { name: "Đà Lạt Planner Test" })).toBeInTheDocument()
+
+    // Stage metadata + new activity + edit
+    await user.click(screen.getByRole("button", { name: /Edit Trip/i }))
+    await user.clear(screen.getByLabelText(/Trip title/i))
+    await user.type(screen.getByLabelText(/Trip title/i), "Conflict Trip")
+    await user.click(screen.getByRole("button", { name: /Apply to Draft/i }))
+
+    await user.click(screen.getByRole("button", { name: /New Activity/i }))
+    await user.type(screen.getByPlaceholderText(/Pick from catalog/i), "Saved After Retry")
+    await user.click(screen.getByRole("button", { name: /Add to Draft/i }))
+
+    // First save fails -> draft remains intact with error banner
+    await user.click(screen.getByTestId("save-trip-changes-btn"))
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Version conflict/i)
+    expect(screen.getByTestId("unsaved-changes-bar")).toBeInTheDocument()
+
+    // Retry via Save & Leave -> succeeds and navigates back
+    vi.mocked(tripsApi.update).mockResolvedValueOnce({ ...sampleTrip, title: "Conflict Trip" })
+    await user.click(screen.getByRole("button", { name: /^My Trips$/i }))
+    await user.click(screen.getByRole("button", { name: /Save & Leave/i }))
+    await waitFor(() => {
+      expect(tripsApi.update).toHaveBeenCalledTimes(2)
+      expect(activitiesApi.create).toHaveBeenCalledTimes(1)
+      expect(onBack).toHaveBeenCalled()
+    })
   })
 })

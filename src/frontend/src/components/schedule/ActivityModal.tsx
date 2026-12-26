@@ -15,7 +15,9 @@ import {
   activitiesApi,
   ApiError,
   locationsApi,
+  type ActivityCreatePayload,
   type ActivityItem,
+  type ActivityUpdatePayload,
   type DestinationSummary,
   type LocationItem,
   type TripDetail,
@@ -32,6 +34,14 @@ interface ActivityModalProps {
   initialDayIndex: number
   editingActivity?: ActivityItem | null
   isOffline?: boolean
+  draftMode?: boolean
+  onDraftSave?: (
+    kind: "create" | "update",
+    payload: ActivityCreatePayload | ActivityUpdatePayload,
+    selectedLocation: LocationItem | null,
+    editing?: ActivityItem | null,
+    overlapCount?: number,
+  ) => void
   onQueueOffline?: (
     kind: "create_activity" | "update_activity",
     payload: Record<string, unknown>,
@@ -89,6 +99,8 @@ export function ActivityModal({
   initialDayIndex,
   editingActivity,
   isOffline = false,
+  draftMode = false,
+  onDraftSave,
   onQueueOffline,
   onClose,
   onSaved,
@@ -237,8 +249,8 @@ export function ActivityModal({
         onSubmit={(e) => {
           e.preventDefault()
           if (invalidEndTime) return
+          const cleanedEnd = endTime.trim() || null
           if (isOffline && onQueueOffline) {
-            const cleanedEnd = endTime.trim() || null
             if (editingActivity) {
               onQueueOffline(
                 "update_activity",
@@ -269,6 +281,50 @@ export function ActivityModal({
                 is_outdoor: isOutdoor,
                 description: description.trim() || null,
               })
+            }
+            return
+          }
+          if (draftMode && onDraftSave) {
+            if (editingActivity) {
+              onDraftSave(
+                "update",
+                {
+                  title: title.trim(),
+                  category,
+                  location_id: selectedLocation ? selectedLocation.location_id : undefined,
+                  clear_location: clearLocationFlag && !selectedLocation,
+                  location_name: locationName.trim() || null,
+                  day_index: dayIndex,
+                  start_time: startTime,
+                  end_time: cleanedEnd,
+                  estimated_cost: Math.max(0, Number(estimatedCost) || 0),
+                  is_outdoor: isOutdoor,
+                  description: description.trim() || null,
+                  version: editingActivity.version,
+                },
+                selectedLocation,
+                editingActivity,
+                overlappingActivities.length,
+              )
+            } else {
+              onDraftSave(
+                "create",
+                {
+                  title: title.trim(),
+                  category,
+                  location_id: selectedLocation ? selectedLocation.location_id : null,
+                  location_name: locationName.trim() || null,
+                  day_index: dayIndex,
+                  start_time: startTime,
+                  end_time: cleanedEnd,
+                  estimated_cost: Math.max(0, Number(estimatedCost) || 0),
+                  is_outdoor: isOutdoor,
+                  description: description.trim() || null,
+                },
+                selectedLocation,
+                null,
+                overlappingActivities.length,
+              )
             }
             return
           }
@@ -583,6 +639,14 @@ export function ActivityModal({
               )}
             </div>
 
+            {draftMode && !isOffline && (
+              <p className="ai-inline-note">
+                Changes are added to your local draft. Click{" "}
+                <strong>Save Changes</strong> on the planner board to persist to
+                the database.
+              </p>
+            )}
+
             <div className="modal-actions">
               <button
                 type="button"
@@ -602,9 +666,13 @@ export function ActivityModal({
                   ? "Saving…"
                   : isOffline
                     ? "Queue Offline Change"
-                    : isEditing
-                      ? "Save Changes"
-                      : "Add to Schedule"}
+                    : draftMode
+                      ? isEditing
+                        ? "Apply to Draft"
+                        : "Add to Draft"
+                      : isEditing
+                        ? "Save Changes"
+                        : "Add to Schedule"}
               </button>
             </div>
           </div>

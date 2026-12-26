@@ -25,6 +25,7 @@ from app.schemas.notification import (
     TripNotificationSettingsResponse,
     TripNotificationSettingsUpdateRequest,
     TripNotificationSettingsUpdateResponse,
+    WeatherCheckRequest,
 )
 from app.services.notifications.discord_channel import send_discord_message
 from app.services.notifications.dispatcher import (
@@ -37,6 +38,8 @@ from app.services.notifications.types import (
     NotificationEvent,
     NotificationEventType,
 )
+from app.services.weather.open_meteo import WeatherFetchError
+from app.services.weather.weather_service import trigger_manual_weather_check
 
 router = APIRouter(tags=["Notifications"])
 
@@ -402,3 +405,32 @@ def send_trip_balance_summary(
         "all_settled": all_settled,
         "message": "Balance summary dispatched.",
     }
+
+
+@router.post("/trips/{trip_id}/notifications/weather-check")
+async def trigger_trip_weather_check(
+    trip_id: str,
+    payload: WeatherCheckRequest | None = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict[str, object]:
+    """Fetch live Open-Meteo weather and dispatch immediately for demo/testing (Trip Leader only)."""
+    trip, _ = get_trip_and_membership(
+        db,
+        trip_id,
+        current_user,
+        require_leader=True,
+    )
+    mode = payload.mode if payload is not None else "briefing"
+    try:
+        return await trigger_manual_weather_check(
+            db,
+            trip.trip_id,
+            mode=mode,
+            session_factory=build_session_factory(db),
+        )
+    except WeatherFetchError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=str(exc),
+        ) from exc

@@ -50,6 +50,8 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str | None = None
     GEMINI_MODEL: str = "gemini-flash-lite-latest"
 
+    ENABLE_SCHEDULER: bool = True
+
     @property
     def gemini_enabled(self) -> bool:
         """Return True when GEMINI_API_KEY is configured."""

@@ -16,8 +16,8 @@
     "longitude": 107.0845,
     "category": "attraction",
     "tags": [
-      "landmark",
-      "panoramic_view",
+      "iconic",
+      "viewpoint",
       "hiking",
       "heritage",
       "photography"
@@ -78,11 +78,11 @@
     "longitude": null,
     "category": "attraction",
     "tags": [
-      "landmark",
-      "coastal",
+      "iconic",
+      "beach",
       "architecture",
       "photography",
-      "night_walk"
+      "nightlife"
     ],
     "atmosphere": [
       "modern",
@@ -141,7 +141,7 @@
     "category": "attraction",
     "tags": [
       "lighthouse",
-      "panoramic_view",
+      "viewpoint",
       "sunset",
       "heritage",
       "photography"
@@ -205,7 +205,7 @@
       "lake",
       "photography",
       "nature",
-      "mountain_view"
+      "viewpoint"
     ],
     "atmosphere": [
       "scenic",
@@ -261,7 +261,6 @@
       "viewpoint",
       "sunrise",
       "sunset",
-      "sea_view",
       "photography"
     ],
     "atmosphere": [
@@ -320,11 +319,11 @@
     "longitude": 107.0837,
     "category": "nature",
     "tags": [
-      "cape",
-      "sea_view",
+      "scenic",
+      "viewpoint",
       "photography",
       "sunrise",
-      "coastal"
+      "beach"
     ],
     "atmosphere": [
       "breezy",
@@ -381,9 +380,9 @@
     "tags": [
       "pagoda",
       "spiritual",
-      "buddha_statue",
+      "temple",
       "heritage",
-      "sea_view"
+      "viewpoint"
     ],
     "atmosphere": [
       "peaceful",
@@ -441,9 +440,9 @@
       "cable_car",
       "theme_park",
       "water_park",
-      "resort",
-      "family_attraction",
-      "panoramic_view"
+      "wellness",
+      "family",
+      "viewpoint"
     ],
     "atmosphere": [
       "exciting",
@@ -507,7 +506,7 @@
       "heritage",
       "colonial_architecture",
       "museum",
-      "sea_view",
+      "viewpoint",
       "history",
       "photography"
     ],
@@ -571,8 +570,7 @@
       "beach",
       "swimming",
       "sunrise",
-      "coastal_park",
-      "public_beach"
+      "park"
     ],
     "atmosphere": [
       "lively",
@@ -631,8 +629,8 @@
     "category": "restaurant",
     "tags": [
       "seafood",
-      "sea_view",
-      "group_dining"
+      "viewpoint",
+      "family"
     ],
     "atmosphere": [
       "spacious",
@@ -689,9 +687,7 @@
     "category": "restaurant",
     "tags": [
       "seafood",
-      "floating_restaurant",
-      "oysters",
-      "group_dining"
+      "family"
     ],
     "atmosphere": [
       "rustic",
@@ -749,8 +745,8 @@
     "tags": [
       "seafood",
       "sunset",
-      "sea_view",
-      "group_dining"
+      "viewpoint",
+      "family"
     ],
     "atmosphere": [
       "scenic",
@@ -807,8 +803,7 @@
     "category": "restaurant",
     "tags": [
       "seafood",
-      "fresh_catch",
-      "group_dining"
+      "family"
     ],
     "atmosphere": [
       "casual",
@@ -862,8 +857,6 @@
     "longitude": null,
     "category": "restaurant",
     "tags": [
-      "banh_khot",
-      "vungtau_specialty",
       "local_food"
     ],
     "atmosphere": [
@@ -921,7 +914,7 @@
     "category": "cafe",
     "tags": [
       "cafe",
-      "sea_view",
+      "viewpoint",
       "sunset",
       "garden_cafe",
       "photography"
@@ -981,9 +974,9 @@
     "category": "cafe",
     "tags": [
       "cafe",
-      "sea_view",
+      "viewpoint",
       "sunset",
-      "outdoor"
+      "nature"
     ],
     "atmosphere": [
       "breezy",
@@ -1039,8 +1032,8 @@
     "category": "cafe",
     "tags": [
       "cafe",
-      "sea_view",
-      "garden"
+      "viewpoint",
+      "botanical"
     ],
     "atmosphere": [
       "casual",
@@ -1097,8 +1090,8 @@
     "category": "cafe",
     "tags": [
       "cafe",
-      "japanese_style",
-      "panoramic_view",
+      "architecture",
+      "viewpoint",
       "photography"
     ],
     "atmosphere": [
@@ -1155,9 +1148,9 @@
     "category": "cafe",
     "tags": [
       "cafe",
-      "sea_view",
-      "modern",
-      "balcony",
+      "viewpoint",
+      "architecture",
+      "scenic",
       "sunset"
     ],
     "atmosphere": [
@@ -1219,8 +1212,7 @@
       "beach",
       "sunset",
       "park",
-      "coastal_walk",
-      "night_walk"
+      "nightlife"
     ],
     "atmosphere": [
       "romantic",
@@ -1260,7 +1252,7 @@
     "visit_notes": "Thích hợp dạo công viên ven biển và ngắm hoàng hôn; ít được chọn để tắm biển so với Bãi Sau.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=10.346,107.0843",
     "description": "Vịnh biển yên ả ngay trung tâm Vũng Tàu nổi tiếng với công viên xanh mát và cảnh hoàng hôn trên biển."
   },
   {
@@ -1281,7 +1273,6 @@
     "tags": [
       "beach",
       "quiet",
-      "coastal",
       "sunset",
       "photography"
     ],
@@ -1320,7 +1311,7 @@
     "visit_notes": "Bãi biển yên tĩnh, ít đông đúc hơn Bãi Sau.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=10.3686,107.0615",
     "description": "Bãi biển nhỏ uốn lượn dưới chân núi Lớn với khung cảnh bình yên, nhiều mỏm đá và hàng quán ven bờ."
   },
   {
@@ -1342,9 +1333,7 @@
     "tags": [
       "museum",
       "history",
-      "weapons",
-      "armor",
-      "educational"
+      "war_heritage"
     ],
     "atmosphere": [
       "fascinating",
@@ -1379,7 +1368,7 @@
     "visit_notes": "Điểm tham quan trong nhà rất phù hợp vào buổi trưa nắng hoặc ngày mưa.",
     "phone_number": null,
     "website": "https://baotangroberttaylor.com/",
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=10.3515,107.0747",
     "description": "Bảo tàng tư nhân trưng bày hàng nghìn hiện vật vũ khí, áo giáp và quân phục cổ từ nhiều nền văn minh trên thế giới."
   },
   {
@@ -1398,7 +1387,7 @@
     "longitude": 107.085,
     "category": "market",
     "tags": [
-      "seafood_market",
+      "market",
       "local_food",
       "shopping",
       "budget"
@@ -1436,7 +1425,7 @@
     "visit_notes": "Có dịch vụ chế biến hải sản tại chỗ; nên hỏi giá trước khi mua và chế biến.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=10.3475,107.085",
     "description": "Chợ hải sản tươi sống nổi tiếng bậc nhất Vũng Tàu, nơi du khách có thể tự tay chọn mua và nhờ chế biến tại chỗ."
   },
   {
@@ -1458,8 +1447,7 @@
       "heritage",
       "temple",
       "culture",
-      "history",
-      "whale_temple"
+      "history"
     ],
     "atmosphere": [
       "historic",
@@ -1493,7 +1481,7 @@
     "visit_notes": "Khu di tích gồm Đình Thần, Lăng Cá Ông và Miếu Bà Ngũ Hành.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=10.3398,107.083",
     "description": "Di tích lịch sử – văn hóa lâu đời của Vũng Tàu gắn liền với tín ngưỡng thờ Cá Ông của ngư dân vùng biển."
   },
   {
@@ -1514,7 +1502,7 @@
     "tags": [
       "pagoda",
       "spiritual",
-      "sea_view",
+      "viewpoint",
       "architecture"
     ],
     "atmosphere": [
@@ -1549,7 +1537,7 @@
     "visit_notes": "Nên mặc trang phục lịch sự khi vào lễ chùa.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=10.33067,107.07678",
     "description": "Ngôi chùa nổi tiếng nằm trên sườn núi Nhỏ hướng mặt ra biển, nổi bật với tượng Phật nhập Niết Bàn dài 12m."
   },
   {
@@ -1568,10 +1556,9 @@
     "longitude": 107.10096,
     "category": "entertainment",
     "tags": [
-      "amusement_park",
-      "night_activities",
-      "family_attraction",
-      "thrill_rides"
+      "theme_park",
+      "nightlife",
+      "family"
     ],
     "atmosphere": [
       "lively",
@@ -1607,7 +1594,7 @@
     "visit_notes": "Vào cổng miễn phí, các trò chơi mua vé riêng từng lượt hoặc theo gói.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=10.35193,107.10096",
     "description": "Khu vui chơi giải trí ven biển Bãi Sau mang phong cách Nhật Bản với nhiều trò chơi cảm giác mạnh và khu vui chơi thiếu nhi."
   },
   {
@@ -1628,7 +1615,7 @@
     "tags": [
       "mountain",
       "trekking",
-      "stream",
+      "waterfall",
       "nature",
       "adventure"
     ],
@@ -1665,7 +1652,7 @@
     "visit_notes": "Nên đi theo nhóm, mang giày trekking và nước uống; tránh đi vào ngày mưa lớn vì đường đá trơn trượt.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=10.53885,107.12944",
     "description": "Khu vực núi rừng hoang sơ nổi tiếng với các cung đường trekking, suối Tiên, suối Đá và nhiều ngôi chùa ẩn mình."
   },
   {
@@ -1687,7 +1674,6 @@
       "hot_spring",
       "mud_bath",
       "spa",
-      "resort",
       "wellness"
     ],
     "atmosphere": [
@@ -1724,7 +1710,7 @@
     "visit_notes": "Nên đặt trước vé tắm khoáng/combo trong ngày hoặc phòng nghỉ dưỡng.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=10.60258,107.55887",
     "description": "Tổ hợp nghỉ dưỡng suối khoáng nóng thiên nhiên lớn nhất miền Nam với hơn 30 kiểu ngâm khoáng, xông hơi và công viên rừng."
   },
   {
@@ -1746,7 +1732,7 @@
       "night_market",
       "seafood",
       "street_food",
-      "night_walk"
+      "nightlife"
     ],
     "atmosphere": [
       "bustling",
@@ -1782,7 +1768,7 @@
     "visit_notes": "Nên hỏi giá trước khi gọi món hải sản tại các gian hàng.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Ch%E1%BB%A3+%C4%91%C3%AAm+V%C5%A9ng+T%C3%A0u%2C+Sau+kh%C3%A1ch+s%E1%BA%A1n+Imperial%2C+Ph%C6%B0%E1%BB%9Dng+Th%E1%BA%AFng+Tam%2C+V%C5%A9ng+T%C3%A0u%2C+Vi%E1%BB%87t+Nam",
     "description": "Khu chợ đêm hải sản nhộn nhịp gần Bãi Sau quy tụ hàng chục gian hàng hải sản nướng, lẩu và món ăn vặt miền biển."
   }
 ]

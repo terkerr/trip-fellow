@@ -1065,7 +1065,6 @@ export function WorkspaceScreen({
 					{[
 						["Dashboard", "grid"],
 						["My Trips", "calendar"],
-						["AI Planner", "spark"],
 						["Profile", "user"],
 					].map(([item, icon]) => (
 						<button

@@ -20,7 +20,7 @@
       "history",
       "architecture",
       "culture",
-      "river_view"
+      "viewpoint"
     ],
     "atmosphere": [
       "historic",
@@ -78,8 +78,8 @@
     "category": "temple",
     "tags": [
       "pagoda",
-      "buddha_statue",
-      "panoramic_view",
+      "temple",
+      "viewpoint",
       "spiritual",
       "heritage"
     ],
@@ -139,9 +139,7 @@
     "tags": [
       "museum",
       "aquarium",
-      "marine_life",
-      "educational",
-      "family_attraction"
+      "family"
     ],
     "atmosphere": [
       "educational",
@@ -197,8 +195,8 @@
     "longitude": 109.2003,
     "category": "attraction",
     "tags": [
-      "rock_formation",
-      "coastal",
+      "scenic",
+      "beach",
       "photography",
       "sunrise",
       "traditional_music"
@@ -260,7 +258,7 @@
     "category": "attraction",
     "tags": [
       "cathedral",
-      "gothic_architecture",
+      "architecture",
       "heritage",
       "photography"
     ],
@@ -319,11 +317,11 @@
     "longitude": 109.1968,
     "category": "attraction",
     "tags": [
-      "landmark",
-      "coastal",
+      "iconic",
+      "beach",
       "square",
       "photography",
-      "night_walk"
+      "nightlife"
     ],
     "atmosphere": [
       "lively",
@@ -384,8 +382,8 @@
       "water_park",
       "cable_car",
       "island",
-      "shows",
-      "family_attraction"
+      "performance",
+      "family"
     ],
     "atmosphere": [
       "exciting",
@@ -505,9 +503,8 @@
     "tags": [
       "zoo",
       "wildlife",
-      "family_attraction",
-      "island",
-      "bird_show"
+      "family",
+      "island"
     ],
     "atmosphere": [
       "family_friendly",
@@ -566,8 +563,7 @@
       "island",
       "snorkeling",
       "diving",
-      "coral_reef",
-      "marine_reserve"
+      "coral_reef"
     ],
     "atmosphere": [
       "tropical",
@@ -619,8 +615,6 @@
     "longitude": null,
     "category": "restaurant",
     "tags": [
-      "nem_nuong",
-      "nhatrang_specialty",
       "local_food"
     ],
     "atmosphere": [
@@ -676,9 +670,6 @@
     "longitude": null,
     "category": "restaurant",
     "tags": [
-      "bun_ca",
-      "bun_sua",
-      "nhatrang_specialty",
       "local_food"
     ],
     "atmosphere": [
@@ -733,8 +724,6 @@
     "longitude": null,
     "category": "restaurant",
     "tags": [
-      "nem_nuong",
-      "bun_ca",
       "local_food"
     ],
     "atmosphere": [
@@ -789,8 +778,6 @@
     "longitude": null,
     "category": "restaurant",
     "tags": [
-      "nem_nuong",
-      "bun_thit_nuong",
       "local_food"
     ],
     "atmosphere": [
@@ -845,8 +832,8 @@
     "category": "cafe",
     "tags": [
       "cafe",
-      "sea_view",
-      "modern"
+      "viewpoint",
+      "architecture"
     ],
     "atmosphere": [
       "modern",
@@ -905,7 +892,7 @@
       "cafe",
       "garden_cafe",
       "breakfast",
-      "rustic"
+      "vintage"
     ],
     "atmosphere": [
       "green",
@@ -961,7 +948,6 @@
     "category": "cafe",
     "tags": [
       "specialty_coffee",
-      "roastery",
       "work_friendly",
       "quiet"
     ],
@@ -1017,8 +1003,7 @@
     "category": "cafe",
     "tags": [
       "cafe",
-      "panoramic_view",
-      "sea_view",
+      "viewpoint",
       "sunset",
       "photography"
     ],
@@ -1076,7 +1061,7 @@
     "category": "cafe",
     "tags": [
       "cafe",
-      "fruit_tea",
+      "tea",
       "cozy"
     ],
     "atmosphere": [
@@ -1134,7 +1119,6 @@
     "tags": [
       "market",
       "shopping",
-      "dried_seafood",
       "souvenirs",
       "local_food"
     ],
@@ -1171,7 +1155,7 @@
     "visit_notes": "Địa điểm phổ biến để mua hải sản khô, chả cá và quà lưu niệm Nha Trang; nên hỏi giá trước khi mua.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=12.25495,109.19182",
     "description": "Khu chợ trung tâm lớn nhất Nha Trang nổi bật với kiến trúc hình hoa sen và đa dạng đặc sản miền biển."
   },
   {
@@ -1230,7 +1214,7 @@
     "visit_notes": "Nên đặt trước gói bồn bùn riêng hoặc combo spa vào dịp cuối tuần.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=12.27319,109.17578",
     "description": "Khu tắm bùn khoáng nóng và công viên nước khoáng thiết kế theo kiến trúc tự nhiên bằng gỗ, đá và lá dừa."
   },
   {
@@ -1252,7 +1236,7 @@
       "island",
       "beach",
       "mud_bath",
-      "resort",
+      "wellness",
       "water_sports"
     ],
     "atmosphere": [
@@ -1289,7 +1273,7 @@
     "visit_notes": "Di chuyển bằng cano từ cảng du lịch; nổi tiếng với khu tắm bùn trên đảo lớn nhất Việt Nam.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=12.1786,109.2356",
     "description": "Hòn đảo nghỉ dưỡng nổi tiếng trên vịnh Nha Trang với bãi cát trắng mịn, nước trong xanh và khu tắm bùn khoáng hướng biển."
   },
   {
@@ -1311,9 +1295,7 @@
     "tags": [
       "beach",
       "swimming",
-      "sunrise",
-      "coastal_walk",
-      "public_beach"
+      "sunrise"
     ],
     "atmosphere": [
       "lively",
@@ -1354,7 +1336,7 @@
     "visit_notes": "Bãi biển công cộng trải dài ngay trung tâm thành phố, đẹp nhất lúc bình minh và chiều mát.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=12.2363,109.1979",
     "description": "Bãi biển trung tâm hình lưỡi liềm dọc đường Trần Phú với bờ cát vàng và hàng dừa xanh mát."
   },
   {
@@ -1377,7 +1359,7 @@
       "street_food",
       "souvenirs",
       "shopping",
-      "night_walk"
+      "nightlife"
     ],
     "atmosphere": [
       "bustling",
@@ -1413,7 +1395,7 @@
     "visit_notes": null,
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=12.2415,109.1936",
     "description": "Tuyến chợ đêm nhộn nhịp gần Quảng trường 2/4 với nhiều quầy đồ thủ công mỹ nghệ, thời trang đi biển và ẩm thực đường phố."
   },
   {
@@ -1432,11 +1414,10 @@
     "longitude": 109.1955,
     "category": "nightlife",
     "tags": [
-      "rooftop_bar",
+      "rooftop",
       "nightlife",
-      "skydeck",
-      "panoramic_view",
-      "music"
+      "viewpoint",
+      "live_music"
     ],
     "atmosphere": [
       "vibrant",
@@ -1473,7 +1454,7 @@
     "visit_notes": "Trang phục lịch sự khi lên skydeck và rooftop club; không phù hợp cho trẻ nhỏ vào khung giờ club đêm.",
     "phone_number": null,
     "website": "https://skylightnhatrang.com/",
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=12.2407,109.1955",
     "description": "Đài quan sát 360 độ và beach club trên tầng thượng cao nhất trung tâm Nha Trang nhìn toàn cảnh vịnh biển về đêm."
   },
   {
@@ -1495,8 +1476,7 @@
       "mud_bath",
       "hot_spring",
       "spa",
-      "wellness",
-      "relaxation"
+      "wellness"
     ],
     "atmosphere": [
       "relaxing",
@@ -1531,7 +1511,7 @@
     "visit_notes": "Nên mang đồ bơi cá nhân và tránh ngâm khoáng nóng quá lâu nếu có tiền sử huyết áp cao.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=12.2701,109.177",
     "description": "Khu tắm bùn khoáng nóng truyền thống lâu đời nhất Nha Trang với hệ thống hồ khoáng và dịch vụ trị liệu thư giãn."
   },
   {
@@ -1551,9 +1531,7 @@
     "category": "museum",
     "tags": [
       "museum",
-      "science",
-      "history",
-      "educational"
+      "history"
     ],
     "atmosphere": [
       "quiet",
@@ -1588,7 +1566,7 @@
     "visit_notes": "Điểm tham quan trong nhà yên tĩnh, thích hợp kết hợp ngày mưa.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=12.25176,109.19591",
     "description": "Bảo tàng nằm trong khuôn viên Viện Pasteur Nha Trang, lưu giữ thư viện, dụng cụ nghiên cứu và kỷ vật của bác sĩ Alexandre Yersin."
   },
   {
@@ -1610,9 +1588,8 @@
     "tags": [
       "beach",
       "swimming",
-      "resorts",
-      "seafood",
-      "coastal"
+      "wellness",
+      "seafood"
     ],
     "atmosphere": [
       "peaceful",
@@ -1650,7 +1627,7 @@
     "visit_notes": "Gần sân bay quốc tế Cam Ranh; bãi biển thoai thoải và ít đông đúc hơn trung tâm.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=11.98,109.215",
     "description": "Bãi biển dài hoang sơ với làn nước trong vắt và bãi cát trắng mịn nằm giữa Nha Trang và sân bay Cam Ranh."
   }
 ]

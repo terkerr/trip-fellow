@@ -133,9 +133,49 @@ def filter_locations(
     prefs = parsed.preferences
 
     must_visit_queries = hard.must_visit
+    avoid_place_queries = [p for p in hard.avoid_places if p]
     preferred_queries = prefs.preferred_places
 
     avoid_categories = {_normalize(c) for c in hard.avoid_categories if c}
+    avoid_tags = {_normalize(t) for t in hard.avoid_tags if t}
+    # If Gemini ever puts a specific place name or plural tag word into avoid_categories/avoid_places,
+    # handle both safely so exclusions like "Mausoleums" or "Lăng Khải Định" never leak through.
+    _known_categories = {
+        "attraction",
+        "nature",
+        "temple",
+        "museum",
+        "park",
+        "craft_village",
+        "market",
+        "beach",
+        "wellness",
+        "entertainment",
+        "nightlife",
+        "restaurant",
+        "vegetarian_restaurant",
+        "cafe",
+    }
+    extra_avoid_places = [
+        c for c in hard.avoid_categories if c and _normalize(c) not in _known_categories
+    ]
+    avoid_place_queries.extend(extra_avoid_places)
+
+    # Expand plural/singular forms for tag-based exclusion fallback (e.g., "mausoleums" -> "mausoleum")
+    def _tag_variants(raw: str) -> set[str]:
+        n = _normalize(raw).replace(" ", "_")
+        out = {n}
+        if n.endswith("s") and len(n) > 3:
+            out.add(n[:-1])
+        return out
+
+    expanded_avoid_tags: set[str] = set()
+    for t in avoid_tags:
+        expanded_avoid_tags.update(_tag_variants(t))
+    for p in avoid_place_queries:
+        norm_p = _normalize(p).replace(" ", "_")
+        if norm_p:
+            expanded_avoid_tags.update(_tag_variants(norm_p))
     want_categories = {_normalize(c) for c in prefs.categories if c}
     want_tags = {_normalize(t) for t in prefs.tags if t}
     want_prices = {_normalize(p) for p in prefs.price_levels if p}
@@ -162,8 +202,15 @@ def filter_locations(
             )
             continue
 
+        if _matches_requested_name(place, avoid_place_queries):
+            continue
+
         category = _normalize(place.get("category"))
         if category and category in avoid_categories:
+            continue
+
+        raw_place_tags = {_normalize(t) for t in (place.get("tags") or [])}
+        if expanded_avoid_tags and (raw_place_tags & expanded_avoid_tags):
             continue
 
         # Hard dietary constraint: when vegetarian_only is enabled, exclude non-vegetarian restaurants

@@ -20,7 +20,7 @@
       "pagoda",
       "heritage",
       "culture",
-      "river_view",
+      "viewpoint",
       "history",
       "photography"
     ],
@@ -81,11 +81,10 @@
     "longitude": 107.59028,
     "category": "attraction",
     "tags": [
-      "royal_tomb",
+      "mausoleum",
       "unesco",
       "architecture",
       "history",
-      "mosaic",
       "photography"
     ],
     "atmosphere": [
@@ -144,12 +143,12 @@
     "longitude": 107.56825,
     "category": "attraction",
     "tags": [
-      "royal_tomb",
+      "mausoleum",
       "unesco",
       "architecture",
       "history",
       "lake",
-      "garden"
+      "botanical"
     ],
     "atmosphere": [
       "serene",
@@ -208,12 +207,12 @@
     "longitude": 107.56581,
     "category": "attraction",
     "tags": [
-      "royal_tomb",
+      "mausoleum",
       "unesco",
       "architecture",
       "history",
-      "lotus_pond",
-      "garden"
+      "lake",
+      "botanical"
     ],
     "atmosphere": [
       "poetic",
@@ -272,7 +271,6 @@
     "tags": [
       "viewpoint",
       "sunset",
-      "river_view",
       "nature",
       "photography",
       "pine_forest"
@@ -458,7 +456,7 @@
     "category": "craft_village",
     "tags": [
       "craft_village",
-      "incense",
+      "spiritual",
       "culture",
       "photography",
       "traditional",
@@ -524,7 +522,7 @@
       "history",
       "culture",
       "architecture",
-      "must_visit"
+      "iconic"
     ],
     "atmosphere": [
       "imperial",
@@ -642,10 +640,7 @@
     "category": "restaurant",
     "tags": [
       "local_food",
-      "com_hen",
-      "bun_hen",
-      "hue_specialty",
-      "casual"
+      "street_food"
     ],
     "atmosphere": [
       "casual",
@@ -702,9 +697,7 @@
     "category": "restaurant",
     "tags": [
       "local_food",
-      "family_meal",
-      "hue_specialty",
-      "vietnamese"
+      "family"
     ],
     "atmosphere": [
       "casual",
@@ -759,12 +752,7 @@
     "longitude": null,
     "category": "restaurant",
     "tags": [
-      "local_food",
-      "banh_beo",
-      "banh_nam",
-      "banh_loc",
-      "banh_ram_it",
-      "hue_specialty"
+      "local_food"
     ],
     "atmosphere": [
       "casual",
@@ -822,13 +810,7 @@
     "longitude": 107.595107,
     "category": "restaurant",
     "tags": [
-      "local_food",
-      "banh_khoai",
-      "nem_lui",
-      "banh_beo",
-      "banh_nam",
-      "banh_loc",
-      "hue_specialty"
+      "local_food"
     ],
     "atmosphere": [
       "casual",
@@ -885,10 +867,8 @@
     "category": "restaurant",
     "tags": [
       "royal_cuisine",
-      "hue_specialty",
-      "nha_ruong",
-      "traditional_architecture",
-      "vietnamese"
+      "local_food",
+      "traditional_architecture"
     ],
     "atmosphere": [
       "traditional",
@@ -946,9 +926,7 @@
     "category": "cafe",
     "tags": [
       "cafe",
-      "coffee",
-      "breakfast",
-      "brunch"
+      "breakfast"
     ],
     "atmosphere": [],
     "opening_hours": [
@@ -1003,7 +981,6 @@
     "tags": [
       "cafe",
       "specialty_coffee",
-      "roastery",
       "vintage"
     ],
     "atmosphere": [
@@ -1060,9 +1037,8 @@
     "tags": [
       "cafe",
       "garden_cafe",
-      "nha_ruong",
-      "river_view",
-      "traditional_architecture"
+      "traditional_architecture",
+      "viewpoint"
     ],
     "atmosphere": [
       "peaceful",
@@ -1121,8 +1097,7 @@
     "category": "cafe",
     "tags": [
       "cafe",
-      "restaurant",
-      "coffee"
+      "local_food"
     ],
     "atmosphere": [
       "spacious"
@@ -1178,10 +1153,8 @@
     "category": "cafe",
     "tags": [
       "cafe",
-      "chocolate",
-      "artisan",
       "dessert",
-      "coffee"
+      "workshop"
     ],
     "atmosphere": [],
     "opening_hours": [
@@ -1234,7 +1207,7 @@
     "category": "museum",
     "tags": [
       "museum",
-      "royal_artifacts",
+      "palace",
       "heritage",
       "history",
       "architecture"
@@ -1274,7 +1247,7 @@
     "visit_notes": "Lý tưởng để tham quan vào ngày mưa hoặc trưa nắng vì không gian trong nhà yên tĩnh, mát mẻ.",
     "phone_number": null,
     "website": "https://hueworldheritage.org.vn/",
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=16.4713,107.5819",
     "description": "Bảo tàng đặt tại Điện Long An cổ kính, lưu giữ và trưng bày hàng nghìn cổ vật triều Nguyễn như gốm sứ, pháp lam, trang phục và đồ ngự dụng."
   },
   {
@@ -1295,11 +1268,11 @@
     "longitude": 107.5889,
     "category": "park",
     "tags": [
-      "landmark",
+      "iconic",
       "bridge",
-      "promenade",
-      "river_view",
-      "night_walk",
+      "walking_street",
+      "viewpoint",
+      "nightlife",
       "photography"
     ],
     "atmosphere": [
@@ -1341,7 +1314,7 @@
     "visit_notes": "Buổi tối cầu đổi màu rực rỡ và tuyến đi bộ ven sông có nhiều quầy lưu niệm, đồ ăn vặt.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=16.4689,107.5889",
     "description": "Biểu tượng lịch sử bắc qua sông Hương gắn liền với tuyến phố đi bộ Nguyễn Đình Chiểu nhộn nhịp về đêm."
   },
   {
@@ -1365,7 +1338,7 @@
       "bridge",
       "photography",
       "cycling",
-      "local_market"
+      "market"
     ],
     "atmosphere": [
       "peaceful",
@@ -1403,7 +1376,7 @@
     "visit_notes": "Rất thích hợp đạp xe qua đồng lúa ngoại ô Huế vào sáng sớm hoặc chiều mát; gần cầu có Nhà trưng bày nông cụ và chợ quê.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=16.4667,107.6427",
     "description": "Cây cầu gỗ mái ngói ống lưu ly cổ kính từ thế kỷ 18 nằm giữa khung cảnh làng quê yên bình ngoại ô Huế."
   },
   {
@@ -1425,8 +1398,7 @@
       "beach",
       "swimming",
       "seafood",
-      "sunset",
-      "coastal"
+      "sunset"
     ],
     "atmosphere": [
       "breezy",
@@ -1466,7 +1438,7 @@
     "visit_notes": "Cách trung tâm Huế khoảng 15 km; thích hợp tắm biển và thưởng thức hải sản bình dân ven bờ.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=16.5683,107.6367",
     "description": "Bãi biển gần trung tâm thành phố Huế với bờ cát trải dài, nước biển trong và nhiều hàng hải sản địa phương."
   },
   {
@@ -1489,9 +1461,8 @@
       "hot_spring",
       "onsen",
       "spa",
-      "resort",
       "wellness",
-      "zipline"
+      "adventure"
     ],
     "atmosphere": [
       "relaxing",
@@ -1527,7 +1498,7 @@
     "visit_notes": "Nên đặt trước vé tắm khoáng nóng, onsen hoặc lưu trú, đặc biệt vào dịp cuối tuần và lễ.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=16.492,107.4027",
     "description": "Khu nghỉ dưỡng suối khoáng nóng thiên nhiên dưới chân núi Trường Sơn, nổi bật với dịch vụ onsen, spa và trò chơi ngoài trời."
   },
   {
@@ -1587,7 +1558,7 @@
     "visit_notes": "Nơi giữ gìn không gian thiền định yên tĩnh dưới rừng thông; du khách nên giữ trật tự và ăn mặc trang nhã.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=16.4389,107.572",
     "description": "Tổ đình cổ kính ẩn mình giữa rừng thông xanh mát với hồ bán nguyệt, là nơi gắn bó với Thiền sư Thích Nhất Hạnh."
   },
   {
@@ -1609,7 +1580,7 @@
     "tags": [
       "pine_forest",
       "nature",
-      "picnic",
+      "family",
       "photography",
       "cycling"
     ],
@@ -1651,7 +1622,7 @@
     "visit_notes": "Đường dốc uốn lượn qua rừng thông xanh mát; giữ gìn vệ sinh chung và tránh đi một mình khi trời tối muộn.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=16.425,107.565",
     "description": "Ngọn đồi phủ kín rừng thông xanh mát nằm gần Đan viện Thiên An, được ví như Đà Lạt thu nhỏ giữa lòng Huế."
   },
   {
@@ -1672,10 +1643,8 @@
     "category": "vegetarian_restaurant",
     "tags": [
       "vegetarian",
-      "vegan_friendly",
-      "hue_cuisine",
-      "healthy",
-      "buddhist_cuisine"
+      "vegetarian_options",
+      "local_food"
     ],
     "atmosphere": [
       "peaceful",
@@ -1710,7 +1679,7 @@
     "visit_notes": "Thường đông khách vào ngày rằm và mùng 1 âm lịch.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=16.4649,107.5973",
     "description": "Quán ăn chay nổi tiếng tại Huế phục vụ thực đơn phong phú các món chay truyền thống, nấm và đặc sản xứ Huế."
   },
   {
@@ -1731,11 +1700,11 @@
     "category": "nightlife",
     "tags": [
       "nightlife",
-      "bars",
+      "bar",
       "street_food",
       "live_music",
       "walking_street",
-      "youth"
+      "photography"
     ],
     "atmosphere": [
       "vibrant",
@@ -1772,7 +1741,7 @@
     "visit_notes": "Sôi động nhất vào tối cuối tuần (thứ 6, thứ 7, chủ nhật) khi các tuyến phố cấm xe để tổ chức phố đi bộ.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=16.4675,107.5945",
     "description": "Khu phố đêm sôi động bậc nhất trung tâm Huế với hàng loạt quán bar, pub, nhà hàng quốc tế và nhạc sống."
   },
   {
@@ -1793,7 +1762,6 @@
     "category": "museum",
     "tags": [
       "art",
-      "contemporary_art",
       "gallery",
       "architecture",
       "photography"
@@ -1833,7 +1801,7 @@
     "visit_notes": "Nằm trên vùng đồi Thủy Bằng ngoại ô Huế; có thể kết hợp tham quan cùng Đồi Thiên An hoặc các lăng tẩm gần đó.",
     "phone_number": null,
     "website": "https://lebadang.fr/",
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=16.4172,107.5456",
     "description": "Không gian nghệ thuật đương đại rộng lớn trưng bày các tác phẩm hội họa, điêu khắc và kiến trúc độc đáo của họa sĩ Lê Bá Đảng."
   }
 ]

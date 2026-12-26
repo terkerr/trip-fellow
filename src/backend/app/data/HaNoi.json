@@ -21,7 +21,7 @@
       "history",
       "architecture",
       "culture",
-      "education"
+      "museum"
     ],
     "atmosphere": [
       "historic",
@@ -80,11 +80,10 @@
     "longitude": 105.83466,
     "category": "attraction",
     "tags": [
-      "landmark",
+      "iconic",
       "history",
       "mausoleum",
-      "culture",
-      "must_visit"
+      "culture"
     ],
     "atmosphere": [
       "solemn",
@@ -209,7 +208,7 @@
       "heritage",
       "architecture",
       "spiritual",
-      "landmark"
+      "iconic"
     ],
     "atmosphere": [
       "historic",
@@ -266,11 +265,10 @@
     "category": "museum",
     "tags": [
       "museum",
-      "ethnology",
+      "heritage",
       "culture",
-      "educational",
-      "garden",
-      "family_attraction"
+      "botanical",
+      "family"
     ],
     "atmosphere": [
       "educational",
@@ -329,10 +327,7 @@
     "category": "museum",
     "tags": [
       "museum",
-      "military_history",
-      "artifacts",
-      "aircraft",
-      "educational"
+      "war_heritage"
     ],
     "atmosphere": [
       "impressive",
@@ -392,7 +387,6 @@
     "tags": [
       "museum",
       "history",
-      "educational",
       "architecture"
     ],
     "atmosphere": [
@@ -450,9 +444,7 @@
     "category": "museum",
     "tags": [
       "museum",
-      "history",
-      "modern_history",
-      "educational"
+      "history"
     ],
     "atmosphere": [
       "quiet",
@@ -512,7 +504,7 @@
       "pagoda",
       "heritage",
       "spiritual",
-      "garden",
+      "botanical",
       "architecture"
     ],
     "atmosphere": [
@@ -624,8 +616,6 @@
     "longitude": null,
     "category": "restaurant",
     "tags": [
-      "bun_cha",
-      "hanoi_specialty",
       "local_food",
       "iconic"
     ],
@@ -683,10 +673,8 @@
     "longitude": null,
     "category": "restaurant",
     "tags": [
-      "bun_cha",
-      "nem_ran",
-      "old_quarter",
-      "local_food"
+      "local_food",
+      "old_quarter"
     ],
     "atmosphere": [
       "bustling",
@@ -741,10 +729,9 @@
     "longitude": null,
     "category": "restaurant",
     "tags": [
-      "bun_cha",
+      "local_food",
       "vegetarian_options",
-      "old_quarter",
-      "vietnamese"
+      "old_quarter"
     ],
     "atmosphere": [
       "cozy",
@@ -799,10 +786,8 @@
     "longitude": null,
     "category": "restaurant",
     "tags": [
-      "bun_cha",
-      "nem_ran",
-      "old_quarter",
-      "local_food"
+      "local_food",
+      "old_quarter"
     ],
     "atmosphere": [
       "casual",
@@ -856,11 +841,8 @@
     "longitude": null,
     "category": "restaurant",
     "tags": [
-      "bun_cha",
-      "pho",
-      "fried_rice",
-      "airport_area",
-      "early_morning"
+      "local_food",
+      "sunrise"
     ],
     "atmosphere": [
       "casual",
@@ -918,7 +900,7 @@
     "category": "cafe",
     "tags": [
       "egg_coffee",
-      "historic_cafe",
+      "cafe",
       "old_quarter",
       "iconic"
     ],
@@ -978,7 +960,7 @@
     "category": "cafe",
     "tags": [
       "egg_coffee",
-      "lake_view",
+      "viewpoint",
       "vintage",
       "hidden_gem"
     ],
@@ -1037,7 +1019,7 @@
     "tags": [
       "egg_coffee",
       "rooftop",
-      "lake_view",
+      "viewpoint",
       "hidden_gem",
       "photography"
     ],
@@ -1153,9 +1135,9 @@
     "category": "park",
     "tags": [
       "lake",
-      "landmark",
+      "iconic",
       "walking_street",
-      "night_walk",
+      "nightlife",
       "photography"
     ],
     "atmosphere": [
@@ -1197,7 +1179,7 @@
     "visit_notes": "Cuối tuần tuyến phố quanh hồ trở thành phố đi bộ nhộn nhịp với nhiều hoạt động biểu diễn đường phố.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=21.02877,105.85058",
     "description": "Hồ nước biểu tượng nằm giữa trung tâm Hà Nội với Tháp Rùa, cầu Thê Húc và đền Ngọc Sơn."
   },
   {
@@ -1218,7 +1200,7 @@
     "tags": [
       "opera_house",
       "colonial_architecture",
-      "arts",
+      "art",
       "performance",
       "photography"
     ],
@@ -1255,7 +1237,7 @@
     "visit_notes": "Chụp ảnh bên ngoài miễn phí; vào xem biểu diễn nghệ thuật hoặc tour tham quan bên trong cần đặt vé trước.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=21.02419,105.85783",
     "description": "Công trình kiến trúc Pháp cổ lộng lẫy xây dựng đầu thế kỷ 20, là nơi tổ chức các buổi hòa nhạc và nghệ thuật lớn của Thủ đô."
   },
   {
@@ -1278,7 +1260,7 @@
       "shopping",
       "street_food",
       "souvenirs",
-      "local_life"
+      "culture"
     ],
     "atmosphere": [
       "bustling",
@@ -1313,7 +1295,7 @@
     "visit_notes": "Nên giữ gìn tư trang cẩn thận và mặc cả lịch sự khi mua sắm đồ lẻ.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=21.03816,105.85003",
     "description": "Khu chợ đầu mối lớn và lâu đời nhất khu phố cổ Hà Nội, nổi tiếng với hàng hóa đa dạng và ngõ ẩm thực phía sau chợ."
   },
   {
@@ -1335,10 +1317,10 @@
     "tags": [
       "nightlife",
       "beer_street",
-      "bars",
+      "bar",
       "street_food",
       "old_quarter",
-      "youth"
+      "photography"
     ],
     "atmosphere": [
       "vibrant",
@@ -1374,7 +1356,7 @@
     "visit_notes": "Rất đông đúc và ồn ào vào buổi tối, đặc biệt cuối tuần; không phù hợp cho trẻ nhỏ hoặc người lớn tuổi thích yên tĩnh.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=21.03398,105.85201",
     "description": "Con phố đêm sôi động bậc nhất phố cổ Hà Nội, nổi tiếng với bia hơi, đồ nhắm và không khí giao lưu quốc tế."
   },
   {
@@ -1398,7 +1380,7 @@
       "workshop",
       "shopping",
       "culture",
-      "family_attraction"
+      "family"
     ],
     "atmosphere": [
       "traditional",
@@ -1433,7 +1415,7 @@
     "visit_notes": "Du khách có thể tham gia trải nghiệm tự nặn gốm và tham quan Bảo tàng Gốm Bát Tràng gần đó.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=20.97824,105.92045",
     "description": "Làng nghề gốm sứ truyền thống hàng trăm năm tuổi ven sông Hồng với chợ gốm và các xưởng trải nghiệm thủ công."
   },
   {
@@ -1453,7 +1435,7 @@
     "category": "temple",
     "tags": [
       "pagoda",
-      "lake_view",
+      "viewpoint",
       "heritage",
       "spiritual",
       "sunset"
@@ -1493,7 +1475,7 @@
     "visit_notes": "Trang phục lịch sự, kín vai và đầu gối khi vào chùa.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=21.0479,105.8368",
     "description": "Ngôi chùa cổ nhất Hà Nội nằm trên hòn đảo nhỏ phía đông Hồ Tây, nổi tiếng với bảo tháp Lục Độ Đài Sen."
   },
   {
@@ -1513,10 +1495,10 @@
     "category": "attraction",
     "tags": [
       "cathedral",
-      "gothic_architecture",
-      "landmark",
+      "architecture",
+      "iconic",
       "photography",
-      "street_tea"
+      "tea"
     ],
     "atmosphere": [
       "historic",
@@ -1552,7 +1534,7 @@
     "visit_notes": "Khu vực quảng trường phía trước nổi tiếng với trà chanh vỉa hè và các quán cà phê xinh xắn.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=21.0287,105.8489",
     "description": "Nhà thờ Công giáo mang phong cách kiến trúc Gothic châu Âu cổ kính nằm ngay trung tâm quận Hoàn Kiếm."
   },
   {
@@ -1574,7 +1556,7 @@
       "lake",
       "sunset",
       "cycling",
-      "cafe_hopping",
+      "cafe",
       "photography"
     ],
     "atmosphere": [
@@ -1615,7 +1597,7 @@
     "visit_notes": "Thích hợp đạp xe dạo quanh hồ, ngắm hoàng hôn và ghé các quán cà phê ven bờ.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=21.055,105.82",
     "description": "Hồ nước tự nhiên lớn nhất nội thành Hà Nội, nổi tiếng với cảnh hoàng hôn lãng mạn và không gian thoáng đãng."
   },
   {
@@ -1638,7 +1620,6 @@
       "museum",
       "history",
       "war_heritage",
-      "educational",
       "night_tour"
     ],
     "atmosphere": [
@@ -1676,7 +1657,7 @@
     "visit_notes": "Có thuyết minh tự động và tour đêm 'Đêm thiêng liêng' (cần đặt trước).",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=21.0254,105.8464",
     "description": "Khu di tích lịch sử quan trọng lưu giữ câu chuyện về tinh thần đấu tranh của các chiến sĩ cách mạng Việt Nam."
   },
   {
@@ -1697,9 +1678,7 @@
     "tags": [
       "museum",
       "culture",
-      "history",
-      "women_heritage",
-      "educational"
+      "history"
     ],
     "atmosphere": [
       "inspiring",
@@ -1735,7 +1714,7 @@
     "visit_notes": "Không gian trưng bày hiện đại trong nhà, rất phù hợp khi trời mưa hoặc nắng nóng.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=21.0234,105.8516",
     "description": "Bảo tàng hiện đại tôn vinh vai trò, văn hóa và đóng góp của phụ nữ Việt Nam trong gia đình, lịch sử và xã hội."
   }
 ]

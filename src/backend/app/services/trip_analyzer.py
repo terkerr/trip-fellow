@@ -33,17 +33,43 @@ ALLOWED_SUITABLE_FOR = [
     "seniors",
     "youth",
     "children",
+    "students",
     "budget_travelers",
     "foodies",
     "history_lovers",
     "nature_lovers",
+    "adventure_seekers",
     "photographers",
     "hikers",
+    "divers",
     "vegetarians",
+    "meditation_seekers",
     "wellness_seekers",
     "art_lovers",
     "digital_nomads",
     "night_owls",
+]
+
+ALLOWED_TAGS = [
+    "adventure", "agriculture", "aquarium", "archaeology", "architecture", "art",
+    "bar", "beach", "beer_street", "botanical", "breakfast", "bridge", "budget",
+    "cable_car", "cafe", "camping", "cathedral", "cham_tower", "citadel",
+    "cloud_hunting", "colonial_architecture", "coral_reef", "countryside", "cozy",
+    "craft_village", "culture", "cycling", "dessert", "diving", "egg_coffee",
+    "family", "flower_garden", "gallery", "garden_cafe", "heritage", "hidden_gem",
+    "hiking", "history", "hot_spring", "hotpot", "iconic", "island", "kayaking",
+    "lagoon", "lake", "lighthouse", "live_music", "local_food", "market",
+    "mausoleum", "monastery", "mountain", "mud_bath", "museum", "national_park",
+    "nature", "night_market", "night_tour", "nightlife", "old_quarter", "onsen",
+    "opera_house", "pagoda", "palace", "park", "performance", "photography",
+    "pine_forest", "pottery", "quiet", "railway_station", "romantic", "rooftop",
+    "royal_cuisine", "scenic", "seafood", "shopping", "snorkeling", "souvenirs",
+    "spa", "specialty_coffee", "spiritual", "square", "street_food", "sunrise",
+    "sunset", "swimming", "tea", "tea_plantation", "temple", "theme_park",
+    "traditional", "traditional_architecture", "traditional_music", "trekking",
+    "unesco", "vegetarian", "vegetarian_options", "viewpoint", "vintage",
+    "walking_street", "war_heritage", "water_park", "water_sports", "waterfall",
+    "wellness", "wildlife", "work_friendly", "workshop", "zen", "zoo",
 ]
 
 
@@ -65,6 +91,7 @@ Analyze the user's natural language request together with the form data below an
 
 Supported cities: Huế, Đà Lạt, Hà Nội, Nha Trang, Vũng Tàu.
 Allowed categories: {", ".join(ALLOWED_CATEGORIES)}
+Allowed tags: {", ".join(ALLOWED_TAGS)}
 Allowed price_levels: {", ".join(ALLOWED_PRICE_LEVELS)}
 Allowed suitable_for: {", ".join(ALLOWED_SUITABLE_FOR)}
 Allowed indoor_outdoor: "indoor", "outdoor", "mixed", or null
@@ -75,7 +102,9 @@ CRITICAL DISTINCTION:
 - "hard_constraints": ONLY truly mandatory conditions explicitly required by the user:
   - "must_visit": specific places the user insists on visiting ("phải đi", "bắt buộc", "chắc chắn ghé", "must visit").
   - "must_visit_schedule": any mandatory day/time requirement (e.g., "Đại Nội Huế vào ngày 1").
-  - "avoid_categories": categories the user explicitly forbids/wants to exclude.
+  - "avoid_categories": ONLY category enum values from Allowed categories that the user explicitly forbids/wants to exclude (e.g., "nightlife", "museum"). NEVER put specific place names or sub-types here.
+  - "avoid_tags": ONLY tag enum values from Allowed tags for place sub-types or features the user explicitly forbids (e.g., "Don't go to any mausoleum" -> ["mausoleum"]; "No bars" -> ["bar"]; "No hiking" -> ["hiking", "trekking"]).
+  - "avoid_places": ONLY specific proper place names the user explicitly refuses to visit ("không đi Lăng Khải Định" -> ["Lăng Khải Định"]).
   - "vegetarian_only": true if the user strictly eats vegetarian/vegan food ("ăn chay", "chay", "vegetarian", "vegan").
 - "preferences": ALL soft preferences used to prioritize and rank locations (NOT hard exclusions):
   - indoor/outdoor, crowd_level, travel_pace, low_walking, family_friendly, low_weather_dependency, prefer_free_or_budget
@@ -100,6 +129,8 @@ Required JSON schema:
     "must_visit": [string],
     "must_visit_schedule": [string],
     "avoid_categories": [string],
+    "avoid_tags": [string],
+    "avoid_places": [string],
     "vegetarian_only": boolean
   }},
   "preferences": {{

@@ -451,6 +451,8 @@ export interface ParsedTripRequirements {
     must_visit: string[]
     must_visit_schedule: string[]
     avoid_categories: string[]
+    avoid_tags: string[]
+    avoid_places: string[]
     vegetarian_only: boolean
   }
   preferences: {

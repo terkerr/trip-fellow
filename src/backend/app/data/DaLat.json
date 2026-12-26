@@ -18,8 +18,6 @@
     "tags": [
       "waterfall",
       "adventure",
-      "alpine_coaster",
-      "canyoning",
       "pine_forest"
     ],
     "atmosphere": [
@@ -79,11 +77,10 @@
     "longitude": 108.4311,
     "category": "attraction",
     "tags": [
-      "sculpture",
       "art",
       "photography",
-      "lake_view",
-      "family_attraction"
+      "viewpoint",
+      "family"
     ],
     "atmosphere": [
       "artistic",
@@ -141,7 +138,7 @@
     "category": "attraction",
     "tags": [
       "cable_car",
-      "panoramic_view",
+      "viewpoint",
       "pine_forest",
       "photography"
     ],
@@ -202,8 +199,8 @@
       "monastery",
       "zen",
       "spiritual",
-      "garden",
-      "lake_view",
+      "botanical",
+      "viewpoint",
       "pine_forest"
     ],
     "atmosphere": [
@@ -384,7 +381,7 @@
     "tags": [
       "flower_garden",
       "botanical",
-      "lake_side",
+      "lake",
       "photography",
       "nature"
     ],
@@ -443,10 +440,10 @@
     "longitude": null,
     "category": "nature",
     "tags": [
-      "ecotourism",
+      "nature",
       "pine_forest",
-      "rose_garden",
-      "valley_view",
+      "flower_garden",
+      "viewpoint",
       "photography"
     ],
     "atmosphere": [
@@ -504,11 +501,10 @@
     "longitude": 108.4187,
     "category": "craft_village",
     "tags": [
-      "flower_village",
-      "strawberry_farm",
+      "flower_garden",
       "agriculture",
       "photography",
-      "local_produce"
+      "market"
     ],
     "atmosphere": [
       "colorful",
@@ -568,7 +564,7 @@
       "night_market",
       "street_food",
       "shopping",
-      "local_specialties",
+      "local_food",
       "souvenirs"
     ],
     "atmosphere": [
@@ -629,9 +625,7 @@
     "category": "restaurant",
     "tags": [
       "local_food",
-      "banh_uot_long_ga",
-      "dalat_specialty",
-      "casual"
+      "street_food"
     ],
     "atmosphere": [
       "casual",
@@ -688,9 +682,7 @@
     "longitude": null,
     "category": "restaurant",
     "tags": [
-      "local_food",
-      "banh_uot_long_ga",
-      "dalat_specialty"
+      "local_food"
     ],
     "atmosphere": [
       "casual",
@@ -746,9 +738,7 @@
     "longitude": null,
     "category": "restaurant",
     "tags": [
-      "local_food",
-      "banh_uot_long_ga",
-      "dalat_specialty"
+      "local_food"
     ],
     "atmosphere": [
       "casual",
@@ -803,10 +793,8 @@
     "category": "restaurant",
     "tags": [
       "hotpot",
-      "lau_ga_la_e",
-      "grilled_chicken",
       "local_food",
-      "group_dining"
+      "family"
     ],
     "atmosphere": [
       "cozy",
@@ -863,10 +851,8 @@
     "longitude": null,
     "category": "restaurant",
     "tags": [
-      "grilled_chicken",
-      "com_lam",
-      "central_highlands_cuisine",
-      "group_dining"
+      "local_food",
+      "family"
     ],
     "atmosphere": [
       "casual",
@@ -921,9 +907,9 @@
     "tags": [
       "cafe",
       "garden_cafe",
-      "greenhouse",
-      "valley_view",
-      "daisy_garden",
+      "botanical",
+      "viewpoint",
+      "flower_garden",
       "photography"
     ],
     "atmosphere": [
@@ -984,9 +970,8 @@
     "category": "cafe",
     "tags": [
       "cafe",
-      "heaven_gate",
-      "pine_forest",
       "viewpoint",
+      "pine_forest",
       "photography"
     ],
     "atmosphere": [
@@ -1046,7 +1031,7 @@
       "cafe",
       "sunset",
       "pine_forest",
-      "wooden_house",
+      "traditional_architecture",
       "quiet"
     ],
     "atmosphere": [
@@ -1103,8 +1088,7 @@
     "category": "cafe",
     "tags": [
       "cafe",
-      "morning_coffee",
-      "open_space"
+      "scenic"
     ],
     "atmosphere": [
       "airy",
@@ -1160,10 +1144,9 @@
     "tags": [
       "cafe",
       "tea",
-      "social_enterprise",
-      "handmade",
-      "wooden_house",
-      "meaningful"
+      "culture",
+      "workshop",
+      "traditional_architecture"
     ],
     "atmosphere": [
       "warm",
@@ -1223,9 +1206,8 @@
     "tags": [
       "mountain",
       "trekking",
-      "jeep_tour",
-      "viewpoint",
-      "adventure"
+      "adventure",
+      "viewpoint"
     ],
     "atmosphere": [
       "wild",
@@ -1261,7 +1243,7 @@
     "visit_notes": "Có thể chọn đi xe jeep lên đỉnh Radar hoặc trekking chinh phục đỉnh cao hơn; nên mang áo khoác gió và giày bám tốt.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=12.04726,108.44058",
     "description": "Ngọn núi cao biểu tượng của cao nguyên Lâm Viên với khung cảnh mây núi hùng vĩ và các hoạt động trekking, xe jeep."
   },
   {
@@ -1282,7 +1264,6 @@
     "tags": [
       "lake",
       "kayaking",
-      "sup",
       "camping",
       "pine_forest",
       "photography"
@@ -1325,7 +1306,7 @@
     "visit_notes": "Miễn phí dạo chơi ven hồ; các dịch vụ chèo SUP, kayak, cắm trại hoặc đi thuyền có tính phí riêng.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=11.893,108.425",
     "description": "Hồ nước ngọt rộng lớn và thơ mộng bậc nhất Đà Lạt, bao quanh bởi rừng thông xanh mát và nhiều ốc đảo nhỏ."
   },
   {
@@ -1384,7 +1365,7 @@
     "visit_notes": "Có tuyến tàu cổ du lịch đi Trại Mát (chùa Linh Phước) với vé mua riêng.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=11.94222,108.45556",
     "description": "Nhà ga cổ kính mang kiến trúc Art Deco với ba mái chóp đặc trưng mô phỏng đỉnh núi Langbiang."
   },
   {
@@ -1405,9 +1386,9 @@
     "tags": [
       "architecture",
       "art",
-      "unique",
+      "hidden_gem",
       "photography",
-      "landmark"
+      "iconic"
     ],
     "atmosphere": [
       "quirky",
@@ -1443,7 +1424,7 @@
     "visit_notes": "Có nhiều cầu thang hẹp và uốn lượn trên cao; không phù hợp lắm với người lớn tuổi gặp khó khăn khi leo bậc.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=11.94042,108.45831",
     "description": "Công trình kiến trúc siêu thực nổi tiếng thế giới lấy cảm hứng từ thiên nhiên và những gốc cây khổng lồ."
   },
   {
@@ -1467,7 +1448,7 @@
       "architecture",
       "heritage",
       "photography",
-      "landmark"
+      "iconic"
     ],
     "atmosphere": [
       "historic",
@@ -1502,7 +1483,7 @@
     "visit_notes": "Giữ trật tự và ăn mặc lịch sự nếu tham quan bên trong, tránh làm phiền giờ lễ.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=11.9469,108.4325",
     "description": "Nhà thờ Công giáo lớn nhất Đà Lạt mang phong cách Roman với tháp chuông cao gắn biểu tượng con gà trên đỉnh."
   },
   {
@@ -1522,9 +1503,9 @@
     "category": "park",
     "tags": [
       "square",
-      "landmark",
-      "lake_side",
-      "night_walk",
+      "iconic",
+      "lake",
+      "nightlife",
       "photography"
     ],
     "atmosphere": [
@@ -1566,7 +1547,7 @@
     "visit_notes": "Điểm biểu tượng với nụ hoa Atiso và bông hoa Dã Quỳ khổng lồ ngay cạnh hồ Xuân Hương.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=11.9388,108.4445",
     "description": "Quảng trường trung tâm rộng lớn ven hồ Xuân Hương, là điểm gặp gỡ, dạo bộ và check-in biểu tượng của Đà Lạt."
   },
   {
@@ -1626,7 +1607,7 @@
     "visit_notes": "Cách trung tâm khoảng 25 km; rất lạnh vào sáng sớm nếu đi săn mây, nên mặc áo ấm.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=11.8711,108.5833",
     "description": "Những đồi chè xanh mướt trải dài nối tiếp nhau ở vùng ngoại ô Đà Lạt, nổi tiếng là điểm săn mây và đón bình minh."
   },
   {
@@ -1649,8 +1630,7 @@
       "museum",
       "history",
       "culture",
-      "ethnic_heritage",
-      "educational"
+      "heritage"
     ],
     "atmosphere": [
       "quiet",
@@ -1684,7 +1664,7 @@
     "visit_notes": "Lựa chọn phù hợp khi Đà Lạt đổ mưa.",
     "phone_number": null,
     "website": "http://baotanglamdong.com.vn/",
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=11.945,108.4619",
     "description": "Bảo tàng trưng bày hàng nghìn hiện vật về lịch sử, khảo cổ và văn hóa các dân tộc bản địa vùng cao nguyên Lâm Đồng."
   },
   {
@@ -1706,8 +1686,7 @@
     "tags": [
       "bar",
       "nightlife",
-      "maze",
-      "unique",
+      "hidden_gem",
       "rooftop"
     ],
     "atmosphere": [
@@ -1744,7 +1723,7 @@
     "visit_notes": "Lối đi bên trong dạng mê cung nhiều tầng khá tối và hẹp, không phù hợp với trẻ nhỏ hoặc người sợ không gian kín.",
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=100+Roofs+Cafe+%28Maze+Bar%29%2C+57+Phan+B%E1%BB%99i+Ch%C3%A2u%2C+Ph%C6%B0%E1%BB%9Dng+1%2C+%C4%90%C3%A0+L%E1%BA%A1t%2C+L%C3%A2m+%C4%90%E1%BB%93ng%2C+Vi%E1%BB%87t+Nam",
     "description": "Quán bar và cà phê nổi tiếng với kiến trúc mê cung nhiều tầng độc đáo như hang động dẫn lên sân thượng ngắm Đà Lạt."
   },
   {
@@ -1764,9 +1743,8 @@
     "category": "vegetarian_restaurant",
     "tags": [
       "vegetarian",
-      "vegan_friendly",
-      "healthy",
-      "vietnamese"
+      "vegetarian_options",
+      "local_food"
     ],
     "atmosphere": [
       "peaceful",
@@ -1801,7 +1779,7 @@
     "visit_notes": null,
     "phone_number": null,
     "website": null,
-    "google_maps_url": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Nh%C3%A0+h%C3%A0ng+chay+Hoa+Sen%2C+62+Phan+%C4%90%C3%ACnh+Ph%C3%B9ng%2C+Ph%C6%B0%E1%BB%9Dng+1%2C+%C4%90%C3%A0+L%E1%BA%A1t%2C+L%C3%A2m+%C4%90%E1%BB%93ng%2C+Vi%E1%BB%87t+Nam",
     "description": "Nhà hàng chay lâu năm tại trung tâm Đà Lạt phục vụ đa dạng các món chay chế biến từ rau củ tươi địa phương."
   }
 ]

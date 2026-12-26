@@ -47,6 +47,8 @@ class HardConstraintsParsed(BaseModel):
     must_visit: list[str] = Field(default_factory=list)
     must_visit_schedule: list[str] = Field(default_factory=list)
     avoid_categories: list[str] = Field(default_factory=list)
+    avoid_tags: list[str] = Field(default_factory=list)
+    avoid_places: list[str] = Field(default_factory=list)
     vegetarian_only: bool = False
 
 

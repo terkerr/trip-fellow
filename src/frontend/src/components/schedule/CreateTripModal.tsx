@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { useMutation, useQuery } from "@tanstack/react-query"
-import { MapPin, Plus, Search, Sparkles, Star, Trash2 } from "lucide-react"
+import { Clock, MapPin, Plus, Search, Sparkles, Star, Trash2 } from "lucide-react"
 
 import { ModalDialog } from "@/components/schedule/ModalDialog"
 import {
@@ -501,13 +501,19 @@ export function CreateTripModal({
                                   : ""}
                               </span>
                             )}
-                            <span>{place.address}</span>
                           </div>
-                          {place.opening_hours?.[0] && (
-                            <small className="catalog-hours">
-                              {place.opening_hours[0]}
-                            </small>
-                          )}
+                          <div className="catalog-highlights">
+                            <div className="place-info-chip address">
+                              <MapPin size={14} aria-hidden="true" />
+                              <span>{place.address}</span>
+                            </div>
+                            {place.opening_hours?.[0] && (
+                              <div className="place-info-chip hours">
+                                <Clock size={14} aria-hidden="true" />
+                                <span>{place.opening_hours[0]}</span>
+                              </div>
+                            )}
+                          </div>
                           <div className="catalog-card-actions">
                             <button
                               type="button"

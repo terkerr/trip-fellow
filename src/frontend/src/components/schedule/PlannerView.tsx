@@ -948,10 +948,14 @@ export function PlannerView({
     onNotify("Trip details staged in draft — click Save Changes to persist.")
   }
 
-  const openActivityDetails = (activityId: string, dayIndex: number) => {
-    setSelectedActivityId(activityId)
+  const openActivityDetails = (act: ActivityItem, dayIndex: number) => {
+    setSelectedActivityId(act.activity_id)
     setFocusedDay(dayIndex)
     setDrawerOpen(true)
+    if (isLeader && !usingOfflineView && !saveDraftMutation.isPending) {
+      setEditingActivity(act)
+      setActivityModalDay(dayIndex)
+    }
     if (
       typeof window !== "undefined" &&
       window.innerWidth <= 980
@@ -1440,7 +1444,7 @@ export function PlannerView({
                         }}
                         onClick={(e) => {
                           e.stopPropagation()
-                          openActivityDetails(act.activity_id, d)
+                          openActivityDetails(act, d)
                         }}
                       >
                         <div className="activity-card-top">

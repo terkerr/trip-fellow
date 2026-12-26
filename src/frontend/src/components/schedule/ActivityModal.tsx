@@ -2,6 +2,7 @@ import { useMemo, useState } from "react"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import {
   Check,
+  Clock,
   ExternalLink,
   MapPin,
   Search,
@@ -351,7 +352,18 @@ export function ActivityModal({
                     <Unlink size={12} /> Unlink
                   </button>
                 </div>
-                <p>{selectedLocation.address}</p>
+                <div className="catalog-highlights">
+                  <div className="place-info-chip address">
+                    <MapPin size={14} aria-hidden="true" />
+                    <span>{selectedLocation.address}</span>
+                  </div>
+                  {selectedLocation.opening_hours?.[0] && (
+                    <div className="place-info-chip hours">
+                      <Clock size={14} aria-hidden="true" />
+                      <span>{selectedLocation.opening_hours[0]}</span>
+                    </div>
+                  )}
+                </div>
                 <div className="linked-place-meta">
                   {selectedLocation.rating !== null && (
                     <span className="rating-badge">
@@ -359,9 +371,6 @@ export function ActivityModal({
                       {selectedLocation.rating.toFixed(1)} (
                       {selectedLocation.review_count?.toLocaleString() || 0})
                     </span>
-                  )}
-                  {selectedLocation.opening_hours?.[0] && (
-                    <span>{selectedLocation.opening_hours[0]}</span>
                   )}
                   {selectedLocation.google_maps_url && (
                     <a
@@ -606,17 +615,21 @@ export function ActivityModal({
                               : ""}
                           </span>
                         )}
-                        <span>
-                          <MapPin size={10} /> {place.address}
-                        </span>
+                      </div>
+                      <div className="catalog-highlights">
+                        <div className="place-info-chip address">
+                          <MapPin size={14} aria-hidden="true" />
+                          <span>{place.address}</span>
+                        </div>
+                        {place.opening_hours?.[0] && (
+                          <div className="place-info-chip hours">
+                            <Clock size={14} aria-hidden="true" />
+                            <span>{place.opening_hours[0]}</span>
+                          </div>
+                        )}
                       </div>
                       {place.description && (
                         <p className="catalog-desc">{place.description}</p>
-                      )}
-                      {place.opening_hours?.[0] && (
-                        <small className="catalog-hours">
-                          {place.opening_hours[0]}
-                        </small>
                       )}
                       <div className="catalog-card-actions">
                         <button

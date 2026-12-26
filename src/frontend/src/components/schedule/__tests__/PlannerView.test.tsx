@@ -350,7 +350,7 @@ describe("PlannerView Component (UC 2.10, 2.13, 2.15-2.20, 2.26)", () => {
     await user.click(screen.getByRole("button", { name: /Queue Offline Change/i }))
     expect(useOfflineStore.getState().queue).toHaveLength(3)
 
-    // Toggle details drawer closed and reopened via button and via clicking an activity card
+    // Toggle details drawer closed and reopened via button and via clicking an activity card (inspects details offline)
     await user.click(screen.getByRole("button", { name: /Close drawer/i }))
     expect(screen.queryByText(/Route, Details & Notes/i)).not.toBeInTheDocument()
     await user.click(screen.getByRole("heading", { name: "Datanla Waterfall" }))
@@ -475,6 +475,11 @@ describe("PlannerView Component (UC 2.10, 2.13, 2.15-2.20, 2.26)", () => {
     fireEvent.drop(cards[0], { dataTransfer, clientY: 0 })
     fireEvent.dragEnd(cards[1], { dataTransfer })
     expect(activitiesApi.reorder).not.toHaveBeenCalled()
+
+    // Clicking an activity card online as leader opens its Edit modal
+    await user.click(cards[0])
+    expect(await screen.findByRole("dialog")).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: /Close dialog/i }))
 
     // Leaving while dirty triggers confirmation modal -> Discard & Leave
     await user.click(screen.getByRole("button", { name: /^My Trips$/i }))

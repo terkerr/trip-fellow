@@ -4,6 +4,8 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { TripBuddiesView } from "@/components/buddies/TripBuddiesView";
 import { ExpenseLedgerView } from "@/components/expenses/ExpenseLedgerView";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { TripNotificationsView } from "@/components/notifications/TripNotificationsView";
 import { CreateTripChoiceModal } from "@/components/schedule/CreateTripChoiceModal";
 import { TripExpensesPanel } from "@/components/expenses/TripExpensesPanel";
 import { CreateTripModal } from "@/components/schedule/CreateTripModal";
@@ -811,7 +813,9 @@ export function WorkspaceScreen({
 			? "Expenses"
 			: location.pathname.endsWith("/buddies")
 				? "Travel Buddies"
-				: "Planner"
+				: location.pathname.endsWith("/notifications")
+					? "Notifications"
+					: "Planner"
 		: location.pathname === "/trip"
 			? "My Trips"
 			: location.pathname === "/ai-planner"
@@ -930,6 +934,13 @@ export function WorkspaceScreen({
 			setSubScreen("");
 			routerNavigate(
 				targetCode ? `/trip/${targetCode}/buddies` : "/trip",
+			);
+			return;
+		}
+		if (s === "Notifications") {
+			setSubScreen("");
+			routerNavigate(
+				targetCode ? `/trip/${targetCode}/notifications` : "/trip",
 			);
 			return;
 		}
@@ -1140,6 +1151,7 @@ export function WorkspaceScreen({
 									"Planner",
 									"Expenses",
 									"Travel Buddies",
+									"Notifications",
 									"Leave Trip",
 									"Sync Center",
 								].includes(screen) &&
@@ -1161,6 +1173,15 @@ export function WorkspaceScreen({
 					))}
 				</nav>
 				<div className='nav-actions'>
+					<NotificationBell
+						trips={trips}
+						onNavigateToTripNotifications={(code) => {
+							setSubScreen("");
+							setMenu(false);
+							routerNavigate(`/trip/${code}/notifications`);
+						}}
+						onNotify={notify}
+					/>
 					<div className='avatar-menu'>
 						<button
 							className='avatar-trigger'
@@ -1210,7 +1231,12 @@ export function WorkspaceScreen({
 			</header>
 			<main
 				className={screen === "Planner" ? "main planner-main" : "main"}>
-				{["Planner", "Expenses", "Travel Buddies"].includes(screen) &&
+				{[
+					"Planner",
+					"Expenses",
+					"Travel Buddies",
+					"Notifications",
+				].includes(screen) &&
 					(activeTrip || tripCode) && (
 						<div
 							className='expense-subnav'
@@ -1249,7 +1275,7 @@ export function WorkspaceScreen({
 								)}
 							</div>
 							<div
-								className='segments'
+								className='segments trip-tab-segments'
 								role='tablist'
 								aria-label='Trip sections'>
 								{(
@@ -1257,6 +1283,7 @@ export function WorkspaceScreen({
 										["Planner", "Planner"],
 										["Expenses", "Expenses"],
 										["Travel Buddies", "Travel Buddies"],
+										["Notifications", "Notifications"],
 									] as const
 								).map(([tabKey, tabLabel]) => (
 									<button
@@ -2046,6 +2073,26 @@ export function WorkspaceScreen({
 							<p>
 								Select or create a trip first to invite your
 								travel buddies.
+							</p>
+							<Button onClick={() => navigate("My Trips")}>
+								Go to My Trips
+							</Button>
+						</div>
+					))}
+				{screen === "Notifications" &&
+					(targetTripRef ? (
+						<TripNotificationsView
+							tripRef={targetTripRef}
+							onBackToTrips={() => navigate("My Trips")}
+							onNotify={notify}
+						/>
+					) : (
+						<div className='empty-state'>
+							<Icon name='bell' size={28} />
+							<h3>No trip selected</h3>
+							<p>
+								Select or create a trip first to manage
+								notifications and weather alerts.
 							</p>
 							<Button onClick={() => navigate("My Trips")}>
 								Go to My Trips

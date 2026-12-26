@@ -4,7 +4,8 @@ from collections.abc import Callable
 from typing import Any
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session, selectinload, sessionmaker
 
 from app.core import database
 from app.models.trip import Trip
@@ -16,6 +17,18 @@ logger = logging.getLogger(__name__)
 
 _in_app_channel = InAppChannel()
 _discord_channel = DiscordChannel()
+
+
+def build_session_factory(db: Session) -> Callable[[], Session]:
+    """Derive an independent sessionmaker from `db.get_bind()` when it is an Engine.
+
+    Prevents BackgroundTasks during isolated SQLite/test runs from writing to
+    the global PostgreSQL `SessionLocal` engine.
+    """
+    bind = db.get_bind()
+    if isinstance(bind, Engine):
+        return sessionmaker(autocommit=False, autoflush=False, bind=bind)
+    return database.SessionLocal
 
 
 def is_category_enabled(trip: Trip, category: NotificationCategory | str) -> bool:

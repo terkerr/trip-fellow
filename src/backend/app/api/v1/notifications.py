@@ -2,11 +2,17 @@ import uuid
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
+from app.api.v1.expenses import (
+    _build_overview,
+    _load_trip_with_expenses,
+    format_money,
+    summarize_transfers,
+)
 from app.api.v1.trips import get_trip_and_membership
 from app.core.database import get_db
 from app.models.notification import Notification
@@ -21,6 +27,10 @@ from app.schemas.notification import (
     TripNotificationSettingsUpdateResponse,
 )
 from app.services.notifications.discord_channel import send_discord_message
+from app.services.notifications.dispatcher import (
+    build_session_factory,
+    dispatch_trip_event,
+)
 from app.services.notifications.formatters import build_discord_payload
 from app.services.notifications.types import (
     NotificationCategory as CategoryEnum,
@@ -309,3 +319,86 @@ async def test_trip_discord_webhook(
             detail=error_detail or "Failed to deliver test message to Discord.",
         )
     return {"ok": True, "message": "Test notification sent to Discord."}
+
+
+@router.post("/trips/{trip_id}/notifications/balance-summary")
+def send_trip_balance_summary(
+    trip_id: str,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict[str, object]:
+    """Compute current trip balances and dispatch a full summary (Trip Leader only)."""
+    get_trip_and_membership(db, trip_id, current_user, require_leader=True)
+    trip, _ = _load_trip_with_expenses(db, trip_id, current_user)
+    overview = _build_overview(trip, current_user)
+
+    base_currency = overview.base_currency
+    total_spent_text = format_money(overview.total_spent, base_currency)
+    unsettled_count = len(overview.suggested_transfers)
+    all_settled = unsettled_count == 0
+
+    if all_settled:
+        remaining_line = "All balances are settled!"
+    else:
+        noun = "transfer" if unsettled_count == 1 else "transfers"
+        remaining_line = f"{unsettled_count} suggested {noun} to settle all debts."
+
+    balance_lines: list[str] = []
+    for bal in overview.balances:
+        if bal.net > 0:
+            balance_lines.append(
+                f"• {bal.full_name}: +{format_money(bal.net, base_currency)} (receives)"
+            )
+        elif bal.net < 0:
+            balance_lines.append(
+                f"• {bal.full_name}: -{format_money(abs(bal.net), base_currency)} (owes)"
+            )
+        else:
+            balance_lines.append(f"• {bal.full_name}: settled")
+
+    net_balances_text = "\n".join(balance_lines) if balance_lines else "No balances recorded."
+    transfers_text = summarize_transfers(overview.suggested_transfers, base_currency)
+    discord_connected = bool(trip.discord_webhook_url)
+
+    background_tasks.add_task(
+        dispatch_trip_event,
+        NotificationEvent(
+            trip_id=trip.trip_id,
+            trip_title=trip.title,
+            category=CategoryEnum.EXPENSES,
+            event_type=NotificationEventType.BALANCE_SUMMARY,
+            title="Trip Balance Summary",
+            message=(
+                f"Total spent: {total_spent_text} across {overview.member_count} members. "
+                f"{remaining_line}"
+            ),
+            actor_id=current_user.user_id,
+            metadata={
+                "total_spent": str(overview.total_spent),
+                "base_currency": base_currency,
+                "unsettled_count": unsettled_count,
+                "all_settled": all_settled,
+                "discord_fields": [
+                    {"name": "Total Spent", "value": total_spent_text, "inline": True},
+                    {"name": "Members", "value": str(overview.member_count), "inline": True},
+                    {"name": "Net Balances", "value": net_balances_text, "inline": False},
+                    {"name": "Suggested Transfers", "value": transfers_text, "inline": False},
+                ],
+            },
+        ),
+        webhook_url=trip.discord_webhook_url,
+        category_enabled=True,
+        member_user_ids=[m.user_id for m in trip.members],
+        session_factory=build_session_factory(db),
+    )
+
+    return {
+        "ok": True,
+        "discord_connected": discord_connected,
+        "total_spent": str(overview.total_spent),
+        "base_currency": base_currency,
+        "unsettled_count": unsettled_count,
+        "all_settled": all_settled,
+        "message": "Balance summary dispatched.",
+    }

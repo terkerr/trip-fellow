@@ -2,7 +2,7 @@ import uuid
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
@@ -31,6 +31,16 @@ from app.schemas.expense import (
     SuggestedTransferResponse,
     TripExpensesOverviewResponse,
 )
+from app.services.notifications.dispatcher import (
+    build_session_factory,
+    dispatch_trip_event,
+    is_category_enabled,
+)
+from app.services.notifications.types import (
+    NotificationCategory,
+    NotificationEvent,
+    NotificationEventType,
+)
 
 router = APIRouter(prefix="/trips/{trip_id}/expenses", tags=["Expenses"])
 
@@ -48,6 +58,53 @@ _USD_RATES: dict[str, Decimal] = {
 
 def _currency_decimals(currency: str) -> int:
     return 0 if currency.upper() in _ZERO_DECIMAL_CURRENCIES else 2
+
+
+def format_money(amount: Decimal, currency: str) -> str:
+    """Format a monetary value concisely using currency precision."""
+    code = currency.upper()
+    dec = _currency_decimals(code)
+    quant = Decimal(amount)
+    if dec == 0:
+        return f"{quant:,.0f} {code}"
+    return f"{quant:,.2f} {code}"
+
+
+def summarize_transfers(
+    transfers: list[SuggestedTransferResponse],
+    currency: str,
+    *,
+    limit: int = 10,
+) -> str:
+    """Format suggested settlement transfers as a multi-line Discord summary."""
+    if not transfers:
+        return "All balances are settled!"
+    lines = [
+        f"• {tr.from_name} → {tr.to_name}: {format_money(tr.amount, currency)}"
+        for tr in transfers[:limit]
+    ]
+    overflow = len(transfers) - limit
+    if overflow > 0:
+        lines.append(f"• ... and {overflow} more")
+    return "\n".join(lines)
+
+
+def _remaining_transfers_sentence(
+    transfers: list[SuggestedTransferResponse],
+    currency: str,
+    *,
+    limit: int = 3,
+) -> str:
+    if not transfers:
+        return "All balances are settled!"
+    count = len(transfers)
+    noun = "transfer" if count == 1 else "transfers"
+    inline_items = [
+        f"{tr.from_name} → {tr.to_name}: {format_money(tr.amount, currency)}"
+        for tr in transfers[:limit]
+    ]
+    suffix = f" (+{count - limit} more)" if count > limit else ""
+    return f"{count} remaining unsettled {noun}: {'; '.join(inline_items)}{suffix}."
 
 
 def _to_minor(amount: Decimal, decimal_places: int) -> int:
@@ -314,12 +371,17 @@ def get_trip_expenses(
 def create_trip_expense(
     trip_id: str,
     payload: ExpenseCreateRequest,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripExpensesOverviewResponse:
     """Record a shared expense (defaulting to equal split across selected trip members)."""
     trip, _ = _load_trip_with_expenses(db, trip_id, current_user)
     member_ids = {m.user_id for m in trip.members}
+    member_names = {
+        m.user_id: (m.user.full_name if m.user else "Traveler")
+        for m in trip.members
+    }
 
     payer_id = payload.paid_by_user_id or current_user.user_id
     if payer_id not in member_ids:
@@ -386,17 +448,21 @@ def create_trip_expense(
             detail=str(exc),
         ) from exc
 
+    stored_amount = _from_minor(total_minor, base_dec)
+    stored_orig_amount = Decimal(payload.amount).quantize(Decimal("0.01"))
+    expense_date_val = payload.expense_date or date.today()
+
     expense = Expense(
         trip_id=trip.trip_id,
         paid_by=payer_id,
         created_by=current_user.user_id,
         description=payload.description,
         category=payload.category,
-        amount=_from_minor(total_minor, base_dec),
+        amount=stored_amount,
         currency=orig_currency,
-        original_amount=Decimal(payload.amount).quantize(Decimal("0.01")),
+        original_amount=stored_orig_amount,
         split_mode=payload.split_mode,
-        expense_date=payload.expense_date or date.today(),
+        expense_date=expense_date_val,
         note=payload.note,
     )
     db.add(expense)
@@ -411,11 +477,63 @@ def create_trip_expense(
             )
         )
 
+    trip_uuid = trip.trip_id
+    trip_title = trip.title
+    base_currency = trip.base_currency
+    webhook_url = trip.discord_webhook_url
+    category_enabled = is_category_enabled(trip, NotificationCategory.EXPENSES)
+    member_user_ids = [m.user_id for m in trip.members]
+    payer_name = member_names.get(payer_id, "Traveler")
+    participant_count = len(allocated_minor)
+    expense_id_str = str(expense.expense_id)
+
     trip.version += 1
     db.commit()
     db.expire_all()
 
-    refreshed, _ = _load_trip_with_expenses(db, str(trip.trip_id), current_user)
+    amount_text = format_money(stored_amount, base_currency)
+    conversion_suffix = (
+        f" (converted from {format_money(stored_orig_amount, orig_currency)})"
+        if orig_currency != base_currency.upper()
+        else ""
+    )
+    participant_noun = "member" if participant_count == 1 else "members"
+    background_tasks.add_task(
+        dispatch_trip_event,
+        NotificationEvent(
+            trip_id=trip_uuid,
+            trip_title=trip_title,
+            category=NotificationCategory.EXPENSES,
+            event_type=NotificationEventType.EXPENSE_CREATED,
+            title="New Expense Added",
+            message=(
+                f"{current_user.full_name} logged \"{payload.description}\" "
+                f"({amount_text}{conversion_suffix}, paid by {payer_name}, "
+                f"split among {participant_count} {participant_noun})."
+            ),
+            actor_id=current_user.user_id,
+            metadata={
+                "expense_id": expense_id_str,
+                "discord_fields": [
+                    {"name": "Amount", "value": f"{amount_text}{conversion_suffix}", "inline": True},
+                    {"name": "Paid By", "value": payer_name, "inline": True},
+                    {
+                        "name": "Split",
+                        "value": f"{participant_count} {participant_noun} ({payload.split_mode})",
+                        "inline": True,
+                    },
+                    {"name": "Category", "value": payload.category, "inline": True},
+                    {"name": "Date", "value": str(expense_date_val), "inline": True},
+                ],
+            },
+        ),
+        webhook_url=webhook_url,
+        category_enabled=category_enabled,
+        member_user_ids=member_user_ids,
+        session_factory=build_session_factory(db),
+    )
+
+    refreshed, _ = _load_trip_with_expenses(db, str(trip_uuid), current_user)
     return _build_overview(refreshed, current_user)
 
 
@@ -423,6 +541,7 @@ def create_trip_expense(
 def delete_trip_expense(
     trip_id: str,
     expense_id: uuid.UUID,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripExpensesOverviewResponse:
@@ -444,12 +563,54 @@ def delete_trip_expense(
             detail="Only the Trip Leader or the member who logged/paid this expense can delete it.",
         )
 
+    trip_uuid = trip.trip_id
+    trip_title = trip.title
+    base_currency = trip.base_currency
+    webhook_url = trip.discord_webhook_url
+    category_enabled = is_category_enabled(trip, NotificationCategory.EXPENSES)
+    member_user_ids = [m.user_id for m in trip.members]
+    description = target.description
+    amount_val = Decimal(target.amount)
+    payer_name = target.payer.full_name if target.payer else "Traveler"
+
     db.delete(target)
     trip.version += 1
     db.commit()
     db.expire_all()
 
-    refreshed, _ = _load_trip_with_expenses(db, str(trip.trip_id), current_user)
+    amount_text = format_money(amount_val, base_currency)
+    background_tasks.add_task(
+        dispatch_trip_event,
+        NotificationEvent(
+            trip_id=trip_uuid,
+            trip_title=trip_title,
+            category=NotificationCategory.EXPENSES,
+            event_type=NotificationEventType.EXPENSE_DELETED,
+            title="Expense Deleted",
+            message=(
+                f"{current_user.full_name} deleted expense \"{description}\" "
+                f"({amount_text}, originally paid by {payer_name})."
+            ),
+            actor_id=current_user.user_id,
+            metadata={
+                "discord_fields": [
+                    {"name": "Amount", "value": amount_text, "inline": True},
+                    {"name": "Paid By", "value": payer_name, "inline": True},
+                    {
+                        "name": "Deleted By",
+                        "value": current_user.full_name,
+                        "inline": True,
+                    },
+                ]
+            },
+        ),
+        webhook_url=webhook_url,
+        category_enabled=category_enabled,
+        member_user_ids=member_user_ids,
+        session_factory=build_session_factory(db),
+    )
+
+    refreshed, _ = _load_trip_with_expenses(db, str(trip_uuid), current_user)
     return _build_overview(refreshed, current_user)
 
 
@@ -461,12 +622,17 @@ def delete_trip_expense(
 def record_trip_settlement(
     trip_id: str,
     payload: SettlementCreateRequest,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripExpensesOverviewResponse:
     """Record a debt settlement payment between two trip members."""
     trip, membership = _load_trip_with_expenses(db, trip_id, current_user)
     member_ids = {m.user_id for m in trip.members}
+    member_names = {
+        m.user_id: (m.user.full_name if m.user else "Traveler")
+        for m in trip.members
+    }
 
     if payload.from_user_id == payload.to_user_id:
         raise HTTPException(
@@ -487,23 +653,95 @@ def record_trip_settlement(
             detail="Only the debtor, creditor, or Trip Leader can record this payment.",
         )
 
+    payment_amount = Decimal(payload.amount).quantize(Decimal("0.01"))
+    payment_method = payload.payment_method.strip()
+    payment_date = payload.payment_date or date.today()
+    reference = (
+        payload.reference.strip()
+        if payload.reference and payload.reference.strip()
+        else None
+    )
+
+    trip_uuid = trip.trip_id
+    trip_title = trip.title
+    base_currency = trip.base_currency
+    webhook_url = trip.discord_webhook_url
+    category_enabled = is_category_enabled(trip, NotificationCategory.EXPENSES)
+    member_user_ids = [m.user_id for m in trip.members]
+    debtor_name = member_names.get(payload.from_user_id, "Traveler")
+    creditor_name = member_names.get(payload.to_user_id, "Traveler")
+
     settlement = ExpenseSettlement(
-        trip_id=trip.trip_id,
+        trip_id=trip_uuid,
         from_user_id=payload.from_user_id,
         to_user_id=payload.to_user_id,
-        amount=Decimal(payload.amount).quantize(Decimal("0.01")),
-        payment_method=payload.payment_method.strip(),
-        payment_date=payload.payment_date or date.today(),
-        reference=payload.reference.strip() if payload.reference and payload.reference.strip() else None,
+        amount=payment_amount,
+        payment_method=payment_method,
+        payment_date=payment_date,
+        reference=reference,
         recorded_by=current_user.user_id,
     )
     db.add(settlement)
+    db.flush()
+    settlement_id_str = str(settlement.settlement_id)
     trip.version += 1
     db.commit()
     db.expire_all()
 
-    refreshed, _ = _load_trip_with_expenses(db, str(trip.trip_id), current_user)
-    return _build_overview(refreshed, current_user)
+    refreshed, _ = _load_trip_with_expenses(db, str(trip_uuid), current_user)
+    overview = _build_overview(refreshed, current_user)
+
+    amount_text = format_money(payment_amount, base_currency)
+    remaining_line = _remaining_transfers_sentence(
+        overview.suggested_transfers, base_currency
+    )
+    discord_fields: list[dict[str, object]] = [
+        {
+            "name": "Payment",
+            "value": f"{debtor_name} → {creditor_name}: {amount_text}",
+            "inline": False,
+        },
+        {"name": "Method", "value": payment_method, "inline": True},
+        {"name": "Date", "value": str(payment_date), "inline": True},
+    ]
+    if reference:
+        discord_fields.append(
+            {"name": "Reference", "value": reference, "inline": True}
+        )
+    discord_fields.append(
+        {
+            "name": "Remaining Balances",
+            "value": summarize_transfers(overview.suggested_transfers, base_currency),
+            "inline": False,
+        }
+    )
+
+    background_tasks.add_task(
+        dispatch_trip_event,
+        NotificationEvent(
+            trip_id=trip_uuid,
+            trip_title=trip_title,
+            category=NotificationCategory.EXPENSES,
+            event_type=NotificationEventType.SETTLEMENT_RECORDED,
+            title="Payment Recorded",
+            message=(
+                f"{debtor_name} paid {creditor_name} {amount_text} "
+                f"via {payment_method}. {remaining_line}"
+            ),
+            actor_id=current_user.user_id,
+            metadata={
+                "settlement_id": settlement_id_str,
+                "all_settled": len(overview.suggested_transfers) == 0,
+                "unsettled_count": len(overview.suggested_transfers),
+                "discord_fields": discord_fields,
+            },
+        ),
+        webhook_url=webhook_url,
+        category_enabled=category_enabled,
+        member_user_ids=member_user_ids,
+        session_factory=build_session_factory(db),
+    )
+    return overview
 
 
 @router.delete(
@@ -513,11 +751,16 @@ def record_trip_settlement(
 def undo_trip_settlement(
     trip_id: str,
     settlement_id: uuid.UUID,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripExpensesOverviewResponse:
     """Undo a previously recorded settlement entry."""
     trip, membership = _load_trip_with_expenses(db, trip_id, current_user)
+    member_names = {
+        m.user_id: (m.user.full_name if m.user else "Traveler")
+        for m in trip.members
+    }
     target = next(
         (s for s in trip.settlements if s.settlement_id == settlement_id),
         None,
@@ -537,10 +780,76 @@ def undo_trip_settlement(
             detail="Not authorized to undo this settlement.",
         )
 
+    trip_uuid = trip.trip_id
+    trip_title = trip.title
+    base_currency = trip.base_currency
+    webhook_url = trip.discord_webhook_url
+    category_enabled = is_category_enabled(trip, NotificationCategory.EXPENSES)
+    member_user_ids = [m.user_id for m in trip.members]
+    payment_amount = Decimal(target.amount)
+    debtor_name = (
+        target.debtor.full_name
+        if target.debtor
+        else member_names.get(target.from_user_id, "Traveler")
+    )
+    creditor_name = (
+        target.creditor.full_name
+        if target.creditor
+        else member_names.get(target.to_user_id, "Traveler")
+    )
+
     db.delete(target)
     trip.version += 1
     db.commit()
     db.expire_all()
 
-    refreshed, _ = _load_trip_with_expenses(db, str(trip.trip_id), current_user)
-    return _build_overview(refreshed, current_user)
+    refreshed, _ = _load_trip_with_expenses(db, str(trip_uuid), current_user)
+    overview = _build_overview(refreshed, current_user)
+
+    amount_text = format_money(payment_amount, base_currency)
+    remaining_line = _remaining_transfers_sentence(
+        overview.suggested_transfers, base_currency
+    )
+    background_tasks.add_task(
+        dispatch_trip_event,
+        NotificationEvent(
+            trip_id=trip_uuid,
+            trip_title=trip_title,
+            category=NotificationCategory.EXPENSES,
+            event_type=NotificationEventType.SETTLEMENT_REVERSED,
+            title="Payment Reversed",
+            message=(
+                f"{current_user.full_name} reversed the payment of {amount_text} "
+                f"from {debtor_name} to {creditor_name}. {remaining_line}"
+            ),
+            actor_id=current_user.user_id,
+            metadata={
+                "all_settled": len(overview.suggested_transfers) == 0,
+                "unsettled_count": len(overview.suggested_transfers),
+                "discord_fields": [
+                    {
+                        "name": "Reversed Payment",
+                        "value": f"{debtor_name} → {creditor_name}: {amount_text}",
+                        "inline": False,
+                    },
+                    {
+                        "name": "Reversed By",
+                        "value": current_user.full_name,
+                        "inline": True,
+                    },
+                    {
+                        "name": "Remaining Balances",
+                        "value": summarize_transfers(
+                            overview.suggested_transfers, base_currency
+                        ),
+                        "inline": False,
+                    },
+                ],
+            },
+        ),
+        webhook_url=webhook_url,
+        category_enabled=category_enabled,
+        member_user_ids=member_user_ids,
+        session_factory=build_session_factory(db),
+    )
+    return overview

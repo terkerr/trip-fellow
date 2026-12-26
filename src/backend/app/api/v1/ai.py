@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -32,6 +32,15 @@ from app.services.location_filter import (
     filter_locations,
     load_city_locations,
     resolve_city_option,
+)
+from app.services.notifications.dispatcher import (
+    build_session_factory,
+    dispatch_trip_event,
+)
+from app.services.notifications.types import (
+    NotificationCategory,
+    NotificationEvent,
+    NotificationEventType,
 )
 from app.services.trip_analyzer import analyze_trip_requirements
 
@@ -129,6 +138,7 @@ def generate_itinerary(
 )
 def confirm_ai_trip(
     payload: ConfirmAiTripRequest,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripDetailResponse:
@@ -188,6 +198,7 @@ def confirm_ai_trip(
         )
     )
 
+    inserted_activity_count = 0
     for day in payload.days:
         day_index = min(max(day.day_index, 0), max(payload.duration_days - 1, 0))
         activity_date = start_date + timedelta(days=day_index)
@@ -210,6 +221,7 @@ def confirm_ai_trip(
                         is_outdoor=False,
                     )
                 )
+                inserted_activity_count += 1
                 continue
 
             place = valid_by_id.get(item.location_id)
@@ -247,6 +259,7 @@ def confirm_ai_trip(
                     is_outdoor=is_outdoor,
                 )
             )
+            inserted_activity_count += 1
 
     db.commit()
     trip_loaded, membership = get_trip_and_membership(
@@ -254,5 +267,46 @@ def confirm_ai_trip(
         trip.trip_id,
         current_user,
         load_details=True,
+    )
+    day_count = (trip_loaded.end_date - trip_loaded.start_date).days + 1
+    background_tasks.add_task(
+        dispatch_trip_event,
+        NotificationEvent(
+            trip_id=trip_loaded.trip_id,
+            trip_title=trip_loaded.title,
+            category=NotificationCategory.SCHEDULE,
+            event_type=NotificationEventType.AI_ITINERARY_IMPORTED,
+            title="AI Itinerary Imported",
+            message=(
+                f"{current_user.full_name} imported {inserted_activity_count} "
+                f"activities across {day_count} days for {trip_loaded.destination}."
+            ),
+            actor_id=current_user.user_id,
+            metadata={
+                "activity_count": inserted_activity_count,
+                "day_count": day_count,
+                "discord_fields": [
+                    {
+                        "name": "Destination",
+                        "value": trip_loaded.destination,
+                        "inline": True,
+                    },
+                    {
+                        "name": "Dates",
+                        "value": f"{trip_loaded.start_date} to {trip_loaded.end_date}",
+                        "inline": True,
+                    },
+                    {
+                        "name": "Activities",
+                        "value": str(inserted_activity_count),
+                        "inline": True,
+                    },
+                ],
+            },
+        ),
+        webhook_url=trip_loaded.discord_webhook_url,
+        category_enabled=True,
+        member_user_ids=[m.user_id for m in trip_loaded.members],
+        session_factory=build_session_factory(db),
     )
     return serialize_trip_detail(trip_loaded, membership.role)

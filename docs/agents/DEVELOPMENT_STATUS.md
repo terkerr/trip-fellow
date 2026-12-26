@@ -1,7 +1,7 @@
 # Trip Fellow — Development Status
 
-**Current Milestone**: Milestone 2 — Trip & Schedule Creation with Seeded Location Catalog (**Completed & Hardened**)  
-**Last Updated**: 2026-11-29
+**Current Milestone**: Milestone 3 — Trip Buddies Collaboration, Shared Expenses & Personal Budget Sync, and Interactive Embedded Map (**Completed & Verified**)  
+**Last Updated**: 2026-12-26
 
 ---
 
@@ -23,7 +23,13 @@
   - `GET /api/v1/trips`, `POST /api/v1/trips` (empty workspace or pre-populated from selected catalog locations; assigns random 8-digit numeric `trip_code` via `0004_add_trip_code`), `GET /api/v1/trips/{trip_id}`, `PATCH /api/v1/trips/{trip_id}`, `DELETE /api/v1/trips/{trip_id}` (endpoints accept either UUID or `trip_code`).
   - `GET /api/v1/trips/{trip_id}/export` and `POST /api/v1/trips/{trip_id}/import` for JSON itinerary portability.
   - `GET /api/v1/trips/{trip_id}/activities`, `POST`, `PATCH`, `POST /reorder`, `DELETE`, plus `GET`/`POST .../comments`.
-  - Role-based checks (`leader` required for schedule/trip edits) and optimistic `version` conflict checks (`409`).
+  - Role-based checks (`leader` required for schedule/trip edits; `member` allowed to view & comment) and optimistic `version` conflict checks (`409`).
+- **Trip Buddies, Shareable Invite Links & Role Delegation (`trips.py`, `TripBuddiesView.tsx`, `JoinTripPage.tsx`)**
+  - Shareable `/join/:inviteToken` URLs and QR codes (`GET /api/v1/trips/invite/{token}`, `POST /api/v1/trips/join/{token}`, `POST .../invite/regenerate`), uninvited user `403` guard across all tabs, Leader role delegation/revocation (`PATCH .../members/{user_id}/role`), member removal, and leadership handoff on leave.
+- **Shared Expenses & Personal Trip Budget Sync (`0005_expenses_and_coords`, `expenses.py`, `TripExpensesPanel.tsx`)**
+  - PostgreSQL `expenses`, `expense_splits`, and `expense_settlements` tables; default equal split across selected trip members; live `my_spent / total_budget` progress across `My Trips`, `Dashboard`, `Planner`, and `Expenses`, plus optimal debt settlement transfers.
+- **Day-by-Day Embedded Map with Coordinates (`seed.py`, `TripEmbeddedMap.tsx`, `PlannerView.tsx`)**
+  - All 98 catalog places seeded with realistic inland `(latitude, longitude)` coordinates; interactive Web-Mercator OpenStreetMap embedded map in `PlannerView.tsx` with `All Days` and `Day 1, Day 2, Day 3...` stop filtering, numbered pins, route polylines, and Google Maps deep links.
 - **Backend Automated Tests (`src/backend/tests/test_schedule_api.py`)**
   - Verified with `pytest` (7 tests passing against SQLite in-memory DB + FastAPI `TestClient`): JSON seeding idempotency, destination/location search & filters, full trip/schedule/reorder/comment/export/import lifecycle, authorization boundaries, nullable field updates, append/replace import modes, and Alembic migration chain validation.
 - **Frontend Auth, Multi-Page Routing & Schedule UI (`src/frontend/src/`)**

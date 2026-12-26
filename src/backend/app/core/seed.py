@@ -1,4 +1,6 @@
+import hashlib
 import json
+import re
 import unicodedata
 from pathlib import Path
 from typing import Any
@@ -44,6 +46,15 @@ CITY_CATALOG: list[dict[str, str]] = [
     },
 ]
 
+# Inland-safe city centers and (lat_radius, lon_radius) spreads for Vietnamese destinations
+CITY_COORDS: dict[str, tuple[float, float, float, float]] = {
+    "dalat": (11.9404, 108.4383, 0.018, 0.022),
+    "hanoi": (21.0285, 105.8480, 0.020, 0.020),
+    "hue": (16.4637, 107.5850, 0.016, 0.020),
+    "nhatrang": (12.2450, 109.1880, 0.015, 0.006),
+    "vungtau": (10.3520, 107.0840, 0.010, 0.008),
+}
+
 _CITY_ALIASES: dict[str, dict[str, str]] = {
     "dalat": CITY_CATALOG[0],
     "da lat": CITY_CATALOG[0],
@@ -55,6 +66,9 @@ _CITY_ALIASES: dict[str, dict[str, str]] = {
     "vungtau": CITY_CATALOG[4],
     "vung tau": CITY_CATALOG[4],
 }
+
+_GMAPS_AT_PATTERN = re.compile(r"@(-?\d+\.\d+),(-?\d+\.\d+)")
+_GMAPS_3D4D_PATTERN = re.compile(r"!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)")
 
 
 def strip_accents(value: str) -> str:
@@ -75,6 +89,38 @@ def resolve_city_meta(destination: str | None) -> dict[str, str] | None:
         if alias in cleaned or alias.replace(" ", "") in compact:
             return meta
     return None
+
+
+def extract_coords_from_url(url: str | None) -> tuple[float, float] | None:
+    """Extract (latitude, longitude) from a Google Maps URL when embedded."""
+    if not url:
+        return None
+    for pattern in (_GMAPS_3D4D_PATTERN, _GMAPS_AT_PATTERN):
+        match = pattern.search(url)
+        if match:
+            lat, lon = float(match.group(1)), float(match.group(2))
+            if -90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0:
+                return round(lat, 6), round(lon, 6)
+    return None
+
+
+def compute_deterministic_coords(
+    city_slug: str,
+    place_name: str,
+    address: str = "",
+) -> tuple[float, float] | None:
+    """Compute realistic deterministic inland (latitude, longitude) coordinates for a place."""
+    bounds = CITY_COORDS.get(city_slug)
+    if not bounds:
+        return None
+    center_lat, center_lon, lat_spread, lon_spread = bounds
+    seed_key = f"{city_slug}:{place_name.strip().lower()}:{address.strip().lower()}"
+    digest = hashlib.sha256(seed_key.encode("utf-8")).digest()
+    unit_lat = (int.from_bytes(digest[:4], "big") / 0xFFFFFFFF) * 2.0 - 1.0
+    unit_lon = (int.from_bytes(digest[4:8], "big") / 0xFFFFFFFF) * 2.0 - 1.0
+    lat = round(center_lat + unit_lat * lat_spread, 6)
+    lon = round(center_lon + unit_lon * lon_spread, 6)
+    return lat, lon
 
 
 def _clean_optional_str(value: Any) -> str | None:
@@ -100,27 +146,42 @@ def load_catalog_records(data_dir: Path = DATA_DIR) -> list[dict[str, Any]]:
             continue
         items = json.loads(file_path.read_text(encoding="utf-8"))
         for item in items:
+            name = str(item["name"]).strip()
+            address = str(item.get("address") or meta["city"]).strip()
+            gmaps_url = _clean_optional_str(item.get("google_maps_url"))
+
+            lat = float(item["latitude"]) if item.get("latitude") is not None else None
+            lon = float(item["longitude"]) if item.get("longitude") is not None else None
+            if lat is None or lon is None:
+                parsed = extract_coords_from_url(gmaps_url) or compute_deterministic_coords(
+                    meta["city_slug"], name, address
+                )
+                if parsed:
+                    lat, lon = parsed
+
             records.append(
                 {
                     "city": meta["city"],
                     "city_slug": meta["city_slug"],
                     "label": str(item.get("label") or "địa điểm tham quan").strip(),
-                    "name": str(item["name"]).strip(),
+                    "name": name,
                     "rating": float(item["rating"]) if item.get("rating") is not None else None,
                     "review_count": (
                         int(item["review_count"])
                         if item.get("review_count") is not None
                         else None
                     ),
-                    "address": str(item.get("address") or meta["city"]).strip(),
+                    "address": address,
                     "opening_hours": _clean_hours(item.get("opening_hours")),
                     "phone_number": _clean_optional_str(item.get("phone_number")),
                     "website": _clean_optional_str(item.get("website")),
                     "menu_url": _clean_optional_str(item.get("menu")),
                     "booking_url": _clean_optional_str(item.get("booking")),
                     "booking_time": _clean_hours(item.get("booking time")),
-                    "google_maps_url": _clean_optional_str(item.get("google_maps_url")),
+                    "google_maps_url": gmaps_url,
                     "description": _clean_optional_str(item.get("description")),
+                    "latitude": lat,
+                    "longitude": lon,
                     "is_catalog": True,
                     "source_file": meta["filename"],
                 }

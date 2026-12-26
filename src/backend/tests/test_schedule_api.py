@@ -1,5 +1,6 @@
 import sys
 from collections.abc import Generator
+from datetime import date, timedelta
 from pathlib import Path
 
 from alembic.config import Config
@@ -315,14 +316,17 @@ def test_trip_update_delete_and_validation_edge_cases(client: TestClient) -> Non
     )
     assert bad_trip.status_code == 422
 
+    future_start = (date.today() + timedelta(days=10)).isoformat()
+    future_end = (date.today() + timedelta(days=12)).isoformat()
+
     # Create valid trip
     res = client.post(
         "/api/v1/trips",
         json={
             "title": "Vũng Tàu Cuối Tuần",
             "destination": "Vũng Tàu",
-            "start_date": "2026-12-10",
-            "end_date": "2026-12-12",
+            "start_date": future_start,
+            "end_date": future_end,
             "total_budget": 3000000,
             "base_currency": "VND",
         },
@@ -381,10 +385,12 @@ def test_alembic_migration_chain_is_linear_and_valid() -> None:
     script = ScriptDirectory.from_config(alembic_cfg)
 
     heads = script.get_heads()
-    assert heads == ["0003_seed_locations"]
+    assert heads == ["0005_expenses_and_coords"]
 
     revisions = [rev.revision for rev in script.walk_revisions()]
     assert revisions == [
+        "0005_expenses_and_coords",
+        "0004_add_trip_code",
         "0003_seed_locations",
         "0002_create_schedule_tables",
         "0001_create_users",

@@ -1,5 +1,6 @@
+import secrets
 import uuid
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -11,17 +12,24 @@ from app.api.deps import get_current_user
 from app.core.database import get_db
 from app.core.seed import resolve_city_meta, strip_accents
 from app.models.activity import Activity
+from app.models.expense import Expense
 from app.models.location import Location
-from app.models.trip import Trip, TripMember, generate_trip_code
+from app.models.trip import Trip, TripInvitation, TripMember, generate_trip_code
 from app.models.user import User
 from app.schemas.activity import ActivityResponse
 from app.schemas.auth import MessageResponse
 from app.schemas.location import LocationResponse
 from app.schemas.trip import (
+    MyPendingInvitationResponse,
     TripCreateRequest,
     TripDetailResponse,
+    TripEmailInviteRequest,
     TripImportRequest,
+    TripInvitationResponse,
+    TripInvitePreviewResponse,
+    TripLeaveRequest,
     TripMemberResponse,
+    TripMemberRoleUpdateRequest,
     TripSummaryResponse,
     TripUpdateRequest,
 )
@@ -65,16 +73,20 @@ def get_trip_and_membership(
         stmt = select(Trip).where(Trip.trip_id == parsed_uuid)
     else:
         stmt = select(Trip).where(Trip.trip_code == str(trip_ref).strip())
+
     if load_details:
         stmt = stmt.options(
             selectinload(Trip.members).selectinload(TripMember.user),
+            selectinload(Trip.invitations),
             selectinload(Trip.activities).selectinload(Activity.location),
             selectinload(Trip.activities).selectinload(Activity.comments),
+            selectinload(Trip.expenses).selectinload(Expense.splits),
         )
     else:
         stmt = stmt.options(
             selectinload(Trip.members),
             selectinload(Trip.activities),
+            selectinload(Trip.expenses).selectinload(Expense.splits),
         )
 
     trip = db.scalar(stmt)
@@ -130,7 +142,27 @@ def serialize_activity(activity: Activity, trip_start_date: date) -> ActivityRes
     )
 
 
-def serialize_trip_summary(trip: Trip, role: str) -> TripSummaryResponse:
+def _compute_expense_totals(
+    trip: Trip,
+    current_user_id: uuid.UUID | None,
+) -> tuple[Decimal, Decimal, int]:
+    """Compute (my_spent, total_spent, expense_count) for a trip from persisted expenses."""
+    expenses = trip.expenses or []
+    total_spent = sum((Decimal(e.amount) for e in expenses), Decimal("0.00"))
+    my_spent = Decimal("0.00")
+    if current_user_id is not None:
+        for expense in expenses:
+            for split in expense.splits or []:
+                if split.user_id == current_user_id:
+                    my_spent += Decimal(split.share_amount)
+    return my_spent, total_spent, len(expenses)
+
+
+def serialize_trip_summary(
+    trip: Trip,
+    role: str,
+    current_user_id: uuid.UUID | None = None,
+) -> TripSummaryResponse:
     """Convert a Trip ORM instance into a TripSummaryResponse schema."""
     duration_days = (trip.end_date - trip.start_date).days + 1
     trip_status = "Past" if trip.end_date < date.today() else "Upcoming"
@@ -138,6 +170,7 @@ def serialize_trip_summary(trip: Trip, role: str) -> TripSummaryResponse:
         (a.estimated_cost for a in trip.activities),
         Decimal("0.00"),
     )
+    my_spent, total_spent, expense_count = _compute_expense_totals(trip, current_user_id)
     return TripSummaryResponse(
         trip_id=trip.trip_id,
         trip_code=trip.trip_code,
@@ -163,12 +196,19 @@ def serialize_trip_summary(trip: Trip, role: str) -> TripSummaryResponse:
         member_count=len(trip.members),
         activity_count=len(trip.activities),
         estimated_activities_cost=estimated_total,
+        my_spent=my_spent,
+        total_spent=total_spent,
+        expense_count=expense_count,
     )
 
 
-def serialize_trip_detail(trip: Trip, role: str) -> TripDetailResponse:
+def serialize_trip_detail(
+    trip: Trip,
+    role: str,
+    current_user_id: uuid.UUID | None = None,
+) -> TripDetailResponse:
     """Convert a Trip ORM instance into a full TripDetailResponse."""
-    summary = serialize_trip_summary(trip, role)
+    summary = serialize_trip_summary(trip, role, current_user_id=current_user_id)
     members = [
         TripMemberResponse(
             user_id=member.user.user_id,
@@ -180,6 +220,11 @@ def serialize_trip_detail(trip: Trip, role: str) -> TripDetailResponse:
         )
         for member in sorted(trip.members, key=lambda m: (m.role != "leader", m.joined_at))
     ]
+    pending_invites = [
+        TripInvitationResponse.model_validate(inv)
+        for inv in (trip.invitations or [])
+        if inv.status == "pending"
+    ]
     sorted_activities = sorted(
         trip.activities,
         key=lambda a: (a.activity_date, a.order_index, a.start_time, a.created_at),
@@ -188,7 +233,334 @@ def serialize_trip_detail(trip: Trip, role: str) -> TripDetailResponse:
     return TripDetailResponse(
         **summary.model_dump(),
         members=members,
+        pending_invitations=pending_invites,
         activities=activities,
+    )
+
+
+def _resolve_authorized_invitation(
+    db: Session,
+    invite_token: str,
+    current_user: User,
+) -> tuple[Trip, TripMember | None, TripInvitation | None]:
+    """Resolve an invite token and strictly verify the caller's email is invited (or already a member)."""
+    cleaned_token = invite_token.strip()
+    user_email = current_user.email.strip().lower()
+
+    specific_inv = db.scalar(
+        select(TripInvitation).where(TripInvitation.invite_token == cleaned_token)
+    )
+    if specific_inv is not None:
+        trip_stmt = (
+            select(Trip)
+            .where(Trip.trip_id == specific_inv.trip_id)
+            .options(
+                selectinload(Trip.members).selectinload(TripMember.user),
+                selectinload(Trip.invitations),
+            )
+        )
+        trip = db.scalar(trip_stmt)
+    else:
+        trip_stmt = (
+            select(Trip)
+            .where(Trip.invite_token == cleaned_token)
+            .options(
+                selectinload(Trip.members).selectinload(TripMember.user),
+                selectinload(Trip.invitations),
+            )
+        )
+        trip = db.scalar(trip_stmt)
+
+    if not trip:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Invitation link is invalid or has been revoked.",
+        )
+
+    existing_member = next(
+        (m for m in trip.members if m.user_id == current_user.user_id),
+        None,
+    )
+    if existing_member is not None:
+        return trip, existing_member, None
+
+    # If the token belongs to a specific email invite, reject if another email tries to use it
+    if specific_inv is not None and specific_inv.invited_email.lower() != user_email:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=(
+                f"Account '{current_user.email}' was not invited with this link. "
+                "Sign in with the invited email address or ask the Trip Leader to invite you."
+            ),
+        )
+
+    matching_inv = next(
+        (
+            inv
+            for inv in trip.invitations
+            if inv.invited_email.lower() == user_email and inv.status == "pending"
+        ),
+        None,
+    )
+    if matching_inv is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=(
+                f"Account '{current_user.email}' has not been invited to this trip. "
+                "Ask the Trip Leader to invite your email in Travel Buddies first."
+            ),
+        )
+    return trip, None, matching_inv
+
+
+@router.get("/my-invitations", response_model=list[MyPendingInvitationResponse])
+def list_my_pending_invitations(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> list[MyPendingInvitationResponse]:
+    """List pending trip invitations addressed to the authenticated user's email."""
+    user_email = current_user.email.strip().lower()
+    stmt = (
+        select(TripInvitation)
+        .where(
+            TripInvitation.invited_email == user_email,
+            TripInvitation.status == "pending",
+        )
+        .options(
+            selectinload(TripInvitation.trip).selectinload(Trip.members),
+            selectinload(TripInvitation.inviter),
+        )
+        .order_by(TripInvitation.created_at.desc())
+    )
+    invitations = list(db.scalars(stmt).all())
+    results: list[MyPendingInvitationResponse] = []
+    for inv in invitations:
+        if not inv.trip:
+            continue
+        if any(m.user_id == current_user.user_id for m in inv.trip.members):
+            continue
+        results.append(
+            MyPendingInvitationResponse(
+                invitation_id=inv.invitation_id,
+                invite_token=inv.invite_token,
+                trip_id=inv.trip.trip_id,
+                trip_code=inv.trip.trip_code,
+                title=inv.trip.title,
+                destination=inv.trip.destination,
+                start_date=inv.trip.start_date,
+                end_date=inv.trip.end_date,
+                duration_days=(inv.trip.end_date - inv.trip.start_date).days + 1,
+                inviter_name=inv.inviter.full_name if inv.inviter else "Trip Leader",
+                created_at=inv.created_at,
+            )
+        )
+    return results
+
+
+@router.post(
+    "/my-invitations/{invitation_id}/decline",
+    response_model=MessageResponse,
+)
+def decline_my_invitation(
+    invitation_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> MessageResponse:
+    """Decline and remove a pending trip invitation addressed to the current user."""
+    inv = db.get(TripInvitation, invitation_id)
+    if not inv or inv.invited_email.lower() != current_user.email.strip().lower():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Invitation not found.",
+        )
+    db.delete(inv)
+    db.commit()
+    return MessageResponse(message="Invitation declined.")
+
+
+@router.get("/invite/{invite_token}", response_model=TripInvitePreviewResponse)
+def preview_trip_invite(
+    invite_token: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TripInvitePreviewResponse:
+    """Preview trip metadata only if the caller's email has been invited (or is already a member)."""
+    trip, existing_member, _ = _resolve_authorized_invitation(
+        db, invite_token, current_user
+    )
+    leader_member = next(
+        (m for m in trip.members if m.role == "leader"),
+        trip.members[0] if trip.members else None,
+    )
+    leader_name = (
+        leader_member.user.full_name
+        if leader_member and leader_member.user
+        else "Trip Leader"
+    )
+    return TripInvitePreviewResponse(
+        trip_id=trip.trip_id,
+        trip_code=trip.trip_code,
+        title=trip.title,
+        destination=trip.destination,
+        start_date=trip.start_date,
+        end_date=trip.end_date,
+        duration_days=(trip.end_date - trip.start_date).days + 1,
+        member_count=len(trip.members),
+        leader_name=leader_name,
+        already_member=existing_member is not None,
+        current_role=existing_member.role if existing_member else None,
+    )
+
+
+@router.post("/join/{invite_token}", response_model=TripDetailResponse)
+def join_trip_by_invite(
+    invite_token: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TripDetailResponse:
+    """Accept a trip invitation link strictly for invited email addresses."""
+    trip, existing_member, matching_inv = _resolve_authorized_invitation(
+        db, invite_token, current_user
+    )
+    if existing_member is None:
+        assert matching_inv is not None
+        matching_inv.status = "accepted"
+        matching_inv.accepted_at = datetime.now(UTC)
+        db.add(
+            TripMember(
+                trip_id=trip.trip_id,
+                user_id=current_user.user_id,
+                role="member",
+            )
+        )
+        trip.version += 1
+        db.commit()
+
+    joined_trip, membership = get_trip_and_membership(
+        db, trip.trip_id, current_user, load_details=True
+    )
+    return serialize_trip_detail(
+        joined_trip,
+        membership.role,
+        current_user_id=current_user.user_id,
+    )
+
+
+@router.post(
+    "/{trip_id}/invitations",
+    response_model=TripDetailResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def invite_member_by_email(
+    trip_id: str,
+    payload: TripEmailInviteRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TripDetailResponse:
+    """Authorize a specific email address to join this trip workspace (Trip Leader only)."""
+    trip, membership = get_trip_and_membership(
+        db, trip_id, current_user, require_leader=True, load_details=True
+    )
+    target_email = payload.email.strip().lower()
+
+    if any(
+        m.user and m.user.email.strip().lower() == target_email
+        for m in trip.members
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"{target_email} is already a member of this trip.",
+        )
+
+    existing_inv = next(
+        (
+            inv
+            for inv in trip.invitations
+            if inv.invited_email.lower() == target_email
+        ),
+        None,
+    )
+    new_token = secrets.token_urlsafe(16)
+    while (
+        db.scalar(
+            select(TripInvitation.invitation_id).where(
+                TripInvitation.invite_token == new_token
+            )
+        )
+        is not None
+    ):
+        new_token = secrets.token_urlsafe(16)
+
+    if existing_inv is not None:
+        if existing_inv.status == "pending":
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"An invitation is already pending for {target_email}.",
+            )
+        existing_inv.status = "pending"
+        existing_inv.invite_token = new_token
+        existing_inv.invited_by = current_user.user_id
+        existing_inv.accepted_at = None
+    else:
+        db.add(
+            TripInvitation(
+                trip_id=trip.trip_id,
+                invited_email=target_email,
+                invite_token=new_token,
+                invited_by=current_user.user_id,
+                status="pending",
+            )
+        )
+
+    trip.version += 1
+    db.commit()
+    db.expire_all()
+
+    refreshed, _ = get_trip_and_membership(
+        db, trip.trip_id, current_user, load_details=True
+    )
+    return serialize_trip_detail(
+        refreshed,
+        membership.role,
+        current_user_id=current_user.user_id,
+    )
+
+
+@router.delete(
+    "/{trip_id}/invitations/{invitation_id}",
+    response_model=TripDetailResponse,
+)
+def revoke_email_invitation(
+    trip_id: str,
+    invitation_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TripDetailResponse:
+    """Cancel a pending email invitation so that email can no longer join (Trip Leader only)."""
+    trip, membership = get_trip_and_membership(
+        db, trip_id, current_user, require_leader=True, load_details=True
+    )
+    target_inv = next(
+        (inv for inv in trip.invitations if inv.invitation_id == invitation_id),
+        None,
+    )
+    if not target_inv:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Invitation not found in this trip.",
+        )
+    db.delete(target_inv)
+    trip.version += 1
+    db.commit()
+    db.expire_all()
+
+    refreshed, _ = get_trip_and_membership(
+        db, trip.trip_id, current_user, load_details=True
+    )
+    return serialize_trip_detail(
+        refreshed,
+        membership.role,
+        current_user_id=current_user.user_id,
     )
 
 
@@ -204,7 +576,11 @@ def list_trips(
         select(Trip)
         .join(TripMember, TripMember.trip_id == Trip.trip_id)
         .where(TripMember.user_id == current_user.user_id)
-        .options(selectinload(Trip.members), selectinload(Trip.activities))
+        .options(
+            selectinload(Trip.members),
+            selectinload(Trip.activities),
+            selectinload(Trip.expenses).selectinload(Expense.splits),
+        )
         .order_by(Trip.start_date.asc(), Trip.created_at.desc())
     )
     trips = list(db.scalars(stmt).all())
@@ -219,7 +595,9 @@ def list_trips(
             None,
         )
         role = membership.role if membership else "member"
-        summary = serialize_trip_summary(trip, role)
+        summary = serialize_trip_summary(
+            trip, role, current_user_id=current_user.user_id
+        )
         if normalized_filter in {"upcoming", "past"} and summary.status.lower() != normalized_filter:
             continue
         if needle:
@@ -327,7 +705,11 @@ def create_trip(
     created_trip, membership = get_trip_and_membership(
         db, trip.trip_id, current_user, load_details=True
     )
-    return serialize_trip_detail(created_trip, membership.role)
+    return serialize_trip_detail(
+        created_trip,
+        membership.role,
+        current_user_id=current_user.user_id,
+    )
 
 
 @router.get("/{trip_id}", response_model=TripDetailResponse)
@@ -340,7 +722,169 @@ def get_trip(
     trip, membership = get_trip_and_membership(
         db, trip_id, current_user, load_details=True
     )
-    return serialize_trip_detail(trip, membership.role)
+    return serialize_trip_detail(
+        trip,
+        membership.role,
+        current_user_id=current_user.user_id,
+    )
+
+
+@router.post("/{trip_id}/invite/regenerate", response_model=TripDetailResponse)
+def regenerate_invite_token(
+    trip_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TripDetailResponse:
+    """Rotate the shareable invitation link so previous links can no longer be used (Trip Leader only)."""
+    trip, membership = get_trip_and_membership(
+        db, trip_id, current_user, require_leader=True, load_details=True
+    )
+    new_token = secrets.token_urlsafe(16)
+    while db.scalar(select(Trip.trip_id).where(Trip.invite_token == new_token)) is not None:
+        new_token = secrets.token_urlsafe(16)
+    trip.invite_token = new_token
+    trip.version += 1
+    db.commit()
+
+    refreshed, _ = get_trip_and_membership(db, trip.trip_id, current_user, load_details=True)
+    return serialize_trip_detail(
+        refreshed,
+        membership.role,
+        current_user_id=current_user.user_id,
+    )
+
+
+@router.patch(
+    "/{trip_id}/members/{member_user_id}/role",
+    response_model=TripDetailResponse,
+)
+def update_member_role(
+    trip_id: str,
+    member_user_id: uuid.UUID,
+    payload: TripMemberRoleUpdateRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TripDetailResponse:
+    """Delegate or revoke Trip Leader editing permissions for a trip collaborator (Trip Leader only)."""
+    trip, _ = get_trip_and_membership(
+        db, trip_id, current_user, require_leader=True, load_details=True
+    )
+    target = next(
+        (m for m in trip.members if m.user_id == member_user_id),
+        None,
+    )
+    if not target:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Member not found in this trip.",
+        )
+
+    if target.role == "leader" and payload.role == "member":
+        leader_count = sum(1 for m in trip.members if m.role == "leader")
+        if leader_count <= 1:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cannot demote the sole remaining Trip Leader. Promote another member first.",
+            )
+
+    target.role = payload.role
+    trip.version += 1
+    db.commit()
+
+    refreshed, caller_membership = get_trip_and_membership(
+        db, trip.trip_id, current_user, load_details=True
+    )
+    return serialize_trip_detail(
+        refreshed,
+        caller_membership.role,
+        current_user_id=current_user.user_id,
+    )
+
+
+@router.delete(
+    "/{trip_id}/members/{member_user_id}",
+    response_model=TripDetailResponse,
+)
+def remove_trip_member(
+    trip_id: str,
+    member_user_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TripDetailResponse:
+    """Remove a collaborator from a trip workspace (Trip Leader only)."""
+    trip, membership = get_trip_and_membership(
+        db, trip_id, current_user, require_leader=True, load_details=True
+    )
+    if member_user_id == current_user.user_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Use the leave endpoint to exit a trip yourself.",
+        )
+    target = next(
+        (m for m in trip.members if m.user_id == member_user_id),
+        None,
+    )
+    if not target:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Member not found in this trip.",
+        )
+
+    db.delete(target)
+    trip.version += 1
+    db.commit()
+
+    refreshed, _ = get_trip_and_membership(
+        db, trip.trip_id, current_user, load_details=True
+    )
+    return serialize_trip_detail(
+        refreshed,
+        membership.role,
+        current_user_id=current_user.user_id,
+    )
+
+
+@router.post("/{trip_id}/leave", response_model=MessageResponse)
+def leave_trip(
+    trip_id: str,
+    payload: TripLeaveRequest | None = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> MessageResponse:
+    """Leave a trip workspace, requiring leader handoff if caller is the sole leader of a group trip."""
+    trip, membership = get_trip_and_membership(
+        db, trip_id, current_user, load_details=True
+    )
+    other_members = [m for m in trip.members if m.user_id != current_user.user_id]
+    if not other_members:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You are the only member of this trip. Delete the trip instead.",
+        )
+
+    other_leaders = [m for m in other_members if m.role == "leader"]
+    if membership.role == "leader" and not other_leaders:
+        new_leader_id = payload.new_leader_id if payload else None
+        if not new_leader_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Assign a new Trip Leader before leaving this trip.",
+            )
+        successor = next(
+            (m for m in other_members if m.user_id == new_leader_id),
+            None,
+        )
+        if not successor:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Selected successor is not a member of this trip.",
+            )
+        successor.role = "leader"
+
+    db.delete(membership)
+    trip.version += 1
+    db.commit()
+    return MessageResponse(message="You have left the trip workspace.")
 
 
 @router.patch("/{trip_id}", response_model=TripDetailResponse)
@@ -374,7 +918,6 @@ def update_trip(
             detail="Trip duration cannot exceed 30 days.",
         )
 
-    # If start_date shifts while duration stays >= existing activities or user changes range:
     out_of_range = [
         a for a in trip.activities if a.activity_date < new_start or a.activity_date > new_end
     ]
@@ -413,7 +956,11 @@ def update_trip(
     db.commit()
 
     refreshed, _ = get_trip_and_membership(db, trip_id, current_user, load_details=True)
-    return serialize_trip_detail(refreshed, membership.role)
+    return serialize_trip_detail(
+        refreshed,
+        membership.role,
+        current_user_id=current_user.user_id,
+    )
 
 
 @router.delete("/{trip_id}", response_model=MessageResponse)
@@ -439,7 +986,11 @@ def export_trip_json(
     trip, membership = get_trip_and_membership(
         db, trip_id, current_user, load_details=True
     )
-    detail = serialize_trip_detail(trip, membership.role)
+    detail = serialize_trip_detail(
+        trip,
+        membership.role,
+        current_user_id=current_user.user_id,
+    )
     return {
         "version": 1,
         "trip": {
@@ -549,4 +1100,8 @@ def import_trip_json(
     db.commit()
 
     refreshed, _ = get_trip_and_membership(db, trip_id, current_user, load_details=True)
-    return serialize_trip_detail(refreshed, membership.role)
+    return serialize_trip_detail(
+        refreshed,
+        membership.role,
+        current_user_id=current_user.user_id,
+    )

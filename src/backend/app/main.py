@@ -4,6 +4,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.api.v1.activities import router as activities_router
 from app.api.v1.auth import router as auth_router
+from app.api.v1.expenses import router as expenses_router
 from app.api.v1.locations import router as locations_router
 from app.api.v1.trips import router as trips_router
 from app.core.config import settings
@@ -32,6 +33,7 @@ app.include_router(auth_router, prefix="/api/v1")
 app.include_router(locations_router, prefix="/api/v1")
 app.include_router(trips_router, prefix="/api/v1")
 app.include_router(activities_router, prefix="/api/v1")
+app.include_router(expenses_router, prefix="/api/v1")
 
 
 @app.get("/api/v1/health", tags=["Health"])

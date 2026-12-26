@@ -118,7 +118,7 @@ def create_activity(
     if order_index is None:
         max_order = db.scalar(
             select(func.max(Activity.order_index)).where(
-                Activity.trip_id == trip_id,
+                Activity.trip_id == trip.trip_id,
                 Activity.activity_date == resolved_date,
             )
         )
@@ -292,7 +292,7 @@ def list_activity_comments(
     current_user: User = Depends(get_current_user),
 ) -> list[ActivityCommentResponse]:
     """List discussion comments for a trip activity."""
-    get_trip_and_membership(db, trip_id, current_user)
+    trip, _ = get_trip_and_membership(db, trip_id, current_user)
     activity = _get_activity_or_404(db, trip.trip_id, activity_id)
     return [
         ActivityCommentResponse(
@@ -321,7 +321,7 @@ def add_activity_comment(
     current_user: User = Depends(get_current_user),
 ) -> ActivityCommentResponse:
     """Post a discussion comment on a scheduled activity."""
-    get_trip_and_membership(db, trip_id, current_user)
+    trip, _ = get_trip_and_membership(db, trip_id, current_user)
     activity = _get_activity_or_404(db, trip.trip_id, activity_id)
 
     comment = ActivityComment(

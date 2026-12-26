@@ -7,6 +7,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { z } from "zod"
 
 import { AuthLayout } from "@/components/AuthLayout"
+import { PENDING_AUTH_REDIRECT_KEY } from "@/components/ProtectedRoute"
 import { ApiError, authApi } from "@/lib/api"
 import { useAuthStore } from "@/stores/authStore"
 
@@ -53,7 +54,17 @@ export function LoginPage() {
     onSuccess: (user) => {
       setUser(user)
       queryClient.setQueryData(["auth", "me"], user)
-      navigate("/dashboard", { replace: true })
+      let nextPath = "/dashboard"
+      try {
+        const stored = sessionStorage.getItem(PENDING_AUTH_REDIRECT_KEY)
+        if (stored) {
+          nextPath = stored
+          sessionStorage.removeItem(PENDING_AUTH_REDIRECT_KEY)
+        }
+      } catch {
+        // Ignore sessionStorage errors
+      }
+      navigate(nextPath, { replace: true })
     },
     onError: () => {
       setValue("password", "")

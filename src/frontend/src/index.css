@@ -81,3 +81,141 @@
 .spotlight-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
 .spotlight-links a{display:inline-flex;align-items:center;gap:4px;color:var(--cerulean);font-weight:600;font-size:9px}
 @media(max-width:760px){.catalog-toolbar{grid-template-columns:1fr}.selected-draft-row{grid-template-columns:1fr 78px 80px 26px}}
+
+
+/* Readability typography scale overrides */
+:root { font-size: 14px; }
+small { font-size: 12px; }
+label { font-size: 13px; }
+.btn { font-size: 13px; }
+.muted { font-size: 13px; }
+.eyebrow { font-size: 11px; }
+.pill { font-size: 11px; }
+.text-button { font-size: 13px; }
+.field-error { font-size: 12px; }
+.prototype-note { font-size: 12px; }
+.back-link { font-size: 13px; }
+.info-banner { font-size: 13px; }
+.info-banner p { font-size: 12px; }
+
+.top-navbar nav > button { font-size: 13px; }
+.top-navbar nav small { font-size: 11px; }
+.nav-actions .btn { font-size: 12px; }
+.account-menu > button { font-size: 13px; }
+.page-heading p { font-size: 13px; }
+.search-field input { font-size: 13px; }
+.search-field kbd { font-size: 11px; }
+.kpi-top > span { font-size: 11px; }
+.kpi p { font-size: 13px; }
+.filter-tabs button { font-size: 12px; }
+.filter-tabs button > span { font-size: 11px; }
+.list-toolbar > span { font-size: 12px; }
+.trip-title { font-size: 15px; }
+.trip-info .pill { font-size: 11px; }
+.trip-info p { font-size: 12px; }
+.trip-duration { font-size: 12px; }
+.trip-crew > small { font-size: 12px; }
+.trip-budget strong { font-size: 13px; }
+.trip-budget small { font-size: 11px; }
+.trip-actions .btn { font-size: 12px; }
+.journey-note strong { font-size: 14px; }
+.journey-note p { font-size: 12px; }
+.journey-note > button { font-size: 13px; }
+footer, footer > button { font-size: 12px; }
+
+.safeguard strong { font-size: 13px; }
+.safeguard p, .safeguard > div > div { font-size: 12px; }
+.safeguard .text-button { font-size: 12px; }
+.member-row strong { font-size: 13px; }
+.member-row p { font-size: 12px; }
+.member-row > small { font-size: 11px; }
+.crew-row .pill { font-size: 11px; }
+.crew-row select { font-size: 12px; }
+.crew-row .danger-text { font-size: 12px; }
+.pending-invite { font-size: 12px; }
+.profile-summary p { font-size: 13px; }
+.profile-summary small { font-size: 12px; }
+.category-chips > span { font-size: 12px; }
+.category-chips button { font-size: 11px; }
+.preference-row strong { font-size: 13px; }
+.preference-row p { font-size: 12px; }
+.detail-list { font-size: 13px; }
+.checkbox-label { font-size: 12px !important; }
+.choice-card strong { font-size: 13px; }
+.choice-card small, .choice-card p { font-size: 12px; }
+.step-label { font-size: 11px; }
+
+.segments > button { font-size: 12px; }
+.transfer-names { font-size: 13px; }
+.transfer-card small { font-size: 12px; }
+.settle-button { font-size: 12px; }
+.settlement-footnote { font-size: 12px; }
+.audit-list > div { font-size: 12px; }
+.audit-list small { font-size: 11px; }
+.audit-list button { font-size: 12px; }
+.ledger-row { font-size: 13px; }
+.ledger-head { font-size: 11px; }
+.ledger-row small { font-size: 12px; }
+.balance-legend { font-size: 12px; }
+
+.planner-breadcrumb { font-size: 13px; }
+.planner-controls .segments > button { font-size: 12px; }
+.planner-controls .muted { font-size: 12px; }
+.column-title .pill { font-size: 11px; }
+.column-title small { font-size: 12px; }
+.activity-card time { font-size: 12px; }
+.category-tag { font-size: 11px; }
+.activity-card h3 { font-size: 14px; }
+.activity-card > p { font-size: 12px; }
+.activity-card-bottom, .activity-card-bottom button { font-size: 11px; }
+.rain-label { font-size: 11px; }
+.move-day { font-size: 11px; }
+.dropzone { font-size: 12px; }
+.column-footer { font-size: 11px; }
+.route-drawer .safeguard strong { font-size: 12px; }
+.route-drawer .safeguard p { font-size: 12px; }
+.drawer-comments > small { font-size: 11px; }
+.comment strong { font-size: 12px; }
+.comment strong small { font-size: 11px; }
+.comment p { font-size: 12px; }
+.drawer-comments form input { font-size: 12px; }
+.route-drawer > .btn { font-size: 12px; }
+
+.modal-header .eyebrow { font-size: 11px; }
+.modal-pane .segments > button { font-size: 12px; }
+.modal-actions .text-button, .modal-actions .btn { font-size: 12px; }
+.label-row button { font-size: 12px; }
+.fx-preview strong { font-size: 12px; }
+.fx-preview p { font-size: 13px; }
+.fx-preview > small { font-size: 11px; }
+.split-heading, .split-heading button { font-size: 12px; }
+.split-member strong { font-size: 13px; }
+.split-member small { font-size: 12px; }
+.allocation-status { font-size: 12px; }
+.allocation-status small { font-size: 11px; }
+.upload strong { font-size: 12px; }
+.upload small { font-size: 11px; }
+.focus-tags button { font-size: 12px; }
+.draft-day h4 { font-size: 13px; }
+.draft-day h4 span { font-size: 12px; }
+.draft-activity strong { font-size: 12px; }
+.draft-activity time, .draft-activity small { font-size: 11px; }
+.draft-counter { font-size: 12px; }
+.toast { font-size: 13px; }
+
+.auth-theme { font-size: 11px; }
+.auth-eyebrow { font-size: 11px; }
+.auth-intro { font-size: 13px; }
+.auth-segments > button { font-size: 13px; }
+.google-button { font-size: 13px; }
+.auth-divider { font-size: 11px; }
+.auth-form label { font-size: 13px; }
+.auth-input input { font-size: 13px; }
+.auth-form .label-row button { font-size: 12px; }
+.auth-primary { font-size: 13px; }
+.auth-switch, .auth-switch button { font-size: 12px; }
+.auth-secure { font-size: 11px; }
+.auth-error, .auth-error button { font-size: 12px; }
+.terms-copy { font-size: 11px; }
+.password-hint > small { font-size: 11px; }
+.auth-shell:after { font-size: 11px; }

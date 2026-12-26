@@ -41,7 +41,7 @@ export function AuthLayout({
               style={{
                 flex: 1,
                 padding: "8px 5px",
-                fontSize: "10px",
+                fontSize: "13px",
                 borderRadius: "5px",
                 textAlign: "center",
                 color: mode === "login" ? "var(--white)" : "#344d7b",
@@ -58,7 +58,7 @@ export function AuthLayout({
               style={{
                 flex: 1,
                 padding: "8px 5px",
-                fontSize: "10px",
+                fontSize: "13px",
                 borderRadius: "5px",
                 textAlign: "center",
                 color: mode === "register" ? "var(--white)" : "#344d7b",

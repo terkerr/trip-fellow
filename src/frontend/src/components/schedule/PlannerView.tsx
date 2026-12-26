@@ -14,6 +14,7 @@ import {
   Phone,
   Plus,
   Route,
+  ShieldAlert,
   Star,
   Trash2,
   X,
@@ -31,6 +32,7 @@ import {
 import { ActivityModal } from "@/components/schedule/ActivityModal"
 import { EditTripModal } from "@/components/schedule/EditTripModal"
 import { ModalDialog } from "@/components/schedule/ModalDialog"
+import { TripEmbeddedMap } from "@/components/schedule/TripEmbeddedMap"
 import {
   formatDateRange,
   formatDayHeader,
@@ -82,6 +84,7 @@ export function PlannerView({
   const [showExportModal, setShowExportModal] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [focusedDay, setFocusedDay] = useState(0)
+  const [mapDay, setMapDay] = useState<number | "all">(0)
   const [pendingImport, setPendingImport] = useState<{
     fileName: string
     payload: TripImportPayload
@@ -216,9 +219,15 @@ export function PlannerView({
   }
 
   if (error || !trip) {
+    const isForbidden = error instanceof ApiError && error.status === 403
     return (
       <div className="surface" style={{ marginTop: "12px" }}>
-        <h2>Unable to open itinerary</h2>
+        <h2 style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <ShieldAlert size={20} />
+          {isForbidden
+            ? "Access restricted — Invitation required"
+            : "Unable to open itinerary"}
+        </h2>
         <p className="muted">
           {error instanceof ApiError
             ? error.message
@@ -293,48 +302,26 @@ export function PlannerView({
     moveActivity(activity.activity_id, activity.day_index, targetIdx)
   }
 
-  const focusedDayActivities = trip.activities.filter(
-    (a) => a.day_index === focusedDay,
+  const focusedDayActivities = trip.activities.filter((a) =>
+    mapDay === "all" ? true : a.day_index === mapDay,
   )
 
+  const handleSelectMapDay = (nextDay: number | "all") => {
+    setMapDay(nextDay)
+    if (typeof nextDay === "number") {
+      setFocusedDay(nextDay)
+    }
+  }
+
   const routePreviewBox = (
-    <div className={`route-map ${mapFull ? "full-map" : ""}`}>
-      <div className="map-river" />
-      <div className="map-road road-one" />
-      <div className="map-road road-two" />
-      <div className="map-road road-three" />
-      <div className="map-park">{trip.destination.toUpperCase()}</div>
-      <svg className="map-path" viewBox="0 0 300 210">
-        <path d="M55 155 Q95 95 150 105 T245 72" />
-      </svg>
-      {focusedDayActivities.slice(0, 6).map((act, i) => {
-        const coords = [
-          [18, 72],
-          [34, 52],
-          [52, 46],
-          [68, 36],
-          [82, 48],
-          [74, 68],
-        ][i]
-        return (
-          <span
-            key={act.activity_id}
-            className="waypoint"
-            title={act.title}
-            style={{ left: `${coords[0]}%`, top: `${coords[1]}%` }}
-          >
-            {i + 1}
-          </span>
-        )
-      })}
-      <span className="map-metric">
-        <Route size={13} /> Day {focusedDay + 1} · {focusedDayActivities.length}{" "}
-        stops
-      </span>
-      <span className="map-sample">
-        Day {focusedDay + 1} itinerary stops preview
-      </span>
-    </div>
+    <TripEmbeddedMap
+      trip={trip}
+      selectedDay={mapDay}
+      onSelectDay={handleSelectMapDay}
+      selectedActivityId={selectedActivity?.activity_id || null}
+      onSelectActivity={setSelectedActivityId}
+      expanded={mapFull}
+    />
   )
 
   const handleExportJson = async () => {
@@ -376,9 +363,15 @@ export function PlannerView({
           <p>
             {formatDateRange(trip.start_date, trip.end_date)} ·{" "}
             {trip.duration_days} {trip.duration_days === 1 ? "day" : "days"} ·{" "}
-            {trip.activity_count} activities · Budget{" "}
-            {formatMoney(trip.estimated_activities_cost, trip.base_currency)} /{" "}
-            {formatMoney(trip.total_budget, trip.base_currency)}
+            {trip.activity_count} activities · My Budget{" "}
+            <strong>
+              {formatMoney(Number(trip.my_spent || 0), trip.base_currency)} /{" "}
+              {formatMoney(trip.total_budget, trip.base_currency)}
+            </strong>{" "}
+            ·{" "}
+            <span className={`pill ${isLeader ? "pill-blue" : "pill-amber"}`}>
+              {isLeader ? "Trip Leader" : "Trip Member (View & Comment)"}
+            </span>
           </p>
         </div>
 
@@ -438,7 +431,7 @@ export function PlannerView({
               className={mapFull ? "selected" : ""}
               onClick={() => setMapFull(true)}
             >
-              Day Stops Overview
+              Embedded Map &amp; Day Stops
             </button>
           </div>
           <span className="muted desktop-only">
@@ -888,31 +881,30 @@ export function PlannerView({
         <section className="surface expanded-map">
           <div className="section-title">
             <h3>
-              Day {focusedDay + 1} Stops ({focusedDayActivities.length})
+              {mapDay === "all"
+                ? `All Trip Days (${focusedDayActivities.length} stops)`
+                : `Day ${mapDay + 1} Stops (${focusedDayActivities.length})`}
             </h3>
-            <div className="filter-tabs">
-              {Array.from({ length: trip.duration_days }, (_, d) => (
-                <button
-                  type="button"
-                  key={d}
-                  className={focusedDay === d ? "selected" : ""}
-                  onClick={() => setFocusedDay(d)}
-                >
-                  Day {d + 1}
-                </button>
-              ))}
-            </div>
           </div>
           {routePreviewBox}
-          <div className="route-stops">
+          <div className="route-stops" style={{ marginTop: "14px" }}>
             {focusedDayActivities.map((act, i) => (
-              <div key={act.activity_id}>
+              <div
+                key={act.activity_id}
+                onClick={() => setSelectedActivityId(act.activity_id)}
+                style={{ cursor: "pointer" }}
+              >
                 <span className="transfer-number">{i + 1}</span>
                 <strong>
+                  {mapDay === "all" ? `Day ${act.day_index + 1} · ` : ""}
                   {act.start_time} · {act.title}
                 </strong>
                 <small>
                   {act.location?.address || act.location_name || trip.destination}
+                  {act.location?.latitude != null &&
+                  act.location?.longitude != null
+                    ? ` (${act.location.latitude.toFixed(4)}, ${act.location.longitude.toFixed(4)})`
+                    : ""}
                 </small>
               </div>
             ))}

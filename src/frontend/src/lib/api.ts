@@ -50,6 +50,8 @@ export interface LocationItem {
   booking_time: string[] | null
   google_maps_url: string | null
   description: string | null
+  latitude: number | null
+  longitude: number | null
   is_catalog: boolean
   created_at: string
 }
@@ -64,6 +66,8 @@ export interface LocationCreatePayload {
   phone_number?: string | null
   website?: string | null
   google_maps_url?: string | null
+  latitude?: number | null
+  longitude?: number | null
 }
 
 export interface TripMember {
@@ -71,8 +75,46 @@ export interface TripMember {
   full_name: string
   email: string
   avatar_url: string | null
-  role: string
+  role: "leader" | "member" | string
   joined_at: string
+}
+
+export interface TripInvitationItem {
+  invitation_id: string
+  trip_id: string
+  invited_email: string
+  invite_token: string
+  status: "pending" | "accepted" | string
+  created_at: string
+  accepted_at: string | null
+}
+
+export interface MyPendingInvitation {
+  invitation_id: string
+  invite_token: string
+  trip_id: string
+  trip_code: string
+  title: string
+  destination: string
+  start_date: string
+  end_date: string
+  duration_days: number
+  inviter_name: string
+  created_at: string
+}
+
+export interface TripInvitePreview {
+  trip_id: string
+  trip_code: string
+  title: string
+  destination: string
+  start_date: string
+  end_date: string
+  duration_days: number
+  member_count: number
+  leader_name: string
+  already_member: boolean
+  current_role: string | null
 }
 
 export interface ActivityItem {
@@ -124,10 +166,14 @@ export interface TripSummary {
   member_count: number
   activity_count: number
   estimated_activities_cost: number
+  my_spent: number
+  total_spent: number
+  expense_count: number
 }
 
 export interface TripDetail extends TripSummary {
   members: TripMember[]
+  pending_invitations?: TripInvitationItem[]
   activities: ActivityItem[]
 }
 
@@ -236,6 +282,103 @@ export interface TripImportPayload {
     description?: string | null
     is_outdoor?: boolean
   }>
+}
+
+export interface ExpenseSplitItem {
+  user_id: string
+  full_name: string
+  email: string
+  share_amount: number
+}
+
+export interface ExpenseRecord {
+  expense_id: string
+  trip_id: string
+  description: string
+  category: string
+  amount: number
+  currency: string
+  original_amount: number
+  split_mode: "equal" | "exact" | "percentage" | string
+  expense_date: string
+  note: string | null
+  paid_by_user_id: string
+  paid_by_name: string
+  created_by_user_id: string
+  created_at: string
+  my_share: number
+  splits: ExpenseSplitItem[]
+}
+
+export interface MemberExpenseBalance {
+  user_id: string
+  full_name: string
+  email: string
+  paid: number
+  share: number
+  repayments_net: number
+  net: number
+}
+
+export interface SuggestedTransfer {
+  from_user_id: string
+  from_name: string
+  to_user_id: string
+  to_name: string
+  amount: number
+}
+
+export interface SettlementRecord {
+  settlement_id: string
+  trip_id: string
+  from_user_id: string
+  from_name: string
+  to_user_id: string
+  to_name: string
+  amount: number
+  payment_method: string
+  payment_date: string
+  reference: string | null
+  recorded_by_user_id: string
+  recorded_by_name: string
+  created_at: string
+}
+
+export interface TripExpensesOverview {
+  trip_id: string
+  trip_code: string
+  base_currency: string
+  total_budget: number
+  total_spent: number
+  my_spent: number
+  member_count: number
+  expenses: ExpenseRecord[]
+  balances: MemberExpenseBalance[]
+  suggested_transfers: SuggestedTransfer[]
+  settlements: SettlementRecord[]
+}
+
+export interface ExpenseCreatePayload {
+  description: string
+  amount: number
+  currency?: string
+  exchange_rate?: number
+  category?: string
+  paid_by_user_id?: string
+  participant_user_ids?: string[]
+  split_mode?: "equal" | "exact" | "percentage"
+  custom_splits?: Array<{ user_id: string; value: number }>
+  expense_date?: string
+  note?: string | null
+}
+
+export interface SettlementCreatePayload {
+  from_user_id: string
+  to_user_id: string
+  amount: number
+  payment_method?: string
+  payment_date?: string
+  reference?: string | null
 }
 
 export class ApiError extends Error {
@@ -360,6 +503,47 @@ export const tripsApi = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  previewInvite: (inviteToken: string) =>
+    apiFetch<TripInvitePreview>(`/api/v1/trips/invite/${encodeURIComponent(inviteToken)}`),
+  joinByInvite: (inviteToken: string) =>
+    apiFetch<TripDetail>(`/api/v1/trips/join/${encodeURIComponent(inviteToken)}`, {
+      method: "POST",
+    }),
+  listMyInvitations: () =>
+    apiFetch<MyPendingInvitation[]>("/api/v1/trips/my-invitations"),
+  declineMyInvitation: (invitationId: string) =>
+    apiFetch<{ message: string }>(
+      `/api/v1/trips/my-invitations/${invitationId}/decline`,
+      { method: "POST" },
+    ),
+  inviteByEmail: (tripId: string, email: string) =>
+    apiFetch<TripDetail>(`/api/v1/trips/${tripId}/invitations`, {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+  revokeEmailInvite: (tripId: string, invitationId: string) =>
+    apiFetch<TripDetail>(
+      `/api/v1/trips/${tripId}/invitations/${invitationId}`,
+      { method: "DELETE" },
+    ),
+  regenerateInvite: (tripId: string) =>
+    apiFetch<TripDetail>(`/api/v1/trips/${tripId}/invite/regenerate`, {
+      method: "POST",
+    }),
+  updateMemberRole: (tripId: string, userId: string, role: "leader" | "member") =>
+    apiFetch<TripDetail>(`/api/v1/trips/${tripId}/members/${userId}/role`, {
+      method: "PATCH",
+      body: JSON.stringify({ role }),
+    }),
+  removeMember: (tripId: string, userId: string) =>
+    apiFetch<TripDetail>(`/api/v1/trips/${tripId}/members/${userId}`, {
+      method: "DELETE",
+    }),
+  leave: (tripId: string, newLeaderId?: string | null) =>
+    apiFetch<{ message: string }>(`/api/v1/trips/${tripId}/leave`, {
+      method: "POST",
+      body: JSON.stringify({ new_leader_id: newLeaderId || null }),
+    }),
 }
 
 export const activitiesApi = {
@@ -400,6 +584,218 @@ export const activitiesApi = {
       {
         method: "POST",
         body: JSON.stringify({ content }),
+      },
+    ),
+}
+
+export interface AiCityOption {
+  city: string
+  city_slug: string
+  data_file: string
+}
+
+export interface AiStatusResponse {
+  configured: boolean
+  model: string
+  message: string | null
+}
+
+export interface AdvancedPreferencesPayload {
+  indoor_outdoor?: "indoor" | "outdoor" | "mixed" | null
+  crowd_level?: "low" | "high" | null
+  travel_pace?: "relaxed" | "balanced" | "explore" | null
+  low_walking?: boolean
+  family_friendly?: boolean
+  low_weather_dependency?: boolean
+  prefer_free_or_budget?: boolean
+}
+
+export interface AnalyzeTripPayload {
+  prompt: string
+  city?: string | null
+  duration_days?: number | null
+  budget?: number | null
+  currency?: string
+  travelers_group?: string | null
+  interests?: string[]
+  vegetarian_only?: boolean
+  advanced_preferences?: AdvancedPreferencesPayload | null
+}
+
+export interface ParsedTripRequirements {
+  trip_info: {
+    city: string | null
+    duration_days: number | null
+    budget: number | null
+    currency: string
+    travelers_group: string | null
+    travel_pace: string | null
+  }
+  hard_constraints: {
+    must_visit: string[]
+    must_visit_schedule: string[]
+    avoid_categories: string[]
+    avoid_tags: string[]
+    avoid_places: string[]
+    vegetarian_only: boolean
+  }
+  preferences: {
+    interests: string[]
+    categories: string[]
+    tags: string[]
+    price_levels: string[]
+    suitable_for: string[]
+    preferred_places: string[]
+    indoor_outdoor: string | null
+    crowd_level: string | null
+    travel_pace: string | null
+    low_walking: boolean
+    family_friendly: boolean
+    low_weather_dependency: boolean
+    prefer_free_or_budget: boolean
+  }
+  notes: string | null
+}
+
+export interface FilteredLocationItem {
+  id: string
+  name: string
+  label: string | null
+  category: string | null
+  rating: number | null
+  opening_hours: string[] | null
+  estimated_visit_duration: {
+    min_minutes: number | null
+    max_minutes: number | null
+    recommended_minutes: number | null
+  } | null
+  price_level: string | null
+  latitude: number | null
+  longitude: number | null
+  description: string | null
+  match_type: "must_visit" | "preferred" | "filtered"
+  match_reasons: string[]
+  score: number
+}
+
+export interface AnalyzeTripResponse {
+  parsed: ParsedTripRequirements
+  city: string
+  data_file: string
+  total_available: number
+  total_matched: number
+  unmet_hard_constraints: string[]
+  locations: FilteredLocationItem[]
+}
+
+export interface GenerateItineraryPayload extends AnalyzeTripPayload {
+  start_date?: string | null
+  variation_seed?: number | null
+}
+
+export interface ItineraryActivityPreview {
+  location_id: string
+  name: string
+  label: string | null
+  category: string | null
+  start_time: string
+  end_time: string | null
+  duration_minutes: number | null
+  description: string | null
+  reason: string | null
+  match_type: "must_visit" | "preferred" | "suggested"
+  estimated_cost: number
+  latitude: number | null
+  longitude: number | null
+  is_outdoor: boolean
+  is_generic?: boolean
+}
+
+export interface ItineraryDayPreview {
+  day_number: number
+  day_index: number
+  date: string | null
+  title: string
+  summary: string | null
+  activities: ItineraryActivityPreview[]
+}
+
+export interface GenerateItineraryResponse {
+  title: string
+  summary: string | null
+  city: string
+  data_file: string
+  duration_days: number
+  budget: number | null
+  currency: string
+  travelers_group: string | null
+  travel_pace: string | null
+  start_date: string | null
+  days: ItineraryDayPreview[]
+  unmet_hard_constraints: string[]
+  notes: string | null
+}
+
+export interface ConfirmAiTripPayload {
+  title: string
+  destination: string
+  description?: string | null
+  start_date?: string | null
+  duration_days: number
+  total_budget: number
+  base_currency: string
+  travel_style?: string | null
+  days: ItineraryDayPreview[]
+}
+
+export const aiApi = {
+  getStatus: () => apiFetch<AiStatusResponse>("/api/v1/ai/status"),
+  getCities: () => apiFetch<AiCityOption[]>("/api/v1/ai/cities"),
+  analyzeTrip: (payload: AnalyzeTripPayload) =>
+    apiFetch<AnalyzeTripResponse>("/api/v1/ai/analyze-trip", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  generateItinerary: (payload: GenerateItineraryPayload) =>
+    apiFetch<GenerateItineraryResponse>("/api/v1/ai/generate-itinerary", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  confirmTrip: (payload: ConfirmAiTripPayload) =>
+    apiFetch<TripDetail>("/api/v1/ai/confirm-trip", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+}
+
+export const expensesApi = {
+  getOverview: (tripId: string) =>
+    apiFetch<TripExpensesOverview>(`/api/v1/trips/${tripId}/expenses`),
+  create: (tripId: string, payload: ExpenseCreatePayload) =>
+    apiFetch<TripExpensesOverview>(`/api/v1/trips/${tripId}/expenses`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  delete: (tripId: string, expenseId: string) =>
+    apiFetch<TripExpensesOverview>(
+      `/api/v1/trips/${tripId}/expenses/${expenseId}`,
+      {
+        method: "DELETE",
+      },
+    ),
+  recordSettlement: (tripId: string, payload: SettlementCreatePayload) =>
+    apiFetch<TripExpensesOverview>(
+      `/api/v1/trips/${tripId}/expenses/settlements`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    ),
+  undoSettlement: (tripId: string, settlementId: string) =>
+    apiFetch<TripExpensesOverview>(
+      `/api/v1/trips/${tripId}/expenses/settlements/${settlementId}`,
+      {
+        method: "DELETE",
       },
     ),
 }

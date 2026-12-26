@@ -51,14 +51,17 @@ flowchart LR
     - Trip-scoped sub-navigation (inside `/trip/:tripCode/*`): **Planner**, **Expenses**, **Travel Buddies**, plus the trip's 8-digit `trip_code` badge.
 - **API Client (`lib/api.ts`)**:
   - Typed `apiFetch<T>()` wrapper using `fetch` with `credentials: "include"` so the browser automatically sends and receives HTTP-only session cookies.
-  - Exposes `authApi`, `locationsApi`, `tripsApi`, and `activitiesApi`.
+  - Exposes `authApi`, `locationsApi`, `tripsApi`, `activitiesApi`, and `expensesApi`.
 - **State & Forms**:
   - **Zustand (`stores/authStore.ts`)**: Holds `user` and `isInitialized`.
-  - **TanStack Query**: Manages `/auth/providers`, `/auth/me`, `/locations/destinations`, `/locations`, `/trips`, `/trips/{id}`, activity comments, and mutations.
+  - **TanStack Query**: Manages `/auth/providers`, `/auth/me`, `/locations/destinations`, `/locations`, `/trips`, `/trips/{id}`, `/trips/{id}/expenses`, activity comments, and mutations.
   - **React Hook Form + Zod**: Client-side validation on `LoginPage.tsx` and `RegisterPage.tsx`.
 - **UI Layer**:
-  - `AuthLayout.tsx` + `index.css` preserve the Figma *Nordic Cobalt & Sunlit Amber* authentication shell.
-  - `WorkspaceScreen.tsx` renders database-backed My Trips and Overview, opens `CreateTripModal.tsx` for empty or catalog-based schedules, and mounts `PlannerView.tsx` for itinerary editing, reordering, comments, and JSON import/export. Known schedule and comment API failures are tracked in [DEVELOPMENT_STATUS.md](./DEVELOPMENT_STATUS.md).
+  - `AuthLayout.tsx` + `index.css` preserve the Figma *Nordic Cobalt & Sunlit Amber* authentication shell, with pending `/join/:inviteToken` redirect preservation across login and registration.
+  - `WorkspaceScreen.tsx` renders real database-backed `My Trips` and `Overview` screens (displaying live per-user `my_spent / total_budget` progress), opens `CreateTripModal.tsx`, and mounts:
+    - `PlannerView.tsx` + `TripEmbeddedMap.tsx` (dynamic multi-day Kanban board, interactive Web-Mercator OpenStreetMap embedded map plotting `latitude`/`longitude` pins by `All Days` or `Day 1, 2, 3...`, `ActivityModal.tsx`, `EditTripModal.tsx`, persisted activity comments, and JSON export/import).
+    - `TripExpensesPanel.tsx` (PostgreSQL-backed shared expenses with default equal split across selected buddies, personal trip budget tracking, and optimal debt settlements).
+    - `TripBuddiesView.tsx` + `JoinTripPage.tsx` (`/join/:inviteToken` invitation links, QR code sharing, invite rotation, server-enforced `403` non-member guard, Leader role delegation, and leave/handoff flow).
   - Destination cover SVGs live in `src/frontend/public/images/` (`dalat.svg`, `hanoi.svg`, `hue.svg`, `nhatrang.svg`, `vungtau.svg`, `default-trip.svg`).
   - Travel Buddies, profile editing, account deletion, and leaving a trip remain prototype workflows. The Expenses data flow is described in §5.
 
@@ -89,9 +92,13 @@ flowchart LR
     - `PATCH /{trip_id}` — updates trip details/dates (leader only, optimistic `version` check, date bounds validation).
     - `DELETE /{trip_id}` — deletes trip (leader only).
     - `GET /{trip_id}/export` & `POST /{trip_id}/import` — exports and imports trip itinerary JSON.
+    - `GET /invite/{invite_token}`, `POST /join/{invite_token}`, `POST /{trip_id}/invite/regenerate`, `PATCH /{trip_id}/members/{member_user_id}/role`, `DELETE /{trip_id}/members/{member_user_id}`, `POST /{trip_id}/leave` — shareable buddy invitations, RBAC role delegation, member removal, and leadership handoff.
   - **`activities.py`** (`/api/v1/trips/{trip_id}/activities`):
     - `GET ""`, `POST ""`, `POST /reorder`, `PATCH /{activity_id}`, `DELETE /{activity_id}` (leader-protected itinerary mutations, optimistic `version` check on updates, cross-day drag/drop reordering).
     - `GET /{activity_id}/comments`, `POST /{activity_id}/comments` (trip member/leader comments).
+  - **`expenses.py`** (`/api/v1/trips/{trip_id}/expenses`):
+    - `GET ""`, `POST ""`, `DELETE /{expense_id}` (shared expenses defaulting to equal split across selected trip members, updating each member's `my_spent` against `total_budget`).
+    - `POST /settlements`, `DELETE /settlements/{settlement_id}` (debt settlement confirmation and undo).
 
 ## 5. Expense Sharing
 

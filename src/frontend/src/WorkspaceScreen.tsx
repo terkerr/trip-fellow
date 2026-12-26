@@ -698,6 +698,7 @@ export function WorkspaceScreen({
 		[activities, setActivities] = useState(initialActivities);
 	const [filter, setFilter] = useState("All"),
 		[search, setSearch] = useState(""),
+		[tripPage, setTripPage] = useState(1),
 		[expenseView, setExpenseView] = useState("Shared Ledger"),
 		[categories, setCategories] = useState([
 			"Food & drinks",
@@ -959,16 +960,39 @@ export function WorkspaceScreen({
 		(sum, t) => sum + t.duration_days,
 		0,
 	);
-	const totalCatalogPlaces = destinations.reduce(
-		(sum, d) => sum + d.total_places,
-		0,
-	);
+	const todayStr = new Date().toISOString().slice(0, 10);
+	const getTripStatus = (t: TripSummary): "Ongoing" | "Upcoming" | "Past" => {
+		if (t.start_date <= todayStr && todayStr <= t.end_date) {
+			return "Ongoing";
+		}
+		if (t.end_date < todayStr) {
+			return "Past";
+		}
+		return "Upcoming";
+	};
+	const upcomingTrips = trips
+		.filter((t) => getTripStatus(t) === "Upcoming")
+		.sort((a, b) => a.start_date.localeCompare(b.start_date));
+	const ongoingTrips = trips
+		.filter((t) => getTripStatus(t) === "Ongoing")
+		.sort((a, b) => a.start_date.localeCompare(b.start_date));
+	const nextUpcomingTrip = ongoingTrips[0] || upcomingTrips[0] || trips[0] || null;
 	const filteredTrips = trips.filter(
 		(t) =>
-			(filter === "All" || filter === t.status) &&
+			(filter === "All" || filter === getTripStatus(t)) &&
 			`${t.title} ${t.destination}`
 				.toLowerCase()
 				.includes(search.toLowerCase()),
+	);
+	const TRIPS_PER_PAGE = 5;
+	const totalTripPages = Math.max(
+		1,
+		Math.ceil(filteredTrips.length / TRIPS_PER_PAGE),
+	);
+	const safeTripPage = Math.min(tripPage, totalTripPages);
+	const paginatedTrips = filteredTrips.slice(
+		(safeTripPage - 1) * TRIPS_PER_PAGE,
+		safeTripPage * TRIPS_PER_PAGE,
 	);
 	const changeSplit = (mode: string) => {
 		setSplitMode(mode);
@@ -1040,9 +1064,9 @@ export function WorkspaceScreen({
 	) => (
 		<div className='page-heading'>
 			<div>
-				<div className='eyebrow'>{eyebrow}</div>
+				{eyebrow && <div className='eyebrow'>{eyebrow}</div>}
 				<h1>{title}</h1>
-				<p>{description}</p>
+				{description && <p>{description}</p>}
 			</div>
 			{action}
 		</div>
@@ -1137,9 +1161,6 @@ export function WorkspaceScreen({
 					))}
 				</nav>
 				<div className='nav-actions'>
-					<Button icon='plus' onClick={() => setModal("studio")}>
-						Create Trip
-					</Button>
 					<div className='avatar-menu'>
 						<button
 							className='avatar-trigger'
@@ -1255,34 +1276,49 @@ export function WorkspaceScreen({
 					)}
 				{(screen === "My Trips" || screen === "Dashboard") && (
 					<>
-						{heading(
-							"A LITTLE LESS PLANNING. A LOT MORE LIVING.",
-							screen === "My Trips"
-								? "Your next chapter starts here."
-								: "The whole adventure, at a glance.",
-							"Create itineraries from curated Vietnamese destinations and organize every day.",
-							screen === "My Trips" ? (
-								<div className='search-field'>
-									<Icon name='search' size={17} />
-									<input
-										aria-label='Search trips'
-										placeholder='Search destinations, trips…'
-										value={search}
-										onChange={(e) =>
-											setSearch(e.target.value)
-										}
-									/>
-									<kbd>⌘ K</kbd>
-								</div>
-							) : (
-								<Button
-									variant='outline'
-									onClick={() => navigate("My Trips")}>
-									View My Trips{" "}
-									<Icon name='arrow' size={14} />
-								</Button>
-							),
-						)}
+						{screen === "Dashboard"
+							? heading(
+									"",
+									"Dashboard",
+									`Welcome back, ${profile.name.split(" ")[0] || profile.name}.`,
+									<Button
+										variant='outline'
+										onClick={() => navigate("My Trips")}>
+										View My Trips{" "}
+										<Icon name='arrow' size={14} />
+									</Button>,
+								)
+							: heading(
+									"",
+									"My Trips",
+									"",
+									<div
+										style={{
+											display: "flex",
+											alignItems: "center",
+											gap: "12px",
+											flexWrap: "wrap",
+										}}>
+										<div className='search-field'>
+											<Icon name='search' size={17} />
+											<input
+												aria-label='Search trips'
+												placeholder='Search destinations, trips…'
+												value={search}
+												onChange={(e) => {
+													setSearch(e.target.value);
+													setTripPage(1);
+												}}
+											/>
+											<kbd>⌘ K</kbd>
+										</div>
+										<Button
+											icon='plus'
+											onClick={() => setModal("studio")}>
+											Create Trip
+										</Button>
+									</div>,
+								)}
 						{myPendingInvites.length > 0 && (
 							<section
 								className='surface'
@@ -1359,55 +1395,44 @@ export function WorkspaceScreen({
 								</div>
 							</section>
 						)}
-						<div className='kpi-grid'>
-							<KPI
-								label='ACTIVE TRIPS'
-								value={String(trips.length)}
-								detail={`${trips.filter((t) => t.status === "Upcoming").length} upcoming · ${trips.filter((t) => t.status === "Past").length} completed`}
-								icon='calendar'
-							/>
-							<KPI
-								label='MY BUDGET USAGE'
-								value={`${formatMoney(
-									combinedMySpent,
-									primaryCurrency,
-								)} / ${formatMoney(
-									combinedBudget,
-									primaryCurrency,
-								)}`}
-								detail={
-									trips.length > 0
-										? `Your share across ${trips.length} planned ${trips.length === 1 ? "trip" : "trips"} (${primaryCurrency})`
-										: "Create a trip to set a budget"
-								}
-								icon='wallet'
-							/>
-							<KPI
-								label='PLANNED ACTIVITIES'
-								value={String(totalPlannedActivities)}
-								detail={`Across ${totalScheduledDays} scheduled ${totalScheduledDays === 1 ? "day" : "days"}`}
-								icon='people'
-								tone='info'
-							/>
-							<button
-								className='kpi kpi-button warning'
-								onClick={() => setModal("studio")}>
-								<div className='kpi-top'>
-									<span>DESTINATION CATALOG</span>
-									<Icon name='pin' />
-								</div>
-								<h2>{totalCatalogPlaces || 98} Places</h2>
-								<p>
-									{destinations.length || 5} destinations in
-									PostgreSQL · Plan now <span>→</span>
-								</p>
-							</button>
-						</div>
+						{screen === "Dashboard" && (
+							<div className='kpi-grid three'>
+								<KPI
+									label='ACTIVE TRIPS'
+									value={String(trips.length)}
+									detail={`${ongoingTrips.length} ongoing · ${upcomingTrips.length} upcoming · ${trips.filter((t) => getTripStatus(t) === "Past").length} past`}
+									icon='calendar'
+								/>
+								<KPI
+									label='MY BUDGET USAGE'
+									value={`${formatMoney(
+										combinedMySpent,
+										primaryCurrency,
+									)} / ${formatMoney(
+										combinedBudget,
+										primaryCurrency,
+									)}`}
+									detail={
+										trips.length > 0
+											? `Across ${trips.length} ${trips.length === 1 ? "trip" : "trips"} (${primaryCurrency})`
+											: "No budgets set yet"
+									}
+									icon='wallet'
+								/>
+								<KPI
+									label='PLANNED ACTIVITIES'
+									value={String(totalPlannedActivities)}
+									detail={`Across ${totalScheduledDays} scheduled ${totalScheduledDays === 1 ? "day" : "days"}`}
+									icon='people'
+									tone='info'
+								/>
+							</div>
+						)}
 						{screen === "My Trips" && (
 							<>
 								<div className='list-toolbar'>
 									<div className='filter-tabs'>
-										{["All", "Upcoming", "Past"].map(
+										{["All", "Ongoing", "Upcoming", "Past"].map(
 											(f) => (
 												<button
 													className={
@@ -1416,17 +1441,19 @@ export function WorkspaceScreen({
 															: ""
 													}
 													key={f}
-													onClick={() =>
-														setFilter(f)
-													}>
+													onClick={() => {
+														setFilter(f);
+														setTripPage(1);
+													}}>
 													{f}
 													<span>
 														{f === "All"
 															? trips.length
 															: trips.filter(
 																	(t) =>
-																		t.status ===
-																		f,
+																		getTripStatus(
+																			t,
+																		) === f,
 																).length}
 													</span>
 												</button>
@@ -1441,12 +1468,12 @@ export function WorkspaceScreen({
 								{isLoadingTrips ? (
 									<div className='surface'>
 										<p className='muted'>
-											Loading your trips from PostgreSQL…
+											Loading your trips…
 										</p>
 									</div>
 								) : (
 									<div className='trip-list'>
-										{filteredTrips.map((t) => (
+										{paginatedTrips.map((t) => (
 											<article
 												className='trip-row'
 												key={t.trip_id}>
@@ -1477,20 +1504,33 @@ export function WorkspaceScreen({
 														</button>
 														<Pill
 															tone={
-																t.status ===
-																"Past"
+																getTripStatus(
+																	t,
+																) === "Past"
 																	? "neutral"
+																	: getTripStatus(
+																				t,
+																		  ) ===
+																		  "Ongoing"
+																		? "amber"
+																		: t.activity_count >
+																			  0
+																			? "blue"
+																			: "amber"
+															}>
+															{getTripStatus(
+																t,
+															) === "Past"
+																? "Past"
+																: getTripStatus(
+																			t,
+																	  ) ===
+																	  "Ongoing"
+																	? "Ongoing"
 																	: t.activity_count >
 																		  0
-																		? "blue"
-																		: "amber"
-															}>
-															{t.status === "Past"
-																? "Past memory"
-																: t.activity_count >
-																	  0
-																	? `${t.activity_count} activities`
-																	: "Draft schedule"}
+																		? `${t.activity_count} activities`
+																		: "Draft schedule"}
 														</Pill>
 													</div>
 													<p>
@@ -1649,6 +1689,83 @@ export function WorkspaceScreen({
 									</div>
 								)}
 								{!isLoadingTrips &&
+									filteredTrips.length > TRIPS_PER_PAGE && (
+										<div
+											style={{
+												display: "flex",
+												alignItems: "center",
+												justifyContent: "space-between",
+												gap: "12px",
+												marginTop: "16px",
+												flexWrap: "wrap",
+											}}>
+											<span className='muted'>
+												Showing{" "}
+												{(safeTripPage - 1) *
+													TRIPS_PER_PAGE +
+													1}
+												–
+												{Math.min(
+													safeTripPage *
+														TRIPS_PER_PAGE,
+													filteredTrips.length,
+												)}{" "}
+												of {filteredTrips.length} trips
+											</span>
+											<div
+												style={{
+													display: "flex",
+													alignItems: "center",
+													gap: "6px",
+												}}>
+												<Button
+													variant='outline'
+													disabled={safeTripPage <= 1}
+													onClick={() =>
+														setTripPage((p) =>
+															Math.max(1, p - 1),
+														)
+													}>
+													Previous
+												</Button>
+												{Array.from(
+													{ length: totalTripPages },
+													(_, idx) => idx + 1,
+												).map((pageNum) => (
+													<Button
+														key={pageNum}
+														variant={
+															pageNum ===
+															safeTripPage
+																? "primary"
+																: "outline"
+														}
+														onClick={() =>
+															setTripPage(pageNum)
+														}>
+														{pageNum}
+													</Button>
+												))}
+												<Button
+													variant='outline'
+													disabled={
+														safeTripPage >=
+														totalTripPages
+													}
+													onClick={() =>
+														setTripPage((p) =>
+															Math.min(
+																totalTripPages,
+																p + 1,
+															),
+														)
+													}>
+													Next
+												</Button>
+											</div>
+										</div>
+									)}
+								{!isLoadingTrips &&
 									filteredTrips.length === 0 && (
 										<div className='empty-state'>
 											<Icon name='calendar' size={28} />
@@ -1672,83 +1789,196 @@ export function WorkspaceScreen({
 									)}
 							</>
 						)}
-						<div className='journey-note'>
-							<span className='note-icon'>
-								<Icon name='pin' size={22} />
-							</span>
-							<div>
-								<strong>
-									Plan your days from curated local spots.
-								</strong>
-								<p>
-									Browse {totalCatalogPlaces || 98}{" "}
-									attractions, restaurants, and cafés across{" "}
-									{destinations.length || 5} destinations
-									stored in your database.
-								</p>
-							</div>
-							<button onClick={() => setModal("studio")}>
-								Create a trip <Icon name='arrow' size={16} />
-							</button>
-						</div>
-						{screen === "Dashboard" && (
-							<section className='surface activity-feed'>
-								<div className='section-title'>
-									<h2>Upcoming schedules</h2>
-									<Pill>{trips.length} trips</Pill>
-								</div>
-								{trips.length === 0 ? (
-									<p className='muted'>
-										No itineraries created yet. Click
-										&ldquo;Create Trip&rdquo; above to begin
-										planning.
+						{screen === "Dashboard" &&
+							(trips.length === 0 ? (
+								<section className='surface empty-state'>
+									<Icon name='calendar' size={28} />
+									<h3>No trips yet</h3>
+									<p>
+										Head to My Trips to plan your first
+										itinerary.
 									</p>
-								) : (
-									trips.slice(0, 4).map((t) => (
-										<div
-											className='member-row'
-											key={t.trip_id}>
-											<Avatar name={profile.name} />
-											<div>
-												<strong>{t.title}</strong>
-												<p>
-													{t.destination} ·{" "}
-													{t.duration_days}{" "}
-													{t.duration_days === 1
-														? "day"
-														: "days"}{" "}
-													· {t.activity_count}{" "}
-													scheduled activities · Budget{" "}
-													<strong>
-														{formatMoney(
-															Number(
-																t.my_spent || 0,
-															),
-															t.base_currency,
-														)}{" "}
-														/{" "}
-														{formatMoney(
-															Number(
-																t.total_budget ||
-																	0,
-															),
-															t.base_currency,
-														)}
-													</strong>
-												</p>
+									<Button
+										variant='outline'
+										onClick={() => navigate("My Trips")}>
+										Go to My Trips{" "}
+										<Icon name='arrow' size={14} />
+									</Button>
+								</section>
+							) : (
+								<div
+									className='two-col'
+									style={{ alignItems: "stretch" }}>
+									{nextUpcomingTrip && (
+										<section
+											className='surface stack'
+											style={{
+												height: "100%",
+												display: "flex",
+												flexDirection: "column",
+											}}>
+											<div
+												className='section-title'
+												style={{ marginBottom: 0 }}>
+												<h2>
+													{getTripStatus(
+														nextUpcomingTrip,
+													) === "Ongoing"
+														? "Ongoing trip"
+														: getTripStatus(
+																	nextUpcomingTrip,
+															  ) === "Upcoming"
+															? "Next upcoming trip"
+															: "Latest trip"}
+												</h2>
+												<Pill
+													tone={
+														getTripStatus(
+															nextUpcomingTrip,
+														) === "Ongoing"
+															? "amber"
+															: getTripStatus(
+																		nextUpcomingTrip,
+																  ) ===
+																  "Upcoming"
+																? "blue"
+																: "neutral"
+													}>
+													{getTripStatus(
+														nextUpcomingTrip,
+													)}
+												</Pill>
 											</div>
-											<Button
-												variant='outline'
-												onClick={() =>
-													openTrip(t.trip_id)
-												}>
-												Open Planner
-											</Button>
+											<div
+												style={{
+													display: "flex",
+													gap: "16px",
+													alignItems: "center",
+													flexWrap: "wrap",
+												}}>
+												<img
+													src={
+														nextUpcomingTrip.cover_image ||
+														"/images/default-trip.svg"
+													}
+													alt={nextUpcomingTrip.title}
+													style={{
+														width: "136px",
+														height: "96px",
+														objectFit: "cover",
+														borderRadius: "10px",
+														flexShrink: 0,
+													}}
+												/>
+												<div
+													style={{
+														flex: 1,
+														minWidth: "180px",
+													}}>
+													<h3
+														style={{
+															marginBottom: "6px",
+														}}>
+														{nextUpcomingTrip.title}
+													</h3>
+													<p
+														className='muted'
+														style={{
+															marginBottom: "6px",
+														}}>
+														{
+															nextUpcomingTrip.destination
+														}{" "}
+														·{" "}
+														{formatDateRange(
+															nextUpcomingTrip.start_date,
+															nextUpcomingTrip.end_date,
+														)}{" "}
+														·{" "}
+														{
+															nextUpcomingTrip.duration_days
+														}{" "}
+														{nextUpcomingTrip.duration_days ===
+														1
+															? "day"
+															: "days"}
+													</p>
+													<p className='muted'>
+														{
+															nextUpcomingTrip.activity_count
+														}{" "}
+														{nextUpcomingTrip.activity_count ===
+														1
+															? "activity"
+															: "activities"}{" "}
+														· Budget{" "}
+														<strong>
+															{formatMoney(
+																Number(
+																	nextUpcomingTrip.total_budget ||
+																		0,
+																),
+																nextUpcomingTrip.base_currency,
+															)}
+														</strong>
+													</p>
+												</div>
+											</div>
+											<div style={{ marginTop: "auto" }}>
+												<Button
+													onClick={() =>
+														openTrip(
+															nextUpcomingTrip.trip_id,
+														)
+													}>
+													Open Planner{" "}
+													<Icon
+														name='arrow'
+														size={14}
+													/>
+												</Button>
+											</div>
+										</section>
+									)}
+									<section
+										className='surface activity-feed'
+										style={{
+											marginTop: 0,
+											height: "100%",
+											display: "flex",
+											flexDirection: "column",
+										}}>
+										<div className='section-title'>
+											<h2>Recent schedules</h2>
+											<Pill>{trips.length} trips</Pill>
 										</div>
-									))
-								)}
-							</section>
-						)}
+										{trips.slice(0, 4).map((t) => (
+											<div
+												className='member-row'
+												key={t.trip_id}>
+												<Avatar name={profile.name} />
+												<div>
+													<strong>{t.title}</strong>
+													<p>
+														{t.destination} ·{" "}
+														{formatDateRange(
+															t.start_date,
+															t.end_date,
+														)}
+													</p>
+												</div>
+												<Button
+													variant='outline'
+													onClick={() =>
+														openTrip(t.trip_id)
+													}>
+													Open
+												</Button>
+											</div>
+										))}
+									</section>
+								</div>
+							))}
 					</>
 				)}
 				{screen === "Planner" &&
@@ -1768,11 +1998,11 @@ export function WorkspaceScreen({
 							<Icon name='calendar' size={28} />
 							<h3>No trip selected</h3>
 							<p>
-								Create a trip first to open the interactive
-								day-by-day planner.
+								Select or create a trip in My Trips to open the
+								planner.
 							</p>
-							<Button onClick={() => setModal("studio")}>
-								Create a trip
+							<Button onClick={() => navigate("My Trips")}>
+								Go to My Trips
 							</Button>
 						</div>
 					))}
@@ -2355,16 +2585,6 @@ export function WorkspaceScreen({
 											Password
 										</Button>
 									</div>
-								</section>
-								<section className='surface'>
-									<div className='section-title'>
-										<h2>Custom expense categories</h2>
-										<Icon name='wallet' />
-									</div>
-									<p className='muted'>
-										A place for every little discovery.
-									</p>
-									{categoryControls}
 								</section>
 								<section className='surface danger-zone'>
 									<h2>Danger zone</h2>
@@ -3052,15 +3272,9 @@ export function WorkspaceScreen({
 				)}
 				<footer>
 					<span className='footer-brand'>
-						<Icon name='pin' size={14} /> Made for the journey,
-						together.
+						<Icon name='pin' size={14} /> trip fellow. · Made for
+						the journey, together.
 					</span>
-					<span>
-						Schedules &amp; place catalog backed by PostgreSQL
-					</span>
-					<button onClick={() => setModal("studio")}>
-						Plan a new trip <Icon name='plus' size={13} />
-					</button>
 				</footer>
 			</main>
 			{modal === "studio" && (
@@ -3092,7 +3306,7 @@ export function WorkspaceScreen({
 						setActiveTripId(created.trip_id);
 						setModal("");
 						routerNavigate(`/trip/${created.trip_code}`);
-						notify("AI trip & itinerary saved to PostgreSQL.");
+						notify("Trip created.");
 					}}
 				/>
 			)}
@@ -3118,7 +3332,7 @@ export function WorkspaceScreen({
 						setActiveTripId(created.trip_id);
 						setModal("");
 						routerNavigate(`/trip/${created.trip_code}`);
-						notify("Trip & itinerary saved to PostgreSQL.");
+						notify("Trip created.");
 					}}
 				/>
 			)}

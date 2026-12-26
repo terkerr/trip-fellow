@@ -6,8 +6,10 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     Date,
     DateTime,
+    Float,
     ForeignKey,
     Integer,
     Numeric,
@@ -15,6 +17,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    true,
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -24,6 +27,7 @@ from app.core.database import Base
 if TYPE_CHECKING:
     from app.models.activity import Activity
     from app.models.expense import Expense, ExpenseSettlement
+    from app.models.notification import WeatherAlertState
     from app.models.user import User
 
 
@@ -36,6 +40,12 @@ class Trip(Base):
     """Collaborative trip workspace and schedule container."""
 
     __tablename__ = "trips"
+    __table_args__ = (
+        CheckConstraint(
+            "weather_briefing_hour >= 0 AND weather_briefing_hour <= 23",
+            name="ck_trips_weather_briefing_hour_range",
+        ),
+    )
 
     trip_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
@@ -89,6 +99,52 @@ class Trip(Base):
         nullable=True,
     )
     is_public: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    discord_webhook_url: Mapped[str | None] = mapped_column(
+        String(512),
+        nullable=True,
+    )
+    notify_members_trip: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=true(),
+    )
+    notify_schedule: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=true(),
+    )
+    notify_expenses: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=true(),
+    )
+    notify_weather: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=true(),
+    )
+    weather_briefing_hour: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=20,
+        server_default="20",
+    )
+    timezone: Mapped[str] = mapped_column(
+        String(64),
+        nullable=False,
+        default="Asia/Ho_Chi_Minh",
+        server_default="Asia/Ho_Chi_Minh",
+    )
+    weather_lat: Mapped[float | None] = mapped_column(Float, nullable=True)
+    weather_lng: Mapped[float | None] = mapped_column(Float, nullable=True)
+    weather_location_label: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
+    )
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
@@ -131,6 +187,12 @@ class Trip(Base):
         back_populates="trip",
         cascade="all, delete-orphan",
         order_by="TripInvitation.created_at.desc()",
+    )
+    weather_alert_state: Mapped["WeatherAlertState | None"] = relationship(
+        "WeatherAlertState",
+        back_populates="trip",
+        uselist=False,
+        cascade="all, delete-orphan",
     )
 
 

@@ -9,4 +9,4 @@ src/.env
 cypress/
 cypress.config.ts
 changes_note.md
-task.md
+plan_1.md

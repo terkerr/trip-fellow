@@ -1,107 +1,484 @@
 [
   {
+    "id": "vungtau-tuong-dai-chua-kito",
+    "aliases": [
+      "Tượng đài Chúa Kitô",
+      "Tượng Chúa Giang Tay",
+      "Christ the King Statue Vung Tau"
+    ],
+    "city": "Vũng Tàu",
     "label": "địa điểm tham quan",
     "name": "Tượng đài Chúa Kitô",
     "rating": 4.6,
     "review_count": 10914,
     "address": "2 Hạ Long, Phường, Vũng Tàu, Hồ Chí Minh 70000, Việt Nam",
+    "latitude": 10.3265,
+    "longitude": 107.0845,
+    "category": "attraction",
+    "tags": [
+      "iconic",
+      "viewpoint",
+      "hiking",
+      "heritage",
+      "photography"
+    ],
+    "atmosphere": [
+      "iconic",
+      "scenic",
+      "spiritual",
+      "breezy"
+    ],
     "opening_hours": [
       "Mon-Sun: 7 - 11:15AM, 1 - 4:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 120,
+      "recommended_minutes": 90
+    },
+    "best_visit_times": [
+      "early_morning",
+      "afternoon"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "youth",
+      "families",
+      "photographers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "high",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Cần leo khoảng 800 bậc thang; ăn mặc lịch sự, kín đáo nếu lên bên trong tượng. Nghỉ trưa từ 11:15 đến 13:00.",
     "phone_number": "0707 227 474",
     "website": "https://kitovungtau.com/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJn-7imVtldTERAQvITlQ9u0M",
     "description": "Được xây dựng trên Núi Nhỏ trong hơn 2 thập kỷ với chiều cao 32 m, đây là pho tượng Chúa Jesus lớn nhất châu Á."
   },
   {
+    "id": "vungtau-thap-tam-thang",
+    "aliases": [
+      "Tháp Tam Thắng",
+      "Tháp Tam Thắng - Bãi Sau Vũng Tàu"
+    ],
+    "city": "Vũng Tàu",
     "label": "địa điểm tham quan",
     "name": "Tháp Tam Thắng - Bãi Sau Vũng Tàu",
     "rating": 4.7,
     "review_count": 3497,
     "address": "1810 Thùy Vân, Vũng Tàu, Bà Rịa - Vũng Tàu, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "attraction",
+    "tags": [
+      "iconic",
+      "beach",
+      "architecture",
+      "photography",
+      "nightlife"
+    ],
+    "atmosphere": [
+      "modern",
+      "lively",
+      "scenic"
+    ],
     "opening_hours": [
       "Mon-Sun: Open 24 hours"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 20,
+      "max_minutes": 60,
+      "recommended_minutes": 30
+    },
+    "best_visit_times": [
+      "late_afternoon",
+      "sunset",
+      "evening"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "friends",
+      "seniors",
+      "youth"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "high",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": null,
     "website": "https://facebook.com/ThapTamThangVT",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJF0YafgBvdTER56f7LNxvVBk",
     "description": "Công trình biểu tượng kiến trúc ven biển tại khu vực Bãi Sau Vũng Tàu, thu hút du khách tham quan và chụp ảnh."
   },
   {
+    "id": "vungtau-hai-dang",
+    "aliases": [
+      "Hải đăng Vũng Tàu",
+      "Vung Tau Lighthouse"
+    ],
+    "city": "Vũng Tàu",
     "label": "địa điểm tham quan",
     "name": "Hải đăng Vũng Tàu",
     "rating": 4.6,
     "review_count": 3967,
     "address": "40 Hải Đăng, Vũng Tàu, Hồ Chí Minh, Việt Nam",
+    "latitude": 10.3341,
+    "longitude": 107.0775,
+    "category": "attraction",
+    "tags": [
+      "lighthouse",
+      "viewpoint",
+      "sunset",
+      "heritage",
+      "photography"
+    ],
+    "atmosphere": [
+      "scenic",
+      "breezy",
+      "romantic"
+    ],
     "opening_hours": [
       "Mon-Sun: Open 24 hours"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 75,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "early_morning",
+      "late_afternoon",
+      "sunset"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "couples",
+      "friends",
+      "youth",
+      "families",
+      "photographers",
+      "solo"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Đường dốc lên hải đăng có nhiều quán cà phê view đẹp; chú ý tốc độ khi chạy xe máy xuống dốc.",
     "phone_number": null,
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJuakDoFJldTERuT_34laWdjI",
     "description": "Ngọn hải đăng cổ nằm trên đỉnh núi Nhỏ với tầm nhìn toàn cảnh thành phố biển Vũng Tàu từ trên cao."
   },
   {
+    "id": "vungtau-ho-da-xanh",
+    "aliases": [
+      "Hồ Đá Xanh",
+      "Hồ Đá Xanh Bà Rịa"
+    ],
+    "city": "Vũng Tàu",
     "label": "địa điểm tham quan",
     "name": "Hồ Đá Xanh Bà Rịa",
     "rating": 4.0,
     "review_count": 442,
     "address": "G45W+FV5, Unnamed Road, Long Hương, Hồ Chí Minh, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "nature",
+    "tags": [
+      "lake",
+      "photography",
+      "nature",
+      "viewpoint"
+    ],
+    "atmosphere": [
+      "scenic",
+      "rustic",
+      "open"
+    ],
     "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 60,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "morning",
+      "late_afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "couples",
+      "friends",
+      "youth",
+      "photographers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "low",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": null,
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJi1V8SloNdTERb43z22WLFAs",
     "description": "Hồ nước màu xanh ngọc bích nằm dưới chân núi Dinh với khung cảnh thiên nhiên hoang sơ và cầu gỗ chụp ảnh."
   },
   {
+    "id": "vungtau-doi-con-heo",
+    "aliases": [
+      "Đồi Con Heo",
+      "Pig Hill Vung Tau"
+    ],
+    "city": "Vũng Tàu",
     "label": "địa điểm tham quan",
     "name": "Đồi Con Heo",
     "rating": 4.5,
     "review_count": 823,
     "address": "Hẻm 220 Phan Chu Trinh, Vũng Tàu, Hồ Chí Minh, Việt Nam",
+    "latitude": 10.3405,
+    "longitude": 107.0875,
+    "category": "nature",
+    "tags": [
+      "viewpoint",
+      "sunrise",
+      "sunset",
+      "photography"
+    ],
+    "atmosphere": [
+      "breezy",
+      "rustic",
+      "scenic"
+    ],
     "opening_hours": [
       "Mon-Sun: Open 24 hours"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 60,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "sunrise",
+      "late_afternoon",
+      "sunset"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "youth",
+      "couples",
+      "friends",
+      "photographers",
+      "solo"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Địa hình đá sỏi gồ ghề, nên mang giày thể thao và tránh đứng sát mép vách đá.",
     "phone_number": "0985 834 472",
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJDZyD-9JldTER_SVJERg6sbw",
     "description": "Ngọn đồi ven biển gần Bãi Sau có vách đá tự nhiên và tầm nhìn bao quát cung đường biển Thùy Vân."
   },
   {
+    "id": "vungtau-mui-nghinh-phong",
+    "aliases": [
+      "Mũi Nghinh Phong",
+      "Nghinh Phong Cape",
+      "Cổng Trời Vũng Tàu"
+    ],
+    "city": "Vũng Tàu",
     "label": "địa điểm tham quan",
     "name": "Mũi Nghinh Phong",
     "rating": 4.6,
     "review_count": 881,
     "address": "1 Hạ Long, Vũng Tàu, Hồ Chí Minh 790000, Việt Nam",
+    "latitude": 10.3205,
+    "longitude": 107.0837,
+    "category": "nature",
+    "tags": [
+      "scenic",
+      "viewpoint",
+      "photography",
+      "sunrise",
+      "beach"
+    ],
+    "atmosphere": [
+      "breezy",
+      "scenic",
+      "open"
+    ],
     "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 60,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "sunrise",
+      "early_morning",
+      "late_afternoon"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "youth",
+      "photographers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": null,
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJwcwQ225ldTERS3dDhVZnzhQ",
     "description": "Mũi đất vươn ra biển giữa Bãi Sau và Bãi Dứa, nổi tiếng với Cổng Trời và khung cảnh đón gió biển thoáng đãng."
   },
   {
+    "id": "vungtau-thich-ca-phat-dai",
+    "aliases": [
+      "Chùa Hộ Pháp",
+      "Thích Ca Phật Đài"
+    ],
+    "city": "Vũng Tàu",
     "label": "địa điểm tham quan",
     "name": "Chùa Hộ Pháp (Thích Ca Phật Đài)",
     "rating": 4.5,
     "review_count": 2866,
     "address": "608 Trần Phú, Vũng Tàu, Hồ Chí Minh, Việt Nam",
+    "latitude": 10.3714,
+    "longitude": 107.0737,
+    "category": "temple",
+    "tags": [
+      "pagoda",
+      "spiritual",
+      "temple",
+      "heritage",
+      "viewpoint"
+    ],
+    "atmosphere": [
+      "peaceful",
+      "spiritual",
+      "reverent"
+    ],
     "opening_hours": [
       "Mon-Sat: 5 - 10AM, 2 - 8PM, Sun: 5:30 - 10AM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "early_morning",
+      "late_afternoon"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "seniors",
+      "families",
+      "couples"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Trang phục lịch sự khi vào lễ Phật; chú ý giờ đóng cửa buổi trưa.",
     "phone_number": null,
     "website": "https://www.facebook.com/chuahophapthichcaphatdai?locale=vi_VN",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJcXyii7NvdTERb0fzvt5aOQo",
     "description": "Ngôi chùa này được xây trên sườn núi, có bảo tháp trang trí tinh xảo và pho tượng Phật khổng lồ đang ngồi."
   },
   {
+    "id": "vungtau-ho-may-park",
+    "aliases": [
+      "Hồ Mây Park",
+      "KDL Hồ Mây Vũng Tàu"
+    ],
+    "city": "Vũng Tàu",
     "label": "khu nghỉ dưỡng",
     "name": "Hồ Mây Park Vũng Tàu",
     "rating": 4.1,
     "review_count": 6173,
     "address": "1a Trần Phú, Vũng Tàu, Hồ Chí Minh 79000, Việt Nam",
+    "latitude": 10.354,
+    "longitude": 107.072,
+    "category": "entertainment",
+    "tags": [
+      "cable_car",
+      "theme_park",
+      "water_park",
+      "wellness",
+      "family",
+      "viewpoint"
+    ],
+    "atmosphere": [
+      "exciting",
+      "spacious",
+      "family_friendly",
+      "breezy"
+    ],
     "opening_hours": [
       "Mon-Thu, Sun: 8AM - 6PM, Fri-Sat: 8AM - 10PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 180,
+      "max_minutes": 420,
+      "recommended_minutes": 300
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon",
+      "evening"
+    ],
+    "price_level": "upscale",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "groups",
+      "friends",
+      "youth",
+      "couples"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "high",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Thứ 6 và thứ 7 mở cửa đến 22:00.",
     "booking time": [
       "Mon-Sun: 2PM - 12AM"
     ],
@@ -111,42 +488,182 @@
     "description": "Khu du lịch giải trí trên đỉnh núi Lớn kết nối bằng cáp treo, có hồ nhân tạo, đạp vịt, các trò chơi và khách sạn nghỉ dưỡng."
   },
   {
+    "id": "vungtau-bach-dinh",
+    "aliases": [
+      "Bạch Dinh",
+      "Villa Blanche"
+    ],
+    "city": "Vũng Tàu",
     "label": "địa điểm tham quan",
     "name": "Bạch Dinh",
     "rating": 4.7,
     "review_count": 1083,
     "address": "6 Trần Phú, Vũng Tàu, Hồ Chí Minh, Việt Nam",
-    "opening_hours": [
-       "Mon: Closed, Sat-Sun: 7:30AM - 5PM, Tues-Fri: 7AM - 11:30AM, 1:30PM - 5PM"
+    "latitude": 10.3507,
+    "longitude": 107.0686,
+    "category": "museum",
+    "tags": [
+      "heritage",
+      "colonial_architecture",
+      "museum",
+      "viewpoint",
+      "history",
+      "photography"
     ],
+    "atmosphere": [
+      "historic",
+      "peaceful",
+      "classic",
+      "shaded"
+    ],
+    "opening_hours": [
+      "Mon: Closed, Sat-Sun: 7:30AM - 5PM, Tues-Fri: 7AM - 11:30AM, 1:30PM - 5PM"
+    ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "history_lovers",
+      "photographers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "low",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Đóng cửa thứ 2; các ngày thứ 3–6 nghỉ trưa 11:30–13:30.",
     "phone_number": "0254 3854 675",
     "website": null,
     "google_maps_url": "https://maps.app.goo.gl/xhGR7aN5Vz1h6rwg8",
     "description": "Dinh thự kiến trúc Pháp cổ xây dựng cuối thế kỷ 19 trên sườn núi Lớn, trưng bày nhiều cổ vật và nhìn ra Bãi Trước."
   },
   {
+    "id": "vungtau-bai-sau",
+    "aliases": [
+      "Bãi Sau",
+      "Bãi Thùy Vân",
+      "Back Beach Vung Tau"
+    ],
+    "city": "Vũng Tàu",
     "label": "địa điểm tham quan",
     "name": "Bãi Sau Vũng Tàu",
     "rating": 4.6,
     "review_count": 9888,
     "address": "Thùy Vân, Vũng Tàu, Hồ Chí Minh, Việt Nam",
+    "latitude": 10.333,
+    "longitude": 107.0899,
+    "category": "beach",
+    "tags": [
+      "beach",
+      "swimming",
+      "sunrise",
+      "park"
+    ],
+    "atmosphere": [
+      "lively",
+      "breezy",
+      "open",
+      "family_friendly"
+    ],
     "opening_hours": [
       "Mon-Sun: Open 24 hours"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 240,
+      "recommended_minutes": 120
+    },
+    "best_visit_times": [
+      "early_morning",
+      "late_afternoon",
+      "sunset"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "friends",
+      "youth",
+      "couples",
+      "seniors",
+      "budget_travelers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "high",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": null,
     "website": "https://www.facebook.com/congvienbaisauvungtau",
     "google_maps_url": "https://maps.app.goo.gl/JrSyWVHwnAhFS6yT6",
     "description": "Bãi biển thích hợp để lướt ván diều, ngắm hoàng hôn, có công viên thành phố rộng rãi và nhiều khách sạn cao tầng phía sau."
   },
   {
+    "id": "vungtau-hai-san-lam-duong",
+    "aliases": [
+      "Nhà hàng hải sản Lâm Đường"
+    ],
+    "city": "Vũng Tàu",
     "label": "quán ăn",
     "name": "Nhà Hàng hải sản Lâm Đường - Vũng Tàu",
     "rating": 4.0,
     "review_count": 1092,
     "address": "125B Trần Phú, Vũng Tàu, Hồ Chí Minh 790000, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "seafood",
+      "viewpoint",
+      "family"
+    ],
+    "atmosphere": [
+      "spacious",
+      "casual",
+      "coastal"
+    ],
     "opening_hours": [
       "Mon-Sun: 9AM - 11PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 120,
+      "recommended_minutes": 90
+    },
+    "best_visit_times": [
+      "lunch",
+      "dinner"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "groups",
+      "friends",
+      "couples"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "menu": "http://lamduong.com.vn/ourmenu/hinh-anh/",
     "phone_number": "0908 342 029",
     "website": "http://lamduong.com.vn/our-menu/",
@@ -154,29 +671,115 @@
     "description": "Nhà hàng hải sản ven biển trên đường Trần Phú với không gian rộng rãi, phục vụ các món hải sản tươi sống."
   },
   {
+    "id": "vungtau-lang-be-nhu-y",
+    "aliases": [
+      "Làng Bè Như Ý",
+      "Làng Bè Như Ý Long Sơn"
+    ],
+    "city": "Vũng Tàu",
     "label": "quán ăn",
     "name": "Làng BÈ Như Ý",
     "rating": 4.9,
     "review_count": 11108,
     "address": "Cầu Chà Và, Long Sơn, Hồ Chí Minh, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "seafood",
+      "family"
+    ],
+    "atmosphere": [
+      "rustic",
+      "breezy",
+      "lively"
+    ],
     "opening_hours": [
       "Mon-Sun: 8:30AM - 7PM"
     ],
-    "booking" : "https://www.facebook.com/langbeNhuY",
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 150,
+      "recommended_minutes": 90
+    },
+    "best_visit_times": [
+      "lunch",
+      "afternoon"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "groups",
+      "friends",
+      "foodies"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "high",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": "https://www.facebook.com/langbeNhuY",
+    "visit_notes": null,
+    "booking": "https://www.facebook.com/langbeNhuY",
     "phone_number": "0931 595 159",
     "website": "https://langbenhuy.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJKXt4hBNzdTER5grisZoFExs",
     "description": "Nhà hàng bè nổi tại đảo Long Sơn chuyên phục vụ hàu nướng, hải sản nuôi lồng bè tươi sống trên sông."
   },
   {
+    "id": "vungtau-ganh-hao-1",
+    "aliases": [
+      "Nhà hàng Gành Hào 1",
+      "Gành Hào 1"
+    ],
+    "city": "Vũng Tàu",
     "label": "quán ăn",
     "name": "Nhà hàng Gành Hào 1",
     "rating": 4.3,
     "review_count": 10336,
     "address": "03 Trần Phú, Vũng Tàu, Hồ Chí Minh, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "seafood",
+      "sunset",
+      "viewpoint",
+      "family"
+    ],
+    "atmosphere": [
+      "scenic",
+      "breezy",
+      "lively"
+    ],
     "opening_hours": [
       "Mon-Sun: 10AM - 9PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 120,
+      "recommended_minutes": 90
+    },
+    "best_visit_times": [
+      "sunset",
+      "dinner"
+    ],
+    "price_level": "upscale",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "couples",
+      "groups",
+      "seniors"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "high",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "menu": "https://ganhhao.com.vn/ganhhao/thuc-don/",
     "phone_number": "1900 3332",
     "website": "http://ganhhao.com.vn/",
@@ -184,14 +787,55 @@
     "description": "Nhà hàng hải sản lâu năm sát bờ biển Bãi Dâu với tầm nhìn ngắm hoàng hôn và thực đơn hải sản phong phú."
   },
   {
+    "id": "vungtau-342-lagoon",
+    "aliases": [
+      "342 Lagoon",
+      "342 Lagoon Vũng Tàu"
+    ],
+    "city": "Vũng Tàu",
     "label": "quán ăn",
     "name": "342 Lagoon - Vựa Hải Sản Tươi Sống Vũng Tàu",
     "rating": 4.7,
     "review_count": 125,
     "address": "342 Trần Phú, Vũng Tàu, Hồ Chí Minh, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "seafood",
+      "family"
+    ],
+    "atmosphere": [
+      "casual",
+      "lively"
+    ],
     "opening_hours": [
       "Mon-Sun: 8:30AM - 11:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 120,
+      "recommended_minutes": 90
+    },
+    "best_visit_times": [
+      "lunch",
+      "dinner",
+      "evening"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "groups",
+      "friends"
+    ],
+    "indoor_outdoor": "unknown",
+    "crowd_level": "unknown",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "menu": "https://drive.google.com/file/d/1VYiNxtvdRyiSUFzywhZ2SnlT8-_kuPcn/view?usp=share_link",
     "phone_number": "0908 354 194",
     "website": null,
@@ -199,28 +843,115 @@
     "description": "Vựa hải sản kết hợp nhà hàng tại đường Trần Phú, cho phép thực khách chọn hải sản tươi sống trực tiếp tại hồ."
   },
   {
+    "id": "vungtau-banh-khot-goc-vu-sua",
+    "aliases": [
+      "Bánh Khọt Gốc Vú Sữa"
+    ],
+    "city": "Vũng Tàu",
     "label": "quán ăn",
     "name": "Bánh Khọt Gốc Vú Sữa",
     "rating": 3.3,
     "review_count": 1752,
     "address": "14 Nguyễn Trường Tộ, Vũng Tàu, Hồ Chí Minh, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "local_food"
+    ],
+    "atmosphere": [
+      "casual",
+      "bustling",
+      "local"
+    ],
     "opening_hours": [
       "Mon-Fri: 7AM - 3:30PM, Sat-Sun: 7AM - 8PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 60,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "morning",
+      "lunch"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "groups",
+      "foodies"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "high",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Thứ 2 đến thứ 6 đóng cửa lúc 15:30.",
     "phone_number": "0963 480 430",
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJjVk4UAdvdTERLDa6Onfzg3s",
     "description": "Quán bánh khọt truyền thống lâu đời tại Vũng Tàu, phục vụ bánh khọt tôm giòn ăn kèm rau sống và đồ chua."
   },
   {
+    "id": "vungtau-lightroom-coffee",
+    "aliases": [
+      "Lightroom Coffee",
+      "Lightroom Coffee Studio"
+    ],
+    "city": "Vũng Tàu",
     "label": "cafe",
     "name": "Lightroom Coffee",
     "rating": 4.5,
     "review_count": 907,
     "address": "2 Hẻm 2 Hải Đăng, Vũng Tàu, Hồ Chí Minh 79000, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "cafe",
+    "tags": [
+      "cafe",
+      "viewpoint",
+      "sunset",
+      "garden_cafe",
+      "photography"
+    ],
+    "atmosphere": [
+      "chill",
+      "scenic",
+      "romantic"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 11PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "afternoon",
+      "sunset",
+      "evening"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "couples",
+      "friends",
+      "youth",
+      "photographers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "menu": null,
     "phone_number": "0989 117 464",
     "website": "https://www.facebook.com/lightroomcoffeestudio",
@@ -228,59 +959,816 @@
     "description": "Quán cà phê nằm trên sườn núi Nhỏ đường lên hải đăng, sở hữu không gian sân vườn nhiều tầng nhìn thẳng ra biển."
   },
   {
+    "id": "vungtau-the-hill-coffee",
+    "aliases": [
+      "The Hill Coffee Vung Tau"
+    ],
+    "city": "Vũng Tàu",
     "label": "cafe",
     "name": "The Hill Coffee Vung Tau",
     "rating": 4.4,
     "review_count": 1196,
     "address": "2 Hải Đăng, Vũng Tàu, Hồ Chí Minh, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "cafe",
+    "tags": [
+      "cafe",
+      "viewpoint",
+      "sunset",
+      "nature"
+    ],
+    "atmosphere": [
+      "breezy",
+      "scenic",
+      "relaxed"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 10PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "late_afternoon",
+      "sunset",
+      "evening"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "couples",
+      "friends",
+      "youth",
+      "solo"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0968 809 868",
     "website": "https://www.facebook.com/thehillcoffeevt?mibextid=LQQJ4d",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJC5xJSltvdTERY5veOZ6ukuc",
     "description": "Quán cà phê trên dốc đường Hải Đăng với không gian ngoài trời thoáng mát, thích hợp ngắm cảnh thành phố và biển."
   },
   {
+    "id": "vungtau-coffee-suoi-ben-bien",
+    "aliases": [
+      "Coffee Suối Bên Biển"
+    ],
+    "city": "Vũng Tàu",
     "label": "cafe",
     "name": "Coffee Suối Bên Biển",
     "rating": 4.1,
     "review_count": 2209,
     "address": "9328+99H, Vũng Tàu, Bà Rịa - Vũng Tàu 78214, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "cafe",
+    "tags": [
+      "cafe",
+      "viewpoint",
+      "botanical"
+    ],
+    "atmosphere": [
+      "casual",
+      "breezy",
+      "scenic"
+    ],
     "opening_hours": [
       "Mon-Sun: 6:30AM - 11PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon",
+      "evening"
+    ],
+    "price_level": "unknown",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "couples",
+      "friends",
+      "groups"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "unknown",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0792 774 982",
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJfbWWIgBvdTERFOAp1dweGF8",
     "description": "Quán cà phê ven biển kết hợp tiểu cảnh suối đá nhân tạo và nhiều góc ngồi hướng biển."
   },
   {
+    "id": "vungtau-hayashi-coffee",
+    "aliases": [
+      "Hayashi Coffee",
+      "Hayashi Coffee View Đẹp Vũng Tàu"
+    ],
+    "city": "Vũng Tàu",
     "label": "cafe",
     "name": "Hayashi Coffee View Đẹp Vũng Tàu",
     "rating": 4.2,
     "review_count": 216,
     "address": "15 Vi Ba, Vũng Tàu, Hồ Chí Minh, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "cafe",
+    "tags": [
+      "cafe",
+      "architecture",
+      "viewpoint",
+      "photography"
+    ],
+    "atmosphere": [
+      "calm",
+      "scenic",
+      "minimalist"
+    ],
     "opening_hours": [
       "Mon-Sun: 6AM - 7PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "early_morning",
+      "late_afternoon"
+    ],
+    "price_level": "unknown",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "photographers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "unknown",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0833 223 377",
     "website": "http://hayashicoffee.com/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJd6doVQBvdTERlvlbvES0NTQ",
     "description": "Quán cà phê phong cách Nhật Bản trên đường Vi Ba núi Lớn với tầm nhìn toàn cảnh Vũng Tàu từ trên cao."
   },
   {
+    "id": "vungtau-soho-coffee",
+    "aliases": [
+      "SOHO Coffee",
+      "SOHO Coffee Vũng Tàu"
+    ],
+    "city": "Vũng Tàu",
     "label": "cafe",
     "name": "SOHO Coffee",
     "rating": 4.5,
     "review_count": 3752,
     "address": "City, 66 Hạ Long, Vũng Tàu, Hồ Chí Minh 70000, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "cafe",
+    "tags": [
+      "cafe",
+      "viewpoint",
+      "architecture",
+      "scenic",
+      "sunset"
+    ],
+    "atmosphere": [
+      "modern",
+      "lively",
+      "scenic"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 11PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "afternoon",
+      "sunset",
+      "evening"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "couples",
+      "friends",
+      "youth",
+      "families",
+      "digital_nomads"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "high",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0982 931 487",
     "website": "http://facebook.com/sohocoffeevungtau",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ3eODlNJldTERfIZf8zE62gE",
     "description": "Quán cà phê hiện đại nằm đối diện bờ biển đường Hạ Long với không gian nhiều tầng và ban công đón gió biển."
+  },
+  {
+    "id": "vungtau-bai-truoc",
+    "aliases": [
+      "Bãi Trước",
+      "Bãi Tầm Dương",
+      "Front Beach Vung Tau"
+    ],
+    "city": "Vũng Tàu",
+    "label": "địa điểm tham quan",
+    "name": "Bãi Trước Vũng Tàu (Bãi Tầm Dương)",
+    "rating": null,
+    "review_count": null,
+    "address": "Quang Trung – Trần Phú, Vũng Tàu, Việt Nam",
+    "latitude": 10.346,
+    "longitude": 107.0843,
+    "category": "beach",
+    "tags": [
+      "beach",
+      "sunset",
+      "park",
+      "nightlife"
+    ],
+    "atmosphere": [
+      "romantic",
+      "breezy",
+      "relaxing",
+      "scenic"
+    ],
+    "opening_hours": [
+      "Mon-Sun: Open 24 hours"
+    ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 120,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "late_afternoon",
+      "sunset",
+      "evening"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "friends",
+      "budget_travelers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "high",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Thích hợp dạo công viên ven biển và ngắm hoàng hôn; ít được chọn để tắm biển so với Bãi Sau.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=10.346,107.0843",
+    "description": "Vịnh biển yên ả ngay trung tâm Vũng Tàu nổi tiếng với công viên xanh mát và cảnh hoàng hôn trên biển."
+  },
+  {
+    "id": "vungtau-bai-dau",
+    "aliases": [
+      "Bãi Dâu",
+      "Bãi Phương Thảo"
+    ],
+    "city": "Vũng Tàu",
+    "label": "địa điểm tham quan",
+    "name": "Bãi Dâu Vũng Tàu",
+    "rating": null,
+    "review_count": null,
+    "address": "Đường Trần Phú, Phường 5, Vũng Tàu, Việt Nam",
+    "latitude": 10.3686,
+    "longitude": 107.0615,
+    "category": "beach",
+    "tags": [
+      "beach",
+      "quiet",
+      "sunset",
+      "photography"
+    ],
+    "atmosphere": [
+      "peaceful",
+      "scenic",
+      "rustic"
+    ],
+    "opening_hours": [
+      "Mon-Sun: Open 24 hours"
+    ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 150,
+      "recommended_minutes": 90
+    },
+    "best_visit_times": [
+      "early_morning",
+      "late_afternoon",
+      "sunset"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "seniors",
+      "families"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "low",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Bãi biển yên tĩnh, ít đông đúc hơn Bãi Sau.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=10.3686,107.0615",
+    "description": "Bãi biển nhỏ uốn lượn dưới chân núi Lớn với khung cảnh bình yên, nhiều mỏm đá và hàng quán ven bờ."
+  },
+  {
+    "id": "vungtau-bao-tang-vu-khi-co",
+    "aliases": [
+      "Bảo tàng Vũ khí cổ Vũng Tàu",
+      "Bảo tàng Robert Taylor",
+      "Worldwide Arms Museum"
+    ],
+    "city": "Vũng Tàu",
+    "label": "địa điểm tham quan",
+    "name": "Bảo tàng Vũ khí cổ Vũng Tàu (Robert Taylor)",
+    "rating": null,
+    "review_count": null,
+    "address": "98 Trần Hưng Đạo, Phường 1, Vũng Tàu, Việt Nam",
+    "latitude": 10.3515,
+    "longitude": 107.0747,
+    "category": "museum",
+    "tags": [
+      "museum",
+      "history",
+      "war_heritage"
+    ],
+    "atmosphere": [
+      "fascinating",
+      "quiet",
+      "educational"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "families",
+      "seniors",
+      "history_lovers",
+      "youth"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "low",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Điểm tham quan trong nhà rất phù hợp vào buổi trưa nắng hoặc ngày mưa.",
+    "phone_number": null,
+    "website": "https://baotangroberttaylor.com/",
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=10.3515,107.0747",
+    "description": "Bảo tàng tư nhân trưng bày hàng nghìn hiện vật vũ khí, áo giáp và quân phục cổ từ nhiều nền văn minh trên thế giới."
+  },
+  {
+    "id": "vungtau-cho-xom-luoi",
+    "aliases": [
+      "Chợ Xóm Lưới",
+      "Chợ hải sản Xóm Lưới"
+    ],
+    "city": "Vũng Tàu",
+    "label": "địa điểm mua sắm",
+    "name": "Chợ Xóm Lưới",
+    "rating": null,
+    "review_count": null,
+    "address": "Phan Bội Châu – Nguyễn Công Trứ, Phường 1, Vũng Tàu, Việt Nam",
+    "latitude": 10.3475,
+    "longitude": 107.085,
+    "category": "market",
+    "tags": [
+      "market",
+      "local_food",
+      "shopping",
+      "budget"
+    ],
+    "atmosphere": [
+      "bustling",
+      "local",
+      "lively"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 90,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "early_morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "groups",
+      "friends",
+      "foodies",
+      "budget_travelers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "high",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Có dịch vụ chế biến hải sản tại chỗ; nên hỏi giá trước khi mua và chế biến.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=10.3475,107.085",
+    "description": "Chợ hải sản tươi sống nổi tiếng bậc nhất Vũng Tàu, nơi du khách có thể tự tay chọn mua và nhờ chế biến tại chỗ."
+  },
+  {
+    "id": "vungtau-dinh-than-thang-tam",
+    "aliases": [
+      "Đình Thần Thắng Tam",
+      "Thang Tam Temple"
+    ],
+    "city": "Vũng Tàu",
+    "label": "địa điểm tham quan",
+    "name": "Đình Thần Thắng Tam",
+    "rating": null,
+    "review_count": null,
+    "address": "779 Hoàng Hoa Thám, Phường 2, Vũng Tàu, Việt Nam",
+    "latitude": 10.3398,
+    "longitude": 107.083,
+    "category": "temple",
+    "tags": [
+      "heritage",
+      "temple",
+      "culture",
+      "history"
+    ],
+    "atmosphere": [
+      "historic",
+      "spiritual",
+      "peaceful"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 20,
+      "max_minutes": 60,
+      "recommended_minutes": 30
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "seniors",
+      "families",
+      "history_lovers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "low",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Khu di tích gồm Đình Thần, Lăng Cá Ông và Miếu Bà Ngũ Hành.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=10.3398,107.083",
+    "description": "Di tích lịch sử – văn hóa lâu đời của Vũng Tàu gắn liền với tín ngưỡng thờ Cá Ông của ngư dân vùng biển."
+  },
+  {
+    "id": "vungtau-niet-ban-tinh-xa",
+    "aliases": [
+      "Niết Bàn Tịnh Xá",
+      "Chùa Phật Nằm Vũng Tàu"
+    ],
+    "city": "Vũng Tàu",
+    "label": "địa điểm tham quan",
+    "name": "Niết Bàn Tịnh Xá",
+    "rating": null,
+    "review_count": null,
+    "address": "Đường Hạ Long, Phường 2, Vũng Tàu, Việt Nam",
+    "latitude": 10.33067,
+    "longitude": 107.07678,
+    "category": "temple",
+    "tags": [
+      "pagoda",
+      "spiritual",
+      "viewpoint",
+      "architecture"
+    ],
+    "atmosphere": [
+      "peaceful",
+      "spiritual",
+      "scenic"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 60,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "seniors",
+      "families",
+      "couples"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "low",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Nên mặc trang phục lịch sự khi vào lễ chùa.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=10.33067,107.07678",
+    "description": "Ngôi chùa nổi tiếng nằm trên sườn núi Nhỏ hướng mặt ra biển, nổi bật với tượng Phật nhập Niết Bàn dài 12m."
+  },
+  {
+    "id": "vungtau-cong-vien-tho-trang",
+    "aliases": [
+      "Công viên Thỏ Trắng",
+      "Công viên Thỏ Trắng Vũng Tàu"
+    ],
+    "city": "Vũng Tàu",
+    "label": "công viên giải trí",
+    "name": "Công viên Thỏ Trắng Vũng Tàu",
+    "rating": null,
+    "review_count": null,
+    "address": "9 Thùy Vân, Phường Thắng Tam, Vũng Tàu, Việt Nam",
+    "latitude": 10.35193,
+    "longitude": 107.10096,
+    "category": "entertainment",
+    "tags": [
+      "theme_park",
+      "nightlife",
+      "family"
+    ],
+    "atmosphere": [
+      "lively",
+      "fun",
+      "energetic"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 180,
+      "recommended_minutes": 120
+    },
+    "best_visit_times": [
+      "afternoon",
+      "evening",
+      "night"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "youth",
+      "friends",
+      "children",
+      "groups"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "high",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Vào cổng miễn phí, các trò chơi mua vé riêng từng lượt hoặc theo gói.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=10.35193,107.10096",
+    "description": "Khu vui chơi giải trí ven biển Bãi Sau mang phong cách Nhật Bản với nhiều trò chơi cảm giác mạnh và khu vui chơi thiếu nhi."
+  },
+  {
+    "id": "vungtau-nui-dinh",
+    "aliases": [
+      "Núi Dinh",
+      "Núi Dinh Bà Rịa - Vũng Tàu"
+    ],
+    "city": "Vũng Tàu",
+    "label": "địa điểm tham quan",
+    "name": "Núi Dinh",
+    "rating": null,
+    "review_count": null,
+    "address": "Phú Mỹ – Bà Rịa, Bà Rịa - Vũng Tàu, Việt Nam",
+    "latitude": 10.53885,
+    "longitude": 107.12944,
+    "category": "nature",
+    "tags": [
+      "mountain",
+      "trekking",
+      "waterfall",
+      "nature",
+      "adventure"
+    ],
+    "atmosphere": [
+      "wild",
+      "adventurous",
+      "cool",
+      "peaceful"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 180,
+      "max_minutes": 360,
+      "recommended_minutes": 240
+    },
+    "best_visit_times": [
+      "early_morning",
+      "morning"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": false,
+    "suitable_for": [
+      "youth",
+      "friends",
+      "hikers",
+      "nature_lovers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "low",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Nên đi theo nhóm, mang giày trekking và nước uống; tránh đi vào ngày mưa lớn vì đường đá trơn trượt.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=10.53885,107.12944",
+    "description": "Khu vực núi rừng hoang sơ nổi tiếng với các cung đường trekking, suối Tiên, suối Đá và nhiều ngôi chùa ẩn mình."
+  },
+  {
+    "id": "vungtau-minera-hot-springs-binh-chau",
+    "aliases": [
+      "Suối khoáng nóng Bình Châu",
+      "Minera Hot Springs Binh Chau"
+    ],
+    "city": "Vũng Tàu",
+    "label": "khu nghỉ dưỡng",
+    "name": "Suối khoáng nóng Bình Châu (Minera Hot Springs)",
+    "rating": null,
+    "review_count": null,
+    "address": "Quốc lộ 55, Xuyên Mộc, Bà Rịa - Vũng Tàu, Việt Nam",
+    "latitude": 10.60258,
+    "longitude": 107.55887,
+    "category": "wellness",
+    "tags": [
+      "hot_spring",
+      "mud_bath",
+      "spa",
+      "wellness"
+    ],
+    "atmosphere": [
+      "relaxing",
+      "upscale",
+      "tranquil",
+      "natural"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 180,
+      "max_minutes": 480,
+      "recommended_minutes": 300
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "upscale",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "couples",
+      "families",
+      "seniors",
+      "groups",
+      "wellness_seekers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "moderate",
+    "reservation_required": true,
+    "booking_url": null,
+    "visit_notes": "Nên đặt trước vé tắm khoáng/combo trong ngày hoặc phòng nghỉ dưỡng.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=10.60258,107.55887",
+    "description": "Tổ hợp nghỉ dưỡng suối khoáng nóng thiên nhiên lớn nhất miền Nam với hơn 30 kiểu ngâm khoáng, xông hơi và công viên rừng."
+  },
+  {
+    "id": "vungtau-cho-dem",
+    "aliases": [
+      "Chợ đêm Vũng Tàu",
+      "Chợ đêm hải sản Vũng Tàu"
+    ],
+    "city": "Vũng Tàu",
+    "label": "địa điểm mua sắm",
+    "name": "Chợ đêm Vũng Tàu",
+    "rating": null,
+    "review_count": null,
+    "address": "Sau khách sạn Imperial, Phường Thắng Tam, Vũng Tàu, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "nightlife",
+    "tags": [
+      "night_market",
+      "seafood",
+      "street_food",
+      "nightlife"
+    ],
+    "atmosphere": [
+      "bustling",
+      "lively",
+      "casual"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 75
+    },
+    "best_visit_times": [
+      "evening",
+      "night"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "friends",
+      "youth",
+      "families",
+      "groups",
+      "foodies",
+      "budget_travelers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "high",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Nên hỏi giá trước khi gọi món hải sản tại các gian hàng.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Ch%E1%BB%A3+%C4%91%C3%AAm+V%C5%A9ng+T%C3%A0u%2C+Sau+kh%C3%A1ch+s%E1%BA%A1n+Imperial%2C+Ph%C6%B0%E1%BB%9Dng+Th%E1%BA%AFng+Tam%2C+V%C5%A9ng+T%C3%A0u%2C+Vi%E1%BB%87t+Nam",
+    "description": "Khu chợ đêm hải sản nhộn nhịp gần Bãi Sau quy tụ hàng chục gian hàng hải sản nướng, lẩu và món ăn vặt miền biển."
   }
 ]

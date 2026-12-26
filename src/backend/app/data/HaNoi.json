@@ -1,111 +1,483 @@
 [
   {
+    "id": "hanoi-van-mieu-quoc-tu-giam",
+    "aliases": [
+      "Văn Miếu - Quốc Tử Giám",
+      "Văn Miếu",
+      "Temple of Literature"
+    ],
+    "city": "Hà Nội",
     "label": "địa điểm tham quan",
     "name": "Văn Miếu – Quốc Tử Giám",
     "rating": 4.6,
     "review_count": 26987,
     "address": "58 Quốc Tử Giám, Văn Miếu, Đống Đa, Hà Nội, Việt Nam",
+    "latitude": 21.02879,
+    "longitude": 105.83595,
+    "category": "attraction",
+    "tags": [
+      "heritage",
+      "temple",
+      "history",
+      "architecture",
+      "culture",
+      "museum"
+    ],
+    "atmosphere": [
+      "historic",
+      "peaceful",
+      "reverent",
+      "shaded"
+    ],
     "opening_hours": [
       "Mon-Sun: 8AM - 5PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "late_afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "history_lovers",
+      "students"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "high",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Nên mặc trang phục lịch sự; có thể có tour đêm trải nghiệm ánh sáng vào một số ngày trong tuần.",
     "phone_number": "024 3845 2917",
     "website": "http://vanmieu.gov.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJZ73nJpmrNTERHt_VdIgHDlg",
     "description": "Ngôi đền Nho giáo có khoảng sân tươi đẹp, bàn thờ và đền thờ lớn, và cổng chính đồ sộ."
   },
   {
+    "id": "hanoi-lang-chu-tich-ho-chi-minh",
+    "aliases": [
+      "Lăng Bác",
+      "Lăng Chủ tịch Hồ Chí Minh",
+      "Ho Chi Minh Mausoleum"
+    ],
+    "city": "Hà Nội",
     "label": "địa điểm tham quan",
     "name": "Lăng Chủ tịch Hồ Chí Minh",
     "rating": 4.5,
     "review_count": 22104,
     "address": "1 Hùng Vương, Điện Biên, Ba Đình, Hà Nội, Việt Nam",
+    "latitude": 21.03678,
+    "longitude": 105.83466,
+    "category": "attraction",
+    "tags": [
+      "iconic",
+      "history",
+      "mausoleum",
+      "culture"
+    ],
+    "atmosphere": [
+      "solemn",
+      "historic",
+      "formal"
+    ],
     "opening_hours": [
       "Mon, Fri: Closed, Tue-Thu, Sat-Sun: 7:30 - 11AM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "early_morning",
+      "morning"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "groups",
+      "history_lovers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "high",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Đóng cửa thứ 2 và thứ 6; yêu cầu trang phục nghiêm trang, kín đáo và xếp hàng vào viếng buổi sáng.",
     "phone_number": null,
     "website": "https://www.bqllang.gov.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJF13BXqGrNTERTE3hz8KFDmI",
     "description": "Thi hài của Chủ tịch Hồ Chí Minh, lãnh tụ nước Việt Nam, được đặt tại lăng mộ và khu di tích lịch sử này."
   },
   {
+    "id": "hanoi-hoang-thanh-thang-long",
+    "aliases": [
+      "Hoàng Thành Thăng Long",
+      "Thang Long Imperial Citadel"
+    ],
+    "city": "Hà Nội",
     "label": "địa điểm tham quan",
     "name": "Hoàng Thành Thăng Long",
     "rating": 4.4,
     "review_count": 19938,
     "address": "19c Hoàng Diệu, Điện Biên, Ba Đình, Hà Nội 100000, Việt Nam",
+    "latitude": 21.03944,
+    "longitude": 105.83722,
+    "category": "attraction",
+    "tags": [
+      "unesco",
+      "citadel",
+      "heritage",
+      "archaeology",
+      "history",
+      "photography"
+    ],
+    "atmosphere": [
+      "historic",
+      "spacious",
+      "grand",
+      "peaceful"
+    ],
     "opening_hours": [
       "Mon-Sun: 8AM - 5PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 150,
+      "recommended_minutes": 90
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "history_lovers",
+      "photographers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "024 3734 5427",
     "website": "https://hoangthanhthanglong.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJSXwdOKOrNTERNylYj9mnIbU",
     "description": "Khu hoàng thành với các tòa nhà và tác phẩm điêu khắc có từ thế kỷ 11, gồm một tòa tháp và con rồng đá."
   },
   {
+    "id": "hanoi-chua-mot-cot",
+    "aliases": [
+      "Chùa Một Cột",
+      "Diên Hựu Tự",
+      "One Pillar Pagoda"
+    ],
+    "city": "Hà Nội",
     "label": "địa điểm tham quan",
     "name": "Chùa Một Cột",
     "rating": 4.3,
     "review_count": 10949,
     "address": "P. Chùa Một Cột, Ba Đình, Hà Nội 100000, Việt Nam",
+    "latitude": 21.03583,
+    "longitude": 105.83362,
+    "category": "temple",
+    "tags": [
+      "pagoda",
+      "heritage",
+      "architecture",
+      "spiritual",
+      "iconic"
+    ],
+    "atmosphere": [
+      "historic",
+      "spiritual",
+      "compact"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 6PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 15,
+      "max_minutes": 45,
+      "recommended_minutes": 30
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "groups"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "high",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Nằm ngay gần Lăng Chủ tịch Hồ Chí Minh và Bảo tàng Hồ Chí Minh, rất tiện kết hợp tham quan cùng buổi.",
     "phone_number": null,
     "website": "http://www.chuamotcot.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ7XWEcqGrNTERrsLf6W8259s",
     "description": "Ngôi chùa thờ Phật đã được xây lại, vốn được dựng lên vào năm 1049 với thiết kế hoa sen."
   },
   {
+    "id": "hanoi-bao-tang-dan-toc-hoc",
+    "aliases": [
+      "Bảo tàng Dân tộc học Việt Nam",
+      "Vietnam Museum of Ethnology"
+    ],
+    "city": "Hà Nội",
     "label": "địa điểm tham quan",
     "name": "Bảo tàng Dân tộc học Việt Nam",
     "rating": 4.6,
     "review_count": 15979,
     "address": "Đ. Nguyễn Văn Huyên, Nghĩa Đô, Hà Nội 100000, Việt Nam",
+    "latitude": 21.0406,
+    "longitude": 105.7987,
+    "category": "museum",
+    "tags": [
+      "museum",
+      "heritage",
+      "culture",
+      "botanical",
+      "family"
+    ],
+    "atmosphere": [
+      "educational",
+      "spacious",
+      "interesting",
+      "green"
+    ],
     "opening_hours": [
       "Mon: Closed, Tue-Sun: 8:30AM - 5:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 90,
+      "max_minutes": 180,
+      "recommended_minutes": 120
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "solo",
+      "couples",
+      "seniors",
+      "students",
+      "history_lovers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Đóng cửa thứ 2; có cả khu trưng bày trong nhà và khu nhà sàn dân tộc ngoài trời rộng lớn.",
     "phone_number": "024 3756 2193",
     "website": "http://www.vme.org.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJIbhTQzmrNTERHBoID7tQyUc",
     "description": "Bảo tàng dân tộc học trưng bày về các nền văn hóa đa dạng của Việt Nam với vườn cây và nhà hàng."
   },
   {
+    "id": "hanoi-bao-tang-lich-su-quan-su",
+    "aliases": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "Vietnam Military History Museum"
+    ],
+    "city": "Hà Nội",
     "label": "địa điểm tham quan",
     "name": "Bảo tàng Lịch sử Quân sự Việt Nam",
     "rating": 4.5,
     "review_count": 13177,
     "address": "Km6+500, CT03, Xuân Phương, Hà Nội",
+    "latitude": 21.002,
+    "longitude": 105.748,
+    "category": "museum",
+    "tags": [
+      "museum",
+      "war_heritage"
+    ],
+    "atmosphere": [
+      "impressive",
+      "spacious",
+      "educational",
+      "modern"
+    ],
     "opening_hours": [
       "Mon, Fri: Closed, Tue-Thu, Sat-Sun: 8AM - 4:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 90,
+      "max_minutes": 180,
+      "recommended_minutes": 120
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "solo",
+      "groups",
+      "seniors",
+      "history_lovers",
+      "students"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "high",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Cơ sở mới trên Đại lộ Thăng Long; đóng cửa thứ 2 và thứ 6.",
     "phone_number": "024 6253 1367",
     "website": "https://btlsqsvn.mod.gov.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJE109t6KrNTERsaAoYzbvoKY",
     "description": "Bảo tàng lịch sử quân đội trưng bày hiện vật từ các chiến dịch khác nhau và có cả bộ sưu tập máy bay."
   },
   {
+    "id": "hanoi-bao-tang-ho-chi-minh",
+    "aliases": [
+      "Bảo tàng Hồ Chí Minh",
+      "Ho Chi Minh Museum"
+    ],
+    "city": "Hà Nội",
     "label": "địa điểm tham quan",
     "name": "Bảo tàng Hồ Chí Minh",
     "rating": 4.2,
     "review_count": 11700,
     "address": "19 P. Ngọc Hà, Ba Đình, Hà Nội 100000, Việt Nam",
+    "latitude": 21.0357,
+    "longitude": 105.8333,
+    "category": "museum",
+    "tags": [
+      "museum",
+      "history",
+      "architecture"
+    ],
+    "atmosphere": [
+      "formal",
+      "educational",
+      "quiet"
+    ],
     "opening_hours": [
       "Mon, Fri: Closed, Tue-Thu, Sat-Sun: 8AM - 12PM, 2 - 4:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "families",
+      "seniors",
+      "groups",
+      "history_lovers"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Đóng cửa thứ 2, thứ 6 và nghỉ trưa 12:00–14:00.",
     "phone_number": "024 3845 5435",
     "website": "https://baotanghochiminh.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJb-sdLqCrNTER0UkLBD-JnZQ",
     "description": "Bảo tàng này được xây dựng theo hình hoa sen, là nơi cho du khách tìm hiểu về cuộc đời Chủ tịch Hồ Chí Minh."
   },
   {
+    "id": "hanoi-bao-tang-lich-su-quoc-gia-cs2",
+    "aliases": [
+      "Bảo tàng Lịch sử Quốc gia cơ sở 2",
+      "National Museum of Vietnamese History"
+    ],
+    "city": "Hà Nội",
     "label": "địa điểm tham quan",
     "name": "Bảo tàng Lịch sử Quốc gia (cơ sở 2)",
     "rating": 4.4,
     "review_count": 164,
     "address": "25 P. Tông Đản, French Quarter, Hoàn Kiếm, Hà Nội 10000, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "museum",
+    "tags": [
+      "museum",
+      "history"
+    ],
+    "atmosphere": [
+      "quiet",
+      "educational",
+      "historic"
+    ],
     "opening_hours": [
       "Mon: Closed, Tue-Sun: 8AM - 12PM, 1:30 - 5PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "families",
+      "seniors",
+      "history_lovers"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "low",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Đóng cửa thứ 2 và nghỉ trưa 12:00–13:30.",
     "menu": null,
     "phone_number": "024 3825 2853",
     "website": "https://baotanglichsu.vn/vi",
@@ -113,155 +485,1236 @@
     "description": "Cơ sở trưng bày lịch sử Việt Nam cận - hiện đại nằm tại khu vực Hoàn Kiếm với các chuyên đề về cách mạng và đấu tranh giành độc lập."
   },
   {
+    "id": "hanoi-chua-lang",
+    "aliases": [
+      "Chùa Láng",
+      "Chiêu Thiền Tự",
+      "Lang Pagoda"
+    ],
+    "city": "Hà Nội",
     "label": "địa điểm tham quan",
     "name": "Chùa Láng",
     "rating": 4.6,
     "review_count": 3234,
     "address": "112 P. Chùa Láng, Láng, Hà Nội, Việt Nam",
+    "latitude": 21.0234,
+    "longitude": 105.8028,
+    "category": "temple",
+    "tags": [
+      "pagoda",
+      "heritage",
+      "spiritual",
+      "botanical",
+      "architecture"
+    ],
+    "atmosphere": [
+      "peaceful",
+      "shaded",
+      "spiritual"
+    ],
     "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 60,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "early_morning",
+      "morning"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "seniors",
+      "families",
+      "couples"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "low",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": null,
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJz0aH0VyrNTERrhRrKTcIFxk",
     "description": "Ngôi chùa trang nhã từ thế kỷ 12, có cổng vào trang trí đẹp mắt, công trình hình bát giác và khu vườn cảnh."
   },
   {
+    "id": "hanoi-den-tho-bac-ho-ba-vi",
+    "aliases": [
+      "Đền Thờ Bác Hồ Ba Vì",
+      "Đỉnh Vua Ba Vì"
+    ],
+    "city": "Hà Nội",
     "label": "địa điểm tham quan",
     "name": "Đền Thờ Bác Hồ Ba Vì",
     "rating": 4.9,
     "review_count": 551,
     "address": "3959+62F, Ba Vì, Hà Nội, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "nature",
+    "tags": [
+      "mountain",
+      "national_park",
+      "temple",
+      "trekking",
+      "cloud_hunting"
+    ],
+    "atmosphere": [
+      "misty",
+      "peaceful",
+      "majestic",
+      "cool"
+    ],
     "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 180,
+      "max_minutes": 360,
+      "recommended_minutes": 240
+    },
+    "best_visit_times": [
+      "early_morning",
+      "morning"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": false,
+    "suitable_for": [
+      "youth",
+      "friends",
+      "hikers",
+      "nature_lovers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "low",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Nằm trên đỉnh Vua trong Vườn Quốc gia Ba Vì; phải leo nhiều bậc đá xuyên rừng, cần mang giày thể thao và áo khoác.",
     "phone_number": null,
     "website": "http://vuonquocgiabavi.com.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ2eC14dNgNDERQT7rzgn0yFo",
     "description": "Đền thờ tưởng niệm Chủ tịch Hồ Chí Minh nằm trên đỉnh Vua thuộc Vườn Quốc gia Ba Vì giữa mây núi hùng vĩ."
   },
   {
+    "id": "hanoi-bun-cha-huong-lien",
+    "aliases": [
+      "Bún chả Hương Liên",
+      "Bún chả Obama"
+    ],
+    "city": "Hà Nội",
     "label": "quán ăn",
     "name": "Bún chả Hương Liên",
     "rating": 4.1,
     "review_count": 12577,
     "address": "24 P. Lê Văn Hưu, Cửa Nam, Hà Nội, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "local_food",
+      "iconic"
+    ],
+    "atmosphere": [
+      "casual",
+      "lively",
+      "local"
+    ],
     "opening_hours": [
       "Mon-Sun: 8AM - 8PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 60,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "lunch",
+      "dinner"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "groups",
+      "foodies"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "high",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "024 3943 4106",
     "website": "http://facebook.com/bunchahuonglienobama",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJXWi6pPKrNTER55D6MD-WZ34",
     "description": "Nhà hàng nổi tiếng có không gian đơn giản và yên tĩnh, phục vụ các món bún truyền thống và thịt nướng."
   },
   {
+    "id": "hanoi-bun-cha-dac-kim",
+    "aliases": [
+      "Bún Chả Đắc Kim",
+      "Bún Chả Hàng Mành"
+    ],
+    "city": "Hà Nội",
     "label": "quán ăn",
     "name": "Bún Chả Đắc Kim",
     "rating": 3.9,
     "review_count": 8719,
     "address": "1 P. Hàng Mành, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "local_food",
+      "old_quarter"
+    ],
+    "atmosphere": [
+      "bustling",
+      "casual",
+      "local"
+    ],
     "opening_hours": [
       "Mon-Sun: 9AM - 9PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 60,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "lunch",
+      "dinner"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "families",
+      "foodies"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "high",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "024 3828 7060",
     "website": "http://bunchahangmanh.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJF5qJQL6rNTER5PCg1SoKopo",
     "description": "Quán bún chả lâu đời tại phố Hàng Mành khu phố cổ Hà Nội, nổi tiếng với suất bún chả đầy đặn và nem rán giòn."
   },
   {
+    "id": "hanoi-bun-cha-coi-pho-co",
+    "aliases": [
+      "Bún chả CỘI phố cổ"
+    ],
+    "city": "Hà Nội",
     "label": "quán ăn",
     "name": "Bún chả CỘI phố cổ: Hanoi Specialty food & Vegetarian food",
     "rating": 4.7,
     "review_count": 1330,
     "address": "57 P. Nguyễn Hữu Huân, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội 100000, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "local_food",
+      "vegetarian_options",
+      "old_quarter"
+    ],
+    "atmosphere": [
+      "cozy",
+      "casual"
+    ],
     "opening_hours": [
       "Mon-Sun: 9AM - 10PM"
     ],
-    "menu": "https://drive.google.com/file/d/1pMWD5TqTP03WYjDXV6Rz5nAoIljLoDsQ/view?usp=sharing",
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 75,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "lunch",
+      "dinner"
+    ],
+    "price_level": "moderate",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "vegetarians",
+      "friends"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "unknown",
+    "weather_dependency": "low",
+    "reservation_required": null,
+    "booking_url": null,
+    "visit_notes": null,
+    "menu": "https://drive.google.com/file/d/1pMWD5TqTP03WYjDXV6Rz5nAoIljLoDsQ/view?usp=share_link",
     "phone_number": "0987 481 946",
     "website": "https://www.facebook.com/profile.php?id=100087603369677&rdid=dLSzHC2a7poq1jOn&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F19FHiYdsMK%2F#",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJgToqIoirNTERj77d_vHYmmY",
     "description": "Quán ăn tại khu phố cổ phục vụ bún chả Hà Nội truyền thống cùng các lựa chọn món Việt và đồ ăn chay."
   },
   {
+    "id": "hanoi-bun-cha-ngon-nguyen-sieu",
+    "aliases": [
+      "Bún chả ngon Nguyễn Siêu"
+    ],
+    "city": "Hà Nội",
     "label": "quán ăn",
     "name": "Bún chả ngon",
     "rating": 4.9,
     "review_count": 1269,
     "address": "4 P. Nguyễn Siêu, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "local_food",
+      "old_quarter"
+    ],
+    "atmosphere": [
+      "casual",
+      "local"
+    ],
     "opening_hours": [
       "Mon-Sun: 8AM - 10PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 60,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "lunch",
+      "dinner"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "families",
+      "foodies"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "unknown",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0989 760 178",
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJk8e1QACrNTERqPGE5PeROi0",
     "description": "Quán bún chả trên phố Nguyễn Siêu với thịt nướng than hoa thơm mềm, nước chấm cân vị và nem rán."
   },
   {
+    "id": "hanoi-tien-son-bun-cha-pho",
+    "aliases": [
+      "Tiến Sơn Bún Chả - Phở Bò - Cơm Rang"
+    ],
+    "city": "Hà Nội",
     "label": "quán ăn",
     "name": "Tiến Sơn Bún Chả - Phở Bò - Cơm Rang",
     "rating": 4.9,
     "review_count": 399,
     "address": "Đ. Võ Văn Kiệt, Điền Xá, Nội Bài, Hà Nội, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "restaurant",
+    "tags": [
+      "local_food",
+      "sunrise"
+    ],
+    "atmosphere": [
+      "casual",
+      "local"
+    ],
     "opening_hours": [
       "Mon-Sun: 4:30AM - 11PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 20,
+      "max_minutes": 45,
+      "recommended_minutes": 30
+    },
+    "best_visit_times": [
+      "early_morning",
+      "lunch",
+      "dinner",
+      "night"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "families",
+      "groups",
+      "budget_travelers"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "unknown",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Thuận tiện ghé ăn trước hoặc sau chuyến bay tại sân bay Nội Bài.",
     "phone_number": "0914 952 444",
     "website": "https://www.facebook.com/son.tran.234612",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJIf8y-AwDNTERMFWae25i4OQ",
     "description": "Quán ăn địa phương gần khu vực sân bay Nội Bài phục vụ bún chả, phở bò và cơm rang từ sáng sớm đến đêm."
   },
   {
+    "id": "hanoi-cafe-giang",
+    "aliases": [
+      "Café Giảng",
+      "Cà phê Giảng",
+      "Giang Cafe"
+    ],
+    "city": "Hà Nội",
     "label": "cafe",
     "name": "Café Giảng",
     "rating": 4.4,
     "review_count": 17705,
     "address": "39 P. Nguyễn Hữu Huân, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "cafe",
+    "tags": [
+      "egg_coffee",
+      "cafe",
+      "old_quarter",
+      "iconic"
+    ],
+    "atmosphere": [
+      "nostalgic",
+      "lively",
+      "historic"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 10:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 60,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon",
+      "evening"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "families",
+      "foodies"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "high",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "0917 002 299",
     "website": "http://cafegiang.vn/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJXTOF7sCrNTERY3MOxYpAo_w",
     "description": "Quán cà phê huyền thoại tại phố cổ Hà Nội, nơi khai sinh ra món cà phê trứng trứ danh từ năm 1946."
   },
   {
+    "id": "hanoi-cafe-dinh",
+    "aliases": [
+      "Cafe Đinh",
+      "Cà phê Đinh"
+    ],
+    "city": "Hà Nội",
     "label": "cafe",
     "name": "Cafe Đinh",
     "rating": 4.6,
     "review_count": 4952,
     "address": "13 Đinh Tiên Hoàng, Hoàn Kiếm, Hà Nội 100000, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "cafe",
+    "tags": [
+      "egg_coffee",
+      "viewpoint",
+      "vintage",
+      "hidden_gem"
+    ],
+    "atmosphere": [
+      "nostalgic",
+      "intimate",
+      "cozy"
+    ],
     "opening_hours": [
       "Mon-Sun: 7AM - 10PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 75,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "morning",
+      "late_afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "youth"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Nằm trên tầng 2 qua lối cầu thang nhỏ cũ kỹ; ban công nhỏ nhìn ra hồ Hoàn Kiếm.",
     "phone_number": "024 3824 2960",
     "website": "https://www.facebook.com/DinhCafe13",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJwYgVi7-rNTERLWjR63qaaFg",
     "description": "Quán cà phê cổ nằm trên tầng 2 ngôi nhà Pháp cũ nhìn ra hồ Hoàn Kiếm, nổi tiếng với cà phê trứng và cacao trứng."
   },
   {
+    "id": "hanoi-cafe-pho-co",
+    "aliases": [
+      "Cafe Phố Cổ",
+      "Cà phê Phố Cổ 11 Hàng Gai"
+    ],
+    "city": "Hà Nội",
     "label": "cafe",
     "name": "Cafe Phố Cổ",
     "rating": 4.3,
     "review_count": 3242,
     "address": "11 P. Hàng Gai, Hoàn Kiếm, Hà Nội 10000, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "cafe",
+    "tags": [
+      "egg_coffee",
+      "rooftop",
+      "viewpoint",
+      "hidden_gem",
+      "photography"
+    ],
+    "atmosphere": [
+      "nostalgic",
+      "scenic",
+      "cozy"
+    ],
     "opening_hours": [
       "Mon-Sun: 8AM - 10:30PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 90,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "late_afternoon",
+      "sunset",
+      "evening"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "photographers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": null,
     "phone_number": "024 3928 8153",
     "website": null,
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJOQYa7b6rNTERzos7t6VBpBo",
     "description": "Quán cà phê ẩn sau cửa hàng tơ lụa trên phố Hàng Gai với sân thượng ngắm toàn cảnh hồ Gươm từ trên cao."
   },
   {
+    "id": "hanoi-egg-coffee-gia-ngu",
+    "aliases": [
+      "Hanoi Egg Coffee",
+      "Hanoi Egg Coffee 8 Gia Ngư"
+    ],
+    "city": "Hà Nội",
     "label": "cafe",
     "name": "Hanoi Egg Coffee",
     "rating": 4.6,
     "review_count": 570,
     "address": "8 P. Gia Ngư, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội 08404, Việt Nam",
+    "latitude": null,
+    "longitude": null,
+    "category": "cafe",
+    "tags": [
+      "egg_coffee",
+      "tea",
+      "old_quarter"
+    ],
+    "atmosphere": [
+      "cozy",
+      "warm"
+    ],
     "opening_hours": [
       "Mon-Sun: 7:30AM - 10PM"
     ],
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 60,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "unknown",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "unknown",
+    "weather_dependency": "low",
+    "reservation_required": null,
+    "booking_url": null,
+    "visit_notes": null,
     "menu": null,
     "phone_number": "0966 960 288",
     "website": "http://www.hanoieggcoffee.com/",
     "google_maps_url": "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJgWaawsCrNTER216qul6ubmY",
     "description": "Quán cà phê ấm cúng tại phố Gia Ngư chuyên phục vụ cà phê trứng đánh bông mịn cùng các loại trà truyền thống."
+  },
+  {
+    "id": "hanoi-ho-hoan-kiem",
+    "aliases": [
+      "Hồ Hoàn Kiếm",
+      "Hồ Gươm",
+      "Hoan Kiem Lake"
+    ],
+    "city": "Hà Nội",
+    "label": "địa điểm tham quan",
+    "name": "Hồ Hoàn Kiếm (Hồ Gươm)",
+    "rating": null,
+    "review_count": null,
+    "address": "Hoàn Kiếm, Hà Nội, Việt Nam",
+    "latitude": 21.02877,
+    "longitude": 105.85058,
+    "category": "park",
+    "tags": [
+      "lake",
+      "iconic",
+      "walking_street",
+      "nightlife",
+      "photography"
+    ],
+    "atmosphere": [
+      "scenic",
+      "lively",
+      "historic",
+      "social"
+    ],
+    "opening_hours": [
+      "Mon-Sun: Open 24 hours"
+    ],
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 150,
+      "recommended_minutes": 90
+    },
+    "best_visit_times": [
+      "early_morning",
+      "late_afternoon",
+      "evening"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "friends",
+      "youth",
+      "budget_travelers"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "high",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Cuối tuần tuyến phố quanh hồ trở thành phố đi bộ nhộn nhịp với nhiều hoạt động biểu diễn đường phố.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=21.02877,105.85058",
+    "description": "Hồ nước biểu tượng nằm giữa trung tâm Hà Nội với Tháp Rùa, cầu Thê Húc và đền Ngọc Sơn."
+  },
+  {
+    "id": "hanoi-nha-hat-lon",
+    "aliases": [
+      "Nhà hát Lớn Hà Nội",
+      "Hanoi Opera House"
+    ],
+    "city": "Hà Nội",
+    "label": "địa điểm tham quan",
+    "name": "Nhà hát Lớn Hà Nội",
+    "rating": null,
+    "review_count": null,
+    "address": "1 Tràng Tiền, Hoàn Kiếm, Hà Nội, Việt Nam",
+    "latitude": 21.02419,
+    "longitude": 105.85783,
+    "category": "attraction",
+    "tags": [
+      "opera_house",
+      "colonial_architecture",
+      "art",
+      "performance",
+      "photography"
+    ],
+    "atmosphere": [
+      "grand",
+      "classic",
+      "elegant"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 20,
+      "max_minutes": 120,
+      "recommended_minutes": 30
+    },
+    "best_visit_times": [
+      "morning",
+      "evening"
+    ],
+    "price_level": "upscale",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "couples",
+      "seniors",
+      "art_lovers",
+      "photographers",
+      "solo"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "low",
+    "reservation_required": true,
+    "booking_url": null,
+    "visit_notes": "Chụp ảnh bên ngoài miễn phí; vào xem biểu diễn nghệ thuật hoặc tour tham quan bên trong cần đặt vé trước.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=21.02419,105.85783",
+    "description": "Công trình kiến trúc Pháp cổ lộng lẫy xây dựng đầu thế kỷ 20, là nơi tổ chức các buổi hòa nhạc và nghệ thuật lớn của Thủ đô."
+  },
+  {
+    "id": "hanoi-cho-dong-xuan",
+    "aliases": [
+      "Chợ Đồng Xuân",
+      "Dong Xuan Market"
+    ],
+    "city": "Hà Nội",
+    "label": "địa điểm mua sắm",
+    "name": "Chợ Đồng Xuân",
+    "rating": null,
+    "review_count": null,
+    "address": "Phường Đồng Xuân, Hoàn Kiếm, Hà Nội, Việt Nam",
+    "latitude": 21.03816,
+    "longitude": 105.85003,
+    "category": "market",
+    "tags": [
+      "market",
+      "shopping",
+      "street_food",
+      "souvenirs",
+      "culture"
+    ],
+    "atmosphere": [
+      "bustling",
+      "local",
+      "lively"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 45,
+      "max_minutes": 120,
+      "recommended_minutes": 60
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "groups",
+      "families",
+      "budget_travelers",
+      "foodies"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "high",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Nên giữ gìn tư trang cẩn thận và mặc cả lịch sự khi mua sắm đồ lẻ.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=21.03816,105.85003",
+    "description": "Khu chợ đầu mối lớn và lâu đời nhất khu phố cổ Hà Nội, nổi tiếng với hàng hóa đa dạng và ngõ ẩm thực phía sau chợ."
+  },
+  {
+    "id": "hanoi-pho-ta-hien",
+    "aliases": [
+      "Phố Tạ Hiện",
+      "Phố bia Tạ Hiện",
+      "Ta Hien Beer Street"
+    ],
+    "city": "Hà Nội",
+    "label": "địa điểm tham quan",
+    "name": "Phố Tạ Hiện (Phố bia)",
+    "rating": null,
+    "review_count": null,
+    "address": "Phố Tạ Hiện, Hoàn Kiếm, Hà Nội, Việt Nam",
+    "latitude": 21.03398,
+    "longitude": 105.85201,
+    "category": "nightlife",
+    "tags": [
+      "nightlife",
+      "beer_street",
+      "bar",
+      "street_food",
+      "old_quarter",
+      "photography"
+    ],
+    "atmosphere": [
+      "vibrant",
+      "crowded",
+      "energetic",
+      "social"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 180,
+      "recommended_minutes": 120
+    },
+    "best_visit_times": [
+      "evening",
+      "night"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": false,
+    "suitable_for": [
+      "youth",
+      "friends",
+      "groups",
+      "night_owls",
+      "solo"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "high",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Rất đông đúc và ồn ào vào buổi tối, đặc biệt cuối tuần; không phù hợp cho trẻ nhỏ hoặc người lớn tuổi thích yên tĩnh.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=21.03398,105.85201",
+    "description": "Con phố đêm sôi động bậc nhất phố cổ Hà Nội, nổi tiếng với bia hơi, đồ nhắm và không khí giao lưu quốc tế."
+  },
+  {
+    "id": "hanoi-lang-gom-bat-trang",
+    "aliases": [
+      "Làng gốm Bát Tràng",
+      "Bat Trang Pottery Village"
+    ],
+    "city": "Hà Nội",
+    "label": "địa điểm tham quan",
+    "name": "Làng gốm Bát Tràng",
+    "rating": null,
+    "review_count": null,
+    "address": "Bát Tràng, Gia Lâm, Hà Nội, Việt Nam",
+    "latitude": 20.97824,
+    "longitude": 105.92045,
+    "category": "craft_village",
+    "tags": [
+      "pottery",
+      "craft_village",
+      "workshop",
+      "shopping",
+      "culture",
+      "family"
+    ],
+    "atmosphere": [
+      "traditional",
+      "creative",
+      "local"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 120,
+      "max_minutes": 240,
+      "recommended_minutes": 180
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "families",
+      "couples",
+      "friends",
+      "groups",
+      "students"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "moderate",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Du khách có thể tham gia trải nghiệm tự nặn gốm và tham quan Bảo tàng Gốm Bát Tràng gần đó.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=20.97824,105.92045",
+    "description": "Làng nghề gốm sứ truyền thống hàng trăm năm tuổi ven sông Hồng với chợ gốm và các xưởng trải nghiệm thủ công."
+  },
+  {
+    "id": "hanoi-chua-tran-quoc",
+    "aliases": [
+      "Chùa Trấn Quốc",
+      "Tran Quoc Pagoda"
+    ],
+    "city": "Hà Nội",
+    "label": "địa điểm tham quan",
+    "name": "Chùa Trấn Quốc",
+    "rating": null,
+    "review_count": null,
+    "address": "Đường Thanh Niên, Tây Hồ, Hà Nội, Việt Nam",
+    "latitude": 21.0479,
+    "longitude": 105.8368,
+    "category": "temple",
+    "tags": [
+      "pagoda",
+      "viewpoint",
+      "heritage",
+      "spiritual",
+      "sunset"
+    ],
+    "atmosphere": [
+      "peaceful",
+      "spiritual",
+      "historic",
+      "scenic"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 30,
+      "max_minutes": 60,
+      "recommended_minutes": 45
+    },
+    "best_visit_times": [
+      "early_morning",
+      "late_afternoon",
+      "sunset"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "photographers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "high",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Trang phục lịch sự, kín vai và đầu gối khi vào chùa.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=21.0479,105.8368",
+    "description": "Ngôi chùa cổ nhất Hà Nội nằm trên hòn đảo nhỏ phía đông Hồ Tây, nổi tiếng với bảo tháp Lục Độ Đài Sen."
+  },
+  {
+    "id": "hanoi-nha-tho-lon",
+    "aliases": [
+      "Nhà thờ Lớn Hà Nội",
+      "St. Joseph's Cathedral"
+    ],
+    "city": "Hà Nội",
+    "label": "địa điểm tham quan",
+    "name": "Nhà thờ Lớn Hà Nội",
+    "rating": null,
+    "review_count": null,
+    "address": "40 Nhà Chung, Hoàn Kiếm, Hà Nội, Việt Nam",
+    "latitude": 21.0287,
+    "longitude": 105.8489,
+    "category": "attraction",
+    "tags": [
+      "cathedral",
+      "architecture",
+      "iconic",
+      "photography",
+      "tea"
+    ],
+    "atmosphere": [
+      "historic",
+      "lively",
+      "classic"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 20,
+      "max_minutes": 60,
+      "recommended_minutes": 30
+    },
+    "best_visit_times": [
+      "afternoon",
+      "evening"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "friends",
+      "youth",
+      "families",
+      "photographers"
+    ],
+    "indoor_outdoor": "mixed",
+    "crowd_level": "high",
+    "weather_dependency": "moderate",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Khu vực quảng trường phía trước nổi tiếng với trà chanh vỉa hè và các quán cà phê xinh xắn.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=21.0287,105.8489",
+    "description": "Nhà thờ Công giáo mang phong cách kiến trúc Gothic châu Âu cổ kính nằm ngay trung tâm quận Hoàn Kiếm."
+  },
+  {
+    "id": "hanoi-ho-tay",
+    "aliases": [
+      "Hồ Tây",
+      "West Lake"
+    ],
+    "city": "Hà Nội",
+    "label": "địa điểm tham quan",
+    "name": "Hồ Tây",
+    "rating": null,
+    "review_count": null,
+    "address": "Quận Tây Hồ, Hà Nội, Việt Nam",
+    "latitude": 21.055,
+    "longitude": 105.82,
+    "category": "nature",
+    "tags": [
+      "lake",
+      "sunset",
+      "cycling",
+      "cafe",
+      "photography"
+    ],
+    "atmosphere": [
+      "breezy",
+      "romantic",
+      "relaxing",
+      "spacious"
+    ],
+    "opening_hours": [
+      "Mon-Sun: Open 24 hours"
+    ],
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 180,
+      "recommended_minutes": 120
+    },
+    "best_visit_times": [
+      "early_morning",
+      "late_afternoon",
+      "sunset"
+    ],
+    "price_level": "free",
+    "average_spending": 0,
+    "family_friendly": true,
+    "suitable_for": [
+      "couples",
+      "friends",
+      "youth",
+      "families",
+      "seniors",
+      "solo"
+    ],
+    "indoor_outdoor": "outdoor",
+    "crowd_level": "moderate",
+    "weather_dependency": "high",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Thích hợp đạp xe dạo quanh hồ, ngắm hoàng hôn và ghé các quán cà phê ven bờ.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=21.055,105.82",
+    "description": "Hồ nước tự nhiên lớn nhất nội thành Hà Nội, nổi tiếng với cảnh hoàng hôn lãng mạn và không gian thoáng đãng."
+  },
+  {
+    "id": "hanoi-nha-tu-hoa-lo",
+    "aliases": [
+      "Nhà tù Hỏa Lò",
+      "Di tích lịch sử Nhà tù Hỏa Lò",
+      "Hoa Lo Prison Relic"
+    ],
+    "city": "Hà Nội",
+    "label": "địa điểm tham quan",
+    "name": "Di tích Nhà tù Hỏa Lò",
+    "rating": null,
+    "review_count": null,
+    "address": "1 Hỏa Lò, Hoàn Kiếm, Hà Nội, Việt Nam",
+    "latitude": 21.0254,
+    "longitude": 105.8464,
+    "category": "museum",
+    "tags": [
+      "museum",
+      "history",
+      "war_heritage",
+      "night_tour"
+    ],
+    "atmosphere": [
+      "solemn",
+      "historic",
+      "moving"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 120,
+      "recommended_minutes": 90
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon",
+      "evening"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": false,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "youth",
+      "groups",
+      "seniors",
+      "history_lovers"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "high",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Có thuyết minh tự động và tour đêm 'Đêm thiêng liêng' (cần đặt trước).",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=21.0254,105.8464",
+    "description": "Khu di tích lịch sử quan trọng lưu giữ câu chuyện về tinh thần đấu tranh của các chiến sĩ cách mạng Việt Nam."
+  },
+  {
+    "id": "hanoi-bao-tang-phu-nu-viet-nam",
+    "aliases": [
+      "Bảo tàng Phụ nữ Việt Nam",
+      "Vietnamese Women's Museum"
+    ],
+    "city": "Hà Nội",
+    "label": "địa điểm tham quan",
+    "name": "Bảo tàng Phụ nữ Việt Nam",
+    "rating": null,
+    "review_count": null,
+    "address": "36 Lý Thường Kiệt, Hoàn Kiếm, Hà Nội, Việt Nam",
+    "latitude": 21.0234,
+    "longitude": 105.8516,
+    "category": "museum",
+    "tags": [
+      "museum",
+      "culture",
+      "history"
+    ],
+    "atmosphere": [
+      "inspiring",
+      "modern",
+      "quiet",
+      "educational"
+    ],
+    "opening_hours": null,
+    "estimated_visit_duration": {
+      "min_minutes": 60,
+      "max_minutes": 120,
+      "recommended_minutes": 90
+    },
+    "best_visit_times": [
+      "morning",
+      "afternoon"
+    ],
+    "price_level": "budget",
+    "average_spending": null,
+    "family_friendly": true,
+    "suitable_for": [
+      "solo",
+      "couples",
+      "families",
+      "seniors",
+      "history_lovers"
+    ],
+    "indoor_outdoor": "indoor",
+    "crowd_level": "low",
+    "weather_dependency": "low",
+    "reservation_required": false,
+    "booking_url": null,
+    "visit_notes": "Không gian trưng bày hiện đại trong nhà, rất phù hợp khi trời mưa hoặc nắng nóng.",
+    "phone_number": null,
+    "website": null,
+    "google_maps_url": "https://www.google.com/maps/search/?api=1&query=21.0234,105.8516",
+    "description": "Bảo tàng hiện đại tôn vinh vai trò, văn hóa và đóng góp của phụ nữ Việt Nam trong gia đình, lịch sử và xã hội."
   }
 ]

@@ -9,6 +9,11 @@ GOOGLE_NOT_CONFIGURED_MESSAGE = (
     "environment configuration to enable this feature."
 )
 
+GEMINI_NOT_CONFIGURED_MESSAGE = (
+    "Gemini API is not configured. Please set GEMINI_API_KEY in your backend "
+    "environment configuration (src/.env) to enable AI trip analysis."
+)
+
 
 class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
@@ -41,6 +46,14 @@ class Settings(BaseSettings):
     GOOGLE_CLIENT_ID: str | None = None
     GOOGLE_CLIENT_SECRET: str | None = None
     GOOGLE_REDIRECT_URI: str | None = None
+
+    GEMINI_API_KEY: str | None = None
+    GEMINI_MODEL: str = "gemini-flash-lite-latest"
+
+    @property
+    def gemini_enabled(self) -> bool:
+        """Return True when GEMINI_API_KEY is configured."""
+        return bool(self.GEMINI_API_KEY and self.GEMINI_API_KEY.strip())
 
     @property
     def google_oauth_enabled(self) -> bool:

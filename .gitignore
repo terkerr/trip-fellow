@@ -6,3 +6,6 @@ __pycache__/
 venv/
 src/.env
 .DS_Store
+cypress/
+cypress.config.ts
+changes_note.md

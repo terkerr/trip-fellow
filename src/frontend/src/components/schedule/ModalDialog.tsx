@@ -5,6 +5,7 @@ interface ModalDialogProps {
   title: string
   eyebrow: string
   titleId?: string
+  maxWidth?: string
   onClose: () => void
   children: ReactNode
 }
@@ -13,6 +14,7 @@ export function ModalDialog({
   title,
   eyebrow,
   titleId,
+  maxWidth,
   onClose,
   children,
 }: ModalDialogProps) {
@@ -36,6 +38,7 @@ export function ModalDialog({
     <dialog
       ref={dialogRef}
       className="modal"
+      style={maxWidth ? { maxWidth } : undefined}
       aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault()

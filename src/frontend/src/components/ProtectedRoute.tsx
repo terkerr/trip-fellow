@@ -1,8 +1,11 @@
-import { Navigate, Outlet } from "react-router-dom"
+import { Navigate, Outlet, useLocation } from "react-router-dom"
 import { useAuthStore } from "@/stores/authStore"
+
+export const PENDING_AUTH_REDIRECT_KEY = "tripfellow_redirect_after_auth"
 
 export function ProtectedRoute() {
   const { user, isInitialized } = useAuthStore()
+  const location = useLocation()
 
   if (!isInitialized) {
     return (
@@ -19,6 +22,16 @@ export function ProtectedRoute() {
   }
 
   if (!user) {
+    if (location.pathname.startsWith("/join/")) {
+      try {
+        sessionStorage.setItem(
+          PENDING_AUTH_REDIRECT_KEY,
+          `${location.pathname}${location.search}`,
+        )
+      } catch {
+        // Ignore sessionStorage errors in restricted privacy modes
+      }
+    }
     return <Navigate to="/login" replace />
   }
 

@@ -1,8 +1,16 @@
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from app.schemas.activity import ActivityResponse, TIME_PATTERN
 
@@ -120,6 +128,75 @@ class TripMemberResponse(BaseModel):
     joined_at: datetime
 
 
+class TripMemberRoleUpdateRequest(BaseModel):
+    """Update a trip collaborator's workspace role."""
+
+    role: Literal["leader", "member"]
+
+
+class TripLeaveRequest(BaseModel):
+    """Optional successor leader ID when the sole leader leaves a multi-member trip."""
+
+    new_leader_id: uuid.UUID | None = None
+
+
+class TripEmailInviteRequest(BaseModel):
+    """Invite a specific traveler account by email address."""
+
+    email: EmailStr
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: EmailStr) -> str:
+        return str(value).strip().lower()
+
+
+class TripInvitationResponse(BaseModel):
+    """Pending or accepted email-targeted invitation record."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    invitation_id: uuid.UUID
+    trip_id: uuid.UUID
+    invited_email: str
+    invite_token: str
+    status: str
+    created_at: datetime
+    accepted_at: datetime | None = None
+
+
+class MyPendingInvitationResponse(BaseModel):
+    """Pending trip invitation addressed to the currently authenticated user's email."""
+
+    invitation_id: uuid.UUID
+    invite_token: str
+    trip_id: uuid.UUID
+    trip_code: str
+    title: str
+    destination: str
+    start_date: date
+    end_date: date
+    duration_days: int
+    inviter_name: str
+    created_at: datetime
+
+
+class TripInvitePreviewResponse(BaseModel):
+    """Safe preview metadata for a shareable trip invitation token."""
+
+    trip_id: uuid.UUID
+    trip_code: str
+    title: str
+    destination: str
+    start_date: date
+    end_date: date
+    duration_days: int
+    member_count: int
+    leader_name: str
+    already_member: bool
+    current_role: str | None = None
+
+
 class TripSummaryResponse(BaseModel):
     """Trip summary card payload for My Trips and Overview views."""
 
@@ -149,12 +226,16 @@ class TripSummaryResponse(BaseModel):
     member_count: int
     activity_count: int
     estimated_activities_cost: Decimal
+    my_spent: Decimal = Decimal("0.00")
+    total_spent: Decimal = Decimal("0.00")
+    expense_count: int = 0
 
 
 class TripDetailResponse(TripSummaryResponse):
-    """Full trip workspace payload including members and ordered itinerary."""
+    """Full trip workspace payload including members, pending invites, and ordered itinerary."""
 
     members: list[TripMemberResponse]
+    pending_invitations: list[TripInvitationResponse] = Field(default_factory=list)
     activities: list[ActivityResponse]
 
 

@@ -1,6 +1,6 @@
 # Trip Fellow — System Architecture
 
-This document describes the current architecture of Trip Fellow, including the authenticated trip and schedule application and the partially implemented Expense Sharing module.
+This document describes the current architecture of Trip Fellow, including authentication, collaborative trips & itineraries, AI-assisted itinerary generation, shared expenses, interactive embedded maps, and the dual-channel Notification & Weather Alert System.
 
 ## 1. Overall System Architecture
 
@@ -10,15 +10,21 @@ Trip Fellow runs as a three-container Docker Compose stack (`db`, `backend`, `fr
 flowchart LR
     Browser["User Browser\n(http://localhost:5173)"]
     Nginx["frontend container\nNginx (:80 -> :5173)\nStatic Vite SPA + /api proxy"]
-    FastAPI["backend container\nFastAPI + Uvicorn (:8000)"]
+    FastAPI["backend container\nFastAPI + Uvicorn (:8000)\n+ APScheduler (15-min tick)"]
     Postgres["db container\nPostgreSQL 16 (:5432)"]
     Google["Google OAuth 2.0\n(Optional external IdP)"]
+    Gemini["Gemini API\n(AI Itinerary Planner)"]
+    Discord["Discord Incoming Webhook\n(Optional per trip)"]
+    OpenMeteo["Open-Meteo APIs\n(Forecast + Geocoding)"]
 
     Browser -->|"HTTP + HTTP-only Cookie"| Nginx
     Nginx -->|"Static assets / index.html"| Browser
     Nginx -->|"/api/* proxy_pass"| FastAPI
     FastAPI -->|"SQLAlchemy 2 + Psycopg 3"| Postgres
     FastAPI -.->|"Authlib OIDC (if configured)"| Google
+    FastAPI -.->|"HTTPS JSON"| Gemini
+    FastAPI -.->|"HTTPS POST Embeds (5s timeout)"| Discord
+    FastAPI -.->|"HTTPS GET Forecast / Geocode (5s)"| OpenMeteo
 ```
 
 ## 2. Docker Compose Services (`src/compose.yaml`)
@@ -44,14 +50,15 @@ flowchart LR
     - `/trip/:tripCode` -> `WorkspaceScreen.tsx` (Trip Workspace: **Planner** tab using 8-digit `trip_code`)
     - `/trip/:tripCode/expenses` -> `WorkspaceScreen.tsx` (trip-scoped **Expenses** tab)
     - `/trip/:tripCode/buddies` -> `WorkspaceScreen.tsx` (Trip Workspace: **Travel Buddies** tab)
+    - `/trip/:tripCode/notifications` -> `WorkspaceScreen.tsx` (Trip Workspace: **Notifications** tab)
     - `/profile` -> `WorkspaceScreen.tsx` (User profile, preferences, account management)
     - `*` -> redirects to `/dashboard` or `/login`
   - **Navigation Hierarchy**:
-    - Global top navbar: **Dashboard** (`/dashboard`), **My Trips** (`/trip`), **Profile** (`/profile`).
-    - Trip-scoped sub-navigation (inside `/trip/:tripCode/*`): **Planner**, **Expenses**, **Travel Buddies**, plus the trip's 8-digit `trip_code` badge.
+    - Global top navbar: **Dashboard** (`/dashboard`), **My Trips** (`/trip`), **Profile** (`/profile`), and global **`NotificationBell.tsx`** (20-second polling, unread count badge, quick mark-read dropdown).
+    - Trip-scoped sub-navigation (inside `/trip/:tripCode/*`): **Planner**, **Expenses**, **Travel Buddies**, **Notifications** (4th tab), plus the trip's 8-digit `trip_code` badge.
 - **API Client (`lib/api.ts`)**:
   - Typed `apiFetch<T>()` wrapper using `fetch` with `credentials: "include"` so the browser automatically sends and receives HTTP-only session cookies.
-  - Exposes `authApi`, `locationsApi`, `tripsApi`, `activitiesApi`, and `expensesApi`.
+  - Exposes `authApi`, `aiApi`, `locationsApi`, `tripsApi`, `activitiesApi`, `expensesApi`, and `notificationsApi`.
 - **State & Forms**:
   - **Zustand (`stores/authStore.ts`)**: Holds `user` and `isInitialized`.
   - **TanStack Query**: Manages `/auth/providers`, `/auth/me`, `/locations/destinations`, `/locations`, `/trips`, `/trips/{id}`, `/trips/{id}/expenses`, activity comments, and mutations.
@@ -60,15 +67,17 @@ flowchart LR
   - `AuthLayout.tsx` + `index.css` preserve the Figma *Nordic Cobalt & Sunlit Amber* authentication shell, with pending `/join/:inviteToken` redirect preservation across login and registration.
   - `WorkspaceScreen.tsx` renders real database-backed `My Trips` and `Overview` screens (displaying live per-user `my_spent / total_budget` progress), opens `CreateTripModal.tsx`, and mounts:
     - `PlannerView.tsx` + `TripEmbeddedMap.tsx` (dynamic multi-day Kanban board, interactive Web-Mercator OpenStreetMap embedded map plotting `latitude`/`longitude` pins by `All Days` or `Day 1, 2, 3...`, `ActivityModal.tsx`, `EditTripModal.tsx`, persisted activity comments, and JSON export/import).
-    - `TripExpensesPanel.tsx` (PostgreSQL-backed shared expenses with default equal split across selected buddies, personal trip budget tracking, and optimal debt settlements).
+    - `TripExpensesPanel.tsx` (PostgreSQL-backed shared expenses with default equal split across selected buddies, personal trip budget tracking, optimal debt settlements, and leader-only **"Send Balance Summary to Discord"** shortcut).
     - `TripBuddiesView.tsx` + `JoinTripPage.tsx` (`/join/:inviteToken` invitation links, QR code sharing, invite rotation, server-enforced `403` non-member guard, Leader role delegation, and leave/handoff flow).
+    - `TripNotificationsView.tsx` + `NotificationBell.tsx` (`components/notifications/`): global header bell with 20s polling; dedicated 4th trip tab showing category-filterable In-App feed, **Leader** Discord webhook/toggle/weather settings + manual demo controls (`Test Discord`, `Send Balance Summary`, `Check Weather Now`) + Open-Meteo attribution vs **Member** read-only connection status card.
+    - `AiCreateTripModal.tsx`, `AiPlannerView.tsx`, and `AdvancedPreferencesModal.tsx` (`components/ai/`): AI-assisted itinerary generation and confirmation flow.
   - Destination cover SVGs live in `src/frontend/public/images/` (`dalat.svg`, `hanoi.svg`, `hue.svg`, `nhatrang.svg`, `vungtau.svg`, `default-trip.svg`).
-  - Travel Buddies, profile editing, account deletion, and leaving a trip remain prototype workflows. The Expenses data flow is described in §5.
 
 ## 4. Backend Architecture (`src/backend/app/`)
 
 - **Application Factory (`main.py`)**:
-  - Registers Starlette `SessionMiddleware` (required by Authlib for OAuth state/nonce), `CORSMiddleware` (`allow_credentials=True`), `/api/v1/auth`, `/api/v1/locations`, `/api/v1/trips`, and `/api/v1/trips/{trip_id}/activities` routers, plus `GET /api/v1/health`.
+  - Uses an async `lifespan` context manager that starts and stops the in-process `APScheduler` (`AsyncIOScheduler`, 15-minute weather tick) when `settings.ENABLE_SCHEDULER` is `True`.
+  - Registers Starlette `SessionMiddleware` (required by Authlib for OAuth state/nonce), `CORSMiddleware` (`allow_credentials=True`), `/api/v1/auth`, `/api/v1/ai`, `/api/v1/locations`, `/api/v1/trips`, `/api/v1/trips/{trip_id}/activities`, `/api/v1/trips/{trip_id}/expenses`, and `/api/v1` notification routers, plus `GET /api/v1/health`.
 - **Configuration (`core/config.py`)**:
   - Loads env vars via `pydantic-settings`.
   - `google_oauth_enabled` returns `True` only when `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI` are all non-empty.
@@ -97,8 +106,33 @@ flowchart LR
     - `GET ""`, `POST ""`, `POST /reorder`, `PATCH /{activity_id}`, `DELETE /{activity_id}` (leader-protected itinerary mutations, optimistic `version` check on updates, cross-day drag/drop reordering).
     - `GET /{activity_id}/comments`, `POST /{activity_id}/comments` (trip member/leader comments).
   - **`expenses.py`** (`/api/v1/trips/{trip_id}/expenses`):
-    - `GET ""`, `POST ""`, `DELETE /{expense_id}` (shared expenses defaulting to equal split across selected trip members, updating each member's `my_spent` against `total_budget`).
-    - `POST /settlements`, `DELETE /settlements/{settlement_id}` (debt settlement confirmation and undo).
+    - `GET ""`, `POST ""`, `DELETE /{expense_id}` (shared expenses defaulting to equal split across selected trip members, updating each member's `my_spent` against `total_budget`; emits `EXPENSE_CREATED` / `EXPENSE_DELETED`).
+    - `POST /settlements`, `DELETE /settlements/{settlement_id}` (debt settlement confirmation and undo; emits Option A `SETTLEMENT_RECORDED` / `SETTLEMENT_REVERSED` notifications with remaining debt summary or `"All balances are settled!"`).
+  - **`ai.py`** (`/api/v1/ai`):
+    - `GET /status`, `GET /cities`, `POST /analyze-trip`, `POST /generate-itinerary`, `POST /confirm-trip` (persists AI-generated trip + activities and emits 1 single `AI_ITINERARY_IMPORTED` summary notification).
+  - **`notifications.py`** (`/api/v1`, **9 endpoints**):
+    - `GET /notifications` — global user notification feed (`unread_only`, `limit`, `offset`, `unread_count`).
+    - `PATCH /notifications/{notification_id}/read` — mark a single owned notification read (`404` if missing or owned by another user).
+    - `POST /notifications/read-all` — mark all unread notifications for the current user as read.
+    - `GET /trips/{trip_id}/notifications` — trip-scoped notification feed with optional `category` filter.
+    - `GET /trips/{trip_id}/notification-settings` — returns trip settings (`discord_webhook_url` masked to `null` for non-leaders; `discord_connected` exposed to all members).
+    - `PATCH /trips/{trip_id}/notification-settings` — leader-only update of webhook URL (SSRF-validated), category toggles, `weather_briefing_hour`, and IANA `timezone`; emits non-leaking generic `warning` if another active trip shares the same webhook URL.
+    - `POST /trips/{trip_id}/notifications/test-discord` — leader-only sample Discord Embed check (`400` if unconfigured, `502` on delivery error).
+    - `POST /trips/{trip_id}/notifications/balance-summary` — leader-only Option A full net balance & suggested transfers broadcast (`category_enabled=True`).
+    - `POST /trips/{trip_id}/notifications/weather-check` — leader-only immediate Open-Meteo check (`mode`: `"briefing"` | `"alert"`, bypasses mute toggle, does not mutate scheduler state).
+- **Backend Services (`app/services/`)**:
+  - **AI Planner**: `gemini_client.py`, `trip_analyzer.py`, `location_filter.py`, `itinerary_generator.py`.
+  - **Notifications (`app/services/notifications/`)**:
+    - `types.py` — `NotificationCategory`, `NotificationEventType`, `NotificationEvent`, `NotificationChannel` protocol.
+    - `dispatcher.py` — `dispatch_trip_event` using independent DB sessions via `build_session_factory(db)`, `is_category_enabled`, isolated In-App vs Discord error handling.
+    - `in_app_channel.py` — persists rows in `notifications`, deduplicates recipients, excludes `actor_id`.
+    - `discord_channel.py` — SSRF-validated async `httpx` POST (`5s` timeout), token masking via `mask_webhook_url`, category mute respect (bypassed by `TEST_DISCORD` / explicit overrides).
+    - `formatters.py` — English color-coded Discord Embed payloads prefixed with `[Trip Name]`.
+  - **Weather (`app/services/weather/`)**:
+    - `open_meteo.py` — async `httpx` (`5s` timeout) clients for Open-Meteo Forecast & Geocoding APIs (`WeatherFetchError`).
+    - `wmo_codes.py` — English WMO code descriptions, emojis, severity ranks, and severe hazard set.
+    - `weather_service.py` — 3-tier coordinate resolution (`activity` -> `trip_cache` -> `geocoding`), evening daily briefings (`end_date - 1` cutoff, idempotent via `last_briefing_for_date`), day-of severe alerts (6h lookahead, `>= 70%` rain or severe WMO code, waking hours `06:00–20:59`, `3h` cooldown), and `trigger_manual_weather_check`.
+    - `scheduler.py` — `AsyncIOScheduler` 15-minute interval job (`tripfellow_weather_tick`), gated by `ENABLE_SCHEDULER`.
 
 ## 5. Expense Sharing
 
@@ -118,7 +152,7 @@ React Router opens the authenticated workspace at `/trip/:tripCode/expenses`. `W
 | `app/expenses/validation.py` | Validates expense details against supplied members and categories. Validates required category fields, duplicate names, and the PA4 test's 20-category limit against the supplied active set. |
 | `app/expenses/settlements.py` | Computes balances from allocations and active repayments, produces a minimum-count transfer plan, and prepares confirmation and compensating reversal events. Validates the actor and current proposal against supplied trip data. |
 
-The rule functions accept input data and return calculations or proposed events. FastAPI currently registers the auth, location, trip, and activity routers. Expense API handlers, ORM models, and database transactions remain to be implemented. The prototype's largest-balance-first suggestions are still the ones shown in the main UI.
+The rule functions accept input data and return calculations or proposed events. FastAPI registers the auth, ai, location, trip, activity, expense, and notification routers. The PostgreSQL-backed expense routes (`app/api/v1/expenses.py`) and `TripExpensesPanel.tsx` are implemented and integrated, including the leader-only "Send Balance Summary to Discord" shortcut.
 
 ### Integration path
 
@@ -126,5 +160,9 @@ Once the schema and API contract are agreed, reuse `get_current_user` and `get_t
 
 ## 6. External Service Integration Strategy
 
-- **Current**: Only Google OAuth 2.0 is integrated (via Authlib, strictly optional). Trip and itinerary creation operate completely offline of external AI APIs using the curated JSON location catalog seeded into PostgreSQL.
-- Planned integrations include live FX rates and authenticated receipt storage for expenses, Mapbox for routing and geocoding, OpenWeather alerts, LLM itinerary generation, and SMTP delivery for OTP and recovery.
+- **Current**:
+  - **Google OAuth 2.0** (via Authlib, strictly optional).
+  - **Gemini AI API** (`app/services/gemini_client.py`, `app/api/v1/ai.py`) for trip requirement analysis and itinerary generation over the seeded catalog.
+  - **Discord Incoming Webhooks** (optional per trip, zero global `.env` credentials) for rich color-coded group notifications via async `httpx` (`5s` timeout, SSRF-validated, masked logs).
+  - **Open-Meteo Forecast & Geocoding APIs** (free, keyless) polled via in-process `APScheduler` (`ENABLE_SCHEDULER`) for evening daily weather briefings and severe weather alerts.
+- Planned integrations include live FX rates and authenticated receipt storage for expenses, Mapbox for live routing, and SMTP delivery for OTP and password recovery.

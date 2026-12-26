@@ -6,7 +6,7 @@
 
 **Trip Fellow** is a responsive web application for individual and group travel management (collaborative trip workspaces, daily itinerary planning, shared expenses and debt settlement, maps/routes, weather alerts, and AI-assisted itinerary generation).
 
-The repository implements **Milestone 1 (Authentication Foundation)** and **Milestone 2 (Trip & Schedule Creation with Seeded Location Catalog)** backed by PostgreSQL and FastAPI. **PA5 Expense Sharing is in progress.** The branch contains tested expense rules and a Shared Ledger component with category filtering and CSV export. At this handoff, the main workspace integration exists in the working tree and still needs to be included on the branch. Expense persistence and API wiring are pending. See [DEVELOPMENT_STATUS.md](./DEVELOPMENT_STATUS.md) for verified behavior and next steps.
+The repository implements **Milestone 1 (Authentication Foundation)**, **Milestone 2 (Trip & Schedule Creation with Seeded Location Catalog)**, **Milestone 3 (Trip Buddies Collaboration, Shared Expenses & Personal Budget Sync, and Interactive Embedded Map)**, **AI-Assisted Itinerary Generation** (`app/api/v1/ai.py`, `gemini_client.py`, `itinerary_generator.py`), and the **Dual-Channel Notification & Weather Alert System** (persistent In-App notifications, optional per-trip Discord Incoming Webhooks, Open-Meteo Forecast + Geocoding alerts via `APScheduler`). See [DEVELOPMENT_STATUS.md](./DEVELOPMENT_STATUS.md) for verified behavior and remaining roadmap items.
 
 For Expense Sharing tasks, read UC 2.4, 2.6, 2.11, 2.24, and 2.25 in the [Use-Case Specification v2.1](../requirements/TripFellow-Use-Case-Specs-v2.1.pdf), §§4.3 and 4.8 of the [SAD v2.0](../analysis-and-design/TripFellow-SAD-v2.0.pdf), and the corresponding [PA4 test cases](../../pa/pa4/TripFellow-Test-Cases-v1.0.pdf). TC-UC2.11-06 defines category filtering, the filtered subtotal, and CSV export.
 
@@ -16,7 +16,8 @@ For Expense Sharing tasks, read UC 2.4, 2.6, 2.11, 2.24, and 2.25 in the [Use-Ca
 | --- | --- |
 | **Frontend** | React 19, TypeScript 5.7 (`strict: true`), Vite 8, Tailwind CSS 4 (`@tailwindcss/vite`), React Router v7, TanStack Query v5, Zustand v5, React Hook Form + Zod, Lucide React, `qrcode.react` |
 | **Frontend (Planned)** | `shadcn/ui` + Radix UI (not yet installed in `package.json`; add only when implementing new UI primitives) |
-| **Backend** | Python 3.12+, FastAPI, Uvicorn, SQLAlchemy 2, Pydantic 2 (`pydantic-settings`), Alembic, Psycopg 3 (`psycopg[binary]`) |
+| **Backend** | Python 3.12+, FastAPI, Uvicorn, SQLAlchemy 2, Pydantic 2 (`pydantic-settings`), Alembic, Psycopg 3 (`psycopg[binary]`), `APScheduler` (`AsyncIOScheduler`), `httpx` |
+| **External Integrations** | Google OAuth 2.0 (Authlib, optional), Gemini AI itinerary planner (`gemini_client.py`), Discord Incoming Webhooks (optional per trip), Open-Meteo Forecast & Geocoding APIs (free, keyless) |
 | **Auth & Security** | Argon2 (`argon2-cffi`), PyJWT (HTTP-only session cookies), Authlib + `httpx` + `itsdangerous` (optional Google OAuth 2.0) |
 | **Database** | PostgreSQL 16 (`postgres:16-alpine`) |
 | **Dev & Deployment** | Docker, Docker Compose (`src/compose.yaml`), Nginx (`nginx:alpine` in frontend container) |
@@ -44,16 +45,17 @@ trip-fellow/
     │   ├── requirements.txt
     │   ├── alembic.ini
     │   ├── alembic/                 # Migration environment & versions/
-    │   ├── tests/                   # Schedule API, seed, and expense rule tests
+    │   ├── tests/                   # Schedule API, buddies/expenses/map, expense rules, notifications & weather tests
     │   └── app/
-    │       ├── main.py              # FastAPI app, SessionMiddleware, CORS, /api/v1/health
+    │       ├── main.py              # FastAPI app, APScheduler lifespan (ENABLE_SCHEDULER), SessionMiddleware, CORS, /api/v1/health
     │       ├── api/deps.py          # `get_current_user` cookie dependency
-    │       ├── api/v1/              # auth.py, locations.py, trips.py, activities.py
+    │       ├── api/v1/              # auth.py, ai.py, locations.py, trips.py, activities.py, expenses.py, notifications.py
     │       ├── core/                # config.py, database.py, security.py, seed.py
     │       ├── data/                # DaLat.json, HaNoi.json, Hue.json, NhaTrang.json, VungTau.json
     │       ├── expenses/            # Expense validation, money, splits, and settlement rules
-    │       ├── models/              # SQLAlchemy ORM models
-    │       └── schemas/             # Pydantic v2 request/response schemas
+    │       ├── models/              # SQLAlchemy ORM models (incl. notification.py)
+    │       ├── schemas/             # Pydantic v2 request/response schemas (incl. notification.py, ai.py)
+    │       └── services/            # gemini_client.py, itinerary_generator.py, location_filter.py, trip_analyzer.py, notifications/, weather/
     └── frontend/
         ├── Dockerfile               # Node 22 build -> Nginx serve + /api proxy
         ├── nginx.conf
@@ -65,9 +67,9 @@ trip-fellow/
             ├── App.tsx              # QueryClientProvider, BrowserRouter, session hydration
             ├── index.css            # Preserved Figma design tokens & styles
             ├── WorkspaceScreen.tsx  # Main workspace shell and demo-backed Expenses
-            ├── components/          # AuthLayout.tsx, ProtectedRoute.tsx, schedule/*, expenses/*
-            ├── lib/                 # api.ts, scheduleUtils.ts
-            ├── pages/               # LoginPage.tsx, RegisterPage.tsx, DashboardPage.tsx
+            ├── components/          # AuthLayout.tsx, ProtectedRoute.tsx, schedule/*, expenses/*, buddies/*, ai/*, notifications/*
+            ├── lib/                 # api.ts (incl. notificationsApi), scheduleUtils.ts
+            ├── pages/               # LoginPage.tsx, RegisterPage.tsx, DashboardPage.tsx, JoinTripPage.tsx
             └── stores/authStore.ts  # Zustand auth session store
 ```
 
@@ -90,7 +92,15 @@ trip-fellow/
   - Keep financial rules in `app/expenses/` and expense UI in `src/frontend/src/components/expenses/`. Reuse `ExpenseLedgerView` when mounting the ledger and scope shared workspace edits to the Expenses branch.
   - Use exact amounts and integer minor units for ledger calculations. Keep category filtering local to the ledger and use the full ledger for balances and trip spending.
   - Check the use-case and test references before adding filters. The delivered filter is by category. Payer and original currency are expense fields. An expense creator filter would need an agreed creator ID.
-  - Check [DATABASE.md](./DATABASE.md) before wiring expense writes or designing a migration. Keep the expense rule tests separate from API and PostgreSQL integration tests.
+  - Check [DATABASE.md](./DATABASE.md) before wiring additional expense changes or designing a migration. Keep the pure expense rule tests separate from API and PostgreSQL integration tests.
+- **Notifications & Weather Conventions**:
+  - All UI copy, notification titles/messages, Discord Embeds, and WMO weather descriptions must be in **English**.
+  - Dispatch domain events immediately after DB commit via FastAPI `BackgroundTasks` using `dispatch_trip_event(..., session_factory=build_session_factory(db))` so isolated test engines and background tasks never share a closed request session or leak into global PostgreSQL `SessionLocal`.
+  - **Actor exclusion:** The user who triggered an event does not receive an In-App notification for their own action, while Discord still receives the group embed. System weather events (`actor_id=None`) deliver to all trip members.
+  - **Single summary for AI itinerary import:** `POST /api/v1/ai/confirm-trip` emits one `AI_ITINERARY_IMPORTED` notification instead of N `ACTIVITY_CREATED` notifications.
+  - **Option A balances & settlements:** Expense create/delete emit concise per-expense alerts; manual `balance-summary` sends the full net balance & transfer breakdown to Discord (bypassing mute toggle); recording/reversing a settlement emits a new notification confirming the payment and summarizing remaining debts (or `"All balances are settled!"`).
+  - **Timezones & scheduler:** Store DB timestamps in **UTC**. Evaluate evening weather briefings (default `20:00`) and waking-hour severe alerts (`06:00–20:59`, `3h` cooldown, `>= 70%` rain or severe WMO code) in each trip's IANA `timezone` (default `Asia/Ho_Chi_Minh`). Gate the in-process `APScheduler` 15-minute job in `main.py` lifespan with `ENABLE_SCHEDULER` (set `ENABLE_SCHEDULER=false` during tests).
+  - Include **Open-Meteo** attribution in weather UI settings (`TripNotificationsView.tsx`).
 
 ## 5. Database Management Rules
 
@@ -102,8 +112,9 @@ trip-fellow/
 
 - **Password Hashing**: Always use Argon2 (`app/core/security.py`). Never store plaintext passwords.
 - **Session Cookies**: Auth tokens are signed JWTs stored in `HTTP-only` cookies (`SameSite=lax`, `Secure` controlled by `COOKIE_SECURE`). Never store auth tokens in `localStorage` or `sessionStorage`.
-- **Optional Third-Party Services**: Google OAuth (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`) must remain **optional**. Missing env vars must never crash the backend or block Email/Password auth; `GET /api/v1/auth/providers` reports availability without exposing secrets.
-- **No Hardcoded Secrets**: Never commit `.env` files, real API keys, or OAuth secrets.
+- **Optional Third-Party Services**: Google OAuth (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`), Discord Incoming Webhooks (per-trip DB field, zero global `.env` credentials), and Gemini API key remain **optional**. Missing env vars must never crash the backend or block Email/Password auth; `GET /api/v1/auth/providers` reports availability without exposing secrets.
+- **Webhook & External HTTP Security**: Validate `discord_webhook_url` strictly via `validate_discord_webhook_url` (HTTPS only, `discord.com` / `discordapp.com`, `/api/webhooks/<id>/<token>`, no credentials/custom ports/queries/fragments). Use async `httpx.AsyncClient` with a `5s` timeout for all Discord and Open-Meteo calls, mask webhook tokens via `mask_webhook_url` before logging, swallow transport errors without failing primary API calls, and never expose `discord_webhook_url` to non-leader trip members.
+- **No Hardcoded Secrets**: Never commit `.env` files, real API keys, webhook tokens, or OAuth secrets.
 
 ## 7. Docker Commands
 
@@ -125,7 +136,7 @@ docker compose -f src/compose.yaml down -v
 
 ## 8. Important Restrictions for Future AI Agents
 
-1. **Stay Within Requested Scope**: Do not implement unrequested Trip Fellow modules (trips, expenses, AI generator, maps, weather, notifications) unless explicitly instructed.
+1. **Stay Within Requested Scope**: Do not implement unrequested Trip Fellow modules (e.g., Email OTP, SMTP delivery, Mapbox live routing, or Email/Telegram notification channels) unless explicitly instructed.
 2. **Preserve Figma Assets & UI**: Adapt `WorkspaceScreen.tsx` incrementally rather than rewriting or discarding existing visual styles.
 3. **No Fabricated Status**: Only mark features as implemented after verifying the actual code and running checks.
 4. **Keep Docs in Sync**: Update `docs/agents/DEVELOPMENT_STATUS.md`, `docs/agents/DATABASE.md`, and `docs/agents/ARCHITECTURE.md` whenever you add models, endpoints, or modules.

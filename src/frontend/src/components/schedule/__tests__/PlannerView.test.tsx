@@ -350,7 +350,11 @@ describe("PlannerView Component (UC 2.10, 2.13, 2.15-2.20, 2.26)", () => {
     await user.click(screen.getByRole("button", { name: /Queue Offline Change/i }))
     expect(useOfflineStore.getState().queue).toHaveLength(3)
 
-    // Toggle details drawer closed and reopened
+    // Toggle details drawer closed and reopened via button and via clicking an activity card
+    await user.click(screen.getByRole("button", { name: /Close drawer/i }))
+    expect(screen.queryByText(/Route, Details & Notes/i)).not.toBeInTheDocument()
+    await user.click(screen.getByRole("heading", { name: "Datanla Waterfall" }))
+    expect(screen.getByText(/Route, Details & Notes/i)).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: /Close drawer/i }))
     await user.click(screen.getByRole("button", { name: /Show details & comments/i }))
     expect(screen.getByText(/Route, Details & Notes/i)).toBeInTheDocument()

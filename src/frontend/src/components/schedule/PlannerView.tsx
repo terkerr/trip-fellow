@@ -157,6 +157,7 @@ export function PlannerView({
   } | null>(null)
   const [justMovedId, setJustMovedId] = useState<string | null>(null)
   const cardRefs = useRef<Map<string, HTMLElement>>(new Map())
+  const drawerRef = useRef<HTMLElement>(null)
   const prevRectsRef = useRef<Map<string, DOMRect>>(new Map())
   const justMovedTimerRef = useRef<number | null>(null)
   const draftCounterRef = useRef(0)
@@ -947,6 +948,23 @@ export function PlannerView({
     onNotify("Trip details staged in draft — click Save Changes to persist.")
   }
 
+  const openActivityDetails = (activityId: string, dayIndex: number) => {
+    setSelectedActivityId(activityId)
+    setFocusedDay(dayIndex)
+    setDrawerOpen(true)
+    if (
+      typeof window !== "undefined" &&
+      window.innerWidth <= 980
+    ) {
+      window.requestAnimationFrame(() => {
+        drawerRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest",
+        })
+      })
+    }
+  }
+
   const handleBackClick = () => {
     if (isDirty) {
       setShowLeaveConfirm(true)
@@ -1422,8 +1440,7 @@ export function PlannerView({
                         }}
                         onClick={(e) => {
                           e.stopPropagation()
-                          setSelectedActivityId(act.activity_id)
-                          setFocusedDay(d)
+                          openActivityDetails(act.activity_id, d)
                         }}
                       >
                         <div className="activity-card-top">
@@ -1635,7 +1652,7 @@ export function PlannerView({
         </div>
 
         {drawerOpen && (
-          <aside className="route-drawer">
+          <aside className="route-drawer" ref={drawerRef}>
             <div className="drawer-heading">
               <h2>Route, Details &amp; Notes</h2>
               <button
@@ -1651,7 +1668,10 @@ export function PlannerView({
             {routePreviewBox}
 
             {selectedActivity ? (
-              <div className="place-spotlight">
+              <div
+                className="place-spotlight spotlight-flash"
+                key={selectedActivity.activity_id}
+              >
                 <div className="section-title" style={{ marginBottom: "6px" }}>
                   <span className="eyebrow">
                     DAY {selectedActivity.day_index + 1} ·{" "}

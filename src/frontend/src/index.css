@@ -588,3 +588,20 @@ footer, footer > button { font-size: 12.5px; }
 @keyframes ai-text-shimmer {
   to { background-position: 200% center; }
 }
+
+/* Keep Route & Details drawer visible on desktop and highlight selection updates */
+@media (min-width: 981px) {
+  .route-drawer {
+    position: sticky;
+    top: 18px;
+    max-height: calc(100dvh - 36px);
+    overflow-y: auto;
+  }
+}
+.place-spotlight.spotlight-flash {
+  animation: spotlight-pop .32s cubic-bezier(.22, 1, .36, 1);
+}
+@keyframes spotlight-pop {
+  0% { border-color: var(--cerulean); background: #e0f2fe; box-shadow: 0 0 0 3px #bae6fd99; }
+  100% { border-color: var(--border); background: #f8fbfd; box-shadow: none; }
+}

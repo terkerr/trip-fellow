@@ -118,10 +118,12 @@ class ChangePasswordRequest(BaseModel):
 
 
 class DeleteAccountRequest(BaseModel):
-    """Payload requiring password re-authentication and explicit DELETE phrase."""
+    """Payload requiring password re-authentication, DELETE phrase, and optional leader handoff."""
 
     password: str = Field(..., min_length=1, max_length=128)
     confirmation: str = Field(..., min_length=1, max_length=32)
+    leader_handoff_mode: Literal["manual", "random"] | None = None
+    leader_assignments: dict[uuid.UUID, uuid.UUID] = Field(default_factory=dict)
 
     @field_validator("confirmation")
     @classmethod
@@ -168,11 +170,29 @@ class AuthProvidersResponse(BaseModel):
     google_message: str | None = None
 
 
+class DeletionCandidateMember(BaseModel):
+    """Collaborator eligible to receive Trip Leader ownership during account deletion."""
+
+    user_id: uuid.UUID
+    full_name: str
+    email: str
+    role: Literal["co_leader", "member"]
+
+
+class BlockingLeaderTripItem(BaseModel):
+    """Active multi-member trip led by the deleting user."""
+
+    trip_id: str
+    trip_code: str
+    title: str
+    candidates: list[DeletionCandidateMember] = Field(default_factory=list)
+
+
 class DeletionGuardResponse(BaseModel):
-    """Summary of active multi-member trips blocking account deletion."""
+    """Summary of active multi-member trips requiring leader handoff on account deletion."""
 
     can_delete: bool
-    blocking_trips: list[dict[str, str]]
+    blocking_trips: list[BlockingLeaderTripItem]
 
 
 class MessageResponse(BaseModel):

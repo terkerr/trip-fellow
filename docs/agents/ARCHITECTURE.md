@@ -49,7 +49,7 @@ flowchart LR
     - `/trip/:tripCode/expenses` -> `WorkspaceScreen.tsx` (trip-scoped **Expenses** tab)
     - `/trip/:tripCode/buddies` -> `WorkspaceScreen.tsx` (Trip Workspace: **Travel Buddies** tab)
     - `/trip/:tripCode/notifications` -> `WorkspaceScreen.tsx` (Trip Workspace: **Notifications** tab)
-    - `/profile` -> `WorkspaceScreen.tsx` (Profile editing + avatar upload, travel & notification preferences, change password, server-backed session revocation, and account deletion with leader guard)
+    - `/profile` -> `WorkspaceScreen.tsx` (Profile editing + avatar upload, travel & notification preferences, change password, server-backed session revocation, and account deletion with inline manual or random Trip Leader handoff)
     - `*` -> redirects to `/dashboard` or `/login`
   - **Navigation Hierarchy**:
     - Global top navbar: **Dashboard** (`/dashboard`), **My Trips** (`/trip`), **Profile** (`/profile`), and global **`NotificationBell.tsx`** (20-second polling, unread count badge, quick mark-read dropdown).
@@ -63,7 +63,7 @@ flowchart LR
   - **React Hook Form + Zod**: Client-side validation on `LoginPage.tsx` and `RegisterPage.tsx`.
 - **UI Layer**:
   - `AuthLayout.tsx` + `index.css` preserve the Figma *Nordic Cobalt & Sunlit Amber* authentication shell, with pending `/join/:inviteToken` links.
-  - `WorkspaceScreen.tsx` renders real database-backed `My Trips` and `Overview` screens (displaying live per-user `my_spent / total_budget` progress), opens `CreateTripChoiceModal.tsx` / `CreateTripModal.tsx` / `AiCreateTripModal.tsx`, handles persisted Profile/Preferences/Password/Session Revocation/Delete Account flows, and mounts:
+  - `WorkspaceScreen.tsx` renders real database-backed `My Trips` and `Overview` screens (displaying live per-user `my_spent / total_budget` progress), opens `CreateTripChoiceModal.tsx` (`Create with AI`, `Create Manually`, and `Import Trip` via `ImportTripModal.tsx`) / `CreateTripModal.tsx` / `AiCreateTripModal.tsx`, handles persisted Profile/Preferences/Password/Session Revocation/Delete Account flows, and mounts:
     - `PlannerView.tsx` + `TripEmbeddedMap.tsx` (dynamic multi-day Kanban board with FLIP drag-and-drop animations and manual draft Save/Discard bar, interactive Web-Mercator OpenStreetMap embedded map plotting `latitude`/`longitude` pins by `All Days` or `Day 1, 2, 3...`, `ActivityModal.tsx`, `EditTripModal.tsx`, persisted activity comments, and JSON export/import).
     - `TripExpensesPanel.tsx` (PostgreSQL-backed shared expenses with default equal split across selected buddies, personal trip budget tracking, optimal debt settlements, and Leader/Co-leader **"Send Balance Summary to Discord"** shortcut).
     - `TripBuddiesView.tsx` + `JoinTripPage.tsx` (`/join/:inviteToken` invitation links, QR code sharing, invite rotation, server-enforced `403` non-member guard, Leader/Co-leader role delegation, and leave/handoff flow).
@@ -87,7 +87,7 @@ flowchart LR
 - **Routers (`api/v1/`)**:
   - **`auth.py`** (`/api/v1/auth`): `/providers`, `/register`, `/login`, `/logout` (`current` | `all`), `/sessions`, `/me` (`GET`, `PATCH`, `DELETE`), `/me/deletion-check`, `/change-password`, `/google/login`, `/google/callback`.
   - **`locations.py`** (`/api/v1/locations`): `/destinations`, `GET ""`, `GET /{location_id}`, `POST ""`.
-  - **`trips.py`** (`/api/v1/trips`): full CRUD, export/import, shareable & email invitations, approval policy, join/promotion requests, RBAC role delegation (1 Leader, up to 2 Co-leaders), member removal, and leadership transfer.
+  - **`trips.py`** (`/api/v1/trips`): full CRUD, `POST /import-new` (create new trip workspace directly from exported Trip Fellow JSON), planner export/import, shareable & email invitations, approval policy, join/promotion requests, RBAC role delegation (1 Leader, up to 2 Co-leaders), member removal, and leadership transfer.
   - **`activities.py`** (`/api/v1/trips/{trip_id}/activities`): itinerary CRUD, atomic reorder, optimistic `version` check, and activity comments.
   - **`expenses.py`** (`/api/v1/trips/{trip_id}/expenses`): shared expenses, splits, settlements, undo, and personal budget tracking.
   - **`ai.py`** (`/api/v1/ai`): Gemini AI trip analysis, itinerary generation, and trip confirmation (single `AI_ITINERARY_IMPORTED` notification).

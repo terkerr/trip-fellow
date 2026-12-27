@@ -8,6 +8,7 @@ import { ExpenseLedgerView } from "@/components/expenses/ExpenseLedgerView";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { TripNotificationsView } from "@/components/notifications/TripNotificationsView";
 import { CreateTripChoiceModal } from "@/components/schedule/CreateTripChoiceModal";
+import { isDialogBackdropEvent } from "@/components/schedule/ModalDialog";
 import { TripExpensesPanel } from "@/components/expenses/TripExpensesPanel";
 import { CreateTripModal } from "@/components/schedule/CreateTripModal";
 import { PlannerView } from "@/components/schedule/PlannerView";
@@ -601,6 +602,7 @@ function Modal({
 	onClose: () => void;
 }) {
 	const ref = useRef<HTMLDialogElement>(null);
+	const mouseDownOnBackdropRef = useRef<boolean | null>(null);
 	useEffect(() => {
 		const dialog = ref.current;
 		const previous = document.activeElement as HTMLElement;
@@ -614,23 +616,40 @@ function Modal({
 		<dialog
 			ref={ref}
 			className='modal'
-			onCancel={onClose}
+			onCancel={(e) => {
+				e.preventDefault();
+				onClose();
+			}}
+			onMouseDown={(e) => {
+				mouseDownOnBackdropRef.current = isDialogBackdropEvent(
+					ref.current,
+					e,
+				);
+			}}
 			onClick={(e) => {
-				if (e.target === ref.current) onClose();
+				const startedInside = mouseDownOnBackdropRef.current === false;
+				mouseDownOnBackdropRef.current = null;
+				if (!startedInside && isDialogBackdropEvent(ref.current, e)) {
+					onClose();
+				}
 			}}>
-			<div className='modal-header'>
-				<div>
-					<span className='eyebrow'>{eyebrow}</span>
-					<h2>{title}</h2>
+			<div
+				data-testid='modal-surface'
+				style={{ width: "100%", minHeight: "100%" }}>
+				<div className='modal-header'>
+					<div>
+						<span className='eyebrow'>{eyebrow}</span>
+						<h2>{title}</h2>
+					</div>
+					<button
+						className='icon-btn'
+						aria-label='Close dialog'
+						onClick={onClose}>
+						<Icon name='close' />
+					</button>
 				</div>
-				<button
-					className='icon-btn'
-					aria-label='Close dialog'
-					onClick={onClose}>
-					<Icon name='close' />
-				</button>
+				{children}
 			</div>
-			{children}
 		</dialog>
 	);
 }
@@ -3556,6 +3575,7 @@ export function WorkspaceScreen({
 			{modal === "ai-studio" && (
 				<AiCreateTripModal
 					destinations={destinations}
+					onBack={() => setModal("studio")}
 					onClose={() => setModal("")}
 					onCreated={(created) => {
 						queryClient.setQueryData<TripSummary[]>(
@@ -3582,6 +3602,7 @@ export function WorkspaceScreen({
 			{modal === "manual-studio" && (
 				<CreateTripModal
 					destinations={destinations}
+					onBack={() => setModal("studio")}
 					onClose={() => setModal("")}
 					onCreated={(created) => {
 						queryClient.setQueryData<TripSummary[]>(

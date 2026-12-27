@@ -1,17 +1,24 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { render, screen, waitFor } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { AiCreateTripModal } from "@/components/ai/AiCreateTripModal"
 import { ActivityModal } from "@/components/schedule/ActivityModal"
 import { CreateTripModal } from "@/components/schedule/CreateTripModal"
 import { EditTripModal } from "@/components/schedule/EditTripModal"
 import {
+  isDialogBackdropEvent,
+  ModalDialog,
+} from "@/components/schedule/ModalDialog"
+import {
   activitiesApi,
+  aiApi,
   ApiError,
   locationsApi,
   tripsApi,
   type DestinationSummary,
+  type GenerateItineraryResponse,
   type LocationItem,
   type TripDetail,
 } from "@/lib/api"
@@ -20,6 +27,13 @@ vi.mock("@/lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/api")>()
   return {
     ...actual,
+    aiApi: {
+      ...actual.aiApi,
+      getStatus: vi.fn(),
+      getCities: vi.fn(),
+      generateItinerary: vi.fn(),
+      confirmTrip: vi.fn(),
+    },
     locationsApi: {
       ...actual.locationsApi,
       list: vi.fn(),
@@ -139,6 +153,15 @@ function wrap(ui: React.ReactNode) {
 beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(locationsApi.list).mockResolvedValue([catalogPlace])
+  vi.mocked(aiApi.getStatus).mockResolvedValue({
+    configured: true,
+    model: "gemini-2.5-flash",
+    message: "Configured",
+  })
+  vi.mocked(aiApi.getCities).mockResolvedValue([
+    { city: "Huế", city_slug: "hue", data_file: "Hue.json" },
+    { city: "Đà Lạt", city_slug: "dalat", data_file: "DaLat.json" },
+  ])
 })
 
 describe("Schedule Modals (CreateTripModal, ActivityModal, EditTripModal)", () => {
@@ -289,5 +312,159 @@ describe("Schedule Modals (CreateTripModal, ActivityModal, EditTripModal)", () =
     await user.click(screen.getByRole("button", { name: /Empty Schedule/i }))
     await user.click(screen.getByRole("button", { name: /Create Trip Workspace/i }))
     expect(await screen.findByText(/Failed to create trip/i)).toBeInTheDocument()
+  })
+
+  it("[normal] supports header Back navigation in CreateTripModal and AiCreateTripModal (form & preview) without closing on interior whitespace click", async () => {
+    const user = userEvent.setup()
+    const onManualBack = vi.fn()
+    const manualRender = wrap(
+      <CreateTripModal
+        destinations={destinations}
+        onBack={onManualBack}
+        onClose={vi.fn()}
+        onCreated={vi.fn()}
+      />,
+    )
+
+    await user.click(screen.getByRole("button", { name: /Back to creation options/i }))
+    expect(onManualBack).toHaveBeenCalledTimes(1)
+    manualRender.unmount()
+
+    const onAiBack = vi.fn()
+    const onAiClose = vi.fn()
+    const generatedPreview: GenerateItineraryResponse = {
+      title: "Hue Heritage 3 Days",
+      city: "Huế",
+      data_file: "Hue.json",
+      start_date: "2027-03-01",
+      duration_days: 3,
+      budget: 5000000,
+      currency: "VND",
+      travelers_group: "families",
+      travel_pace: "balanced",
+      summary: "Relaxed family itinerary",
+      unmet_hard_constraints: [],
+      notes: null,
+      days: [
+        {
+          day_number: 1,
+          day_index: 0,
+          date: "2027-03-01",
+          title: "Imperial Citadel",
+          summary: "Historic highlights",
+          activities: [],
+        },
+      ],
+    }
+    vi.mocked(aiApi.generateItinerary).mockResolvedValueOnce(generatedPreview)
+
+    wrap(
+      <AiCreateTripModal
+        destinations={destinations}
+        onBack={onAiBack}
+        onClose={onAiClose}
+        onCreated={vi.fn()}
+      />,
+    )
+
+    // Clicking empty whitespace inside modal-surface must NOT close the modal
+    fireEvent.mouseDown(screen.getByTestId("modal-surface"))
+    fireEvent.click(screen.getByTestId("modal-surface"))
+    expect(onAiClose).not.toHaveBeenCalled()
+
+    // Header back button on form step navigates back to CreateTripChoiceModal
+    await user.click(screen.getByRole("button", { name: /Back to creation options/i }))
+    expect(onAiBack).toHaveBeenCalledTimes(1)
+
+    // Generate itinerary -> preview step -> header back returns to form step instead of calling onBack
+    await user.type(screen.getByLabelText(/Describe your trip/i), "Family trip to Hue")
+    await user.click(screen.getByRole("button", { name: /Generate Itinerary/i }))
+    expect(await screen.findByText(/Hue Heritage 3 Days/i)).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: /Back to trip preferences/i }))
+    expect(screen.getByRole("button", { name: /Generate Itinerary/i })).toBeInTheDocument()
+    expect(onAiBack).toHaveBeenCalledTimes(1)
+    expect(onAiClose).not.toHaveBeenCalled()
+  })
+
+  it("[bva] closes ModalDialog only on true outside backdrop clicks and ignores border, inside, drag-out, and disabled Back clicks", async () => {
+    const user = userEvent.setup()
+    const onBack = vi.fn()
+    const onClose = vi.fn()
+
+    const { container } = render(
+      <ModalDialog
+        title="Hitbox Test"
+        eyebrow="DIALOG"
+        onBack={onBack}
+        backLabel="Go back"
+        backDisabled
+        onClose={onClose}
+      >
+        <div className="simple-form">Body</div>
+      </ModalDialog>,
+    )
+
+    const backBtn = screen.getByRole("button", { name: /Go back/i })
+    expect(backBtn).toBeDisabled()
+    await user.click(backBtn)
+    expect(onBack).not.toHaveBeenCalled()
+
+    const dialog = container.querySelector("dialog") as HTMLDialogElement
+    vi.spyOn(dialog, "getBoundingClientRect").mockReturnValue({
+      left: 100,
+      right: 900,
+      top: 50,
+      bottom: 650,
+      width: 800,
+      height: 600,
+      x: 100,
+      y: 50,
+      toJSON: () => ({}),
+    })
+
+    // Boundary clicks directly on dialog edges/interior (e.g., border or scrollbar) must NOT close
+    fireEvent.mouseDown(dialog, { clientX: 100, clientY: 50 })
+    fireEvent.click(dialog, { clientX: 100, clientY: 50 })
+    fireEvent.mouseDown(dialog, { clientX: 900, clientY: 650 })
+    fireEvent.click(dialog, { clientX: 900, clientY: 650 })
+    expect(onClose).not.toHaveBeenCalled()
+
+    // Mousedown inside modal-surface followed by mouseup/click outside on backdrop must NOT close
+    fireEvent.mouseDown(screen.getByTestId("modal-surface"), { clientX: 300, clientY: 300 })
+    fireEvent.click(dialog, { clientX: 20, clientY: 20 })
+    expect(onClose).not.toHaveBeenCalled()
+
+    // True outside backdrop click (x < rect.left) closes the modal
+    fireEvent.mouseDown(dialog, { clientX: 20, clientY: 20 })
+    fireEvent.click(dialog, { clientX: 20, clientY: 20 })
+    expect(onClose).toHaveBeenCalledTimes(1)
+
+    // Null dialog guard
+    expect(isDialogBackdropEvent(null, { target: dialog, clientX: 0, clientY: 0 })).toBe(false)
+  })
+
+  it("[error] keeps AiCreateTripModal open on generation failure and interior clicks", async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    vi.mocked(aiApi.generateItinerary).mockRejectedValueOnce(
+      new ApiError("Gemini quota exceeded", 503),
+    )
+
+    wrap(
+      <AiCreateTripModal
+        destinations={destinations}
+        onBack={vi.fn()}
+        onClose={onClose}
+        onCreated={vi.fn()}
+      />,
+    )
+
+    await user.type(screen.getByLabelText(/Describe your trip/i), "Hue weekend")
+    await user.click(screen.getByRole("button", { name: /Generate Itinerary/i }))
+    expect(await screen.findByText(/Gemini quota exceeded/i)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByTestId("modal-surface"))
+    expect(onClose).not.toHaveBeenCalled()
   })
 })

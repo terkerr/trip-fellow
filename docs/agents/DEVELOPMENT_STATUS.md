@@ -37,5 +37,5 @@
 
 - **Map accuracy**: The 29 estimated catalog pins use a deterministic offset near their address reference and have not been field-surveyed.
 - **Expense Ledger Enhancements**: Persisted custom expense categories and receipt attachment storage remain pending.
-- **Route Metrics (`UC 2.12`)**: Live Mapbox routing metrics remain pending.
+- **Route Metrics (`UC 2.12`)**: Keyless OpenStreetMap OSRM road-network routing (real road distance, driving duration, street-following GeoJSON polyline, per-leg badges, automatic Haversine fallback) and multi-stop Google Maps Directions links are implemented in `TripEmbeddedMap.tsx` (`lib/routeMetrics.ts`); paid Mapbox turn-by-turn routing remains optional.
 - **UI Primitives**: `shadcn/ui` and Radix UI are in the target stack but not yet installed in `src/frontend/package.json`.

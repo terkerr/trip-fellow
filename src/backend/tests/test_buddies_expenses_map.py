@@ -68,6 +68,7 @@ def _register_user(client: TestClient, email: str, full_name: str) -> dict:
     return res.json()
 
 
+@pytest.mark.normal
 def test_targeted_invite_and_moderated_link_enforce_rbac(
     db_session: Session,
 ) -> None:
@@ -233,6 +234,7 @@ def test_targeted_invite_and_moderated_link_enforce_rbac(
         app.dependency_overrides.clear()
 
 
+@pytest.mark.normal
 def test_priority_2_equal_expense_split_updates_outer_personal_budget_25k_of_100k(
     db_session: Session,
 ) -> None:
@@ -315,6 +317,7 @@ def test_priority_2_equal_expense_split_updates_outer_personal_budget_25k_of_100
         app.dependency_overrides.clear()
 
 
+@pytest.mark.bva
 def test_priority_3_all_catalog_places_and_day_stops_have_lat_lon_coordinates(
     db_session: Session,
 ) -> None:
@@ -382,6 +385,7 @@ def group(db_session):
             client.close()
 
 
+@pytest.mark.error
 def test_moderated_link_private_inbox_and_rotation(group):
     (leader, one, two, three, four), users, path, token = group
     join = "/api/v1/trips/join/" + token
@@ -415,6 +419,7 @@ def test_moderated_link_private_inbox_and_rotation(group):
     assert four.post("/api/v1/trips/join/" + updated["invite_token"]).json()["role"] == "member"
 
 
+@pytest.mark.error
 def test_personal_invites_only_for_recipient(group):
     (leader, one, other, _, _), users, path, token = group
     inbox = "/api/v1/trips/my-invitations"
@@ -441,6 +446,7 @@ def test_personal_invites_only_for_recipient(group):
     assert one.get("/api/v1/trips").json()[0]["invite_token"] is None
 
 
+@pytest.mark.bva
 def test_leadership_limits_reviews_and_handoff(group):
     clients, users, path, token = group
     leader, co, nominee, last, other = clients
@@ -504,6 +510,7 @@ def test_leadership_limits_reviews_and_handoff(group):
     assert co.delete(member(2)).status_code == 200
     assert nominee.get(path).status_code == 403
 
+@pytest.mark.error
 def test_private_request_notifications_and_stale_nomination(group):
     """Only intended reviewers get requests, and demotion cancels open nominations."""
     (leader, co, nominee, other, applicant), users, path, token = group

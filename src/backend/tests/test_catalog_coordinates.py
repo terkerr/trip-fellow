@@ -3,9 +3,13 @@ import json
 import math
 from unittest.mock import patch
 
+import pytest
+
 from app.core import seed
 
 
+@pytest.mark.normal
+@pytest.mark.bva
 def test_catalog_coordinates():
     rows = seed.load_catalog_records()
     by_key = {(r["source_file"], r["name"]): r for r in rows}
@@ -28,6 +32,7 @@ def test_catalog_coordinates():
     assert len(estimated) == 29
 
 
+@pytest.mark.error
 def test_explicit_and_url_pairs_never_hash(tmp_path):
     points = [
         {"name": "explicit", "latitude": 11.11111111, "longitude": 108.5,

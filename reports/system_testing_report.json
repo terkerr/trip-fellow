@@ -1,0 +1,1085 @@
+{
+  "generated_at": "2026-12-27T12:50:49.218Z",
+  "functional_coverage": {
+    "tested_features": 24,
+    "implemented_features": 25,
+    "total_features": 25,
+    "pct": 96,
+    "formula": "(tested_features / total_features) * 100",
+    "target_pct": 80,
+    "minimum_scenarios_per_uc": 5
+  },
+  "playwright_summary": {
+    "executed_total": 125,
+    "passed": 124,
+    "failed": 1,
+    "mapped_scenarios": 125,
+    "mapped_passed": 124,
+    "mapped_failed": 1
+  },
+  "code_coverage": {
+    "backend_system": {
+      "statements": {
+        "covered": 3436,
+        "total": 4309,
+        "pct": 79.74
+      },
+      "methods": {
+        "covered": 191,
+        "total": 221,
+        "pct": 86.43
+      },
+      "branches": {
+        "covered": 582,
+        "total": 1120,
+        "pct": 51.96
+      },
+      "html_report": "reports/coverage/backend-system/index.html"
+    },
+    "frontend_system": {
+      "statements": {
+        "covered": 1954,
+        "total": 2808,
+        "pct": 69.58
+      },
+      "methods": {
+        "covered": 481,
+        "total": 756,
+        "pct": 63.62
+      },
+      "branches": {
+        "covered": 1738,
+        "total": 2640,
+        "pct": 65.83
+      },
+      "html_report": "reports/coverage/frontend-system/index.html"
+    }
+  },
+  "use_cases": [
+    {
+      "id": "UC 2.1",
+      "name": "Register Account via Email",
+      "owner": "Lê Trần Quang Huy",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.1-01",
+          "title": "Register new user and enter dashboard immediately",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.1-02",
+          "title": "Reject duplicate email registration (case-insensitive) with Sign in link",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.1-03",
+          "title": "Reject short 7-char password and blank full name via client validation",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.1-04",
+          "title": "Enforce password length boundaries (8 and 128 accepted; 129 rejected) via API",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.1-05",
+          "title": "Normalize uppercase email and persist active session cookie on reload",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.2",
+      "name": "Log In",
+      "owner": "Lê Trần Quang Huy",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.2-01",
+          "title": "Log in with valid credentials and set HTTP-only session cookie",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.2-02",
+          "title": "Reject invalid password without enumeration and clear password input",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.2-03",
+          "title": "Validate blank email and blank password on Login form",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.2-04",
+          "title": "Display disabled Google OAuth button with configuration notice when unconfigured",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.2-05",
+          "title": "Redirect unauthenticated /dashboard to /login",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.3",
+      "name": "Change Account Password",
+      "owner": "Lê Trần Quang Huy",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.3-01",
+          "title": "Change password from Profile and sign in with updated password",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.3-02",
+          "title": "Reject incorrect current password in Change Password modal",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.3-03",
+          "title": "Reject mismatched confirmation password in Change Password modal",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.3-04",
+          "title": "Enforce 8-character minimum length boundary on new password",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.3-05",
+          "title": "Revoke peer active sessions when changing account password",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.4",
+      "name": "Manage Custom Expense Categories",
+      "owner": "Trần Viết Bảo",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.4-01",
+          "title": "Create expense with custom category and display custom filter pill on ledger",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.4-02",
+          "title": "Filter trip expense ledger exclusively by custom category pill",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.4-03",
+          "title": "Trim whitespace around custom category names when recording expenses",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.4-04",
+          "title": "Enforce category length boundaries (100 chars accepted; blank and 101 rejected)",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.4-05",
+          "title": "Switch seamlessly between All, default, and multiple custom category filters",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.5",
+      "name": "Manage Workspace Members and Roles",
+      "owner": "Hoàng Đức Thịnh",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.5-01",
+          "title": "View trip roster with Leader, Co-leader quota badge, and permission safeguard",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.5-02",
+          "title": "Promote Member to Co-leader and demote back to Member as Leader",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.5-03",
+          "title": "Enforce maximum two Co-leaders cap per trip workspace",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.5-04",
+          "title": "Allow Co-leader to nominate Member and Leader to approve promotion request",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.5-05",
+          "title": "Remove member via confirmation modal and block unauthorized role edits (403)",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.6",
+      "name": "Calculate Optimal Debt Settlement",
+      "owner": "Trần Viết Bảo",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.6-01",
+          "title": "Calculate minimal peer-to-peer debt transfers across 3-member group expenses",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.6-02",
+          "title": "Synchronize personal trip budget usage (my_spent / total_budget) after split",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.6-03",
+          "title": "Display accurate per-member paid, owed, and net balance breakdown",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.6-04",
+          "title": "Show all settled state when group balances sum to zero",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.6-05",
+          "title": "Export trip expense and settlement summary JSON from Expenses panel",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.7",
+      "name": "View Profile Information",
+      "owner": "Lê Trần Quang Huy",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.7-01",
+          "title": "Display authenticated user Full Name, Email, and Verified badge",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.7-02",
+          "title": "Display real member join month and year from created_at",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.7-03",
+          "title": "Render initials avatar fallback when avatar_url is null",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.7-04",
+          "title": "Redirect unauthenticated user accessing /profile to /login",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.7-05",
+          "title": "Render /profile cleanly on 390x844 mobile viewport without horizontal overflow",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.8",
+      "name": "Update Profile Information",
+      "owner": "Lê Trần Quang Huy",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.8-01",
+          "title": "Update Full Name and Bio and persist across page reload",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.8-02",
+          "title": "Save travel and notification preferences and persist across reload",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.8-03",
+          "title": "Cancel Edit Profile discards unsaved changes",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.8-04",
+          "title": "Enforce bio 500-char boundary and reject blank full name via API",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.8-05",
+          "title": "Upload valid avatar image and reject oversized or invalid file types",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.9",
+      "name": "Create Workspace and Trip",
+      "owner": "Diệp Minh Khánh Tuân",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.9-01",
+          "title": "Create trip from Place Catalog with curated stops and persist across reload",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.9-02",
+          "title": "Create empty manual trip workspace and filter in My Trips and Dashboard",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.9-03",
+          "title": "Search and filter 147 seeded catalog places by city, category, and keyword",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.9-04",
+          "title": "Validate inverted date range in UI and BVA (>30 days, negative budget) via API",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.9-05",
+          "title": "Enforce unauthenticated 401 guard and blank title/destination 422 validation",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.10",
+      "name": "Manage Interactive Planner",
+      "owner": "Diệp Minh Khánh Tuân",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.10-01",
+          "title": "Add custom and catalog-linked activities with time-overlap warning",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.10-02",
+          "title": "Edit activity details, unlink catalog place, and update trip metadata",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.10-03",
+          "title": "Reorder activities within a day and move activity across days",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.10-04",
+          "title": "Validate end_time <= start_time in UI plus 409 version lock and 403 RBAC via API",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.10-05",
+          "title": "Delete single activity and delete entire trip workspace",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.11",
+      "name": "Manage Shared Expenses",
+      "owner": "Trần Viết Bảo",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.11-01",
+          "title": "Add shared expense via UI modal and verify equal split in ledger",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.11-02",
+          "title": "Delete shared expense and recalculate trip spending and balances",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.11-03",
+          "title": "Select subset of participants when splitting a shared expense",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.11-04",
+          "title": "Reject zero/negative amount and blank description with 422 validation",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.11-05",
+          "title": "Block non-member access to trip expenses and mutations with 403",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.12",
+      "name": "View Interactive Trip Map",
+      "owner": "Diệp Minh Khánh Tuân",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.12-01",
+          "title": "Render embedded OpenStreetMap with plotted coordinates for scheduled stops",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.12-02",
+          "title": "Filter map pins by All Days, Day 1, and Day 2 controls",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.12-03",
+          "title": "Zoom in, zoom out, and fit all pins on interactive map canvas",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.12-04",
+          "title": "Click plotted map pin to focus corresponding itinerary activity",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.12-05",
+          "title": "Verify all 147 seeded catalog places return valid latitude and longitude",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.13",
+      "name": "Receive Weather Alerts",
+      "owner": "Diệp Minh Khánh Tuân",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.13-01",
+          "title": "Configure evening weather briefing hour, timezone, and verify Open-Meteo attribution",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.13-02",
+          "title": "Trigger manual weather briefing check from Trip Notifications tab",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.13-03",
+          "title": "Trigger manual severe weather alert check from Trip Notifications tab",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.13-04",
+          "title": "Validate weather briefing hour bounds (0..23 accepted; -1 and 24 rejected) and timezone",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.13-05",
+          "title": "Block non-manager member from triggering manual weather check (403)",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.14",
+      "name": "Receive Notifications",
+      "owner": "Hoàng Đức Thịnh",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.14-01",
+          "title": "Deliver in-app notification to teammate bell badge when schedule/expense updates",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.14-02",
+          "title": "Mark single notification as read and decrement unread count",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.14-03",
+          "title": "Mark all notifications as read via header bell dropdown",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.14-04",
+          "title": "Filter trip notification feed by All, Trip & Members, Schedule, Expenses, and Weather",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.14-05",
+          "title": "Enforce actor exclusion on own events and preserve notifications after trip deletion",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.15",
+      "name": "Generate AI Itinerary",
+      "owner": "Hoàng Đức Thịnh",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.15-01",
+          "title": "Open Create with AI modal and verify AI status and 5 supported cities",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.15-02",
+          "title": "Configure Advanced Preferences modal and display active soft preference chips",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.15-03",
+          "title": "Preview generated multi-day itinerary and request another variation in UI",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.15-04",
+          "title": "Inspect parsed requirements and Python-scored places in AI Planner console",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Failed"
+        },
+        {
+          "id": "E2E-UC2.15-05",
+          "title": "Enforce prompt length BVA (422) and graceful 503 notice when Gemini key is absent",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 4,
+      "meets_min_scenarios": false
+    },
+    {
+      "id": "UC 2.16",
+      "name": "Import AI Generated Itinerary",
+      "owner": "Hoàng Đức Thịnh",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.16-01",
+          "title": "Confirm AI itinerary preview via UI to create real trip workspace with activities",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.16-02",
+          "title": "Persist catalog-linked places and generic meal breaks via confirm-trip API",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.16-03",
+          "title": "Emit single AI_ITINERARY_IMPORTED notification instead of N activity alerts",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.16-04",
+          "title": "Reject unsupported city destination with 404 on confirm-trip",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.16-05",
+          "title": "Enforce duration bounds (1..30) and unauthenticated 401 guard on confirm-trip",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.17",
+      "name": "Collaborate via In App Commenting",
+      "owner": "Hoàng Đức Thịnh",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.17-01",
+          "title": "Post comment on scheduled activity and persist across reload",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.17-02",
+          "title": "Support Vietnamese UTF-8 diacritics and emoji in comments",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.17-03",
+          "title": "Ignore whitespace-only submission in UI and reject empty comment via API",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.17-04",
+          "title": "Enforce comment length BVA (1 char, 2000 chars accepted; 2001 rejected)",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.17-05",
+          "title": "Block non-member comment access (403) and nonexistent activity (404)",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.18",
+      "name": "Export Trip",
+      "owner": "Hoàng Đức Thịnh",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.18-01",
+          "title": "Export populated trip as valid schema-v1 JSON via Export modal",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.18-02",
+          "title": "Trigger Export PDF / Print view from Export modal",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.18-03",
+          "title": "Show empty-itinerary warning banner when exporting 0-activity trip",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.18-04",
+          "title": "Preserve Vietnamese UTF-8 diacritics, costs, and metadata in exported JSON",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.18-05",
+          "title": "Reject unauthorized non-member export (403) and export custom destination cleanly",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.19",
+      "name": "Import Trip from JSON File",
+      "owner": "Hoàng Đức Thịnh",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.19-01",
+          "title": "Upload valid Trip Fellow JSON, inspect preview, and confirm import",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.19-02",
+          "title": "Support Append mode vs Replace mode when importing into populated trip",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.19-03",
+          "title": "Reject malformed JSON syntax upload without mutating DB",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.19-04",
+          "title": "Reject JSON missing activities array or containing out-of-bounds day_index",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.19-05",
+          "title": "Enforce unsupported schema version (422) and non-member RBAC (403) via API",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.20",
+      "name": "Log Out",
+      "owner": "Lê Trần Quang Huy",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.20-01",
+          "title": "Sign out current device via avatar menu and confirmation modal",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.20-02",
+          "title": "Cancel logout via Stay signed in preserves session",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.20-03",
+          "title": "Block protected routes and APIs immediately after logout",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.20-04",
+          "title": "Sign out All active devices revokes separate peer browser session",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.20-05",
+          "title": "Sign out end-to-end on mobile viewport (390x844)",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.21",
+      "name": "Delete Account",
+      "owner": "Lê Trần Quang Huy",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.21-01",
+          "title": "Permanently delete account with password and DELETE confirmation",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.21-02",
+          "title": "Keep Delete submit disabled when phrase is lowercase or checkbox unchecked",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.21-03",
+          "title": "Reject incorrect password on Delete Account and preserve account",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.21-04",
+          "title": "Cancel Delete Account via Keep my account returns to Profile",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.21-05",
+          "title": "Delete account cleanly when user owns a solo trip",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.22",
+      "name": "Leave Trip and Transfer Leader Role",
+      "owner": "Hoàng Đức Thịnh",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.22-01",
+          "title": "Allow non-leader member to leave trip via Leave Trip modal",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.22-02",
+          "title": "Block sole leader of multi-member trip from leaving without selecting successor",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.22-03",
+          "title": "Transfer leadership to successor and leave trip via UI modal",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.22-04",
+          "title": "Transfer Leader role directly in roster while staying as Member",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.22-05",
+          "title": "Revoke trip access (403) immediately after leaving trip",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.23",
+      "name": "Mark Debt as Settled",
+      "owner": "Trần Viết Bảo",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.23-01",
+          "title": "Mark suggested debt transfer as settled via UI modal with payment method",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.23-02",
+          "title": "Verify recorded settlement updates remaining transfers and history list",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.23-03",
+          "title": "Undo recorded settlement via UI and restore outstanding transfer",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.23-04",
+          "title": "Block unrelated member from confirming settlement between other parties (403)",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.23-05",
+          "title": "Reject non-positive or self-directed settlement amounts with 422",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.24",
+      "name": "Join Trip via Invite Link, QR Code and Email Invitation",
+      "owner": "Hoàng Đức Thịnh",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.24-01",
+          "title": "Preview open invite link on /join/:token and join trip as Member",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.24-02",
+          "title": "Submit moderated join request via link and approve in Travel Buddies panel",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.24-03",
+          "title": "Send email invitation and allow invited user to accept from Dashboard",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.24-04",
+          "title": "Decline personal email invitation from Dashboard and revoke pending invite",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.24-05",
+          "title": "Regenerate shareable invite link/QR code and invalidate old token (404)",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    },
+    {
+      "id": "UC 2.25",
+      "name": "Configure Discord Webhook and Trip Notification Settings",
+      "owner": "Hoàng Đức Thịnh",
+      "status": "implemented",
+      "scenarios": [
+        {
+          "id": "E2E-UC2.25-01",
+          "title": "Save valid Discord webhook URL as Leader and display connected status",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.25-02",
+          "title": "Toggle Discord notification category switches and persist across reload",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.25-03",
+          "title": "Reject unsafe non-Discord SSRF webhook URLs with 422 validation",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.25-04",
+          "title": "Disconnect Discord webhook as Leader and trigger balance summary endpoint",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.25-05",
+          "title": "Enforce Member read-only settings panel, hide webhook URL, and block PATCH (403)",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
+        }
+      ],
+      "scenario_count": 5,
+      "passed_count": 5,
+      "meets_min_scenarios": true
+    }
+  ]
+}

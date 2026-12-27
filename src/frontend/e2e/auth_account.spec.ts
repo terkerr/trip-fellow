@@ -32,7 +32,7 @@ test.describe("UC 2.1 — Register account via Email", () => {
       fullName: "Lê Trần Quang Huy",
       email,
     })
-    await expect(page.getByText(/The whole adventure, at a glance/i)).toBeVisible()
+    await expect(page.getByText(/Welcome back, Lê\./i)).toBeVisible()
   })
 
   test("[E2E-UC2.1-02] Reject duplicate email registration (case-insensitive) with Sign in link", async ({
@@ -69,6 +69,41 @@ test.describe("UC 2.1 — Register account via Email", () => {
     await expect(page.getByText(/Please enter your full name/i)).toBeVisible()
     await expect(page.getByText(/Please enter a valid email address/i)).toBeVisible()
     await expect(page.getByText(/Use at least 8 characters/i)).toBeVisible()
+  })
+
+  test("[E2E-UC2.1-04] Enforce password length boundaries (8 and 128 accepted; 129 rejected) via API", async ({
+    page,
+  }) => {
+    const r7 = await page.request.post("/api/v1/auth/register", {
+      data: { full_name: "Min7", email: uniqueEmail("bva7"), password: "a".repeat(7) },
+    })
+    expect(r7.status()).toBe(422)
+
+    const r8 = await page.request.post("/api/v1/auth/register", {
+      data: { full_name: "Min8", email: uniqueEmail("bva8"), password: "a".repeat(8) },
+    })
+    expect(r8.status()).toBe(201)
+
+    const r128 = await page.request.post("/api/v1/auth/register", {
+      data: { full_name: "Max128", email: uniqueEmail("bva128"), password: "a".repeat(128) },
+    })
+    expect(r128.status()).toBe(201)
+
+    const r129 = await page.request.post("/api/v1/auth/register", {
+      data: { full_name: "Max129", email: uniqueEmail("bva129"), password: "a".repeat(129) },
+    })
+    expect(r129.status()).toBe(422)
+  })
+
+  test("[E2E-UC2.1-05] Normalize uppercase email and persist active session cookie on reload", async ({
+    page,
+  }) => {
+    const rawEmail = uniqueEmail("Upper.Case").toUpperCase()
+    await registerViaUi(page, { fullName: "Case Tester", email: rawEmail })
+    await page.goto("/profile")
+    await expect(page.getByText(rawEmail.toLowerCase())).toBeVisible()
+    await page.reload()
+    await expect(page.getByText(rawEmail.toLowerCase())).toBeVisible()
   })
 })
 
@@ -131,6 +166,18 @@ test.describe("UC 2.2 — Log In", () => {
     const googleBtn = page.getByRole("button", { name: /Continue with Google/i })
     await expect(googleBtn).toBeDisabled()
     await expect(page.getByText(/Google Login is not configured/i)).toBeVisible()
+    const oauthLogin = await page.request.get("/api/v1/auth/google/login", {
+      maxRedirects: 0,
+    })
+    expect(oauthLogin.status()).toBe(503)
+    const oauthCb = await page.request.get("/api/v1/auth/google/callback", {
+      maxRedirects: 0,
+    })
+    expect(oauthCb.status()).toBe(503)
+    const missingUser = await page.request.post("/api/v1/auth/login", {
+      data: { email: "nobody.exists@tripfellow.vn", password: "Password123!" },
+    })
+    expect(missingUser.status()).toBe(401)
   })
 
   test("[E2E-UC2.2-05] Redirect unauthenticated /dashboard to /login", async ({
@@ -254,11 +301,85 @@ test.describe("UC 2.8 — Update Profile Information", () => {
     await expect(page.getByRole("heading", { name: "Keep Name" })).toBeVisible()
   })
 
-  test("[E2E-UC2.8-04] Change password from Profile and sign in with updated password", async ({
+  test("[E2E-UC2.8-04] Enforce bio 500-char boundary and reject blank full name via API", async ({
+    page,
+  }) => {
+    await registerViaUi(page, { email: uniqueEmail("uc28.bva") })
+    const ok500 = await page.request.patch("/api/v1/auth/me", {
+      data: { bio: "b".repeat(500) },
+    })
+    expect(ok500.status()).toBe(200)
+
+    const over500 = await page.request.patch("/api/v1/auth/me", {
+      data: { bio: "b".repeat(501) },
+    })
+    expect(over500.status()).toBe(422)
+
+    const blankName = await page.request.patch("/api/v1/auth/me", {
+      data: { full_name: "   " },
+    })
+    expect(blankName.status()).toBe(422)
+
+    const badAvatar = await page.request.patch("/api/v1/auth/me", {
+      data: { avatar_url: "ftp://invalid.example.com/pic.png" },
+    })
+    expect(badAvatar.status()).toBe(422)
+
+    const badDataMime = await page.request.patch("/api/v1/auth/me", {
+      data: { avatar_url: "data:text/plain;base64,aGVsbG8=" },
+    })
+    expect(badDataMime.status()).toBe(422)
+
+    const badDataB64 = await page.request.patch("/api/v1/auth/me", {
+      data: { avatar_url: "data:image/png;base64,!!!not-base64!!!" },
+    })
+    expect(badDataB64.status()).toBe(422)
+
+    const tooLongUrl = await page.request.patch("/api/v1/auth/me", {
+      data: { avatar_url: `https://example.com/${"a".repeat(2050)}` },
+    })
+    expect(tooLongUrl.status()).toBe(422)
+
+    const clearAvatar = await page.request.patch("/api/v1/auth/me", {
+      data: { avatar_url: "   " },
+    })
+    expect(clearAvatar.status()).toBe(200)
+  })
+
+  test("[E2E-UC2.8-05] Upload valid avatar image and reject oversized or invalid file types", async ({
+    page,
+  }) => {
+    await registerViaUi(page, { email: uniqueEmail("uc28.avatar") })
+    await page.goto("/profile")
+    await page.getByRole("button", { name: /Edit Profile/i }).click()
+
+    const fileInput = page.locator('input[type="file"]')
+    await fileInput.setInputFiles({
+      name: "bad.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.4"),
+    })
+    await expect(page.getByRole("alert")).toContainText(/image/i)
+
+    // Minimal valid 1x1 PNG
+    const pngBase64 =
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII="
+    await fileInput.setInputFiles({
+      name: "avatar.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(pngBase64, "base64"),
+    })
+    await page.getByRole("button", { name: /Save profile/i }).click()
+    await expect(page.getByText(/Profile updated and saved/i)).toBeVisible()
+  })
+})
+
+test.describe("UC 2.3 - Change Account Password", () => {
+  test("[E2E-UC2.3-01] Change password from Profile and sign in with updated password", async ({
     page,
   }) => {
     const { email, password } = await registerViaUi(page, {
-      email: uniqueEmail("uc28.chpw"),
+      email: uniqueEmail("uc23.chpw"),
     })
     await page.goto("/profile")
     await page.getByRole("button", { name: /^Password$/i }).click()
@@ -268,7 +389,6 @@ test.describe("UC 2.8 — Update Profile Information", () => {
     await page.getByRole("button", { name: /Update password/i }).click()
     await expect(page.getByText(/Password updated successfully/i)).toBeVisible()
 
-    // Sign out and log in with new password
     await page.getByRole("button", { name: /Open account menu/i }).click()
     await page.getByRole("button", { name: /^Sign Out$/i }).click()
     await page.getByRole("button", { name: /Sign Out Now/i }).click()
@@ -279,10 +399,10 @@ test.describe("UC 2.8 — Update Profile Information", () => {
     await expect(page).toHaveURL(/\/dashboard/)
   })
 
-  test("[E2E-UC2.8-05] Reject incorrect current password in Change Password modal", async ({
+  test("[E2E-UC2.3-02] Reject incorrect current password in Change Password modal", async ({
     page,
   }) => {
-    await registerViaUi(page, { email: uniqueEmail("uc28.badpw") })
+    await registerViaUi(page, { email: uniqueEmail("uc23.badpw") })
     await page.goto("/profile")
     await page.getByRole("button", { name: /^Password$/i }).click()
     await page.locator('input[name="current"]').fill("NotMyPassword!")
@@ -291,10 +411,78 @@ test.describe("UC 2.8 — Update Profile Information", () => {
     await page.getByRole("button", { name: /Update password/i }).click()
     await expect(page.getByRole("alert")).toContainText(/Current password is incorrect/i)
   })
+
+  test("[E2E-UC2.3-03] Reject mismatched confirmation password in Change Password modal", async ({
+    page,
+  }) => {
+    const { password } = await registerViaUi(page, { email: uniqueEmail("uc23.mismatch") })
+    await page.goto("/profile")
+    await page.getByRole("button", { name: /^Password$/i }).click()
+    await page.locator('input[name="current"]').fill(password)
+    await page.locator('input[name="new"]').fill("NewValidPass1!")
+    await page.locator('input[name="confirm"]').fill("DifferentPass1!")
+    await page.getByRole("button", { name: /Update password/i }).click()
+    await expect(page.getByRole("alert")).toContainText(/match/i)
+  })
+
+  test("[E2E-UC2.3-04] Enforce 8-character minimum length boundary on new password", async ({
+    page,
+  }) => {
+    const { password } = await registerViaUi(page, { email: uniqueEmail("uc23.minlen") })
+    await page.goto("/profile")
+    await page.getByRole("button", { name: /^Password$/i }).click()
+    await page.locator('input[name="current"]').fill(password)
+    await page.locator('input[name="new"]').fill("1234567")
+    await page.locator('input[name="confirm"]').fill("1234567")
+    await page.getByRole("button", { name: /Update password/i }).click()
+    const isTooShort = await page
+      .locator('input[name="new"]')
+      .evaluate((el: HTMLInputElement) => el.validity.tooShort)
+    expect(isTooShort).toBe(true)
+
+    const apiRes = await page.request.post("/api/v1/auth/change-password", {
+      data: { current_password: password, new_password: "a".repeat(7) },
+    })
+    expect(apiRes.status()).toBe(422)
+  })
+
+  test("[E2E-UC2.3-05] Revoke peer active sessions when changing account password", async ({
+    browser,
+  }) => {
+    const ctxA = await browser.newContext()
+    const ctxB = await browser.newContext()
+    const pageA = await ctxA.newPage()
+    const pageB = await ctxB.newPage()
+
+    const { email, password } = await registerViaUi(pageA, {
+      email: uniqueEmail("uc23.revoke"),
+    })
+    await pageB.goto("/login")
+    await pageB.getByPlaceholder("you@example.com").fill(email)
+    await pageB.getByPlaceholder("Enter your password").fill(password)
+    await pageB.getByRole("button", { name: /Sign in to workspace/i }).click()
+    await expect(pageB).toHaveURL(/\/dashboard/)
+
+    await pageA.goto("/profile")
+    await pageA.getByRole("button", { name: /^Password$/i }).click()
+    await pageA.locator('input[name="current"]').fill(password)
+    await pageA.locator('input[name="new"]').fill("RotatedPass99!")
+    await pageA.locator('input[name="confirm"]').fill("RotatedPass99!")
+    await pageA.getByRole("button", { name: /Update password/i }).click()
+    await expect(pageA.getByText(/Password updated successfully/i)).toBeVisible()
+
+    const peerStatus = await pageB.evaluate(async () => {
+      const r = await fetch("/api/v1/auth/me", { credentials: "include" })
+      return r.status
+    })
+    expect(peerStatus).toBe(401)
+    await ctxA.close()
+    await ctxB.close()
+  })
 })
 
-test.describe("UC 2.21 — Log Out", () => {
-  test("[E2E-UC2.21-01] Sign out current device via avatar menu and confirmation modal", async ({
+test.describe("UC 2.20 - Log Out", () => {
+  test("[E2E-UC2.20-01] Sign out current device via avatar menu and confirmation modal", async ({
     page,
   }) => {
     await registerViaUi(page, { email: uniqueEmail("uc221.single") })
@@ -304,7 +492,7 @@ test.describe("UC 2.21 — Log Out", () => {
     await expect(page).toHaveURL(/\/login/)
   })
 
-  test("[E2E-UC2.21-02] Cancel logout via Stay signed in preserves session", async ({
+  test("[E2E-UC2.20-02] Cancel logout via Stay signed in preserves session", async ({
     page,
   }) => {
     await registerViaUi(page, { email: uniqueEmail("uc221.cancel") })
@@ -314,7 +502,7 @@ test.describe("UC 2.21 — Log Out", () => {
     await expect(page).toHaveURL(/\/dashboard/)
   })
 
-  test("[E2E-UC2.21-03] Block protected routes and APIs immediately after logout", async ({
+  test("[E2E-UC2.20-03] Block protected routes and APIs immediately after logout", async ({
     page,
   }) => {
     await registerViaUi(page, { email: uniqueEmail("uc221.block") })
@@ -332,7 +520,7 @@ test.describe("UC 2.21 — Log Out", () => {
     await expect(page).toHaveURL(/\/login/)
   })
 
-  test("[E2E-UC2.21-04] Sign out All active devices revokes separate peer browser session", async ({
+  test("[E2E-UC2.20-04] Sign out All active devices revokes separate peer browser session", async ({
     browser,
   }) => {
     const ctxA = await browser.newContext()
@@ -370,7 +558,7 @@ test.describe("UC 2.21 — Log Out", () => {
     await ctxB.close()
   })
 
-  test("[E2E-UC2.21-05] Sign out end-to-end on mobile viewport (390x844)", async ({
+  test("[E2E-UC2.20-05] Sign out end-to-end on mobile viewport (390x844)", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 })
@@ -382,8 +570,8 @@ test.describe("UC 2.21 — Log Out", () => {
   })
 })
 
-test.describe("UC 2.22 — Delete Account", () => {
-  test("[E2E-UC2.22-01] Permanently delete account with password and DELETE confirmation", async ({
+test.describe("UC 2.21 - Delete Account", () => {
+  test("[E2E-UC2.21-01] Permanently delete account with password and DELETE confirmation", async ({
     page,
   }) => {
     const { email, password } = await registerViaUi(page, {
@@ -407,7 +595,7 @@ test.describe("UC 2.22 — Delete Account", () => {
     await expect(page.getByRole("alert")).toContainText(/Invalid email or password/i)
   })
 
-  test("[E2E-UC2.22-02] Keep Delete submit disabled when phrase is lowercase or checkbox unchecked", async ({
+  test("[E2E-UC2.21-02] Keep Delete submit disabled when phrase is lowercase or checkbox unchecked", async ({
     page,
   }) => {
     const { password } = await registerViaUi(page, {
@@ -427,7 +615,7 @@ test.describe("UC 2.22 — Delete Account", () => {
     await expect(submit).toBeDisabled()
   })
 
-  test("[E2E-UC2.22-03] Reject incorrect password on Delete Account and preserve account", async ({
+  test("[E2E-UC2.21-03] Reject incorrect password on Delete Account and preserve account", async ({
     page,
   }) => {
     await registerViaUi(page, { email: uniqueEmail("uc222.badpw") })
@@ -444,7 +632,7 @@ test.describe("UC 2.22 — Delete Account", () => {
     await expect(page.getByRole("heading", { name: /Account & preferences/i })).toBeVisible()
   })
 
-  test("[E2E-UC2.22-04] Cancel Delete Account via Keep my account returns to Profile", async ({
+  test("[E2E-UC2.21-04] Cancel Delete Account via Keep my account returns to Profile", async ({
     page,
   }) => {
     await registerViaUi(page, { email: uniqueEmail("uc222.cancel") })
@@ -454,7 +642,7 @@ test.describe("UC 2.22 — Delete Account", () => {
     await expect(page.getByRole("heading", { name: /Account & preferences/i })).toBeVisible()
   })
 
-  test("[E2E-UC2.22-05] Delete account cleanly when user owns a solo trip", async ({
+  test("[E2E-UC2.21-05] Delete account cleanly when user owns a solo trip", async ({
     page,
   }) => {
     const { password } = await registerViaUi(page, {

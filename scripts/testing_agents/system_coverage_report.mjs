@@ -217,7 +217,7 @@ function main() {
     `| **Backend (FastAPI + coverage.py)** | \`${backendCoverage.statements.pct}%\` (${backendCoverage.statements.covered}/${backendCoverage.statements.total}) | \`${backendCoverage.methods.pct}%\` (${backendCoverage.methods.covered}/${backendCoverage.methods.total}) | \`${backendCoverage.branches.pct}%\` (${backendCoverage.branches.covered}/${backendCoverage.branches.total}) | \`reports/coverage/backend-system/index.html\` |`,
     `| **Frontend (Vite Istanbul + NYC)** | \`${frontendCoverage.statements.pct}%\` (${frontendCoverage.statements.covered}/${frontendCoverage.statements.total}) | \`${frontendCoverage.methods.pct}%\` (${frontendCoverage.methods.covered}/${frontendCoverage.methods.total}) | \`${frontendCoverage.branches.pct}%\` (${frontendCoverage.branches.covered}/${frontendCoverage.branches.total}) | \`reports/coverage/frontend-system/index.html\` |`,
     "",
-    "## Use Case Functional Coverage Matrix (UC 2.1 – UC 2.26)",
+    "## Use Case Functional Coverage Matrix (UC 2.1 to UC 2.25)",
     "",
     "| UC ID | Use Case | Owner | Milestone Status | Mapped Scenarios | Passed | Meets >= 5 |",
     "| --- | --- | --- | --- | :---: | :---: | :---: |",

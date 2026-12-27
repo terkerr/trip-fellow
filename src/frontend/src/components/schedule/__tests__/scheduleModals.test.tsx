@@ -549,4 +549,43 @@ describe("Schedule Modals (CreateTripModal, ActivityModal, EditTripModal)", () =
     await user.upload(screen.getByTestId("import-trip-file-input"), badFile)
     expect(await screen.findByRole("alert")).toBeInTheDocument()
   })
+
+  it("[bva] filters CreateTripModal catalog by city/label/query, removes selected stop, and edits ActivityModal fields", async () => {
+    const user = userEvent.setup()
+    vi.mocked(tripsApi.create).mockRejectedValueOnce(new ApiError("Server busy", 503))
+
+    const rCreate = wrap(
+      <CreateTripModal
+        destinations={destinations}
+        onClose={vi.fn()}
+        onCreated={vi.fn()}
+      />,
+    )
+    await user.selectOptions(screen.getByLabelText("Filter catalog city"), "dalat")
+    await user.type(screen.getByLabelText("Search catalog places"), "Túi Mơ To")
+    const addBtn = await screen.findByRole("button", { name: /Add to Day 1/i })
+    await user.click(addBtn)
+    await user.click(screen.getByRole("button", { name: /Remove/i }))
+    await user.type(screen.getByLabelText(/Trip name/i), "Error Trip")
+    await user.click(screen.getByRole("button", { name: /Create Trip/i }))
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Server busy/i)
+    rCreate.unmount()
+
+    const onSaved = vi.fn()
+    wrap(
+      <ActivityModal
+        trip={sampleTrip}
+        destinations={destinations}
+        initialDayIndex={0}
+        onClose={vi.fn()}
+        onSaved={onSaved}
+      />,
+    )
+    await user.type(screen.getByPlaceholderText(/Pick from catalog/i), "Custom Sunset Walk")
+    await user.type(screen.getByLabelText(/Est\. cost/i), "75000")
+    await user.type(screen.getByLabelText(/Notes/i), "Bring jacket")
+    await user.click(screen.getByRole("checkbox"))
+    await user.click(screen.getByRole("button", { name: /Add to Schedule/i }))
+    await waitFor(() => expect(onSaved).toHaveBeenCalled())
+  })
 })

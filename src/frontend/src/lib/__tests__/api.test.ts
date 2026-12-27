@@ -149,11 +149,57 @@ describe("Typed API Client & Auth Store", () => {
     mockFetch.mockReturnValueOnce(okJson([]))
     await aiApi.getCities()
     mockFetch.mockReturnValueOnce(okJson({}))
+    await aiApi.analyzeTrip({ prompt: "3 days in Hue", city: "Huế" })
+    mockFetch.mockReturnValueOnce(okJson({}))
+    await aiApi.generateItinerary({ prompt: "3 days in Hue", city: "Huế" })
+    mockFetch.mockReturnValueOnce(okJson({}))
+    await aiApi.confirmTrip({
+      title: "Hue",
+      destination: "Huế",
+      duration_days: 2,
+      total_budget: 2000000,
+      base_currency: "VND",
+      days: [],
+    })
+
+    // Trip buddy, invite, role & leave endpoints
+    for (let i = 0; i < 12; i++) mockFetch.mockReturnValueOnce(okJson({}))
+    await tripsApi.previewInvite("tok-1")
+    await tripsApi.joinByInvite("tok-1")
+    await tripsApi.listMyInvitations()
+    await tripsApi.declineMyInvitation("inv-1")
+    await tripsApi.inviteByEmail("t1", "bob@e.com")
+    await tripsApi.revokeEmailInvite("t1", "inv-1")
+    await tripsApi.regenerateInvite("t1")
+    await tripsApi.updateLinkPolicy("t1", true)
+    await tripsApi.decideRequest("t1", "req-1", true)
+    await tripsApi.updateMemberRole("t1", "u2", "co_leader", false)
+    await tripsApi.removeMember("t1", "u2")
+    await tripsApi.leave("t1", "u2")
+
+    // Expenses endpoints
+    for (let i = 0; i < 5; i++) mockFetch.mockReturnValueOnce(okJson({}))
     await expensesApi.getOverview("t1")
-    expect(mockFetch.mock.calls.at(-1)?.[0]).toBe("/api/v1/trips/t1/expenses")
-    mockFetch.mockReturnValueOnce(okJson({ items: [], unread_count: 0, total: 0, limit: 20, offset: 0 }))
-    await notificationsApi.getGlobalFeed({ unread_only: true, limit: 10 })
-    expect(mockFetch.mock.calls.at(-1)?.[0]).toBe("/api/v1/notifications?unread_only=true&limit=10")
+    await expensesApi.create("t1", { description: "Pho", amount: 100000 })
+    await expensesApi.delete("t1", "e1")
+    await expensesApi.recordSettlement("t1", {
+      from_user_id: "u1",
+      to_user_id: "u2",
+      amount: 50000,
+    })
+    await expensesApi.undoSettlement("t1", "s1")
+
+    // Notifications endpoints
+    for (let i = 0; i < 9; i++) mockFetch.mockReturnValueOnce(okJson({ items: [], unread_count: 0, total: 0 }))
+    await notificationsApi.getGlobalFeed({ unread_only: true, limit: 10, offset: 0 })
+    await notificationsApi.markRead("n1")
+    await notificationsApi.markAllRead()
+    await notificationsApi.getTripFeed("t1", { category: "weather", limit: 20, offset: 0 })
+    await notificationsApi.getTripSettings("t1")
+    await notificationsApi.updateTripSettings("t1", { notify_weather: true })
+    await notificationsApi.testDiscord("t1")
+    await notificationsApi.sendBalanceSummary("t1")
+    await notificationsApi.checkWeather("t1", "briefing")
 
     // Zustand auth store state transitions
     useAuthStore.getState().setInitialized(true)

@@ -1,0 +1,1495 @@
+{
+  "generated_at": "2026-12-27T11:50:00.440Z",
+  "backend": {
+    "agent_script": "scripts/testing_agents/backend_unit_agent.py",
+    "status": "PASSED",
+    "min_statement_coverage": 80,
+    "summary": {
+      "total": 95,
+      "passed": 95,
+      "failed": 0,
+      "skipped": 0
+    },
+    "coverage": {
+      "statements": {
+        "covered": 4016,
+        "total": 4309,
+        "pct": 93.2
+      },
+      "methods": {
+        "covered": 209,
+        "total": 221,
+        "pct": 94.57
+      },
+      "branches": {
+        "covered": 853,
+        "total": 1120,
+        "pct": 76.16
+      }
+    },
+    "html_report": "reports/coverage/backend-unit/index.html",
+    "components": [
+      {
+        "id": "backend-auth-security",
+        "name": "Authentication, Security, Sessions, Profile & Account Lifecycle",
+        "use_cases": [
+          "UC 2.1",
+          "UC 2.2",
+          "UC 2.3",
+          "UC 2.7",
+          "UC 2.8",
+          "UC 2.20",
+          "UC 2.21"
+        ],
+        "source_files": [
+          "app/api/v1/auth.py",
+          "app/api/deps.py",
+          "app/core/security.py",
+          "app/schemas/auth.py"
+        ],
+        "test_file": "tests/test_auth_unit.py",
+        "requires_mocks": true,
+        "verification": {
+          "exists": true,
+          "tags": {
+            "normal": true,
+            "bva": true,
+            "error": true
+          },
+          "has_mocks": true,
+          "valid": true
+        }
+      },
+      {
+        "id": "backend-schedule-api",
+        "name": "Locations, Trips, Interactive Planner, Comments, Export & Import API",
+        "use_cases": [
+          "UC 2.9",
+          "UC 2.10",
+          "UC 2.17",
+          "UC 2.18",
+          "UC 2.19"
+        ],
+        "source_files": [
+          "app/api/v1/locations.py",
+          "app/api/v1/trips.py",
+          "app/api/v1/activities.py",
+          "app/core/seed.py"
+        ],
+        "test_file": "tests/test_schedule_api.py",
+        "requires_mocks": false,
+        "verification": {
+          "exists": true,
+          "tags": {
+            "normal": true,
+            "bva": true,
+            "error": true
+          },
+          "has_mocks": true,
+          "valid": true
+        }
+      },
+      {
+        "id": "backend-catalog-coordinates",
+        "name": "Seeded 147-Place Catalog Coordinate Precedence & Validation",
+        "use_cases": [
+          "UC 2.9",
+          "UC 2.12"
+        ],
+        "source_files": [
+          "app/core/seed.py"
+        ],
+        "test_file": "tests/test_catalog_coordinates.py",
+        "requires_mocks": true,
+        "verification": {
+          "exists": true,
+          "tags": {
+            "normal": true,
+            "bva": true,
+            "error": true
+          },
+          "has_mocks": true,
+          "valid": true
+        }
+      },
+      {
+        "id": "backend-buddies-expenses-map",
+        "name": "Trip Roles, Invitations, Join Requests, Expenses API & Map Coordinates",
+        "use_cases": [
+          "UC 2.5",
+          "UC 2.6",
+          "UC 2.11",
+          "UC 2.12",
+          "UC 2.22",
+          "UC 2.23",
+          "UC 2.24"
+        ],
+        "source_files": [
+          "app/api/v1/trips.py",
+          "app/api/v1/expenses.py"
+        ],
+        "test_file": "tests/test_buddies_expenses_map.py",
+        "requires_mocks": false,
+        "verification": {
+          "exists": true,
+          "tags": {
+            "normal": true,
+            "bva": true,
+            "error": true
+          },
+          "has_mocks": true,
+          "valid": true
+        }
+      },
+      {
+        "id": "backend-expenses-domain",
+        "name": "Expense Category Validation, FX Conversion & Debt Settlement Domain",
+        "use_cases": [
+          "UC 2.4",
+          "UC 2.6",
+          "UC 2.11",
+          "UC 2.23"
+        ],
+        "source_files": [
+          "app/expenses/money.py",
+          "app/expenses/settlements.py",
+          "app/expenses/validation.py"
+        ],
+        "test_file": "tests/test_expenses.py",
+        "requires_mocks": false,
+        "verification": {
+          "exists": true,
+          "tags": {
+            "normal": true,
+            "bva": true,
+            "error": true
+          },
+          "has_mocks": false,
+          "valid": true
+        }
+      },
+      {
+        "id": "backend-ai-itinerary",
+        "name": "Gemini AI Trip Analyzer, Location Filter & Itinerary Generator",
+        "use_cases": [
+          "UC 2.15",
+          "UC 2.16"
+        ],
+        "source_files": [
+          "app/api/v1/ai.py",
+          "app/services/gemini_client.py",
+          "app/services/trip_analyzer.py",
+          "app/services/location_filter.py",
+          "app/services/itinerary_generator.py"
+        ],
+        "test_file": "tests/test_ai_unit.py",
+        "requires_mocks": true,
+        "verification": {
+          "exists": true,
+          "tags": {
+            "normal": true,
+            "bva": true,
+            "error": true
+          },
+          "has_mocks": true,
+          "valid": true
+        }
+      },
+      {
+        "id": "backend-notifications",
+        "name": "Dual-Channel In-App & Discord Webhook Notification Engine",
+        "use_cases": [
+          "UC 2.14",
+          "UC 2.25"
+        ],
+        "source_files": [
+          "app/api/v1/notifications.py",
+          "app/services/notifications/dispatcher.py",
+          "app/services/notifications/discord_channel.py",
+          "app/services/notifications/in_app_channel.py",
+          "app/services/notifications/formatters.py"
+        ],
+        "test_file": "tests/test_notifications.py",
+        "requires_mocks": true,
+        "verification": {
+          "exists": true,
+          "tags": {
+            "normal": true,
+            "bva": true,
+            "error": true
+          },
+          "has_mocks": true,
+          "valid": true
+        }
+      },
+      {
+        "id": "backend-weather-alerts",
+        "name": "Open-Meteo Weather Forecast, Briefings, Severe Alerts & Scheduler",
+        "use_cases": [
+          "UC 2.13",
+          "UC 2.25"
+        ],
+        "source_files": [
+          "app/services/weather/open_meteo.py",
+          "app/services/weather/weather_service.py",
+          "app/services/weather/scheduler.py",
+          "app/services/weather/wmo_codes.py"
+        ],
+        "test_file": "tests/test_weather_notifications.py",
+        "requires_mocks": true,
+        "verification": {
+          "exists": true,
+          "tags": {
+            "normal": true,
+            "bva": true,
+            "error": true
+          },
+          "has_mocks": true,
+          "valid": true
+        }
+      }
+    ],
+    "tag_warnings": [],
+    "test_cases": [
+      {
+        "name": "test_security_hashing_and_jwt_normal",
+        "suite": "tests.test_auth_unit",
+        "time_sec": 0.129,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_register_creates_verified_user_and_starts_session",
+        "suite": "tests.test_auth_unit",
+        "time_sec": 0.139,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_register_password_length_bva[1234567-422]",
+        "suite": "tests.test_auth_unit",
+        "time_sec": 0.021,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_register_password_length_bva[12345678-201]",
+        "suite": "tests.test_auth_unit",
+        "time_sec": 0.078,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_register_password_length_bva[password2-201]",
+        "suite": "tests.test_auth_unit",
+        "time_sec": 0.084,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_register_password_length_bva[password3-422]",
+        "suite": "tests.test_auth_unit",
+        "time_sec": 0.023,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_register_duplicate_and_validation_errors",
+        "suite": "tests.test_auth_unit",
+        "time_sec": 0.081,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_login_providers_and_mocked_google_oauth",
+        "suite": "tests.test_auth_unit",
+        "time_sec": 0.053,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_deps_rejects_missing_tampered_invalid_jti_expired_and_revoked_sessions",
+        "suite": "tests.test_auth_unit",
+        "time_sec": 0.104,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_profile_update_bio_avatar_bva_and_change_password",
+        "suite": "tests.test_auth_unit",
+        "time_sec": 0.376,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_logout_current_vs_all_devices_and_idempotency",
+        "suite": "tests.test_auth_unit",
+        "time_sec": 0.235,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_delete_account_blocks_sole_leader_and_anonymizes_on_success",
+        "suite": "tests.test_auth_unit",
+        "time_sec": 0.41,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_seed_locations_loads_all_five_json_files_idempotently",
+        "suite": "tests.test_schedule_api",
+        "time_sec": 0.06,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_locations_endpoints_filter_and_search",
+        "suite": "tests.test_schedule_api",
+        "time_sec": 0.152,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_trip_and_schedule_full_lifecycle",
+        "suite": "tests.test_schedule_api",
+        "time_sec": 0.387,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_trip_update_delete_and_validation_edge_cases",
+        "suite": "tests.test_schedule_api",
+        "time_sec": 0.236,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_alembic_migration_chain_is_linear_and_valid",
+        "suite": "tests.test_schedule_api",
+        "time_sec": 0.005,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_seed_locations_without_autocommit_and_json_integrity",
+        "suite": "tests.test_schedule_api",
+        "time_sec": 0.074,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_clear_optional_fields_and_import_append_vs_replace",
+        "suite": "tests.test_schedule_api",
+        "time_sec": 0.214,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_catalog_coordinates",
+        "suite": "tests.test_catalog_coordinates",
+        "time_sec": 0.005,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_explicit_and_url_pairs_never_hash",
+        "suite": "tests.test_catalog_coordinates",
+        "time_sec": 0.002,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_targeted_invite_and_moderated_link_enforce_rbac",
+        "suite": "tests.test_buddies_expenses_map",
+        "time_sec": 0.824,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_priority_2_equal_expense_split_updates_outer_personal_budget_25k_of_100k",
+        "suite": "tests.test_buddies_expenses_map",
+        "time_sec": 0.755,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_priority_3_all_catalog_places_and_day_stops_have_lat_lon_coordinates",
+        "suite": "tests.test_buddies_expenses_map",
+        "time_sec": 0.154,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_moderated_link_private_inbox_and_rotation",
+        "suite": "tests.test_buddies_expenses_map",
+        "time_sec": 0.662,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_personal_invites_only_for_recipient",
+        "suite": "tests.test_buddies_expenses_map",
+        "time_sec": 0.69,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_leadership_limits_reviews_and_handoff",
+        "suite": "tests.test_buddies_expenses_map",
+        "time_sec": 1.192,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_private_request_notifications_and_stale_nomination",
+        "suite": "tests.test_buddies_expenses_map",
+        "time_sec": 0.685,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_category_normalization_duplicates_quota_and_rename",
+        "suite": "tests.test_expenses",
+        "time_sec": 0.001,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_expense_details_validate_trip_access_payer_and_category",
+        "suite": "tests.test_expenses",
+        "time_sec": 0.001,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_fx_uses_exact_rate_rounding_and_same_currency",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_fx_rejects_invalid_amounts[0]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_fx_rejects_invalid_amounts[-1]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_fx_rejects_invalid_amounts[NaN]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_fx_rejects_invalid_amounts[Infinity]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_fx_rejects_invalid_amounts[0.001]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_fx_reports_unavailable_quote[None]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0.001,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_fx_reports_unavailable_quote[rate1]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_fx_reports_unavailable_quote[rate2]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_fx_reports_unavailable_quote[rate3]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_equal_split_conserves_odd_total_and_breaks_ties_by_member_id",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_exact_split_accepts_zero_share_and_uses_converted_total",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_exact_split_reports_signed_discrepancy[99.99-0.01]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_exact_split_reports_signed_discrepancy[100.01--0.01]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_percentage_split_uses_largest_remainder_and_keeps_zero_shares",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_percentage_split_rejects_even_a_small_mismatch_without_context_rounding",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_split_rejects_invalid_participants_and_values[equal-shares0]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_split_rejects_invalid_participants_and_values[equal-shares1]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_split_rejects_invalid_participants_and_values[exact-shares2]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_split_rejects_invalid_participants_and_values[exact-shares3]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_split_rejects_invalid_participants_and_values[percentage-shares4]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_split_rejects_invalid_participants_and_values[percentage-shares5]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0.001,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_ledger_aggregates_actual_shares_and_preserves_historical_members",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_incomplete_expenses_fail_instead_of_displaying_misleading_transfers[shares0]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0.002,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_incomplete_expenses_fail_instead_of_displaying_misleading_transfers[shares1]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0.001,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_incomplete_expenses_fail_instead_of_displaying_misleading_transfers[shares2]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0.001,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_optimal_transfers_improves_on_largest_first_greedy",
+        "suite": "tests.test_expenses",
+        "time_sec": 0.001,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_optimal_transfers_against_independent_zero_sum_partition_oracle",
+        "suite": "tests.test_expenses",
+        "time_sec": 0.039,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_settlement_confirmation_history_reversal_and_new_expense",
+        "suite": "tests.test_expenses",
+        "time_sec": 0.003,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_settlement_can_be_confirmed_by_either_party_or_leader[actor0]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0.001,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_settlement_can_be_confirmed_by_either_party_or_leader[actor1]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_settlement_can_be_confirmed_by_either_party_or_leader[actor2]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_settlement_denies_unrelated_members_and_non_members[actor0]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_settlement_denies_unrelated_members_and_non_members[actor1]",
+        "suite": "tests.test_expenses",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_settlement_updates_only_the_selected_transfer_and_validates_payment_details",
+        "suite": "tests.test_expenses",
+        "time_sec": 0.001,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_gemini_client_success_and_fallback_normal",
+        "suite": "tests.test_ai_unit",
+        "time_sec": 0.002,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_gemini_client_error_cases",
+        "suite": "tests.test_ai_unit",
+        "time_sec": 0.004,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_trip_analyzer_overrides_form_fields_and_advanced_prefs_normal",
+        "suite": "tests.test_ai_unit",
+        "time_sec": 0.001,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_trip_analyzer_rejects_malformed_json_and_bad_schema_error",
+        "suite": "tests.test_ai_unit",
+        "time_sec": 0.001,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_location_filter_constraints_scoring_and_boundaries_bva",
+        "suite": "tests.test_ai_unit",
+        "time_sec": 0.007,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_itinerary_generator_and_ai_endpoints_normal",
+        "suite": "tests.test_ai_unit",
+        "time_sec": 0.165,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_ai_endpoints_error_and_vegetarian_fallback_error",
+        "suite": "tests.test_ai_unit",
+        "time_sec": 0.136,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_open_meteo_wmo_codes_and_scheduler_normal",
+        "suite": "tests.test_ai_unit",
+        "time_sec": 0.008,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_co_leader_settings_scope_and_demotion",
+        "suite": "tests.test_notifications",
+        "time_sec": 0.619,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_rbac_webhook_masking_and_disconnect",
+        "suite": "tests.test_notifications",
+        "time_sec": 0.702,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_ssrf_webhook_validation_rejects_unsafe_urls[http://discord.com/api/webhooks/123456/token]",
+        "suite": "tests.test_notifications",
+        "time_sec": 0.001,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_ssrf_webhook_validation_rejects_unsafe_urls[https://evil.example/api/webhooks/123456/token]",
+        "suite": "tests.test_notifications",
+        "time_sec": 0.001,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_ssrf_webhook_validation_rejects_unsafe_urls[https://127.0.0.1/api/webhooks/123456/token]",
+        "suite": "tests.test_notifications",
+        "time_sec": 0.001,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_ssrf_webhook_validation_rejects_unsafe_urls[https://169.254.169.254/latest/meta-data/]",
+        "suite": "tests.test_notifications",
+        "time_sec": 0.001,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_ssrf_webhook_validation_rejects_unsafe_urls[https://user:pass@discord.com/api/webhooks/123456/token]",
+        "suite": "tests.test_notifications",
+        "time_sec": 0.001,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_ssrf_webhook_validation_rejects_unsafe_urls[https://discord.com:8443/api/webhooks/123456/token]",
+        "suite": "tests.test_notifications",
+        "time_sec": 0.001,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_ssrf_webhook_validation_rejects_unsafe_urls[https://discord.com/api/webhooks/123456/token?wait=true]",
+        "suite": "tests.test_notifications",
+        "time_sec": 0.001,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_ssrf_webhook_validation_rejects_unsafe_urls[https://discord.com/api/webhooks/not-a-number/token]",
+        "suite": "tests.test_notifications",
+        "time_sec": 0.001,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_ssrf_webhook_validation_rejects_unsafe_urls[https://discord.com/other/path]",
+        "suite": "tests.test_notifications",
+        "time_sec": 0.001,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_ssrf_webhook_validation_accepts_official_hosts_and_normalizes_trailing_slash",
+        "suite": "tests.test_notifications",
+        "time_sec": 0,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_discord_channel_masks_secret_token_on_timeout_and_http_error",
+        "suite": "tests.test_notifications",
+        "time_sec": 0.003,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_duplicate_active_webhook_warning_does_not_leak_other_trip_title",
+        "suite": "tests.test_notifications",
+        "time_sec": 0.194,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_dispatcher_category_toggle_and_channel_error_isolation",
+        "suite": "tests.test_notifications",
+        "time_sec": 0.369,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_in_app_feed_pagination_read_unread_and_trip_delete_set_null",
+        "suite": "tests.test_notifications",
+        "time_sec": 0.601,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_phase3_hooks_trips_activities_and_ai_single_summary",
+        "suite": "tests.test_notifications",
+        "time_sec": 0.551,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_phase3_expense_hooks_option_a_settlement_and_balance_summary",
+        "suite": "tests.test_notifications",
+        "time_sec": 0.689,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_three_tier_coordinate_resolution_and_caching",
+        "suite": "tests.test_weather_notifications",
+        "time_sec": 0.18,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_evening_briefing_timezone_idempotency_end_date_cutoff_and_toggle",
+        "suite": "tests.test_weather_notifications",
+        "time_sec": 0.114,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_severe_alert_thresholds_quiet_hours_and_cooldown",
+        "suite": "tests.test_weather_notifications",
+        "time_sec": 0.129,
+        "status": "Passed",
+        "message": null
+      },
+      {
+        "name": "test_manual_weather_check_does_not_mutate_scheduler_state_and_handles_errors",
+        "suite": "tests.test_weather_notifications",
+        "time_sec": 0.219,
+        "status": "Passed",
+        "message": null
+      }
+    ]
+  },
+  "frontend": {
+    "agent_script": "scripts/testing_agents/frontend_unit_agent.mjs",
+    "status": "PASSED",
+    "min_statement_coverage": 80,
+    "summary": {
+      "total": 54,
+      "passed": 54,
+      "failed": 0,
+      "skipped": 0
+    },
+    "coverage": {
+      "statements": {
+        "covered": 2549,
+        "total": 3184,
+        "pct": 80.05
+      },
+      "methods": {
+        "covered": 814,
+        "total": 1118,
+        "pct": 72.8
+      },
+      "branches": {
+        "covered": 2502,
+        "total": 3405,
+        "pct": 73.48
+      }
+    },
+    "html_report": "reports/coverage/frontend-unit/index.html",
+    "components": [
+      {
+        "id": "frontend-api-client",
+        "name": "Typed API Client & Auth Store",
+        "use_cases": [
+          "UC 2.1",
+          "UC 2.2",
+          "UC 2.3",
+          "UC 2.7",
+          "UC 2.8",
+          "UC 2.13",
+          "UC 2.14",
+          "UC 2.15",
+          "UC 2.16",
+          "UC 2.20",
+          "UC 2.21",
+          "UC 2.24",
+          "UC 2.25"
+        ],
+        "source_files": [
+          "src/lib/api.ts",
+          "src/stores/authStore.ts"
+        ],
+        "test_file": "src/lib/__tests__/api.test.ts",
+        "requires_mocks": true,
+        "verification": {
+          "exists": true,
+          "tags": {
+            "normal": true,
+            "bva": true,
+            "error": true
+          },
+          "has_mocks": true,
+          "valid": true
+        }
+      },
+      {
+        "id": "frontend-schedule-utils",
+        "name": "Itinerary Formatting, Date Math & JSON Import Normalization Utilities",
+        "use_cases": [
+          "UC 2.9",
+          "UC 2.10",
+          "UC 2.18",
+          "UC 2.19"
+        ],
+        "source_files": [
+          "src/lib/scheduleUtils.ts"
+        ],
+        "test_file": "src/lib/__tests__/scheduleUtils.test.ts",
+        "requires_mocks": false,
+        "verification": {
+          "exists": true,
+          "tags": {
+            "normal": true,
+            "bva": true,
+            "error": true
+          },
+          "has_mocks": false,
+          "valid": true
+        }
+      },
+      {
+        "id": "frontend-auth-pages",
+        "name": "Login, Register & ProtectedRoute Components",
+        "use_cases": [
+          "UC 2.1",
+          "UC 2.2"
+        ],
+        "source_files": [
+          "src/pages/LoginPage.tsx",
+          "src/pages/RegisterPage.tsx",
+          "src/components/ProtectedRoute.tsx",
+          "src/components/AuthLayout.tsx"
+        ],
+        "test_file": "src/pages/__tests__/authPages.test.tsx",
+        "requires_mocks": true,
+        "verification": {
+          "exists": true,
+          "tags": {
+            "normal": true,
+            "bva": true,
+            "error": true
+          },
+          "has_mocks": true,
+          "valid": true
+        }
+      },
+      {
+        "id": "frontend-profile-account",
+        "name": "Profile, Change Password, Logout Scope & Delete Account",
+        "use_cases": [
+          "UC 2.3",
+          "UC 2.7",
+          "UC 2.8",
+          "UC 2.20",
+          "UC 2.21"
+        ],
+        "source_files": [
+          "src/pages/DashboardPage.tsx",
+          "src/WorkspaceScreen.tsx"
+        ],
+        "test_file": "src/pages/__tests__/profileAccount.test.tsx",
+        "requires_mocks": true,
+        "verification": {
+          "exists": true,
+          "tags": {
+            "normal": true,
+            "bva": true,
+            "error": true
+          },
+          "has_mocks": true,
+          "valid": true
+        }
+      },
+      {
+        "id": "frontend-schedule-modals",
+        "name": "CreateTrip, Activity, EditTrip & Dialog Modals",
+        "use_cases": [
+          "UC 2.9",
+          "UC 2.10"
+        ],
+        "source_files": [
+          "src/components/schedule/CreateTripChoiceModal.tsx",
+          "src/components/schedule/CreateTripModal.tsx",
+          "src/components/schedule/ActivityModal.tsx",
+          "src/components/schedule/EditTripModal.tsx",
+          "src/components/schedule/ModalDialog.tsx"
+        ],
+        "test_file": "src/components/schedule/__tests__/scheduleModals.test.tsx",
+        "requires_mocks": true,
+        "verification": {
+          "exists": true,
+          "tags": {
+            "normal": true,
+            "bva": true,
+            "error": true
+          },
+          "has_mocks": true,
+          "valid": true
+        }
+      },
+      {
+        "id": "frontend-planner-view",
+        "name": "Interactive Planner Board, Embedded Map, Comments & Draft Save",
+        "use_cases": [
+          "UC 2.10",
+          "UC 2.12",
+          "UC 2.17",
+          "UC 2.18",
+          "UC 2.19"
+        ],
+        "source_files": [
+          "src/components/schedule/PlannerView.tsx",
+          "src/components/schedule/TripEmbeddedMap.tsx"
+        ],
+        "test_file": "src/components/schedule/__tests__/PlannerView.test.tsx",
+        "requires_mocks": true,
+        "verification": {
+          "exists": true,
+          "tags": {
+            "normal": true,
+            "bva": true,
+            "error": true
+          },
+          "has_mocks": true,
+          "valid": true
+        }
+      },
+      {
+        "id": "frontend-buddies-join",
+        "name": "Trip Buddies, Role Delegation, Invite Moderation & Join Page",
+        "use_cases": [
+          "UC 2.5",
+          "UC 2.22",
+          "UC 2.24"
+        ],
+        "source_files": [
+          "src/components/buddies/TripBuddiesView.tsx",
+          "src/pages/JoinTripPage.tsx"
+        ],
+        "test_file": "src/components/buddies/__tests__/TripBuddiesView.test.tsx",
+        "requires_mocks": true,
+        "verification": {
+          "exists": true,
+          "tags": {
+            "normal": true,
+            "bva": true,
+            "error": true
+          },
+          "has_mocks": true,
+          "valid": true
+        }
+      },
+      {
+        "id": "frontend-notifications-weather",
+        "name": "Notification Bell, Trip Notification Feed, Discord & Weather Settings",
+        "use_cases": [
+          "UC 2.13",
+          "UC 2.14",
+          "UC 2.25"
+        ],
+        "source_files": [
+          "src/components/notifications/NotificationBell.tsx",
+          "src/components/notifications/TripNotificationsView.tsx"
+        ],
+        "test_file": "src/components/notifications/__tests__/Notifications.test.tsx",
+        "requires_mocks": true,
+        "verification": {
+          "exists": true,
+          "tags": {
+            "normal": true,
+            "bva": true,
+            "error": true
+          },
+          "has_mocks": true,
+          "valid": true
+        }
+      },
+      {
+        "id": "frontend-ai-planner",
+        "name": "Gemini AI Trip Creation, Advanced Preferences & Itinerary Preview",
+        "use_cases": [
+          "UC 2.15",
+          "UC 2.16"
+        ],
+        "source_files": [
+          "src/components/ai/AiCreateTripModal.tsx",
+          "src/components/ai/AdvancedPreferencesModal.tsx",
+          "src/components/ai/AiPlannerView.tsx"
+        ],
+        "test_file": "src/components/ai/__tests__/AiPlanner.test.tsx",
+        "requires_mocks": true,
+        "verification": {
+          "exists": true,
+          "tags": {
+            "normal": true,
+            "bva": true,
+            "error": true
+          },
+          "has_mocks": true,
+          "valid": true
+        }
+      },
+      {
+        "id": "frontend-expenses",
+        "name": "Shared Expense Panel, Category Filtering, Optimal Debt Settlement & CSV Export",
+        "use_cases": [
+          "UC 2.4",
+          "UC 2.6",
+          "UC 2.11",
+          "UC 2.23"
+        ],
+        "source_files": [
+          "src/components/expenses/TripExpensesPanel.tsx",
+          "src/components/expenses/ExpenseLedgerView.tsx",
+          "src/components/expenses/ExpensesView.tsx",
+          "src/components/expenses/expenseViewData.ts"
+        ],
+        "test_file": "src/components/expenses/__tests__/Expenses.test.tsx",
+        "requires_mocks": true,
+        "verification": {
+          "exists": true,
+          "tags": {
+            "normal": true,
+            "bva": true,
+            "error": true
+          },
+          "has_mocks": true,
+          "valid": true
+        }
+      }
+    ],
+    "tag_warnings": [],
+    "test_cases": [
+      {
+        "name": "Typed API Client & Auth Store [normal] invokes authApi endpoints with credentials include and JSON body",
+        "suite": "src/lib/__tests__/api.test.ts",
+        "status": "Passed"
+      },
+      {
+        "name": "Typed API Client & Auth Store [bva] builds query strings cleanly for optional params and updates authStore",
+        "suite": "src/lib/__tests__/api.test.ts",
+        "status": "Passed"
+      },
+      {
+        "name": "Typed API Client & Auth Store [error] parses string detail, Pydantic validation list detail, and non-JSON error responses into ApiError",
+        "suite": "src/lib/__tests__/api.test.ts",
+        "status": "Passed"
+      },
+      {
+        "name": "Schedule & Itinerary Domain Utilities (scheduleUtils) [normal] formats dates, money, day headers, categories, and valid imported JSON",
+        "suite": "src/lib/__tests__/scheduleUtils.test.ts",
+        "status": "Passed"
+      },
+      {
+        "name": "Schedule & Itinerary Domain Utilities (scheduleUtils) [bva] enforces inclusive 1-day floor, non-finite money fallback, and 200-item / day bounds",
+        "suite": "src/lib/__tests__/scheduleUtils.test.ts",
+        "status": "Passed"
+      },
+      {
+        "name": "Schedule & Itinerary Domain Utilities (scheduleUtils) [error] rejects malformed structures, missing titles/days, bad times, and negative costs",
+        "suite": "src/lib/__tests__/scheduleUtils.test.ts",
+        "status": "Passed"
+      },
+      {
+        "name": "Schedule & Itinerary Domain Utilities (scheduleUtils) [normal] resolves Today temporal status, Now line index, and drag edge auto-scroll velocity",
+        "suite": "src/lib/__tests__/scheduleUtils.test.ts",
+        "status": "Passed"
+      },
+      {
+        "name": "Schedule & Itinerary Domain Utilities (scheduleUtils) [bva] handles trip date boundaries, midnight/end-of-day clamps, and edge threshold limits",
+        "suite": "src/lib/__tests__/scheduleUtils.test.ts",
+        "status": "Passed"
+      },
+      {
+        "name": "Schedule & Itinerary Domain Utilities (scheduleUtils) [error] handles invalid time formats and degenerate auto-scroll bounds safely",
+        "suite": "src/lib/__tests__/scheduleUtils.test.ts",
+        "status": "Passed"
+      },
+      {
+        "name": "Auth Pages & ProtectedRoute [normal] renders LoginPage with deleted notice and signs in to dashboard",
+        "suite": "src/pages/__tests__/authPages.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "Auth Pages & ProtectedRoute [normal] registers account and navigates directly to dashboard without OTP",
+        "suite": "src/pages/__tests__/authPages.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "Auth Pages & ProtectedRoute [bva] validates 7-char password boundary and blank name on RegisterPage",
+        "suite": "src/pages/__tests__/authPages.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "Auth Pages & ProtectedRoute [error] handles invalid login credentials, clears password, and redirects unauthenticated ProtectedRoute",
+        "suite": "src/pages/__tests__/authPages.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "Auth Pages & ProtectedRoute [normal] mounts App root and hydrates authenticated session or falls back to login",
+        "suite": "src/pages/__tests__/authPages.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "Profile, Change Password, Logout Scope & Delete Account Flows [normal] renders real Profile info, updates profile via Edit Profile modal, and saves preferences",
+        "suite": "src/pages/__tests__/profileAccount.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "Profile, Change Password, Logout Scope & Delete Account Flows [normal] opens Logout modal with active sessions and signs out all devices",
+        "suite": "src/pages/__tests__/profileAccount.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "Profile, Change Password, Logout Scope & Delete Account Flows [bva] enforces password match and 8-char min in Change Password modal, and exact DELETE phrase",
+        "suite": "src/pages/__tests__/profileAccount.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "Profile, Change Password, Logout Scope & Delete Account Flows [error] blocks account deletion when active shared trip leader guard is active and handles wrong password",
+        "suite": "src/pages/__tests__/profileAccount.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "Profile, Change Password, Logout Scope & Delete Account Flows [normal] renders My Trips list with search and filters",
+        "suite": "src/pages/__tests__/profileAccount.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "Profile, Change Password, Logout Scope & Delete Account Flows [normal] navigates Dashboard, changes password, and completes account deletion cleanly",
+        "suite": "src/pages/__tests__/profileAccount.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "Profile, Change Password, Logout Scope & Delete Account Flows [bva] validates avatar upload type/size and toggles preferences/navigation",
+        "suite": "src/pages/__tests__/profileAccount.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "Profile, Change Password, Logout Scope & Delete Account Flows [normal] calculates settlements and renders Dashboard invitations, Create Trip modals, pagination, and workspace tabs",
+        "suite": "src/pages/__tests__/profileAccount.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "AI Itinerary Components & CreateTripChoiceModal (UC 2.9, UC 2.15, UC 2.16) [normal] renders CreateTripChoiceModal and AiPlannerView full analyze, generate, variation, and JSON toggles",
+        "suite": "src/components/ai/__tests__/AiPlanner.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "AI Itinerary Components & CreateTripChoiceModal (UC 2.9, UC 2.15, UC 2.16) [bva] resets AdvancedPreferencesModal and completes AiCreateTripModal generate -> confirm trip flow",
+        "suite": "src/components/ai/__tests__/AiPlanner.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "AI Itinerary Components & CreateTripChoiceModal (UC 2.9, UC 2.15, UC 2.16) [error] displays Gemini unconfigured notice and handles AI endpoint error responses",
+        "suite": "src/components/ai/__tests__/AiPlanner.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "TripBuddiesView & JoinTripPage (UC 2.5, UC 2.22, UC 2.24) [normal] manages travelers, roles, email invites, link/QR sharing, pending requests, and leader transfer/leave",
+        "suite": "src/components/buddies/__tests__/TripBuddiesView.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "TripBuddiesView & JoinTripPage (UC 2.5, UC 2.22, UC 2.24) [bva] lets a Co-leader decline join requests, nominate members, and handle action errors",
+        "suite": "src/components/buddies/__tests__/TripBuddiesView.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "TripBuddiesView & JoinTripPage (UC 2.5, UC 2.22, UC 2.24) [bva] enforces 2/2 Co-leader cap hint, request approve/decline, and non-leader leave flow",
+        "suite": "src/components/buddies/__tests__/TripBuddiesView.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "TripBuddiesView & JoinTripPage (UC 2.5, UC 2.22, UC 2.24) [error] handles 403 restricted trip view and JoinTripPage states (open, approval-required, pending, already member, invalid token)",
+        "suite": "src/components/buddies/__tests__/TripBuddiesView.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "TripExpensesPanel, ExpenseLedgerView & expenseViewData (UC 2.4, UC 2.6, UC 2.11, UC 2.23) [normal] renders TripExpensesPanel, logs shared expense, filters categories, settles/undoes debt, and sends Discord balance summary",
+        "suite": "src/components/expenses/__tests__/Expenses.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "TripExpensesPanel, ExpenseLedgerView & expenseViewData (UC 2.4, UC 2.6, UC 2.11, UC 2.23) [bva] filters ExpenseLedgerView by custom category, calculates exact minor-unit subtotal, and exports CSV",
+        "suite": "src/components/expenses/__tests__/Expenses.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "TripExpensesPanel, ExpenseLedgerView & expenseViewData (UC 2.4, UC 2.6, UC 2.11, UC 2.23) [error] renders 403 restricted expense error state and handles Back to My Trips",
+        "suite": "src/components/expenses/__tests__/Expenses.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "NotificationBell & TripNotificationsView (UC 2.13, UC 2.14, UC 2.25) [normal] renders NotificationBell with unread badge, invitations, mark read, mark all read, and navigation",
+        "suite": "src/components/notifications/__tests__/Notifications.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "NotificationBell & TripNotificationsView (UC 2.13, UC 2.14, UC 2.25) [normal] renders Leader settings in TripNotificationsView, saves webhook/toggles/schedule, and runs manual actions",
+        "suite": "src/components/notifications/__tests__/Notifications.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "NotificationBell & TripNotificationsView (UC 2.13, UC 2.14, UC 2.25) [bva] formats relative time boundaries and renders read-only Member notification panel with Disconnect flow",
+        "suite": "src/components/notifications/__tests__/Notifications.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "NotificationBell & TripNotificationsView (UC 2.13, UC 2.14, UC 2.25) [error] handles 403 forbidden trip notification access and API failures",
+        "suite": "src/components/notifications/__tests__/Notifications.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "NotificationBell & TripNotificationsView (UC 2.13, UC 2.14, UC 2.25) [error] exercises NotificationBell Escape/join/deleted events and TripNotificationsView load-more & mutation error handlers",
+        "suite": "src/components/notifications/__tests__/Notifications.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "PlannerView Component (UC 2.10, 2.17, 2.19, 2.20) [normal] renders Kanban board, Embedded Map, comments, manual draft save, and export/delete modals",
+        "suite": "src/components/schedule/__tests__/PlannerView.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "PlannerView Component (UC 2.10, 2.17, 2.19, 2.20) [bva] enforces Member read-only controls and toggles details drawer",
+        "suite": "src/components/schedule/__tests__/PlannerView.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "PlannerView Component (UC 2.10, 2.17, 2.19, 2.20) [normal] previews JSON import with Append/Replace options and prints empty itinerary notice",
+        "suite": "src/components/schedule/__tests__/PlannerView.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "PlannerView Component (UC 2.10, 2.17, 2.19, 2.20) [error] handles 403 access restricted and remote trip load errors",
+        "suite": "src/components/schedule/__tests__/PlannerView.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "PlannerView Component (UC 2.10, 2.17, 2.19, 2.20) [normal] stages modal edits, supports drag-and-drop, discard, and leave confirmation",
+        "suite": "src/components/schedule/__tests__/PlannerView.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "PlannerView Component (UC 2.10, 2.17, 2.19, 2.20) [error] preserves staged draft when Save Changes fails and allows Save & Leave flow",
+        "suite": "src/components/schedule/__tests__/PlannerView.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "PlannerView Component (UC 2.10, 2.17, 2.19, 2.20) [normal] renders Today column highlight, Now time line, Day Strip drop, edge auto-scroll, and compact map bar for multi-day trips",
+        "suite": "src/components/schedule/__tests__/PlannerView.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "PlannerView Component (UC 2.10, 2.17, 2.19, 2.20) [bva] plots multiple distinct coordinates and estimated pins on TripEmbeddedMap with <=4 day pills",
+        "suite": "src/components/schedule/__tests__/PlannerView.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "PlannerView Component (UC 2.10, 2.17, 2.19, 2.20) [error] handles comment failure, malformed import file, member read-only view, and delete error in PlannerView",
+        "suite": "src/components/schedule/__tests__/PlannerView.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "Schedule Modals (CreateTripModal, ActivityModal, EditTripModal) [normal] creates a trip from catalog places and switches to manual empty schedule",
+        "suite": "src/components/schedule/__tests__/scheduleModals.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "Schedule Modals (CreateTripModal, ActivityModal, EditTripModal) [normal] picks catalog place, warns on overlap, saves activity, and updates trip via EditTripModal",
+        "suite": "src/components/schedule/__tests__/scheduleModals.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "Schedule Modals (CreateTripModal, ActivityModal, EditTripModal) [bva] validates invalid end_time <= start_time in ActivityModal and inverted dates in EditTripModal",
+        "suite": "src/components/schedule/__tests__/scheduleModals.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "Schedule Modals (CreateTripModal, ActivityModal, EditTripModal) [error] reports server error when trip creation fails",
+        "suite": "src/components/schedule/__tests__/scheduleModals.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "Schedule Modals (CreateTripModal, ActivityModal, EditTripModal) [normal] supports header Back navigation in CreateTripModal and AiCreateTripModal (form & preview) without closing on interior whitespace click",
+        "suite": "src/components/schedule/__tests__/scheduleModals.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "Schedule Modals (CreateTripModal, ActivityModal, EditTripModal) [bva] closes ModalDialog only on true outside backdrop clicks and ignores border, inside, drag-out, and disabled Back clicks",
+        "suite": "src/components/schedule/__tests__/scheduleModals.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "Schedule Modals (CreateTripModal, ActivityModal, EditTripModal) [error] keeps AiCreateTripModal open on generation failure and interior clicks",
+        "suite": "src/components/schedule/__tests__/scheduleModals.test.tsx",
+        "status": "Passed"
+      },
+      {
+        "name": "Schedule Modals (CreateTripModal, ActivityModal, EditTripModal) [bva] filters CreateTripModal catalog by city/label/query, removes selected stop, and edits ActivityModal fields",
+        "suite": "src/components/schedule/__tests__/scheduleModals.test.tsx",
+        "status": "Passed"
+      }
+    ]
+  }
+}

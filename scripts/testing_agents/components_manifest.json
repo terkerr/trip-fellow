@@ -1,11 +1,11 @@
 {
-  "version": "1.0",
+  "version": "2.0",
   "required_categories": ["normal", "bva", "error"],
   "backend_components": [
     {
       "id": "backend-auth-security",
       "name": "Authentication, Security, Sessions, Profile & Account Lifecycle",
-      "use_cases": ["UC 2.1", "UC 2.2", "UC 2.7", "UC 2.8", "UC 2.21", "UC 2.22"],
+      "use_cases": ["UC 2.1", "UC 2.2", "UC 2.3", "UC 2.7", "UC 2.8", "UC 2.20", "UC 2.21"],
       "source_files": [
         "app/api/v1/auth.py",
         "app/api/deps.py",
@@ -18,7 +18,7 @@
     {
       "id": "backend-schedule-api",
       "name": "Locations, Trips, Interactive Planner, Comments, Export & Import API",
-      "use_cases": ["UC 2.9", "UC 2.10", "UC 2.17", "UC 2.19", "UC 2.20"],
+      "use_cases": ["UC 2.9", "UC 2.10", "UC 2.17", "UC 2.18", "UC 2.19"],
       "source_files": [
         "app/api/v1/locations.py",
         "app/api/v1/trips.py",
@@ -29,9 +29,30 @@
       "requires_mocks": false
     },
     {
+      "id": "backend-catalog-coordinates",
+      "name": "Seeded 147-Place Catalog Coordinate Precedence & Validation",
+      "use_cases": ["UC 2.9", "UC 2.12"],
+      "source_files": [
+        "app/core/seed.py"
+      ],
+      "test_file": "tests/test_catalog_coordinates.py",
+      "requires_mocks": true
+    },
+    {
+      "id": "backend-buddies-expenses-map",
+      "name": "Trip Roles, Invitations, Join Requests, Expenses API & Map Coordinates",
+      "use_cases": ["UC 2.5", "UC 2.6", "UC 2.11", "UC 2.12", "UC 2.22", "UC 2.23", "UC 2.24"],
+      "source_files": [
+        "app/api/v1/trips.py",
+        "app/api/v1/expenses.py"
+      ],
+      "test_file": "tests/test_buddies_expenses_map.py",
+      "requires_mocks": false
+    },
+    {
       "id": "backend-expenses-domain",
-      "name": "Expense Validation, FX Conversion & Debt Settlement Domain",
-      "use_cases": ["UC 2.4", "UC 2.6", "UC 2.11", "UC 2.24", "UC 2.25"],
+      "name": "Expense Category Validation, FX Conversion & Debt Settlement Domain",
+      "use_cases": ["UC 2.4", "UC 2.6", "UC 2.11", "UC 2.23"],
       "source_files": [
         "app/expenses/money.py",
         "app/expenses/settlements.py",
@@ -39,13 +60,54 @@
       ],
       "test_file": "tests/test_expenses.py",
       "requires_mocks": false
+    },
+    {
+      "id": "backend-ai-itinerary",
+      "name": "Gemini AI Trip Analyzer, Location Filter & Itinerary Generator",
+      "use_cases": ["UC 2.15", "UC 2.16"],
+      "source_files": [
+        "app/api/v1/ai.py",
+        "app/services/gemini_client.py",
+        "app/services/trip_analyzer.py",
+        "app/services/location_filter.py",
+        "app/services/itinerary_generator.py"
+      ],
+      "test_file": "tests/test_ai_unit.py",
+      "requires_mocks": true
+    },
+    {
+      "id": "backend-notifications",
+      "name": "Dual-Channel In-App & Discord Webhook Notification Engine",
+      "use_cases": ["UC 2.14", "UC 2.25"],
+      "source_files": [
+        "app/api/v1/notifications.py",
+        "app/services/notifications/dispatcher.py",
+        "app/services/notifications/discord_channel.py",
+        "app/services/notifications/in_app_channel.py",
+        "app/services/notifications/formatters.py"
+      ],
+      "test_file": "tests/test_notifications.py",
+      "requires_mocks": true
+    },
+    {
+      "id": "backend-weather-alerts",
+      "name": "Open-Meteo Weather Forecast, Briefings, Severe Alerts & Scheduler",
+      "use_cases": ["UC 2.13", "UC 2.25"],
+      "source_files": [
+        "app/services/weather/open_meteo.py",
+        "app/services/weather/weather_service.py",
+        "app/services/weather/scheduler.py",
+        "app/services/weather/wmo_codes.py"
+      ],
+      "test_file": "tests/test_weather_notifications.py",
+      "requires_mocks": true
     }
   ],
   "frontend_components": [
     {
       "id": "frontend-api-client",
       "name": "Typed API Client & Auth Store",
-      "use_cases": ["UC 2.1", "UC 2.2", "UC 2.7", "UC 2.8", "UC 2.13", "UC 2.15", "UC 2.16", "UC 2.21", "UC 2.22"],
+      "use_cases": ["UC 2.1", "UC 2.2", "UC 2.3", "UC 2.7", "UC 2.8", "UC 2.13", "UC 2.14", "UC 2.15", "UC 2.16", "UC 2.20", "UC 2.21", "UC 2.24", "UC 2.25"],
       "source_files": [
         "src/lib/api.ts",
         "src/stores/authStore.ts"
@@ -56,7 +118,7 @@
     {
       "id": "frontend-schedule-utils",
       "name": "Itinerary Formatting, Date Math & JSON Import Normalization Utilities",
-      "use_cases": ["UC 2.9", "UC 2.10", "UC 2.19", "UC 2.20"],
+      "use_cases": ["UC 2.9", "UC 2.10", "UC 2.18", "UC 2.19"],
       "source_files": [
         "src/lib/scheduleUtils.ts"
       ],
@@ -79,7 +141,7 @@
     {
       "id": "frontend-profile-account",
       "name": "Profile, Change Password, Logout Scope & Delete Account",
-      "use_cases": ["UC 2.7", "UC 2.8", "UC 2.21", "UC 2.22"],
+      "use_cases": ["UC 2.3", "UC 2.7", "UC 2.8", "UC 2.20", "UC 2.21"],
       "source_files": [
         "src/pages/DashboardPage.tsx",
         "src/WorkspaceScreen.tsx"
@@ -92,6 +154,7 @@
       "name": "CreateTrip, Activity, EditTrip & Dialog Modals",
       "use_cases": ["UC 2.9", "UC 2.10"],
       "source_files": [
+        "src/components/schedule/CreateTripChoiceModal.tsx",
         "src/components/schedule/CreateTripModal.tsx",
         "src/components/schedule/ActivityModal.tsx",
         "src/components/schedule/EditTripModal.tsx",
@@ -103,11 +166,59 @@
     {
       "id": "frontend-planner-view",
       "name": "Interactive Planner Board, Embedded Map, Comments & Draft Save",
-      "use_cases": ["UC 2.10", "UC 2.17", "UC 2.19", "UC 2.20"],
+      "use_cases": ["UC 2.10", "UC 2.12", "UC 2.17", "UC 2.18", "UC 2.19"],
       "source_files": [
-        "src/components/schedule/PlannerView.tsx"
+        "src/components/schedule/PlannerView.tsx",
+        "src/components/schedule/TripEmbeddedMap.tsx"
       ],
       "test_file": "src/components/schedule/__tests__/PlannerView.test.tsx",
+      "requires_mocks": true
+    },
+    {
+      "id": "frontend-buddies-join",
+      "name": "Trip Buddies, Role Delegation, Invite Moderation & Join Page",
+      "use_cases": ["UC 2.5", "UC 2.22", "UC 2.24"],
+      "source_files": [
+        "src/components/buddies/TripBuddiesView.tsx",
+        "src/pages/JoinTripPage.tsx"
+      ],
+      "test_file": "src/components/buddies/__tests__/TripBuddiesView.test.tsx",
+      "requires_mocks": true
+    },
+    {
+      "id": "frontend-notifications-weather",
+      "name": "Notification Bell, Trip Notification Feed, Discord & Weather Settings",
+      "use_cases": ["UC 2.13", "UC 2.14", "UC 2.25"],
+      "source_files": [
+        "src/components/notifications/NotificationBell.tsx",
+        "src/components/notifications/TripNotificationsView.tsx"
+      ],
+      "test_file": "src/components/notifications/__tests__/Notifications.test.tsx",
+      "requires_mocks": true
+    },
+    {
+      "id": "frontend-ai-planner",
+      "name": "Gemini AI Trip Creation, Advanced Preferences & Itinerary Preview",
+      "use_cases": ["UC 2.15", "UC 2.16"],
+      "source_files": [
+        "src/components/ai/AiCreateTripModal.tsx",
+        "src/components/ai/AdvancedPreferencesModal.tsx",
+        "src/components/ai/AiPlannerView.tsx"
+      ],
+      "test_file": "src/components/ai/__tests__/AiPlanner.test.tsx",
+      "requires_mocks": true
+    },
+    {
+      "id": "frontend-expenses",
+      "name": "Shared Expense Panel, Category Filtering, Optimal Debt Settlement & CSV Export",
+      "use_cases": ["UC 2.4", "UC 2.6", "UC 2.11", "UC 2.23"],
+      "source_files": [
+        "src/components/expenses/TripExpensesPanel.tsx",
+        "src/components/expenses/ExpenseLedgerView.tsx",
+        "src/components/expenses/ExpensesView.tsx",
+        "src/components/expenses/expenseViewData.ts"
+      ],
+      "test_file": "src/components/expenses/__tests__/Expenses.test.tsx",
       "requires_mocks": true
     }
   ]

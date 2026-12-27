@@ -185,6 +185,7 @@ def _all_notifications(db_session: Session) -> list[Notification]:
     )
 
 
+@pytest.mark.normal
 def test_co_leader_settings_scope_and_demotion(
     db_session: Session,
     mock_discord_http: list[dict],
@@ -226,6 +227,7 @@ def test_co_leader_settings_scope_and_demotion(
         app.dependency_overrides.clear()
 
 
+@pytest.mark.normal
 def test_rbac_webhook_masking_and_disconnect(
     db_session: Session,
     mock_discord_http: list[dict],
@@ -307,6 +309,7 @@ def test_rbac_webhook_masking_and_disconnect(
         app.dependency_overrides.clear()
 
 
+@pytest.mark.error
 @pytest.mark.parametrize(
     "bad_url",
     [
@@ -326,6 +329,7 @@ def test_ssrf_webhook_validation_rejects_unsafe_urls(bad_url: str) -> None:
         validate_discord_webhook_url(bad_url)
 
 
+@pytest.mark.bva
 def test_ssrf_webhook_validation_accepts_official_hosts_and_normalizes_trailing_slash() -> None:
     assert validate_discord_webhook_url(VALID_WEBHOOK + "/") == VALID_WEBHOOK
     assert validate_discord_webhook_url(VALID_WEBHOOK_LEGACY) == VALID_WEBHOOK_LEGACY
@@ -333,6 +337,7 @@ def test_ssrf_webhook_validation_accepts_official_hosts_and_normalizes_trailing_
     assert validate_discord_webhook_url(None) is None
 
 
+@pytest.mark.error
 def test_discord_channel_masks_secret_token_on_timeout_and_http_error(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
@@ -373,6 +378,7 @@ def test_discord_channel_masks_secret_token_on_timeout_and_http_error(
     assert "super-secret-token-abc" not in caplog.text
 
 
+@pytest.mark.bva
 def test_duplicate_active_webhook_warning_does_not_leak_other_trip_title(
     db_session: Session,
 ) -> None:
@@ -457,6 +463,7 @@ def test_duplicate_active_webhook_warning_does_not_leak_other_trip_title(
         app.dependency_overrides.clear()
 
 
+@pytest.mark.error
 def test_dispatcher_category_toggle_and_channel_error_isolation(
     db_session: Session,
     monkeypatch: pytest.MonkeyPatch,
@@ -520,6 +527,7 @@ def test_dispatcher_category_toggle_and_channel_error_isolation(
     assert payload["embeds"][0]["title"].startswith(f"[{trip.title}]")
 
 
+@pytest.mark.bva
 def test_in_app_feed_pagination_read_unread_and_trip_delete_set_null(
     db_session: Session,
     mock_discord_http: list[dict],
@@ -598,6 +606,7 @@ def test_in_app_feed_pagination_read_unread_and_trip_delete_set_null(
         app.dependency_overrides.clear()
 
 
+@pytest.mark.normal
 def test_phase3_hooks_trips_activities_and_ai_single_summary(
     db_session: Session,
     mock_discord_http: list[dict],
@@ -726,6 +735,7 @@ def test_phase3_hooks_trips_activities_and_ai_single_summary(
         app.dependency_overrides.clear()
 
 
+@pytest.mark.normal
 def test_phase3_expense_hooks_option_a_settlement_and_balance_summary(
     db_session: Session,
     mock_discord_http: list[dict],

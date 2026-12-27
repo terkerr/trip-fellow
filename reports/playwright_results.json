@@ -1,0 +1,4748 @@
+{
+  "config": {
+    "argv": [
+      "/usr/bin/node",
+      "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/node_modules/.pnpm/@playwright+test@1.66.1/node_modules/@playwright/test/cli.js",
+      "test"
+    ],
+    "configFile": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/playwright.config.ts",
+    "rootDir": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.spec.ts"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/e2e",
+        "snapshotDir": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.spec.ts",
+        "timeout": 45000,
+        "use": {
+          "baseURL": "http://127.0.0.1:5179",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "launchOptions": {
+            "executablePath": "/home/whelxi/.local/bin/google-chrome"
+          },
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.8219.4 Safari/537.36",
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "playwright-report",
+          "open": "never"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/reports/playwright_results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "auth_account.spec.ts",
+      "file": "auth_account.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "UC 2.1 — Register account via Email",
+          "file": "auth_account.spec.ts",
+          "line": 26,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.1-01] Register new user and enter dashboard immediately",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1619,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:11.147Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-f14df7c70006f19265f7",
+              "file": "auth_account.spec.ts",
+              "line": 27,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.1-02] Reject duplicate email registration (case-insensitive) with Sign in link",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1843,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:12.879Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-b4f3856d9ff769cad2a8",
+              "file": "auth_account.spec.ts",
+              "line": 38,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.1-03] Reject short 7-char password and blank full name via client validation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1127,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:14.726Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-d1ea0e103db937bccdce",
+              "file": "auth_account.spec.ts",
+              "line": 60,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.1-04] Enforce password length boundaries (8 and 128 accepted; 129 rejected) via API",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 276,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:15.856Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-a756d811bdc7eb8be21c",
+              "file": "auth_account.spec.ts",
+              "line": 74,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.1-05] Normalize uppercase email and persist active session cookie on reload",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1719,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:16.135Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-98c9b8dd092341797599",
+              "file": "auth_account.spec.ts",
+              "line": 98,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.2 — Log In",
+          "file": "auth_account.spec.ts",
+          "line": 110,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.2-01] Log in with valid credentials and set HTTP-only session cookie",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1601,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:17.858Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-4439e2efa87b08f5bc6c",
+              "file": "auth_account.spec.ts",
+              "line": 111,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.2-02] Reject invalid password without enumeration and clear password input",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1698,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:19.463Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-e87e055af997108d3135",
+              "file": "auth_account.spec.ts",
+              "line": 134,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.2-03] Validate blank email and blank password on Login form",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1096,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:21.167Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-6241356153ccfb88a02d",
+              "file": "auth_account.spec.ts",
+              "line": 153,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.2-04] Display disabled Google OAuth button with configuration notice when unconfigured",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1069,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:22.267Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-78999c28927d9a35dd1d",
+              "file": "auth_account.spec.ts",
+              "line": 162,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.2-05] Redirect unauthenticated /dashboard to /login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 991,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:23.339Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-6dd7cc6dc0cba19113cf",
+              "file": "auth_account.spec.ts",
+              "line": 183,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.7 — View Profile Information",
+          "file": "auth_account.spec.ts",
+          "line": 192,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.7-01] Display authenticated user Full Name, Email, and Verified badge",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1475,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:24.333Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-e13b6be5c7b2800d6969",
+              "file": "auth_account.spec.ts",
+              "line": 193,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.7-02] Display real member join month and year from created_at",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1407,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:25.810Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-abbd68de2f44169a503c",
+              "file": "auth_account.spec.ts",
+              "line": 206,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.7-03] Render initials avatar fallback when avatar_url is null",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1416,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:27.221Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-8ef952beaad4434c1850",
+              "file": "auth_account.spec.ts",
+              "line": 220,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.7-04] Redirect unauthenticated user accessing /profile to /login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1069,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:28.641Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-581e60c25ef630deb3db",
+              "file": "auth_account.spec.ts",
+              "line": 231,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.7-05] Render /profile cleanly on 390x844 mobile viewport without horizontal overflow",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1366,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:29.715Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-d1b1a77fb98b15061e9d",
+              "file": "auth_account.spec.ts",
+              "line": 238,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.8 — Update Profile Information",
+          "file": "auth_account.spec.ts",
+          "line": 252,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.8-01] Update Full Name and Bio and persist across page reload",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2049,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:31.085Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-4d744e117c4e8cd7b6f0",
+              "file": "auth_account.spec.ts",
+              "line": 253,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.8-02] Save travel & notification preferences and persist across reload",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1941,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:33.138Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-627eaa24b8c4c046322e",
+              "file": "auth_account.spec.ts",
+              "line": 274,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.8-03] Cancel Edit Profile discards unsaved changes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1562,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:35.081Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-06a805856d94c63f89c2",
+              "file": "auth_account.spec.ts",
+              "line": 290,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.8-04] Enforce bio 500-char boundary and reject blank full name via API",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1190,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:36.647Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-951d41a0ba952a2cc11b",
+              "file": "auth_account.spec.ts",
+              "line": 304,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.8-05] Upload valid avatar image and reject oversized or invalid file types",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1677,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:37.843Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-0c5164664ffcab256bf3",
+              "file": "auth_account.spec.ts",
+              "line": 349,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.3 - Change Account Password",
+          "file": "auth_account.spec.ts",
+          "line": 377,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.3-01] Change password from Profile and sign in with updated password",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2423,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:39.525Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-b26e2276c074ba9e3e97",
+              "file": "auth_account.spec.ts",
+              "line": 378,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.3-02] Reject incorrect current password in Change Password modal",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1811,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:41.952Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-a55a48aadc5107c02f14",
+              "file": "auth_account.spec.ts",
+              "line": 402,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.3-03] Reject mismatched confirmation password in Change Password modal",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1724,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:43.767Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-20943e840662ee7ec34d",
+              "file": "auth_account.spec.ts",
+              "line": 415,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.3-04] Enforce 8-character minimum length boundary on new password",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1776,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:45.495Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-fbe1bd0da5eb6535aae2",
+              "file": "auth_account.spec.ts",
+              "line": 428,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.3-05] Revoke peer active sessions when changing account password",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2133,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:47.274Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-e0f4c29f0c37d35d3f8b",
+              "file": "auth_account.spec.ts",
+              "line": 449,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.20 - Log Out",
+          "file": "auth_account.spec.ts",
+          "line": 484,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.20-01] Sign out current device via avatar menu and confirmation modal",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1437,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:49.410Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-a26057462e8da9e4ed85",
+              "file": "auth_account.spec.ts",
+              "line": 485,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.20-02] Cancel logout via Stay signed in preserves session",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1371,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:50.849Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-11bc3b936fa997daf0f6",
+              "file": "auth_account.spec.ts",
+              "line": 495,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.20-03] Block protected routes and APIs immediately after logout",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1724,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:52.223Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-d6cb99c63b1fa41c1067",
+              "file": "auth_account.spec.ts",
+              "line": 505,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.20-04] Sign out All active devices revokes separate peer browser session",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2229,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:53.950Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-3b34087a7c7ec180ab7b",
+              "file": "auth_account.spec.ts",
+              "line": 523,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.20-05] Sign out end-to-end on mobile viewport (390x844)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1445,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:56.182Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-0419445ba03c14555042",
+              "file": "auth_account.spec.ts",
+              "line": 561,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.21 - Delete Account",
+          "file": "auth_account.spec.ts",
+          "line": 573,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.21-01] Permanently delete account with password and DELETE confirmation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1838,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:57.631Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-bd81a1e687c05a3bd0bc",
+              "file": "auth_account.spec.ts",
+              "line": 574,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.21-02] Keep Delete submit disabled when phrase is lowercase or checkbox unchecked",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1747,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:46:59.473Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-4ad581d227e9df20ca3f",
+              "file": "auth_account.spec.ts",
+              "line": 598,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.21-03] Reject incorrect password on Delete Account and preserve account",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2116,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:01.222Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-5d672b9033b31f731626",
+              "file": "auth_account.spec.ts",
+              "line": 618,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.21-04] Cancel Delete Account via Keep my account returns to Profile",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1668,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:03.342Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-2918b8f4bf6017a89ad8",
+              "file": "auth_account.spec.ts",
+              "line": 635,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.21-05] Delete account cleanly when user owns a solo trip",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1893,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:05.015Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a52285f5a37884dd6f42-a19b411b7f082060c00d",
+              "file": "auth_account.spec.ts",
+              "line": 645,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "expenses_collab_map.spec.ts",
+      "file": "expenses_collab_map.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "UC 2.4 - Manage Custom Expense Categories",
+          "file": "expenses_collab_map.spec.ts",
+          "line": 75,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.4-01] Create expense with custom category and display custom filter pill on ledger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1217,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:06.936Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-a020ef13e203afef1370",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 76,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.4-02] Filter trip expense ledger exclusively by custom category pill",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1489,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:08.156Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-c278abeb95551a4abb1a",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 98,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.4-03] Trim whitespace around custom category names when recording expenses",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 243,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:09.650Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-c6b935f382e9888f2692",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 124,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.4-04] Enforce category length boundaries (100 chars accepted; blank and 101 rejected)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 220,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:09.896Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-4fa438ccd717d7c45713",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 142,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.4-05] Switch seamlessly between All, default, and multiple custom category filters",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1400,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:10.118Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-2b0474f20e862bb75f51",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 164,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.5 - Manage Workspace Members and Roles",
+          "file": "expenses_collab_map.spec.ts",
+          "line": 197,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.5-01] View trip roster with Leader, Co-leader quota badge, and permission safeguard",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1198,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:11.522Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-510a04f5698a2ceedc06",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 198,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.5-02] Promote Member to Co-leader and demote back to Member as Leader",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1584,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:12.724Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-be19d5f6c6417539a922",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 211,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.5-03] Enforce maximum two Co-leaders cap per trip workspace",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1929,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:14.312Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-210e71b8eb9c9745c760",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 231,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.5-04] Allow Co-leader to nominate Member and Leader to approve promotion request",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2596,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:16.246Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-89a96cefc56d014ccfc8",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 267,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.5-05] Remove member via confirmation modal and block unauthorized role edits (403)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1511,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:18.845Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-0dd7b1f7ceb2ffeecebe",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 295,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.6 - Calculate Optimal Debt Settlement",
+          "file": "expenses_collab_map.spec.ts",
+          "line": 322,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.6-01] Calculate minimal peer-to-peer debt transfers across 3-member group expenses",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1850,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:20.359Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-83d30002e048922429a1",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 323,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.6-02] Synchronize personal trip budget usage (my_spent / total_budget) after split",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1512,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:22.213Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-f08dec820fc4039ca8ef",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 357,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.6-03] Display accurate per-member paid, owed, and net balance breakdown",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 462,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:23.729Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-296523761b9fd3df111b",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 385,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.6-04] Show all settled state when group balances sum to zero",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1201,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:24.193Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-61c6359aa048a68dc32f",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 412,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.6-05] Export trip expense and settlement summary JSON from Expenses panel",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1273,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:25.398Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-9099527694ed143fe874",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 423,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.11 - Manage Shared Expenses",
+          "file": "expenses_collab_map.spec.ts",
+          "line": 440,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.11-01] Add shared expense via UI modal and verify equal split in ledger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2030,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:26.676Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-10215faa2971f6276f2f",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 441,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.11-02] Delete shared expense and recalculate trip spending and balances",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1325,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:28.709Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-d518bec39aeafc821a9b",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 465,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.11-03] Select subset of participants when splitting a shared expense",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 782,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:30.038Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-177beb0fcbc2e470d1c3",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 480,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.11-04] Reject zero/negative amount and blank description with 422 validation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 207,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:30.824Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-4a6ab71ec91e431f6101",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 576,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.11-05] Block non-member access to trip expenses and mutations with 403",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1623,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:31.035Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-4791f71c614e18f0af06",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 598,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.12 - View Interactive Trip Map",
+          "file": "expenses_collab_map.spec.ts",
+          "line": 624,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.12-01] Render embedded OpenStreetMap with plotted coordinates for scheduled stops",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1438,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:32.662Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-13b132a22dc6f84a39d3",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 625,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.12-02] Filter map pins by All Days, Day 1, and Day 2 controls",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1675,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:34.102Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-49b395f4a7150e3060f8",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 644,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.12-03] Zoom in, zoom out, and fit all pins on interactive map canvas",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1740,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:35.780Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-2eb11756af2e32404211",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 668,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.12-04] Click plotted map pin to focus corresponding itinerary activity",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1399,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:37.523Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-55c085e27cc55f3b927b",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 700,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.12-05] Verify all 147 seeded catalog places return valid latitude and longitude",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 337,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:38.926Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-98281ac438d3baa3bfea",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 720,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.22 - Leave Trip and Transfer Leader Role",
+          "file": "expenses_collab_map.spec.ts",
+          "line": 755,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.22-01] Allow non-leader member to leave trip via Leave Trip modal",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1364,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:39.267Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-e36fe1323dbf555ad556",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 756,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.22-02] Block sole leader of multi-member trip from leaving without selecting successor",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 390,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:40.634Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-619f14a3930f33284c97",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 773,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.22-03] Transfer leadership to successor and leave trip via UI modal",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1565,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:41.027Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-80c6e9f8772f309340c0",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 790,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.22-04] Transfer Leader role directly in roster while staying as Member",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 1584,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"\u001b[7mmemb\u001b[27mer\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7mlead\u001b[27mer\"\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"\u001b[7mmemb\u001b[27mer\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7mlead\u001b[27mer\"\u001b[39m\n    at /home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/e2e/expenses_collab_map.spec.ts:827:24",
+                        "location": {
+                          "file": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/e2e/expenses_collab_map.spec.ts",
+                          "column": 24,
+                          "line": 827
+                        },
+                        "snippet": " \u001b[90m 825 |\u001b[39m\n \u001b[90m 826 |\u001b[39m     \u001b[36mconst\u001b[39m after \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m (\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mrequest\u001b[33m.\u001b[39mget(\u001b[32m`/api/v1/trips/${trip.trip_id}`\u001b[39m))\u001b[33m.\u001b[39mjson()\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 827 |\u001b[39m     expect(after\u001b[33m.\u001b[39mrole)\u001b[33m.\u001b[39mtoBe(\u001b[32m\"member\"\u001b[39m)\n \u001b[90m     |\u001b[39m                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 828 |\u001b[39m     \u001b[36mawait\u001b[39m mem\u001b[33m.\u001b[39mctx\u001b[33m.\u001b[39mclose()\n \u001b[90m 829 |\u001b[39m   })\n \u001b[90m 830 |\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/e2e/expenses_collab_map.spec.ts",
+                            "column": 24,
+                            "line": 827
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"\u001b[7mmemb\u001b[27mer\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7mlead\u001b[27mer\"\u001b[39m\n\n \u001b[90m 825 |\u001b[39m\n \u001b[90m 826 |\u001b[39m     \u001b[36mconst\u001b[39m after \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m (\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mrequest\u001b[33m.\u001b[39mget(\u001b[32m`/api/v1/trips/${trip.trip_id}`\u001b[39m))\u001b[33m.\u001b[39mjson()\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 827 |\u001b[39m     expect(after\u001b[33m.\u001b[39mrole)\u001b[33m.\u001b[39mtoBe(\u001b[32m\"member\"\u001b[39m)\n \u001b[90m     |\u001b[39m                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 828 |\u001b[39m     \u001b[36mawait\u001b[39m mem\u001b[33m.\u001b[39mctx\u001b[33m.\u001b[39mclose()\n \u001b[90m 829 |\u001b[39m   })\n \u001b[90m 830 |\u001b[39m\n\u001b[2m    at /home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/e2e/expenses_collab_map.spec.ts:827:24\u001b[22m"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:42.594Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/test-results/expenses_collab_map-UC-2-2-77e81-ter-while-staying-as-Member-chromium/test-failed-2.png"
+                        },
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/test-results/expenses_collab_map-UC-2-2-77e81-ter-while-staying-as-Member-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/test-results/expenses_collab_map-UC-2-2-77e81-ter-while-staying-as-Member-chromium/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/test-results/expenses_collab_map-UC-2-2-77e81-ter-while-staying-as-Member-chromium/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/e2e/expenses_collab_map.spec.ts",
+                        "column": 24,
+                        "line": 827
+                      }
+                    },
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1631,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-12-27T12:47:44.837Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "flaky"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-97f6e86301d72fd548a5",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 811,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.22-05] Revoke trip access (403) immediately after leaving trip",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 450,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:46.561Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-7d0da3a851a51f4de402",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 831,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.23 - Mark Debt as Settled",
+          "file": "expenses_collab_map.spec.ts",
+          "line": 849,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.23-01] Mark suggested debt transfer as settled via UI modal with payment method",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1778,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:47.015Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-c5831aae88a6d08b2852",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 850,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.23-02] Verify recorded settlement updates remaining transfers and history list",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 483,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:48.797Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-0ad79a17e0eaf4ee866e",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 882,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.23-03] Undo recorded settlement via UI and restore outstanding transfer",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1535,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:49.285Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-0e5d0836bae1368297ed",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 916,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.23-04] Block unrelated member from confirming settlement between other parties (403)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 676,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:50.823Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-8b2b162e0bfc8f693124",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 949,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.23-05] Reject non-positive or self-directed settlement amounts with 422",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 409,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:51.502Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-cf58bea7f9c0f6cffb5c",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 982,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.24 - Join Trip via Invite Link, QR Code and Email Invitation",
+          "file": "expenses_collab_map.spec.ts",
+          "line": 1005,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.24-01] Preview open invite link on /join/:token and join trip as Member",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1145,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:51.914Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-d2b899269d28975c651c",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 1006,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.24-02] Submit moderated join request via link and approve in Travel Buddies panel",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2514,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:53.061Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-ca4b8b0c9167b6e927d3",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 1025,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.24-03] Send email invitation and allow invited user to accept from Dashboard",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2304,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:55.580Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-8ecfb887db61c6b674c6",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 1077,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.24-04] Decline personal email invitation from Dashboard and revoke pending invite",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2596,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:47:57.888Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-5a201dbcf1273b18cb98",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 1098,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.24-05] Regenerate shareable invite link/QR code and invalidate old token (404)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1602,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:48:00.491Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "193f370c81bf4b1f31cc-cef85e8702e3a8e36bfd",
+              "file": "expenses_collab_map.spec.ts",
+              "line": 1145,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "notifications_weather_ai.spec.ts",
+      "file": "notifications_weather_ai.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "UC 2.13 - Receive Weather Alerts",
+          "file": "notifications_weather_ai.spec.ts",
+          "line": 73,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.13-01] Configure evening weather briefing hour, timezone, and verify Open-Meteo attribution",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1630,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:48:02.120Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-f3e31f4aed914f741463",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 74,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.13-02] Trigger manual weather briefing check from Trip Notifications tab",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3392,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:48:03.754Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-07cffe0524b61a9b3cf7",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 91,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.13-03] Trigger manual severe weather alert check from Trip Notifications tab",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3103,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:48:07.151Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-ee40e5854c417dab8465",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 107,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.13-04] Validate weather briefing hour bounds (0..23 accepted; -1 and 24 rejected) and timezone",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 261,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:48:10.257Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-f940b83b51465ea24e12",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 122,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.13-05] Block non-manager member from triggering manual weather check (403)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 423,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:48:10.522Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-000a859e9323331ab7c3",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 157,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.14 - Receive Notifications",
+          "file": "notifications_weather_ai.spec.ts",
+          "line": 176,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.14-01] Deliver in-app notification to teammate bell badge when schedule/expense updates",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1359,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:48:10.949Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-9fea2613a8d40acab2fd",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 177,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.14-02] Mark single notification as read and decrement unread count",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1233,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:48:12.311Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-a6b5cbded36a8d191896",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 204,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.14-03] Mark all notifications as read via header bell dropdown",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1382,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:48:13.548Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-8657aa94c31c1133526c",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 225,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.14-04] Filter trip notification feed by All, Trip & Members, Schedule, Expenses, and Weather",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1397,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:48:14.934Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-57378906f3790ad723cb",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 251,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.14-05] Enforce actor exclusion on own events and preserve notifications after trip deletion",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 463,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:48:16.333Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-4861f2529cb9531060f1",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 279,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.15 - Generate AI Itinerary",
+          "file": "notifications_weather_ai.spec.ts",
+          "line": 306,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.15-01] Open Create with AI modal and verify AI status and 5 supported cities",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1295,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:48:16.798Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-42926f2d1234f6932d77",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 307,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.15-02] Configure Advanced Preferences modal and display active soft preference chips",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2970,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:48:18.096Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-48bf3ea4e29ec5875b92",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 322,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.15-03] Preview generated multi-day itinerary and request another variation in UI",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1594,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:48:21.071Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-38be16897576ef9f981a",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 350,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.15-04] Inspect parsed requirements and Python-scored places in AI Planner console",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "timedOut",
+                      "duration": 45935,
+                      "error": {
+                        "message": "\u001b[31mTest timeout of 45000ms exceeded.\u001b[39m",
+                        "stack": "\u001b[31mTest timeout of 45000ms exceeded.\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "message": "\u001b[31mTest timeout of 45000ms exceeded.\u001b[39m"
+                        },
+                        {
+                          "location": {
+                            "file": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/e2e/notifications_weather_ai.spec.ts",
+                            "column": 67,
+                            "line": 532
+                          },
+                          "message": "Error: locator.click: Test timeout of 45000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Generate Another/i })\u001b[22m\n\n\n \u001b[90m 530 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m\"button\"\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[35m/Step 2: Generate Itinerary Preview/i\u001b[39m })\u001b[33m.\u001b[39mclick()\n \u001b[90m 531 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByText(\u001b[32m\"Hue Debug Preview\"\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible()\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 532 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m\"button\"\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[35m/Generate Another/i\u001b[39m })\u001b[33m.\u001b[39mclick()\n \u001b[90m     |\u001b[39m                                                                   \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 533 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByText(\u001b[32m\"Hue Debug Preview\"\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible()\n \u001b[90m 534 |\u001b[39m   })\n \u001b[90m 535 |\u001b[39m\n\u001b[2m    at /home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/e2e/notifications_weather_ai.spec.ts:532:67\u001b[22m"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:48:22.668Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/test-results/notifications_weather_ai-U-fe8f9-laces-in-AI-Planner-console-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/test-results/notifications_weather_ai-U-fe8f9-laces-in-AI-Planner-console-chromium/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/test-results/notifications_weather_ai-U-fe8f9-laces-in-AI-Planner-console-chromium/trace.zip"
+                        }
+                      ]
+                    },
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "timedOut",
+                      "duration": 46062,
+                      "error": {
+                        "message": "\u001b[31mTest timeout of 45000ms exceeded.\u001b[39m",
+                        "stack": "\u001b[31mTest timeout of 45000ms exceeded.\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "message": "\u001b[31mTest timeout of 45000ms exceeded.\u001b[39m"
+                        },
+                        {
+                          "location": {
+                            "file": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/e2e/notifications_weather_ai.spec.ts",
+                            "column": 67,
+                            "line": 532
+                          },
+                          "message": "Error: locator.click: Test timeout of 45000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Generate Another/i })\u001b[22m\n\n\n \u001b[90m 530 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m\"button\"\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[35m/Step 2: Generate Itinerary Preview/i\u001b[39m })\u001b[33m.\u001b[39mclick()\n \u001b[90m 531 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByText(\u001b[32m\"Hue Debug Preview\"\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible()\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 532 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m\"button\"\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[35m/Generate Another/i\u001b[39m })\u001b[33m.\u001b[39mclick()\n \u001b[90m     |\u001b[39m                                                                   \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 533 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByText(\u001b[32m\"Hue Debug Preview\"\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible()\n \u001b[90m 534 |\u001b[39m   })\n \u001b[90m 535 |\u001b[39m\n\u001b[2m    at /home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/e2e/notifications_weather_ai.spec.ts:532:67\u001b[22m"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-12-27T12:49:09.319Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/test-results/notifications_weather_ai-U-fe8f9-laces-in-AI-Planner-console-chromium-retry1/test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/test-results/notifications_weather_ai-U-fe8f9-laces-in-AI-Planner-console-chromium-retry1/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/whelxi/Documents/HK7/IntroSE/project/trip-fellow/src/frontend/test-results/notifications_weather_ai-U-fe8f9-laces-in-AI-Planner-console-chromium-retry1/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-31290d0e47b093689ff9",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 426,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.15-05] Enforce prompt length BVA (422) and graceful 503 notice when Gemini key is absent",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 259,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:49:56.253Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-6d5feb395363e4db8beb",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 536,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.16 - Import AI Generated Itinerary",
+          "file": "notifications_weather_ai.spec.ts",
+          "line": 561,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.16-01] Confirm AI itinerary preview via UI to create real trip workspace with activities",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1815,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:49:56.619Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-e9bcc45bf1e344621437",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 562,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.16-02] Persist catalog-linked places and generic meal breaks via confirm-trip API",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 184,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:49:58.438Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-10aa96772305eff36c4a",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 628,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.16-03] Emit single AI_ITINERARY_IMPORTED notification instead of N activity alerts",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 212,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:49:58.625Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-9fa745e8e92ecdf0bd5e",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 670,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.16-04] Reject unsupported city destination with 404 on confirm-trip",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 179,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:49:58.842Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-4297af8932e19e096fb9",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 705,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.16-05] Enforce duration bounds (1..30) and unauthenticated 401 guard on confirm-trip",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 233,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:49:59.025Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-9e17b263cfab23e10793",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 720,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.25 - Configure Discord Webhook and Trip Notification Settings",
+          "file": "notifications_weather_ai.spec.ts",
+          "line": 742,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.25-01] Save valid Discord webhook URL as Leader and display connected status",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1449,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:49:59.263Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-7c9ad3e4c8ddac507b48",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 746,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.25-02] Toggle Discord notification category switches and persist across reload",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1808,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:00.715Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-e6f2d1bd6b8e9d2b3819",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 762,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.25-03] Reject unsafe non-Discord SSRF webhook URLs with 422 validation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 216,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:02.528Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-80c324c1d2ea4614429b",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 784,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.25-04] Disconnect Discord webhook as Leader and trigger balance summary endpoint",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1403,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:02.750Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-fb11b97d9ae4de29d0e1",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 804,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.25-05] Enforce Member read-only settings panel, hide webhook URL, and block PATCH (403)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1181,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:04.157Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "74707e146f884bd9d5a1-5feba617dc4e4528d519",
+              "file": "notifications_weather_ai.spec.ts",
+              "line": 842,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "trips_planner_core.spec.ts",
+      "file": "trips_planner_core.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "UC 2.9 — Create Workspace & Trip",
+          "file": "trips_planner_core.spec.ts",
+          "line": 64,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.9-01] Create trip from Place Catalog with curated stops and persist across reload",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2283,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:05.366Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-6a503437a9d9430dbfbf",
+              "file": "trips_planner_core.spec.ts",
+              "line": 65,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.9-02] Create empty manual trip workspace and filter in My Trips & Dashboard",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1937,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:07.652Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-94ff667a7cc9cd6cc68c",
+              "file": "trips_planner_core.spec.ts",
+              "line": 100,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.9-03] Search and filter 147 seeded catalog places by city, category, and keyword",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1506,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:09.592Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-0278b4d63d09cf4aa74f",
+              "file": "trips_planner_core.spec.ts",
+              "line": 133,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.9-04] Validate inverted date range in UI and BVA (>30 days, negative budget) via API",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1503,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:11.103Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-d039f0e5d0850bd2528f",
+              "file": "trips_planner_core.spec.ts",
+              "line": 161,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.9-05] Enforce unauthenticated 401 guard and blank title/destination 422 validation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 194,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:12.611Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-f027e98e600f42e6f650",
+              "file": "trips_planner_core.spec.ts",
+              "line": 198,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.10 — Manage Interactive Planner",
+          "file": "trips_planner_core.spec.ts",
+          "line": 235,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.10-01] Add custom and catalog-linked activities with time-overlap warning",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2561,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:12.809Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-6691d096877163420dc4",
+              "file": "trips_planner_core.spec.ts",
+              "line": 236,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.10-02] Edit activity details, unlink catalog place, and update trip metadata",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2613,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:15.376Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-80627588761eb98a6e7f",
+              "file": "trips_planner_core.spec.ts",
+              "line": 272,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.10-03] Reorder activities within a day and move activity across days",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2682,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:17.992Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-f9d0d9650f6f9b08c4a0",
+              "file": "trips_planner_core.spec.ts",
+              "line": 329,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.10-04] Validate end_time <= start_time in UI plus 409 version lock & 403 RBAC via API",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3472,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:20.677Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-ee43437a8fafc2aa19f6",
+              "file": "trips_planner_core.spec.ts",
+              "line": 381,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.10-05] Delete single activity and delete entire trip workspace",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2023,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:24.152Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-db0ba876f655d018ce4b",
+              "file": "trips_planner_core.spec.ts",
+              "line": 452,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.17 — Collaborate via In-App Commenting",
+          "file": "trips_planner_core.spec.ts",
+          "line": 480,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.17-01] Post comment on scheduled activity and persist across reload",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1981,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:26.178Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-e72c19e5d4a93126e212",
+              "file": "trips_planner_core.spec.ts",
+              "line": 481,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.17-02] Support Vietnamese UTF-8 diacritics and emoji in comments",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1448,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:28.163Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-f4688e07e5d3bff6631f",
+              "file": "trips_planner_core.spec.ts",
+              "line": 504,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.17-03] Ignore whitespace-only submission in UI and reject empty comment via API",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1378,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:29.615Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-439b1671a671390d5983",
+              "file": "trips_planner_core.spec.ts",
+              "line": 522,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.17-04] Enforce comment length BVA (1 char, 2000 chars accepted; 2001 rejected)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 247,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:30.996Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-23b4587b0da6a72c769e",
+              "file": "trips_planner_core.spec.ts",
+              "line": 546,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.17-05] Block non-member comment access (403) and nonexistent activity (404)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 396,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:31.248Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-74cfc58829c3275bcd4b",
+              "file": "trips_planner_core.spec.ts",
+              "line": 573,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.18 - Export Trip",
+          "file": "trips_planner_core.spec.ts",
+          "line": 602,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.18-01] Export populated trip as valid schema-v1 JSON via Export modal",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1551,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:31.649Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-a0eacb67a84d901e6184",
+              "file": "trips_planner_core.spec.ts",
+              "line": 603,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.18-02] Trigger Export PDF / Print view from Export modal",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1463,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:33.204Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-fee04d8113e94a3ce8f4",
+              "file": "trips_planner_core.spec.ts",
+              "line": 631,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.18-03] Show empty-itinerary warning banner when exporting 0-activity trip",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1539,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:34.671Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-7a81d85628ebb0d8f004",
+              "file": "trips_planner_core.spec.ts",
+              "line": 659,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.18-04] Preserve Vietnamese UTF-8 diacritics, costs, and metadata in exported JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 187,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:36.214Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-503d481e7f8cb8afcc8f",
+              "file": "trips_planner_core.spec.ts",
+              "line": 675,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.18-05] Reject unauthorized non-member export (403) and export custom destination cleanly",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 370,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:36.406Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-7d6570c7de898a96e324",
+              "file": "trips_planner_core.spec.ts",
+              "line": 705,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "UC 2.19 - Import Trip from JSON File",
+          "file": "trips_planner_core.spec.ts",
+          "line": 727,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[E2E-UC2.19-01] Upload valid Trip Fellow JSON, inspect preview, and confirm import",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1548,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:36.779Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-fa7a41c150899c5ec954",
+              "file": "trips_planner_core.spec.ts",
+              "line": 728,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.19-02] Support Append mode vs Replace mode when importing into populated trip",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1986,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:38.330Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-a2f3ca034d9962c1dd93",
+              "file": "trips_planner_core.spec.ts",
+              "line": 759,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.19-03] Reject malformed JSON syntax upload without mutating DB",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1365,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:40.320Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-0aaf586836bf6b24f65b",
+              "file": "trips_planner_core.spec.ts",
+              "line": 807,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.19-04] Reject JSON missing activities array or containing out-of-bounds day_index",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1443,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:41.688Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-067f8b299593d44d5a32",
+              "file": "trips_planner_core.spec.ts",
+              "line": 832,
+              "column": 3
+            },
+            {
+              "title": "[E2E-UC2.19-05] Enforce unsupported schema version (422) and non-member RBAC (403) via API",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 422,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T12:50:43.134Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6a0cd6c6cd8248cd2267-909134b94aff55027fde",
+              "file": "trips_planner_core.spec.ts",
+              "line": 861,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-27T12:46:10.062Z",
+    "duration": 273562.554,
+    "expected": 123,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 1
+  }
+}

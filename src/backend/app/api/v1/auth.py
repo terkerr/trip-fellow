@@ -1,10 +1,11 @@
 from datetime import UTC, datetime, timedelta
+import secrets
 import uuid
 
 from authlib.integrations.starlette_client import OAuth, OAuthError
 from fastapi import APIRouter, Body, Depends, HTTPException, Request, Response, status
 from fastapi.responses import RedirectResponse
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
@@ -18,13 +19,15 @@ from app.core.security import (
     verify_password,
 )
 from app.models.auth import AuthSession
-from app.models.trip import Trip, TripMember
+from app.models.trip import Trip, TripMember, TripRequest
 from app.models.user import User
 from app.schemas.auth import (
     AuthProvidersResponse,
     AuthSessionResponse,
+    BlockingLeaderTripItem,
     ChangePasswordRequest,
     DeleteAccountRequest,
+    DeletionCandidateMember,
     DeletionGuardResponse,
     LoginRequest,
     LogoutRequest,
@@ -114,40 +117,58 @@ def _revoke_user_sessions(
     return len(sessions)
 
 
-def _find_blocking_leader_trips(db: Session, user_id: uuid.UUID) -> list[dict[str, str]]:
-    """Return active multi-member trips where user_id is the sole Trip Leader."""
+def _find_blocking_leader_trips(
+    db: Session, user_id: uuid.UUID
+) -> list[BlockingLeaderTripItem]:
+    """Return active multi-member trips where user_id is the sole Trip Leader, with successor candidates."""
     leader_memberships = db.scalars(
         select(TripMember).where(
             TripMember.user_id == user_id,
             TripMember.role == "leader",
         )
     ).all()
-    blocking: list[dict[str, str]] = []
+    blocking: list[BlockingLeaderTripItem] = []
     for membership in leader_memberships:
-        total_members = db.scalar(
-            select(func.count()).select_from(TripMember).where(
-                TripMember.trip_id == membership.trip_id
-            )
-        ) or 0
-        if total_members <= 1:
-            continue
-        other_leaders = db.scalar(
-            select(func.count()).select_from(TripMember).where(
+        peer_rows = db.execute(
+            select(TripMember, User)
+            .join(User, User.user_id == TripMember.user_id)
+            .where(
                 TripMember.trip_id == membership.trip_id,
-                TripMember.role == "leader",
                 TripMember.user_id != user_id,
+                User.deleted_at.is_(None),
             )
-        ) or 0
-        if other_leaders == 0:
-            trip = db.get(Trip, membership.trip_id)
-            if trip:
-                blocking.append(
-                    {
-                        "trip_id": str(trip.trip_id),
-                        "trip_code": trip.trip_code,
-                        "title": trip.title,
-                    }
+            .order_by(TripMember.joined_at.asc())
+        ).all()
+        if not peer_rows:
+            continue
+        if any(m.role == "leader" for m, _ in peer_rows):
+            continue
+        trip = db.get(Trip, membership.trip_id)
+        if not trip:
+            continue
+        sorted_peers = sorted(
+            peer_rows,
+            key=lambda row: (0 if row[0].role == "co_leader" else 1, row[0].joined_at),
+        )
+        candidates = [
+            DeletionCandidateMember(
+                user_id=peer_user.user_id,
+                full_name=peer_user.full_name,
+                email=peer_user.email,
+                role="co_leader" if peer_member.role == "co_leader" else "member",
+            )
+            for peer_member, peer_user in sorted_peers
+            if peer_member.role in ("co_leader", "member")
+        ]
+        if candidates:
+            blocking.append(
+                BlockingLeaderTripItem(
+                    trip_id=str(trip.trip_id),
+                    trip_code=trip.trip_code,
+                    title=trip.title,
+                    candidates=candidates,
                 )
+            )
     return blocking
 
 
@@ -355,7 +376,7 @@ def delete_current_user(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> MessageResponse:
-    """Re-authenticate, enforce shared-trip leader guard, revoke sessions, and anonymize PII."""
+    """Re-authenticate, transfer or guard shared-trip leadership, revoke sessions, and anonymize PII."""
     if current_user.password_hash and not verify_password(
         payload.password, current_user.password_hash
     ):
@@ -365,32 +386,87 @@ def delete_current_user(
         )
 
     blocking_trips = _find_blocking_leader_trips(db, current_user.user_id)
+    resolved_successors: dict[uuid.UUID, uuid.UUID] = {}
     if blocking_trips:
-        titles = ", ".join(t["title"] for t in blocking_trips)
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=(
-                "Cannot delete account while leading active shared trip(s): "
-                f"{titles}. Transfer Trip Leader ownership first."
-            ),
-        )
+        if payload.leader_handoff_mode is None:
+            titles = ", ".join(t.title for t in blocking_trips)
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=(
+                    "Cannot delete account while leading active shared trip(s): "
+                    f"{titles}. Choose manual or random Trip Leader transfer."
+                ),
+            )
+        if payload.leader_handoff_mode == "manual":
+            for bt in blocking_trips:
+                t_uuid = uuid.UUID(bt.trip_id)
+                chosen_uid = payload.leader_assignments.get(t_uuid)
+                valid_ids = {c.user_id for c in bt.candidates}
+                if chosen_uid is None or chosen_uid not in valid_ids:
+                    raise HTTPException(
+                        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                        detail=(
+                            f"Select a valid collaborator to become Trip Leader for '{bt.title}'."
+                        ),
+                    )
+                resolved_successors[t_uuid] = chosen_uid
+        else:
+            # Random handoff: prioritize existing Co-leaders if present; vacated Co-leader seats stay optional.
+            for bt in blocking_trips:
+                t_uuid = uuid.UUID(bt.trip_id)
+                co_leaders = [c for c in bt.candidates if c.role == "co_leader"]
+                pool = co_leaders if co_leaders else bt.candidates
+                resolved_successors[t_uuid] = secrets.choice(pool).user_id
 
-    # Cascade-delete solo trips owned solely by this user
+    # Clean up any pending join/promotion requests created by or targeting the deleting user
+    db.execute(
+        delete(TripRequest).where(
+            or_(
+                TripRequest.user_id == current_user.user_id,
+                TripRequest.requested_by == current_user.user_id,
+            )
+        )
+    )
+
+    # Process memberships: solo trips cascade-delete; shared leader trips promote successor;
+    # co-leader & member roles exit directly without forcing co-leader replacement.
     memberships = db.scalars(
         select(TripMember).where(TripMember.user_id == current_user.user_id)
     ).all()
     for membership in memberships:
+        trip_id = membership.trip_id
+        trip = db.get(Trip, trip_id)
+        successor_uid = resolved_successors.get(trip_id)
+        if successor_uid is not None:
+            # Free the partial-unique leader slot before promoting successor
+            db.delete(membership)
+            db.flush()
+            successor_row = db.get(TripMember, (trip_id, successor_uid))
+            if successor_row is not None:
+                successor_row.role = "leader"
+                db.execute(
+                    delete(TripRequest).where(
+                        TripRequest.trip_id == trip_id,
+                        TripRequest.user_id == successor_uid,
+                        TripRequest.kind == "promotion",
+                    )
+                )
+            if trip is not None:
+                trip.version += 1
+            continue
+
         member_count = db.scalar(
             select(func.count()).select_from(TripMember).where(
-                TripMember.trip_id == membership.trip_id
+                TripMember.trip_id == trip_id
             )
         ) or 0
-        if member_count == 1:
-            trip = db.get(Trip, membership.trip_id)
-            if trip:
+        if member_count <= 1:
+            if trip is not None:
                 db.delete(trip)
         else:
             db.delete(membership)
+            if trip is not None:
+                trip.version += 1
 
     now = datetime.now(UTC)
     _revoke_user_sessions(db, current_user.user_id)

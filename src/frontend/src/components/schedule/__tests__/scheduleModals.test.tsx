@@ -5,8 +5,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { AiCreateTripModal } from "@/components/ai/AiCreateTripModal"
 import { ActivityModal } from "@/components/schedule/ActivityModal"
+import { CreateTripChoiceModal } from "@/components/schedule/CreateTripChoiceModal"
 import { CreateTripModal } from "@/components/schedule/CreateTripModal"
 import { EditTripModal } from "@/components/schedule/EditTripModal"
+import { ImportTripModal } from "@/components/schedule/ImportTripModal"
 import {
   isDialogBackdropEvent,
   ModalDialog,
@@ -41,6 +43,7 @@ vi.mock("@/lib/api", async (importOriginal) => {
     tripsApi: {
       ...actual.tripsApi,
       create: vi.fn(),
+      createFromImport: vi.fn(),
       update: vi.fn(),
     },
     activitiesApi: {
@@ -466,5 +469,84 @@ describe("Schedule Modals (CreateTripModal, ActivityModal, EditTripModal)", () =
 
     fireEvent.click(screen.getByTestId("modal-surface"))
     expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it("[normal] selects Import Trip in CreateTripChoiceModal and creates a trip via ImportTripModal", async () => {
+    const user = userEvent.setup()
+    const onSelectImport = vi.fn()
+    const choiceView = wrap(
+      <CreateTripChoiceModal
+        onClose={vi.fn()}
+        onSelectAi={vi.fn()}
+        onSelectManual={vi.fn()}
+        onSelectImport={onSelectImport}
+      />,
+    )
+    await user.click(screen.getByTestId("choice-import-trip"))
+    expect(onSelectImport).toHaveBeenCalledTimes(1)
+    choiceView.unmount()
+
+    vi.mocked(tripsApi.createFromImport).mockResolvedValueOnce(sampleTrip)
+    const onCreated = vi.fn()
+    wrap(<ImportTripModal onBack={vi.fn()} onClose={vi.fn()} onCreated={onCreated} />)
+
+    const exportedJson = JSON.stringify({
+      version: 1,
+      trip: {
+        title: "Đà Lạt Gửi Bạn",
+        destination: "Đà Lạt",
+        start_date: "2027-02-01",
+        end_date: "2027-02-02",
+        total_budget: 1500000,
+        base_currency: "VND",
+      },
+      activities: [
+        {
+          day_index: 0,
+          start_time: "08:00",
+          title: "Tiệm Cà Phê Túi Mơ To",
+          category: "cafe",
+          estimated_cost: 60000,
+        },
+        {
+          day_index: 1,
+          start_time: "15:00",
+          title: "Thác Datanla",
+          category: "địa điểm tham quan",
+          estimated_cost: 100000,
+        },
+      ],
+    })
+    const file = new File([exportedJson], "dalat-friend.json", {
+      type: "application/json",
+    })
+    await user.upload(screen.getByTestId("import-trip-file-input"), file)
+
+    expect(await screen.findByDisplayValue("Đà Lạt Gửi Bạn")).toBeInTheDocument()
+    expect(screen.getByText("Tiệm Cà Phê Túi Mơ To")).toBeInTheDocument()
+    expect(screen.getByText("Thác Datanla")).toBeInTheDocument()
+
+    await user.click(
+      screen.getByRole("button", { name: /Create Trip \(2 Stops\)/i }),
+    )
+    await waitFor(() => {
+      expect(tripsApi.createFromImport).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: "Đà Lạt Gửi Bạn",
+          destination: "Đà Lạt",
+        }),
+      )
+      expect(onCreated).toHaveBeenCalledWith(sampleTrip)
+    })
+  })
+
+  it("[error] shows clear error in ImportTripModal when uploaded JSON is malformed", async () => {
+    const user = userEvent.setup()
+    wrap(<ImportTripModal onClose={vi.fn()} onCreated={vi.fn()} />)
+    const badFile = new File(["{not-valid-json"], "broken.json", {
+      type: "application/json",
+    })
+    await user.upload(screen.getByTestId("import-trip-file-input"), badFile)
+    expect(await screen.findByRole("alert")).toBeInTheDocument()
   })
 })

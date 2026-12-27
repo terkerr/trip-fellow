@@ -11,6 +11,7 @@ import { CreateTripChoiceModal } from "@/components/schedule/CreateTripChoiceMod
 import { isDialogBackdropEvent } from "@/components/schedule/ModalDialog";
 import { TripExpensesPanel } from "@/components/expenses/TripExpensesPanel";
 import { CreateTripModal } from "@/components/schedule/CreateTripModal";
+import { ImportTripModal } from "@/components/schedule/ImportTripModal";
 import { PlannerView } from "@/components/schedule/PlannerView";
 import { AiCreateTripModal } from "@/components/ai/AiCreateTripModal";
 import { AiPlannerView } from "@/components/ai/AiPlannerView";
@@ -789,7 +790,12 @@ export function WorkspaceScreen({
 		[deletePhrase, setDeletePhrase] = useState(""),
 		[deleteConfirm, setDeleteConfirm] = useState(false),
 		[showDeletePassword, setShowDeletePassword] = useState(false),
-		[deleteReason, setDeleteReason] = useState(""),
+		[leaderHandoffMode, setLeaderHandoffMode] = useState<
+			"" | "manual" | "random"
+		>(""),
+		[leaderAssignments, setLeaderAssignments] = useState<
+			Record<string, string>
+		>({}),
 		[deleteError, setDeleteError] = useState(""),
 		[logoutScope, setLogoutScope] = useState<"current" | "all">("current"),
 		[clearCache, setClearCache] = useState(false);
@@ -2840,9 +2846,15 @@ export function WorkspaceScreen({
 									</p>
 									<Button
 										variant='danger-outline'
-										onClick={() =>
-											navigate("Delete Account")
-										}>
+										onClick={() => {
+											setDeletePassword("");
+											setDeletePhrase("");
+											setDeleteConfirm(false);
+											setLeaderHandoffMode("");
+											setLeaderAssignments({});
+											setDeleteError("");
+											navigate("Delete Account");
+										}}>
 										Delete account
 									</Button>
 								</section>
@@ -2949,205 +2961,427 @@ export function WorkspaceScreen({
 						</div>
 					</>
 				)}
-				{screen === "Delete Account" && (
-					<>
-						<button
-							className='back-link'
-							onClick={() => navigate("Profile")}>
-							← Back to Profile
-						</button>
-						{heading(
-							"DANGER ZONE · PERMANENT",
-							"A thoughtful goodbye.",
-							"Before you go, let’s make sure your people and shared plans are taken care of.",
-						)}
-						<div className='two-col'>
-							<section className='surface'>
-								<h2>Pre-deletion safeguards</h2>
-								<div className='member-row'>
-									<Avatar
-										name={profile.name}
-										avatarUrl={profile.avatarUrl}
-									/>
-									<div>
-										<strong>{profile.name}</strong>
-										<p>{profile.email}</p>
+				{screen === "Delete Account" && (() => {
+					const blockingTrips =
+						deletionGuard && !deletionGuard.can_delete
+							? deletionGuard.blocking_trips
+							: [];
+					const hasBlockingTrips = blockingTrips.length > 0;
+					const resolvedAssignments: Record<string, string> = {};
+					for (const bt of blockingTrips) {
+						const chosen =
+							leaderAssignments[bt.trip_id] ||
+							bt.candidates?.[0]?.user_id ||
+							"";
+						if (chosen) {
+							resolvedAssignments[bt.trip_id] = chosen;
+						}
+					}
+					const handoffReady =
+						!hasBlockingTrips ||
+						leaderHandoffMode === "random" ||
+						(leaderHandoffMode === "manual" &&
+							blockingTrips.every((bt) =>
+								Boolean(resolvedAssignments[bt.trip_id]),
+							));
+
+					return (
+						<>
+							<button
+								className='back-link'
+								onClick={() => navigate("Profile")}>
+								← Back to Profile
+							</button>
+							{heading(
+								"DANGER ZONE · PERMANENT",
+								"Delete account.",
+								"Simple, clear handoff for your trips before deleting your account.",
+							)}
+							<div className='two-col'>
+								<section className='surface'>
+									<h2>Trip ownership &amp; role summary</h2>
+									<div className='member-row'>
+										<Avatar
+											name={profile.name}
+											avatarUrl={profile.avatarUrl}
+										/>
+										<div>
+											<strong>{profile.name}</strong>
+											<p>{profile.email}</p>
+										</div>
 									</div>
-								</div>
-								{deletionGuard && !deletionGuard.can_delete ? (
-									<Safeguard
-										tone='warning'
-										title={`${deletionGuard.blocking_trips.length} shared workspace(s) require leadership transfer`}>
+									{hasBlockingTrips ? (
+										<>
+											<Safeguard
+												tone='warning'
+												title={`You are Trip Leader on ${blockingTrips.length} shared ${
+													blockingTrips.length === 1
+														? "trip"
+														: "trips"
+												}`}>
+												<p>
+													Choose how to pass Trip
+													Leader ownership on{" "}
+													<strong>
+														{blockingTrips
+															.map((t) => t.title)
+															.join(", ")}
+													</strong>{" "}
+													before deleting your
+													account:
+												</p>
+											</Safeguard>
+											<div
+												style={{
+													display: "grid",
+													gap: "10px",
+													marginBottom: "14px",
+												}}>
+												<label
+													data-testid='handoff-option-manual'
+													className={`choice-card ${
+														leaderHandoffMode ===
+														"manual"
+															? "chosen"
+															: ""
+													}`}>
+													<input
+														type='radio'
+														name='leader-handoff-mode'
+														checked={
+															leaderHandoffMode ===
+															"manual"
+														}
+														onChange={() =>
+															setLeaderHandoffMode(
+																"manual",
+															)
+														}
+													/>
+													<div>
+														<strong>
+															Option 1 · Choose
+															new leader manually
+														</strong>
+														<small>
+															Pick a Co-leader or
+															Member for each
+															shared trip yourself
+														</small>
+													</div>
+												</label>
+												{leaderHandoffMode ===
+													"manual" && (
+													<div
+														className='simple-form'
+														style={{
+															padding:
+																"12px 14px",
+															borderRadius:
+																"12px",
+															border: "1px solid var(--line)",
+															background:
+																"var(--surface-soft, #f8fafc)",
+														}}>
+														{blockingTrips.map(
+															(bt) => {
+																const candidates =
+																	bt.candidates ??
+																	[];
+																return (
+																	<label
+																		key={
+																			bt.trip_id
+																		}>
+																		<span>
+																			New
+																			Trip
+																			Leader
+																			for{" "}
+																			<strong>
+																				{
+																					bt.title
+																				}
+																			</strong>
+																		</span>
+																		{candidates.length >
+																		0 ? (
+																			<select
+																				aria-label={`New leader for ${bt.title}`}
+																				value={
+																					resolvedAssignments[
+																						bt
+																							.trip_id
+																					] ||
+																					""
+																				}
+																				onChange={(
+																					e,
+																				) =>
+																					setLeaderAssignments(
+																						(
+																							prev,
+																						) => ({
+																							...prev,
+																							[bt.trip_id]:
+																								e
+																									.target
+																									.value,
+																						}),
+																					)
+																				}>
+																				{candidates.map(
+																					(
+																						c,
+																					) => (
+																						<option
+																							key={
+																								c.user_id
+																							}
+																							value={
+																								c.user_id
+																							}>
+																							{
+																								c.full_name
+																							}{" "}
+																							(
+																							{c.role ===
+																							"co_leader"
+																								? "Co-leader"
+																								: "Member"}
+
+																							)
+																							·{" "}
+																							{
+																								c.email
+																							}
+																						</option>
+																					),
+																				)}
+																			</select>
+																		) : (
+																			<p className='muted'>
+																				Transfer
+																				leadership
+																				inside
+																				Travel
+																				Buddies
+																				first.
+																			</p>
+																		)}
+																	</label>
+																);
+															},
+														)}
+													</div>
+												)}
+												<label
+													data-testid='handoff-option-random'
+													className={`choice-card ${
+														leaderHandoffMode ===
+														"random"
+															? "chosen"
+															: ""
+													}`}>
+													<input
+														type='radio'
+														name='leader-handoff-mode'
+														checked={
+															leaderHandoffMode ===
+															"random"
+														}
+														onChange={() =>
+															setLeaderHandoffMode(
+																"random",
+															)
+														}
+													/>
+													<div>
+														<strong>
+															Option 2 · Assign
+															randomly
+														</strong>
+														<small>
+															Automatically
+															promote a remaining
+															Co-leader (or
+															Member). Up to 2
+															Co-leaders remain
+															optional for the new
+															Leader.
+														</small>
+													</div>
+												</label>
+											</div>
+										</>
+									) : (
+										<Safeguard title='Leadership safeguard satisfied'>
+											<p>
+												Solo trips are removed
+												automatically. Co-leader and
+												Member seats do not require
+												handoff (max 2 Co-leaders is
+												optional; the Trip Leader can
+												assign another anytime).
+											</p>
+										</Safeguard>
+									)}
+									<Safeguard title='Shared expense &amp; balance integrity'>
 										<p>
-											Transfer Trip Leader ownership on:{" "}
-											{deletionGuard.blocking_trips
-												.map((t) => t.title)
-												.join(", ")}{" "}
-											before deleting your account.
+											Shared ledger entries remain under
+											“Former Traveler” so group balances
+											stay accurate.
 										</p>
 									</Safeguard>
-								) : (
-									<Safeguard title='Leadership safeguard satisfied'>
-										<p>
-											You do not lead any active
-											multi-member shared trips blocking
-											deletion.
-										</p>
-									</Safeguard>
-								)}
-								<Safeguard title='Shared expense & settlement integrity'>
-									<p>
-										Shared ledger entries remain as “Former
-										Traveler” so your group’s balances stay
-										accurate.
+								</section>
+								<form
+									className='surface verification-panel'
+									onSubmit={(e) => {
+										e.preventDefault();
+										setDeleteError("");
+										if (!handoffReady) {
+											setDeleteError(
+												"Select manual or random Trip Leader handoff before deleting your account.",
+											);
+											return;
+										}
+										if (deletePhrase.trim() !== "DELETE") {
+											setDeleteError(
+												'Type "DELETE" in uppercase to confirm account deletion.',
+											);
+											return;
+										}
+										if (!deletePassword || !deleteConfirm) {
+											setDeleteError(
+												"Enter your current password and confirm permanent deletion.",
+											);
+											return;
+										}
+										if (hasBlockingTrips) {
+											deleteAccountMutation.mutate({
+												password: deletePassword,
+												confirmation:
+													deletePhrase.trim(),
+												leader_handoff_mode:
+													leaderHandoffMode ===
+													"manual"
+														? "manual"
+														: "random",
+												...(leaderHandoffMode ===
+												"manual"
+													? {
+															leader_assignments:
+																resolvedAssignments,
+														}
+													: {}),
+											});
+											return;
+										}
+										deleteAccountMutation.mutate({
+											password: deletePassword,
+											confirmation: deletePhrase.trim(),
+										});
+									}}>
+									<h2>Verify identity &amp; confirm</h2>
+									<p className='muted'>
+										This action is permanent and cannot be
+										undone.
 									</p>
-								</Safeguard>
-							</section>
-							<form
-								className='surface verification-panel'
-								onSubmit={(e) => {
-									e.preventDefault();
-									setDeleteError("");
-									const blocked =
-										deletionGuard &&
-										!deletionGuard.can_delete;
-									if (blocked) {
-										setDeleteError(
-											"Transfer workspace leadership before deleting your account.",
-										);
-										return;
-									}
-									if (deletePhrase.trim() !== "DELETE") {
-										setDeleteError(
-											'Type "DELETE" in uppercase to confirm account deletion.',
-										);
-										return;
-									}
-									if (!deletePassword || !deleteConfirm) {
-										setDeleteError(
-											"Enter your current password and confirm permanent deletion.",
-										);
-										return;
-									}
-									deleteAccountMutation.mutate({
-										password: deletePassword,
-										confirmation: deletePhrase.trim(),
-									});
-								}}>
-								<h2>Verify identity &amp; confirm</h2>
-								<p className='muted'>
-									This action cannot be undone.
-								</p>
-								<label>
-									Current password
-									<div className='password-input'>
+									<label>
+										Current password
+										<div className='password-input'>
+											<input
+												type={
+													showDeletePassword
+														? "text"
+														: "password"
+												}
+												required
+												value={deletePassword}
+												onChange={(e) =>
+													setDeletePassword(
+														e.target.value,
+													)
+												}
+											/>
+											<button
+												type='button'
+												onClick={() =>
+													setShowDeletePassword(
+														!showDeletePassword,
+													)
+												}>
+												{showDeletePassword
+													? "Hide"
+													: "Show"}
+											</button>
+										</div>
+									</label>
+									<label>
+										Type DELETE to confirm
 										<input
-											type={
-												showDeletePassword
-													? "text"
-													: "password"
-											}
 											required
-											value={deletePassword}
+											value={deletePhrase}
 											onChange={(e) =>
-												setDeletePassword(
-													e.target.value,
+												setDeletePhrase(e.target.value)
+											}
+											placeholder='DELETE'
+										/>
+									</label>
+									<label className='checkbox-label'>
+										<input
+											type='checkbox'
+											checked={deleteConfirm}
+											onChange={(e) =>
+												setDeleteConfirm(
+													e.target.checked,
 												)
 											}
 										/>
-										<button
-											type='button'
-											onClick={() =>
-												setShowDeletePassword(
-													!showDeletePassword,
-												)
+										I understand this action is permanent
+										and irreversible.
+									</label>
+									{hasBlockingTrips && !handoffReady && (
+										<p className='field-error'>
+											Choose Option 1 (Manual) or Option 2
+											(Random) to transfer Trip Leader
+											ownership.
+										</p>
+									)}
+									{deleteError && (
+										<div
+											className='auth-error'
+											role='alert'
+											style={{ marginBottom: "10px" }}>
+											{deleteError}
+										</div>
+									)}
+									<div className='modal-actions'>
+										<Button
+											variant='outline'
+											onClick={() => navigate("Profile")}>
+											Keep my account
+										</Button>
+										<Button
+											type='submit'
+											disabled={
+												deleteAccountMutation.isPending ||
+												!handoffReady ||
+												!deleteConfirm ||
+												deletePhrase.trim() !==
+													"DELETE" ||
+												deletePassword.length < 1
 											}>
-											{showDeletePassword
-												? "Hide"
-												: "Show"}
-										</button>
+											{deleteAccountMutation.isPending
+												? "Deleting..."
+												: "Delete Account Permanently"}
+										</Button>
 									</div>
-								</label>
-								<label>
-									Type DELETE to confirm
-									<input
-										required
-										value={deletePhrase}
-										onChange={(e) =>
-											setDeletePhrase(e.target.value)
-										}
-										placeholder='DELETE'
-									/>
-								</label>
-								<label>
-									What made you decide to leave? (optional)
-									<select
-										value={deleteReason}
-										onChange={(e) =>
-											setDeleteReason(e.target.value)
-										}>
-										<option value=''>
-											Select a reason
-										</option>
-										<option>
-											I no longer need my account
-										</option>
-										<option>Privacy concerns</option>
-										<option>Something else</option>
-									</select>
-								</label>
-								<label className='checkbox-label'>
-									<input
-										type='checkbox'
-										checked={deleteConfirm}
-										onChange={(e) =>
-											setDeleteConfirm(e.target.checked)
-										}
-									/>
-									I understand this action is permanent and
-									irreversible.
-								</label>
-								{deletionGuard && !deletionGuard.can_delete && (
-									<p className='field-error'>
-										Transfer workspace leadership before
-										continuing.
-									</p>
-								)}
-								{deleteError && (
-									<div
-										className='auth-error'
-										role='alert'
-										style={{ marginBottom: "10px" }}>
-										{deleteError}
-									</div>
-								)}
-								<div className='modal-actions'>
-									<Button
-										variant='outline'
-										onClick={() => navigate("Profile")}>
-										Keep my account
-									</Button>
-									<Button
-										type='submit'
-										disabled={
-											deleteAccountMutation.isPending ||
-											Boolean(
-												deletionGuard &&
-													!deletionGuard.can_delete,
-											) ||
-											!deleteConfirm ||
-											deletePhrase.trim() !== "DELETE" ||
-											deletePassword.length < 1
-										}>
-										{deleteAccountMutation.isPending
-											? "Deleting..."
-											: "Delete Account Permanently"}
-									</Button>
-								</div>
-							</form>
-						</div>
-					</>
-				)}
+								</form>
+							</div>
+						</>
+					);
+				})()}
 				{screen === "Leave Trip" && (
 					<>
 						<button
@@ -3570,6 +3804,35 @@ export function WorkspaceScreen({
 					onClose={() => setModal("")}
 					onSelectAi={() => setModal("ai-studio")}
 					onSelectManual={() => setModal("manual-studio")}
+					onSelectImport={() => setModal("import-studio")}
+				/>
+			)}
+			{modal === "import-studio" && (
+				<ImportTripModal
+					onBack={() => setModal("studio")}
+					onClose={() => setModal("")}
+					onCreated={(created) => {
+						queryClient.setQueryData<TripSummary[]>(
+							["trips"],
+							(prev = []) => [
+								created,
+								...prev.filter(
+									(t) => t.trip_id !== created.trip_id,
+								),
+							],
+						);
+						queryClient.setQueryData(
+							["trip", created.trip_id],
+							created,
+						);
+						queryClient.invalidateQueries({ queryKey: ["trips"] });
+						setActiveTripId(created.trip_id);
+						setModal("");
+						routerNavigate(`/trip/${created.trip_code}`);
+						notify(
+							`Trip imported with ${created.activity_count} scheduled activities.`,
+						);
+					}}
 				/>
 			)}
 			{modal === "ai-studio" && (

@@ -1,4 +1,4 @@
-import type { TripImportPayload } from "@/lib/api"
+import type { TripImportNewPayload, TripImportPayload } from "@/lib/api"
 
 export function toIsoDate(date: Date): string {
   const year = date.getFullYear()
@@ -283,5 +283,130 @@ export function normalizeImportedItinerary(
     version: typeof obj.version === "number" ? obj.version : 1,
     replace_existing: true,
     activities,
+  }
+}
+
+export interface ParsedExportedTrip extends TripImportNewPayload {
+  duration_days: number
+}
+
+export function parseExportedTripJson(
+  raw: unknown,
+  fallbackStartIso: string = toIsoDate(new Date()),
+): ParsedExportedTrip {
+  if (!raw || typeof raw !== "object") {
+    throw new Error("Invalid Trip Fellow JSON file.")
+  }
+  const obj = raw as Record<string, unknown>
+  const tripMeta =
+    obj.trip && typeof obj.trip === "object"
+      ? (obj.trip as Record<string, unknown>)
+      : {}
+
+  const isoDateRegex = /^\d{4}-\d{2}-\d{2}$/
+  const rawStart =
+    typeof tripMeta.start_date === "string" && isoDateRegex.test(tripMeta.start_date)
+      ? tripMeta.start_date
+      : fallbackStartIso
+  const rawEnd =
+    typeof tripMeta.end_date === "string" && isoDateRegex.test(tripMeta.end_date)
+      ? tripMeta.end_date
+      : null
+
+  let durationDays =
+    rawEnd && rawEnd >= rawStart ? diffDaysInclusive(rawStart, rawEnd) : 1
+
+  if (!Array.isArray(obj.activities) || obj.activities.length > 200) {
+    throw new Error("JSON must contain an activities array (max 200 items).")
+  }
+
+  for (const entry of obj.activities) {
+    if (entry && typeof entry === "object") {
+      const item = entry as Record<string, unknown>
+      const dIdx =
+        typeof item.day_index === "number"
+          ? item.day_index
+          : typeof item.day === "number"
+            ? item.day
+            : typeof item.activity_date === "string" &&
+                isoDateRegex.test(item.activity_date) &&
+                item.activity_date >= rawStart
+              ? diffDaysInclusive(rawStart, item.activity_date) - 1
+              : null
+      if (dIdx !== null && Number.isInteger(dIdx) && dIdx >= 0) {
+        durationDays = Math.max(durationDays, dIdx + 1)
+      }
+    }
+  }
+
+  if (durationDays > 30) {
+    throw new Error("Imported trip duration cannot exceed 30 days.")
+  }
+
+  const normalized = normalizeImportedItinerary(raw, durationDays)
+  const resolvedActivities = normalized.activities
+    .map((act) => {
+      let dayIdx = typeof act.day_index === "number" ? act.day_index : null
+      if (dayIdx === null && act.activity_date) {
+        if (!isoDateRegex.test(act.activity_date)) {
+          throw new Error(`Invalid activity_date "${act.activity_date}".`)
+        }
+        dayIdx = diffDaysInclusive(rawStart, act.activity_date) - 1
+      }
+      if (dayIdx === null || dayIdx < 0 || dayIdx >= durationDays) {
+        throw new Error(
+          `Activity "${act.title}" falls outside the ${durationDays}-day schedule.`,
+        )
+      }
+      return {
+        ...act,
+        day_index: dayIdx,
+        activity_date: null,
+      }
+    })
+    .sort(
+      (a, b) =>
+        (a.day_index ?? 0) - (b.day_index ?? 0) ||
+        a.start_time.localeCompare(b.start_time),
+    )
+
+  const title =
+    typeof tripMeta.title === "string" && tripMeta.title.trim()
+      ? tripMeta.title.trim()
+      : "Imported Trip"
+  const destination =
+    typeof tripMeta.destination === "string" && tripMeta.destination.trim()
+      ? tripMeta.destination.trim()
+      : "Đà Lạt"
+  const description =
+    typeof tripMeta.description === "string" && tripMeta.description.trim()
+      ? tripMeta.description.trim()
+      : null
+  const totalBudget =
+    typeof tripMeta.total_budget === "number" &&
+    Number.isFinite(tripMeta.total_budget) &&
+    tripMeta.total_budget >= 0
+      ? tripMeta.total_budget
+      : 0
+  const baseCurrency =
+    typeof tripMeta.base_currency === "string" && tripMeta.base_currency.trim()
+      ? tripMeta.base_currency.trim().toUpperCase()
+      : "VND"
+  const travelStyle =
+    typeof tripMeta.travel_style === "string" && tripMeta.travel_style.trim()
+      ? tripMeta.travel_style.trim()
+      : null
+
+  return {
+    title,
+    destination,
+    description,
+    start_date: rawStart,
+    end_date: addDaysIso(rawStart, durationDays - 1),
+    duration_days: durationDays,
+    total_budget: totalBudget,
+    base_currency: baseCurrency,
+    travel_style: travelStyle,
+    activities: resolvedActivities,
   }
 }

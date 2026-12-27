@@ -228,37 +228,40 @@ export function AiPlannerView() {
     <div className="stack">
       <div className="page-heading">
         <div>
-          <span className="eyebrow">AI DEBUG &amp; VERIFICATION SANDBOX</span>
-          <h1>AI Planner Debug Console</h1>
+          <span className="eyebrow">AI ITINERARY SANDBOX</span>
+          <h1>AI Planner Sandbox</h1>
           <p>
-            Mirrors the <strong>Create trip with AI</strong> flow and exposes
-            intermediate outputs for verification: parsed{" "}
-            <code>hard_constraints</code> / <code>preferences</code> JSON,
-            Python-scored locations, and the generated itinerary preview.{" "}
-            <strong>Nothing on this page is saved to the database.</strong>
+            Test prompts, inspect extracted trip constraints and ranked
+            locations, and preview generated day-by-day plans.{" "}
+            <strong>
+              Preview only — nothing here is saved to your trips.
+            </strong>
           </p>
         </div>
         <span className="pill pill-blue">
-          <Sparkles size={13} /> Gemini{" "}
-          {status?.model || "gemini-flash-lite-latest"}
+          <Sparkles size={13} aria-hidden="true" /> AI Assistant
+          {status?.configured === false ? " · Offline" : " · Ready"}
         </span>
       </div>
 
       {status && !status.configured && (
-        <div className="safeguard warning" role="status" style={{ margin: 0 }}>
-          <Info size={18} />
+        <div className="safeguard warning ai-notice-flush" role="status">
+          <Info size={18} aria-hidden="true" />
           <div>
-            <strong>Gemini API Key is not configured</strong>
-            <p>{status.message}</p>
+            <strong>AI trip planner is not configured yet</strong>
+            <p>
+              The AI planning service is currently unavailable. Ask your
+              workspace administrator to enable it.
+            </p>
           </div>
         </div>
       )}
 
-      <div className="two-col" style={{ alignItems: "start" }}>
+      <div className="two-col ai-sandbox-grid">
         <form className="surface stack" onSubmit={handleAnalyze}>
-          <div className="section-title" style={{ marginBottom: 0 }}>
+          <div className="section-title ai-section-flush">
             <h2>Trip input</h2>
-            <span className="pill pill-neutral">Read-only debug</span>
+            <span className="pill pill-neutral">Preview only</span>
           </div>
 
           <label>
@@ -270,14 +273,14 @@ export function AiPlannerView() {
               onChange={(e) => setPrompt(e.target.value)}
               placeholder="Example: A family trip with seniors focused on history and local food. Must visit Đại Nội Huế and Chùa Thiên Mụ, and stop by Vỹ Dạ Xưa if convenient."
             />
-            <small className="muted" style={{ display: "block", marginTop: 4 }}>
+            <small className="muted ai-field-hint">
               Form values below always take priority if they conflict with your
-              prompt. Places marked as <strong>must visit</strong> are kept in{" "}
-              <code>hard_constraints</code>.
+              prompt. Places marked as <strong>must visit</strong> are treated
+              as required stops.
             </small>
           </label>
 
-          <div className="form-two" style={{ marginBottom: 0 }}>
+          <div className="form-two ai-form-two-flush">
             <label>
               Destination
               <select value={city} onChange={(e) => setCity(e.target.value)}>
@@ -324,7 +327,7 @@ export function AiPlannerView() {
             </label>
           </div>
 
-          <div className="form-two" style={{ marginBottom: 0 }}>
+          <div className="form-two ai-form-two-flush">
             <label>
               Duration (days)
               <input
@@ -351,7 +354,7 @@ export function AiPlannerView() {
             </label>
           </div>
 
-          <div className="form-two" style={{ marginBottom: 0 }}>
+          <div className="form-two ai-form-two-flush">
             <label>
               Estimated budget
               <input
@@ -369,79 +372,43 @@ export function AiPlannerView() {
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
               >
-                <option value="VND">VND</option>
-                <option value="USD">USD</option>
+                <option value="VND">VND (₫)</option>
+                <option value="USD">USD ($)</option>
               </select>
             </label>
           </div>
 
           {/* Highlighted hard dietary constraint */}
-          <label
-            style={{
-              display: "flex",
-              flexDirection: "row",
-              alignItems: "flex-start",
-              gap: 12,
-              padding: "12px 14px",
-              borderRadius: 10,
-              border: vegetarianOnly
-                ? "1.5px solid #ea580c"
-                : "1px solid #fed7aa",
-              background: vegetarianOnly ? "#fff7ed" : "#fffaf6",
-              cursor: "pointer",
-              margin: 0,
-            }}
-          >
+          <label className={`ai-diet-card ${vegetarianOnly ? "active" : ""}`}>
             <input
               type="checkbox"
               checked={vegetarianOnly}
               onChange={(e) => setVegetarianOnly(e.target.checked)}
-              style={{
-                width: 18,
-                height: 18,
-                marginTop: 2,
-                accentColor: "#ea580c",
-                cursor: "pointer",
-                flexShrink: 0,
-              }}
             />
-            <div style={{ flex: 1 }}>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  flexWrap: "wrap",
-                }}
-              >
-                <Leaf size={15} color="#15803d" />
-                <strong style={{ color: "var(--ocean)" }}>
-                  Vegetarian only
-                </strong>
+            <div className="ai-diet-copy">
+              <div className="ai-diet-heading">
+                <Leaf size={15} className="ai-leaf-icon" aria-hidden="true" />
+                <strong>Vegetarian only</strong>
                 <span className="pill pill-coral">Required</span>
               </div>
-              <span
-                className="muted"
-                style={{ display: "block", marginTop: 4, fontWeight: 400 }}
-              >
+              <span className="muted ai-diet-desc">
                 Only vegetarian restaurants and vegetarian-friendly dining spots
                 will be selected for meals.
               </span>
             </div>
           </label>
 
-          <div>
-            <label style={{ marginBottom: 8 }}>
-              Interests{" "}
-              <span className="pill pill-neutral" style={{ marginLeft: 6 }}>
-                Preferred, optional
-              </span>
-            </label>
-            <div className="focus-tags" style={{ margin: 0 }}>
+          <div className="ai-adv-group">
+            <div className="ai-adv-label-row">
+              <label>Interests</label>
+              <span className="pill pill-neutral">Preferred, optional</span>
+            </div>
+            <div className="focus-tags ai-tags-flush">
               {INTEREST_OPTIONS.map((item) => (
                 <button
                   key={item}
                   type="button"
+                  aria-pressed={interests.includes(item)}
                   className={interests.includes(item) ? "selected" : ""}
                   onClick={() => toggleInterest(item)}
                 >
@@ -452,14 +419,14 @@ export function AiPlannerView() {
           </div>
 
           {/* Advanced preferences modal trigger + saved chips */}
-          <div className="stack" style={{ gap: 10 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div className="stack ai-advanced-block">
+            <div className="ai-advanced-row">
               <button
                 type="button"
                 className="btn btn-outline"
                 onClick={() => setShowAdvancedModal(true)}
               >
-                <SlidersHorizontal size={15} />
+                <SlidersHorizontal size={15} aria-hidden="true" />
                 Advanced
                 {savedPreferenceChips.length > 0 && (
                   <span className="pill pill-blue">
@@ -473,7 +440,7 @@ export function AiPlannerView() {
             </div>
 
             {savedPreferenceChips.length > 0 && (
-              <div className="focus-tags" style={{ margin: 0 }}>
+              <div className="focus-tags ai-tags-flush">
                 {savedPreferenceChips.map((chip) => (
                   <span key={chip} className="pill pill-blue">
                     {chip}
@@ -484,51 +451,45 @@ export function AiPlannerView() {
           </div>
 
           {errorMessage && (
-            <div
-              className="auth-error"
-              role="alert"
-              style={{ display: "flex", gap: 8, alignItems: "flex-start" }}
-            >
-              <AlertCircle size={16} style={{ marginTop: 2 }} />
+            <div className="auth-error ai-error-banner" role="alert">
+              <AlertCircle size={16} aria-hidden="true" />
               <span>{errorMessage}</span>
             </div>
           )}
 
-          <div className="stack" style={{ gap: 10 }}>
+          <div className="stack ai-sandbox-actions">
             <button
-              className="btn btn-outline"
+              className="btn btn-outline ai-full-btn"
               type="submit"
               disabled={isBusy || !prompt.trim()}
-              style={{ width: "100%", minHeight: 42 }}
             >
               {analyzeMutation.isPending ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" />
+                  <Loader2 size={16} className="ai-spinner-icon" aria-hidden="true" />
                   Analyzing &amp; scoring locations...
                 </>
               ) : (
                 <>
-                  <SlidersHorizontal size={16} />
+                  <SlidersHorizontal size={16} aria-hidden="true" />
                   Step 1: Analyze &amp; Filter Locations
                 </>
               )}
             </button>
 
             <button
-              className="btn btn-primary"
+              className="btn btn-primary ai-full-btn"
               type="button"
               onClick={handleGenerate}
               disabled={isBusy || !prompt.trim()}
-              style={{ width: "100%", minHeight: 42 }}
             >
               {generateMutation.isPending ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" />
+                  <Loader2 size={16} className="ai-spinner-icon" aria-hidden="true" />
                   Generating itinerary preview...
                 </>
               ) : (
                 <>
-                  <Sparkles size={16} />
+                  <Sparkles size={16} aria-hidden="true" />
                   Step 2: Generate Itinerary Preview
                 </>
               )}
@@ -537,30 +498,54 @@ export function AiPlannerView() {
         </form>
 
         <div className="stack">
-          {!analyzeResult && !itineraryResult && !isBusy && (
+          {isBusy && !analyzeResult && !itineraryResult && (
             <div
-              className="surface empty-state"
-              style={{ padding: "56px 24px" }}
+              className="surface ai-loading-stage"
+              role="status"
+              aria-live="polite"
             >
-              <Sparkles size={28} />
-              <h3>Ready to debug AI output</h3>
+              <div className="ai-orb" aria-hidden="true">
+                <span className="ai-orb-ring" />
+                <span className="ai-orb-ring ring-two" />
+                <Sparkles size={26} className="ai-orb-icon" />
+              </div>
+              <p className="ai-step-text">
+                {analyzeMutation.isPending
+                  ? "Analyzing your requirements and ranking places…"
+                  : "Generating your day-by-day itinerary preview…"}
+              </p>
+              <div className="ai-progress-track" aria-hidden="true">
+                <div className="ai-progress-fill" />
+              </div>
+              <div className="ai-skeleton-list" aria-hidden="true">
+                <div className="ai-skeleton-card" />
+                <div className="ai-skeleton-card" />
+                <div className="ai-skeleton-card" />
+              </div>
+            </div>
+          )}
+
+          {!analyzeResult && !itineraryResult && !isBusy && (
+            <div className="surface empty-state ai-empty-panel">
+              <Sparkles size={28} aria-hidden="true" />
+              <h3>Ready to preview AI plans</h3>
               <p>
                 Run <strong>Step 1: Analyze &amp; Filter Locations</strong> to
-                inspect the parsed JSON and Python-filtered places, or{" "}
-                <strong>Step 2: Generate Itinerary Preview</strong> to test the
-                full itinerary builder without saving to the database.
+                review extracted requirements and ranked places, or{" "}
+                <strong>Step 2: Generate Itinerary Preview</strong> to test a
+                full day-by-day plan without saving.
               </p>
             </div>
           )}
 
           {analyzeResult && (
             <div className="surface stack">
-              <div className="section-title" style={{ marginBottom: 0 }}>
+              <div className="section-title ai-section-flush">
                 <div>
                   <span className="eyebrow">
-                    STEP 1 · GEMINI PARSED REQUIREMENTS
+                    STEP 1 · EXTRACTED REQUIREMENTS
                   </span>
-                  <h2 style={{ marginTop: 4 }}>Parsed JSON</h2>
+                  <h2 className="ai-section-heading">Parsed Preferences</h2>
                 </div>
                 <button
                   type="button"
@@ -572,12 +557,8 @@ export function AiPlannerView() {
               </div>
 
               {analyzeResult.unmet_hard_constraints.length > 0 && (
-                <div
-                  className="safeguard warning"
-                  role="alert"
-                  style={{ margin: 0 }}
-                >
-                  <AlertTriangle size={18} />
+                <div className="safeguard warning ai-notice-flush" role="alert">
+                  <AlertTriangle size={18} aria-hidden="true" />
                   <div>
                     <strong>Unmet required constraints</strong>
                     {analyzeResult.unmet_hard_constraints.map((msg) => (
@@ -588,23 +569,12 @@ export function AiPlannerView() {
               )}
 
               {showAnalyzeJson ? (
-                <pre
-                  style={{
-                    background: "var(--canvas)",
-                    border: "1px solid var(--border)",
-                    borderRadius: 10,
-                    padding: 14,
-                    fontSize: 12,
-                    overflowX: "auto",
-                    maxHeight: 420,
-                    margin: 0,
-                  }}
-                >
+                <pre className="ai-json-pre">
                   {JSON.stringify(analyzeResult.parsed, null, 2)}
                 </pre>
               ) : (
-                <div className="stack" style={{ gap: 14 }}>
-                  <div className="form-two" style={{ marginBottom: 0 }}>
+                <div className="stack ai-preview-days">
+                  <div className="form-two ai-form-two-flush">
                     <div className="info-banner">
                       <strong>City / Duration</strong>
                       <p>
@@ -622,31 +592,24 @@ export function AiPlannerView() {
                       <p>
                         {analyzeResult.parsed.trip_info.budget != null
                           ? `${analyzeResult.parsed.trip_info.budget.toLocaleString("en-US")} ${analyzeResult.parsed.trip_info.currency}`
-                          : "Unknown"}{" "}
+                          : "Not specified"}{" "}
                         ·{" "}
                         {analyzeResult.parsed.trip_info.travelers_group ||
-                          "Unknown"}
+                          "Not specified"}
                       </p>
                     </div>
                   </div>
 
                   {/* A. Hard Constraints */}
-                  <div
-                    style={{
-                      padding: 12,
-                      borderRadius: 9,
-                      border: "1px solid #fed7aa",
-                      background: "#fffaf6",
-                    }}
-                  >
-                    <strong style={{ fontSize: 12, color: "var(--terracotta)" }}>
-                      A. Hard constraints (hard_constraints)
+                  <div className="ai-constraint-box is-required">
+                    <strong className="ai-constraint-title">
+                      Required constraints
                     </strong>
-                    <div className="focus-tags" style={{ margin: "8px 0 0" }}>
+                    <div className="focus-tags ai-constraint-tags">
                       {analyzeResult.parsed.hard_constraints
                         .vegetarian_only && (
                         <span className="pill pill-coral">
-                          <Leaf size={12} /> Vegetarian only
+                          <Leaf size={12} aria-hidden="true" /> Vegetarian only
                         </span>
                       )}
                       {analyzeResult.parsed.hard_constraints.must_visit.map(
@@ -670,20 +633,23 @@ export function AiPlannerView() {
                           </span>
                         ),
                       )}
-                      {(analyzeResult.parsed.hard_constraints.avoid_tags || []).map(
-                        (t) => (
-                          <span key={`avoid-tag-${t}`} className="pill pill-coral">
-                            Exclude tag: {t}
-                          </span>
-                        ),
-                      )}
-                      {(analyzeResult.parsed.hard_constraints.avoid_places || []).map(
-                        (p) => (
-                          <span key={`avoid-place-${p}`} className="pill pill-coral">
-                            Exclude place: {p}
-                          </span>
-                        ),
-                      )}
+                      {(
+                        analyzeResult.parsed.hard_constraints.avoid_tags || []
+                      ).map((t) => (
+                        <span key={`avoid-tag-${t}`} className="pill pill-coral">
+                          Exclude tag: {t}
+                        </span>
+                      ))}
+                      {(
+                        analyzeResult.parsed.hard_constraints.avoid_places || []
+                      ).map((p) => (
+                        <span
+                          key={`avoid-place-${p}`}
+                          className="pill pill-coral"
+                        >
+                          Exclude place: {p}
+                        </span>
+                      ))}
                       {!analyzeResult.parsed.hard_constraints.vegetarian_only &&
                         analyzeResult.parsed.hard_constraints.must_visit
                           .length === 0 &&
@@ -693,26 +659,21 @@ export function AiPlannerView() {
                           .length === 0 &&
                         (analyzeResult.parsed.hard_constraints.avoid_tags || [])
                           .length === 0 &&
-                        (analyzeResult.parsed.hard_constraints.avoid_places || [])
-                          .length === 0 && (
-                          <span className="muted">No hard constraints</span>
+                        (
+                          analyzeResult.parsed.hard_constraints.avoid_places ||
+                          []
+                        ).length === 0 && (
+                          <span className="muted">No required constraints</span>
                         )}
                     </div>
                   </div>
 
                   {/* B. Soft Preferences */}
-                  <div
-                    style={{
-                      padding: 12,
-                      borderRadius: 9,
-                      border: "1px solid #bae6fd",
-                      background: "var(--ice)",
-                    }}
-                  >
-                    <strong style={{ fontSize: 12, color: "var(--cerulean)" }}>
-                      B. Soft preferences (preferences — optional)
+                  <div className="ai-constraint-box is-preferred">
+                    <strong className="ai-constraint-title">
+                      Preferred criteria (optional)
                     </strong>
-                    <div className="focus-tags" style={{ margin: "8px 0 0" }}>
+                    <div className="focus-tags ai-constraint-tags">
                       {analyzeResult.parsed.preferences.preferred_places.map(
                         (p) => (
                           <span key={`pref-${p}`} className="pill pill-amber">
@@ -722,19 +683,19 @@ export function AiPlannerView() {
                       )}
                       {analyzeResult.parsed.preferences.indoor_outdoor && (
                         <span className="pill pill-blue">
-                          indoor_outdoor:{" "}
+                          Setting:{" "}
                           {analyzeResult.parsed.preferences.indoor_outdoor}
                         </span>
                       )}
                       {analyzeResult.parsed.preferences.crowd_level && (
                         <span className="pill pill-blue">
-                          crowd_level:{" "}
+                          Atmosphere:{" "}
                           {analyzeResult.parsed.preferences.crowd_level}
                         </span>
                       )}
                       {analyzeResult.parsed.preferences.travel_pace && (
                         <span className="pill pill-blue">
-                          pace: {analyzeResult.parsed.preferences.travel_pace}
+                          Pace: {analyzeResult.parsed.preferences.travel_pace}
                         </span>
                       )}
                       {analyzeResult.parsed.preferences.low_walking && (
@@ -764,7 +725,7 @@ export function AiPlannerView() {
                   </div>
 
                   {analyzeResult.parsed.notes && (
-                    <p className="muted" style={{ margin: 0 }}>
+                    <p className="muted ai-adv-intro">
                       Notes: {analyzeResult.parsed.notes}
                     </p>
                   )}
@@ -775,21 +736,23 @@ export function AiPlannerView() {
 
           {itineraryResult && (
             <div className="surface stack">
-              <div className="section-title" style={{ marginBottom: 0 }}>
+              <div className="section-title ai-section-flush">
                 <div>
-                  <span className="eyebrow">
-                    STEP 2 · GENERATED ITINERARY ({itineraryResult.data_file})
-                  </span>
-                  <h2 style={{ marginTop: 4 }}>{itineraryResult.title}</h2>
+                  <span className="eyebrow">STEP 2 · GENERATED ITINERARY</span>
+                  <h2 className="ai-section-heading">{itineraryResult.title}</h2>
                 </div>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <div className="button-row">
                   <button
                     type="button"
                     className="btn btn-outline"
                     onClick={handleGenerateAnother}
                     disabled={isBusy}
                   >
-                    <RefreshCw size={14} />
+                    {generateMutation.isPending ? (
+                      <Loader2 size={14} className="ai-spinner-icon" aria-hidden="true" />
+                    ) : (
+                      <RefreshCw size={14} aria-hidden="true" />
+                    )}
                     Another variation
                   </button>
                   <button
@@ -802,14 +765,7 @@ export function AiPlannerView() {
                 </div>
               </div>
 
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  flexWrap: "wrap",
-                }}
-              >
+              <div className="ai-meta-pills">
                 <span className="pill pill-neutral">
                   {itineraryResult.city} · {itineraryResult.duration_days}{" "}
                   {itineraryResult.duration_days === 1 ? "day" : "days"}
@@ -822,34 +778,28 @@ export function AiPlannerView() {
                 )}
                 {itineraryResult.travel_pace && (
                   <span className="pill pill-blue">
-                    pace: {itineraryResult.travel_pace}
+                    Pace: {itineraryResult.travel_pace}
                   </span>
                 )}
                 {vegetarianOnly && (
                   <span className="pill pill-coral">
-                    <Leaf size={12} /> Vegetarian only
+                    <Leaf size={12} aria-hidden="true" /> Vegetarian only
                   </span>
                 )}
                 {variationCount > 0 && (
                   <span className="pill pill-amber">
-                    variation_seed: {variationCount}
+                    Variation #{variationCount + 1}
                   </span>
                 )}
               </div>
 
               {itineraryResult.summary && (
-                <p className="muted" style={{ margin: 0 }}>
-                  {itineraryResult.summary}
-                </p>
+                <p className="muted ai-adv-intro">{itineraryResult.summary}</p>
               )}
 
               {itineraryResult.unmet_hard_constraints.length > 0 && (
-                <div
-                  className="safeguard warning"
-                  role="alert"
-                  style={{ margin: 0 }}
-                >
-                  <AlertTriangle size={18} />
+                <div className="safeguard warning ai-notice-flush" role="alert">
+                  <AlertTriangle size={18} aria-hidden="true" />
                   <div>
                     <strong>Some required conditions could not be met</strong>
                     {itineraryResult.unmet_hard_constraints.map((msg) => (
@@ -860,103 +810,50 @@ export function AiPlannerView() {
               )}
 
               {showItineraryJson ? (
-                <pre
-                  style={{
-                    background: "var(--canvas)",
-                    border: "1px solid var(--border)",
-                    borderRadius: 10,
-                    padding: 14,
-                    fontSize: 12,
-                    overflowX: "auto",
-                    maxHeight: 520,
-                    margin: 0,
-                  }}
-                >
+                <pre className="ai-json-pre is-tall">
                   {JSON.stringify(itineraryResult, null, 2)}
                 </pre>
               ) : (
-                <div className="stack" style={{ gap: 14 }}>
+                <div className="stack ai-preview-days">
                   {itineraryResult.days.map((day) => (
-                    <div
-                      key={day.day_number}
-                      className="draft-day"
-                      style={{ marginTop: 0 }}
-                    >
+                    <div key={day.day_number} className="draft-day ai-draft-day">
                       <h4>
                         Day {day.day_number}: {day.title}
                         {day.date ? <span> · {day.date}</span> : null}
                       </h4>
                       {day.summary && (
-                        <p
-                          className="muted"
-                          style={{ padding: "8px 14px 0" }}
-                        >
-                          {day.summary}
-                        </p>
+                        <p className="muted ai-day-summary">{day.summary}</p>
                       )}
                       {day.activities.length === 0 ? (
-                        <p className="muted" style={{ padding: 14 }}>
+                        <p className="muted ai-day-empty">
                           No stops scheduled for this day.
                         </p>
                       ) : (
                         day.activities.map((act, idx) => (
                           <div
                             key={`${day.day_number}-${act.location_id}-${idx}`}
-                            className="draft-row"
-                            style={{ alignItems: "flex-start" }}
+                            className="draft-activity ai-preview-activity"
                           >
-                            <div
-                              style={{
-                                minWidth: 96,
-                                fontWeight: 700,
-                                fontSize: 12,
-                                color: "var(--cerulean)",
-                              }}
-                            >
-                              {act.start_time}
-                              {act.end_time ? `–${act.end_time}` : ""}
+                            <div className="ai-preview-time">
+                              <time>
+                                <Clock size={12} aria-hidden="true" />{" "}
+                                {act.start_time}
+                                {act.end_time ? `–${act.end_time}` : ""}
+                              </time>
                               {act.duration_minutes != null && (
-                                <div
-                                  className="muted"
-                                  style={{
-                                    fontWeight: 400,
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: 4,
-                                    marginTop: 2,
-                                  }}
-                                >
-                                  <Clock size={11} />
-                                  {act.duration_minutes} min
-                                </div>
+                                <small>{act.duration_minutes} min</small>
                               )}
                             </div>
-                            <div style={{ flex: 1 }}>
-                              <div
-                                style={{
-                                  display: "flex",
-                                  alignItems: "center",
-                                  gap: 6,
-                                  flexWrap: "wrap",
-                                }}
-                              >
+                            <div className="ai-preview-activity-info">
+                              <div className="ai-preview-activity-head">
                                 <strong>{act.name}</strong>
                                 {activityMatchBadge(act.match_type)}
                                 {act.is_generic && (
                                   <span className="pill pill-neutral">
-                                    <Utensils size={11} /> Generic meal
+                                    <Utensils size={11} aria-hidden="true" />{" "}
+                                    Generic meal
                                   </span>
                                 )}
-                                <code
-                                  style={{
-                                    fontSize: 11,
-                                    background: "var(--canvas)",
-                                    padding: "2px 6px",
-                                    borderRadius: 4,
-                                  }}
-                                >
-                                  {act.location_id}
-                                </code>
                                 {act.category && (
                                   <span className="pill pill-neutral">
                                     {act.category}
@@ -964,23 +861,14 @@ export function AiPlannerView() {
                                 )}
                               </div>
                               {act.description && (
-                                <p
-                                  className="muted"
-                                  style={{ marginTop: 4, fontSize: 13 }}
-                                >
+                                <small className="ai-preview-desc">
                                   {act.description}
-                                </p>
+                                </small>
                               )}
                               {act.reason && (
-                                <p
-                                  style={{
-                                    marginTop: 4,
-                                    fontSize: 12,
-                                    color: "var(--cerulean)",
-                                  }}
-                                >
+                                <small className="ai-preview-reason">
                                   Reason: {act.reason}
-                                </p>
+                                </small>
                               )}
                             </div>
                           </div>
@@ -999,110 +887,79 @@ export function AiPlannerView() {
         <section className="surface">
           <div className="section-title">
             <div>
-              <span className="eyebrow">
-                PYTHON SCORING &amp; FILTER · {analyzeResult.data_file}
-              </span>
-              <h2 style={{ marginTop: 4 }}>
+              <span className="eyebrow">LOCATION MATCHING &amp; SCORING</span>
+              <h2 className="ai-section-heading">
                 Filtered locations ({analyzeResult.total_matched} /{" "}
                 {analyzeResult.total_available})
               </h2>
             </div>
-            <span className="pill pill-blue">
-              Sorted by preference score (soft preferences retained)
-            </span>
+            <span className="pill pill-blue">Sorted by match score</span>
           </div>
 
           {analyzeResult.locations.length === 0 ? (
             <p className="muted">
-              No locations remained after applying the hard constraints.
+              No locations remained after applying the required constraints.
             </p>
           ) : (
             <div className="trip-list">
               {analyzeResult.locations.map((loc) => (
-                <article
-                  key={loc.id}
-                  className="trip-row"
-                  style={{ alignItems: "flex-start" }}
-                >
-                  <div className="trip-info">
-                    <div>
-                      <strong className="trip-title">{loc.name}</strong>
-                      {matchBadge(loc.match_type)}
-                      {loc.score > 0 && loc.match_type !== "must_visit" && (
-                        <span className="pill pill-neutral">
-                          Score: {loc.score}
-                        </span>
-                      )}
-                      {loc.category && (
-                        <span className="pill pill-neutral">
-                          {loc.category}
-                        </span>
-                      )}
+                <article key={loc.id} className="ai-location-card">
+                  <div className="ai-location-head">
+                    <strong className="trip-title">{loc.name}</strong>
+                    {matchBadge(loc.match_type)}
+                    {loc.score > 0 && loc.match_type !== "must_visit" && (
                       <span className="pill pill-neutral">
-                        {formatPrice(loc.price_level)}
+                        Score: {loc.score}
                       </span>
-                    </div>
-
-                    <p style={{ marginTop: 8 }}>
-                      <code
-                        style={{
-                          fontSize: 11,
-                          background: "var(--canvas)",
-                          padding: "2px 6px",
-                          borderRadius: 4,
-                        }}
-                      >
-                        {loc.id}
-                      </code>
-                      {loc.rating != null && (
-                        <span>
-                          {" "}
-                          · <Star size={12} style={{ display: "inline" }} />{" "}
-                          {loc.rating}
-                        </span>
-                      )}
-                      {loc.estimated_visit_duration?.recommended_minutes !=
-                        null && (
-                        <span>
-                          {" "}
-                          · <Clock size={12} style={{ display: "inline" }} />{" "}
-                          {loc.estimated_visit_duration.recommended_minutes} min
-                        </span>
-                      )}
-                      {loc.latitude != null && loc.longitude != null && (
-                        <span>
-                          {" "}
-                          · <MapPin size={12} style={{ display: "inline" }} />{" "}
-                          {loc.latitude.toFixed(4)}, {loc.longitude.toFixed(4)}
-                        </span>
-                      )}
-                    </p>
-
-                    {loc.description && (
-                      <p style={{ color: "var(--text)", marginTop: 6 }}>
-                        {loc.description}
-                      </p>
                     )}
-
-                    {loc.opening_hours && loc.opening_hours.length > 0 && (
-                      <small
-                        className="muted"
-                        style={{ display: "block", marginTop: 4 }}
-                      >
-                        Opening hours: {loc.opening_hours.join(" | ")}
-                      </small>
+                    {loc.category && (
+                      <span className="pill pill-neutral">{loc.category}</span>
                     )}
-
-                    {loc.match_reasons.length > 0 && (
-                      <div className="focus-tags" style={{ margin: "8px 0 0" }}>
-                        {loc.match_reasons.map((reason) => (
-                          <span key={reason} className="pill pill-blue">
-                            {reason}
-                          </span>
-                        ))}
-                      </div>
-                    )}
+                    <span className="pill pill-neutral">
+                      {formatPrice(loc.price_level)}
+                    </span>
                   </div>
+
+                  <p className="ai-location-meta">
+                    {loc.rating != null && (
+                      <span className="ai-meta-item">
+                        <Star size={12} aria-hidden="true" /> {loc.rating}
+                      </span>
+                    )}
+                    {loc.estimated_visit_duration?.recommended_minutes !=
+                      null && (
+                      <span className="ai-meta-item">
+                        <Clock size={12} aria-hidden="true" />{" "}
+                        {loc.estimated_visit_duration.recommended_minutes} min
+                      </span>
+                    )}
+                    {loc.latitude != null && loc.longitude != null && (
+                      <span className="ai-meta-item">
+                        <MapPin size={12} aria-hidden="true" />{" "}
+                        {loc.latitude.toFixed(4)}, {loc.longitude.toFixed(4)}
+                      </span>
+                    )}
+                  </p>
+
+                  {loc.description && (
+                    <p className="ai-location-desc">{loc.description}</p>
+                  )}
+
+                  {loc.opening_hours && loc.opening_hours.length > 0 && (
+                    <small className="muted ai-location-hours">
+                      Opening hours: {loc.opening_hours.join(" | ")}
+                    </small>
+                  )}
+
+                  {loc.match_reasons.length > 0 && (
+                    <div className="focus-tags ai-constraint-tags">
+                      {loc.match_reasons.map((reason) => (
+                        <span key={reason} className="pill pill-blue">
+                          {reason}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </article>
               ))}
             </div>

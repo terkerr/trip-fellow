@@ -244,6 +244,8 @@ export function AiCreateTripModal({
             ? "ITINERARY PREVIEW · NOT SAVED YET"
             : "AI TRIP PLANNER"
         }
+        titleId="ai-create-trip-title"
+        maxWidth={step === "preview" ? "880px" : "760px"}
         onBack={
           step === "preview"
             ? () => {
@@ -264,18 +266,59 @@ export function AiCreateTripModal({
         }
         onClose={onClose}
       >
+        <div className="ai-stepper" aria-label="AI trip creation steps">
+          <span
+            className={`ai-step-pill ${step === "form" ? "active" : "done"}`}
+          >
+            <span className="ai-step-num">1</span>
+            Trip Details
+          </span>
+          <span className="ai-step-divider" aria-hidden="true" />
+          <span
+            className={`ai-step-pill ${step === "preview" ? "active" : ""}`}
+          >
+            <span className="ai-step-num">2</span>
+            Preview &amp; Confirm
+          </span>
+        </div>
+
         {step === "form" ? (
-          <form className="simple-form stack" onSubmit={handleGenerate}>
-            {status && !status.configured && (
+          <form
+            className="simple-form stack modal-relative ai-modal-form"
+            onSubmit={handleGenerate}
+          >
+            {generateMutation.isPending && (
               <div
-                className="safeguard warning"
+                className="ai-create-overlay"
                 role="status"
-                style={{ margin: 0 }}
+                aria-live="polite"
               >
-                <Info size={18} />
+                <div className="ai-orb" aria-hidden="true">
+                  <span className="ai-orb-ring" />
+                  <span className="ai-orb-ring ring-two" />
+                  <Sparkles size={26} className="ai-orb-icon" />
+                </div>
+                <h3>Crafting your itinerary…</h3>
+                <p>
+                  Matching top places in {city} with your pace, budget, and
+                  preferences.
+                </p>
+                <div className="ai-progress-track" aria-hidden="true">
+                  <div className="ai-progress-fill" />
+                </div>
+              </div>
+            )}
+
+            {status && !status.configured && (
+              <div className="safeguard warning ai-notice-flush" role="status">
+                <Info size={18} aria-hidden="true" />
                 <div>
-                  <strong>Gemini API Key is not configured</strong>
-                  <p>{status.message}</p>
+                  <strong>AI trip planner is not configured yet</strong>
+                  <p>
+                    The AI planning service is currently unavailable. Ask your
+                    workspace administrator to enable it, or use the manual
+                    creation flow instead.
+                  </p>
                 </div>
               </div>
             )}
@@ -289,17 +332,14 @@ export function AiCreateTripModal({
                 onChange={(e) => setPrompt(e.target.value)}
                 placeholder="Example: A family trip with seniors focused on history and local food. Must visit Đại Nội Huế and Chùa Thiên Mụ, and stop by Vỹ Dạ Xưa if convenient."
               />
-              <small
-                className="muted"
-                style={{ display: "block", marginTop: 4 }}
-              >
+              <small className="muted ai-field-hint">
                 Form values below always take priority if they conflict with
                 your prompt. Places marked as <strong>must visit</strong> are
                 kept in the plan.
               </small>
             </label>
 
-            <div className="form-two" style={{ marginBottom: 0 }}>
+            <div className="form-two ai-form-two-flush">
               <label>
                 Destination
                 <select value={city} onChange={(e) => setCity(e.target.value)}>
@@ -346,7 +386,7 @@ export function AiCreateTripModal({
               </label>
             </div>
 
-            <div className="form-two" style={{ marginBottom: 0 }}>
+            <div className="form-two ai-form-two-flush">
               <label>
                 Duration (days)
                 <input
@@ -373,7 +413,7 @@ export function AiCreateTripModal({
               </label>
             </div>
 
-            <div className="form-two" style={{ marginBottom: 0 }}>
+            <div className="form-two ai-form-two-flush">
               <label>
                 Estimated budget
                 <input
@@ -391,79 +431,43 @@ export function AiCreateTripModal({
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
                 >
-                  <option value="VND">VND</option>
-                  <option value="USD">USD</option>
+                  <option value="VND">VND (₫)</option>
+                  <option value="USD">USD ($)</option>
                 </select>
               </label>
             </div>
 
             {/* Highlighted hard dietary constraint */}
-            <label
-              style={{
-                display: "flex",
-                flexDirection: "row",
-                alignItems: "flex-start",
-                gap: 12,
-                padding: "12px 14px",
-                borderRadius: 10,
-                border: vegetarianOnly
-                  ? "1.5px solid #ea580c"
-                  : "1px solid #fed7aa",
-                background: vegetarianOnly ? "#fff7ed" : "#fffaf6",
-                cursor: "pointer",
-                margin: 0,
-              }}
-            >
+            <label className={`ai-diet-card ${vegetarianOnly ? "active" : ""}`}>
               <input
                 type="checkbox"
                 checked={vegetarianOnly}
                 onChange={(e) => setVegetarianOnly(e.target.checked)}
-                style={{
-                  width: 18,
-                  height: 18,
-                  marginTop: 2,
-                  accentColor: "#ea580c",
-                  cursor: "pointer",
-                  flexShrink: 0,
-                }}
               />
-              <div style={{ flex: 1 }}>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <Leaf size={15} color="#15803d" />
-                  <strong style={{ color: "var(--ocean)" }}>
-                    Vegetarian only
-                  </strong>
+              <div className="ai-diet-copy">
+                <div className="ai-diet-heading">
+                  <Leaf size={15} className="ai-leaf-icon" aria-hidden="true" />
+                  <strong>Vegetarian only</strong>
                   <span className="pill pill-coral">Required</span>
                 </div>
-                <span
-                  className="muted"
-                  style={{ display: "block", marginTop: 4, fontWeight: 400 }}
-                >
+                <span className="muted ai-diet-desc">
                   Only vegetarian restaurants and vegetarian-friendly dining
                   spots will be selected for meals.
                 </span>
               </div>
             </label>
 
-            <div>
-              <label style={{ marginBottom: 8 }}>
-                Interests{" "}
-                <span className="pill pill-neutral" style={{ marginLeft: 6 }}>
-                  Preferred, optional
-                </span>
-              </label>
-              <div className="focus-tags" style={{ margin: 0 }}>
+            <div className="ai-adv-group">
+              <div className="ai-adv-label-row">
+                <label>Interests</label>
+                <span className="pill pill-neutral">Preferred, optional</span>
+              </div>
+              <div className="focus-tags ai-tags-flush">
                 {INTEREST_OPTIONS.map((item) => (
                   <button
                     key={item}
                     type="button"
+                    aria-pressed={interests.includes(item)}
                     className={interests.includes(item) ? "selected" : ""}
                     onClick={() => toggleInterest(item)}
                   >
@@ -474,14 +478,14 @@ export function AiCreateTripModal({
             </div>
 
             {/* Advanced preferences trigger + saved chips */}
-            <div className="stack" style={{ gap: 10 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div className="stack ai-advanced-block">
+              <div className="ai-advanced-row">
                 <button
                   type="button"
                   className="btn btn-outline"
                   onClick={() => setShowAdvancedModal(true)}
                 >
-                  <SlidersHorizontal size={15} />
+                  <SlidersHorizontal size={15} aria-hidden="true" />
                   Advanced
                   {savedPreferenceChips.length > 0 && (
                     <span className="pill pill-blue">
@@ -495,7 +499,7 @@ export function AiCreateTripModal({
               </div>
 
               {savedPreferenceChips.length > 0 && (
-                <div className="focus-tags" style={{ margin: 0 }}>
+                <div className="focus-tags ai-tags-flush">
                   {savedPreferenceChips.map((chip) => (
                     <span key={chip} className="pill pill-blue">
                       {chip}
@@ -506,12 +510,8 @@ export function AiCreateTripModal({
             </div>
 
             {errorMessage && (
-              <div
-                className="auth-error"
-                role="alert"
-                style={{ display: "flex", gap: 8, alignItems: "flex-start" }}
-              >
-                <AlertCircle size={16} style={{ marginTop: 2 }} />
+              <div className="auth-error ai-error-banner" role="alert">
+                <AlertCircle size={16} aria-hidden="true" />
                 <span>{errorMessage}</span>
               </div>
             )}
@@ -532,12 +532,12 @@ export function AiCreateTripModal({
               >
                 {generateMutation.isPending ? (
                   <>
-                    <Loader2 size={15} className="animate-spin" />
+                    <Loader2 size={15} className="ai-spinner-icon" aria-hidden="true" />
                     Generating itinerary...
                   </>
                 ) : (
                   <>
-                    <Sparkles size={15} />
+                    <Sparkles size={15} aria-hidden="true" />
                     Generate Itinerary
                   </>
                 )}
@@ -545,41 +545,21 @@ export function AiCreateTripModal({
             </div>
           </form>
         ) : (
-          <div className="simple-form stack" style={{ maxWidth: 860 }}>
+          <div className="simple-form stack ai-preview-body">
             {preview && (
               <>
-                <div
-                  style={{
-                    display: "flex",
-                    gap: 16,
-                    alignItems: "center",
-                    padding: 14,
-                    borderRadius: 12,
-                    background: "var(--ice)",
-                    border: "1px solid #bae6fd",
-                  }}
-                >
+                <div className="ai-preview-hero">
                   <img
                     src={cityCover}
                     alt={preview.city}
-                    style={{
-                      width: 84,
-                      height: 64,
-                      objectFit: "cover",
-                      borderRadius: 8,
-                      flexShrink: 0,
+                    onError={(e) => {
+                      e.currentTarget.src = "/images/default-trip.svg"
                     }}
+                    className="ai-preview-cover"
                   />
-                  <div style={{ flex: 1 }}>
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 8,
-                        flexWrap: "wrap",
-                      }}
-                    >
-                      <strong style={{ fontSize: 15, color: "var(--ocean)" }}>
+                  <div className="ai-preview-hero-meta">
+                    <div className="ai-preview-hero-title">
+                      <strong>
                         {preview.city} · {preview.duration_days}{" "}
                         {preview.duration_days === 1 ? "day" : "days"}
                         {preview.budget != null
@@ -587,21 +567,14 @@ export function AiCreateTripModal({
                           : ""}
                       </strong>
                       {vegetarianOnly && (
-                        <span
-                          className="pill pill-coral"
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: 4,
-                          }}
-                        >
-                          <Leaf size={12} />
+                        <span className="pill pill-coral">
+                          <Leaf size={12} aria-hidden="true" />
                           Vegetarian only
                         </span>
                       )}
                     </div>
                     {preview.summary && (
-                      <p className="muted" style={{ marginTop: 4 }}>
+                      <p className="muted ai-preview-summary">
                         {preview.summary}
                       </p>
                     )}
@@ -610,11 +583,10 @@ export function AiCreateTripModal({
 
                 {preview.unmet_hard_constraints.length > 0 && (
                   <div
-                    className="safeguard warning"
+                    className="safeguard warning ai-notice-flush"
                     role="alert"
-                    style={{ margin: 0 }}
                   >
-                    <AlertTriangle size={18} />
+                    <AlertTriangle size={18} aria-hidden="true" />
                     <div>
                       <strong>Some required conditions could not be met</strong>
                       {preview.unmet_hard_constraints.map((msg) => (
@@ -626,60 +598,36 @@ export function AiCreateTripModal({
 
                 {generateMutation.isPending && (
                   <div
-                    className="info-banner"
-                    style={{ display: "flex", gap: 8, alignItems: "center" }}
+                    className="info-banner ai-inline-loading"
+                    role="status"
+                    aria-live="polite"
                   >
-                    <Loader2 size={15} className="animate-spin" />
+                    <Loader2 size={15} className="ai-spinner-icon" aria-hidden="true" />
                     <span>Generating an alternative itinerary...</span>
                   </div>
                 )}
 
-                <div className="stack" style={{ gap: 14 }}>
+                <div className="stack ai-preview-days">
                   {preview.days.map((day) => (
-                    <div
-                      key={day.day_number}
-                      className="draft-day"
-                      style={{ marginTop: 0 }}
-                    >
+                    <div key={day.day_number} className="draft-day ai-draft-day">
                       <h4>
                         Day {day.day_number}: {day.title}
                         {day.date ? <span> · {day.date}</span> : null}
                       </h4>
                       {day.summary && (
-                        <p
-                          className="muted"
-                          style={{ padding: "8px 14px 0" }}
-                        >
-                          {day.summary}
-                        </p>
+                        <p className="muted ai-day-summary">{day.summary}</p>
                       )}
                       {day.activities.length === 0 ? (
-                        <p className="muted" style={{ padding: 14 }}>
+                        <p className="muted ai-day-empty">
                           No stops scheduled for this day.
                         </p>
                       ) : (
                         day.activities.map((act, idx) => (
                           <div
                             key={`${day.day_number}-${act.location_id}-${idx}`}
-                            className="draft-activity"
-                            style={{
-                              alignItems: "flex-start",
-                              cursor: "default",
-                              gap: 12,
-                            }}
+                            className="draft-activity ai-preview-activity"
                           >
-                            <div
-                              style={{
-                                width: 42,
-                                height: 42,
-                                borderRadius: 8,
-                                background: "var(--canvas)",
-                                display: "grid",
-                                placeItems: "center",
-                                color: "var(--cerulean)",
-                                flexShrink: 0,
-                              }}
-                            >
+                            <div className="ai-preview-icon" aria-hidden="true">
                               {act.is_generic ||
                               act.category === "restaurant" ||
                               act.category === "vegetarian_restaurant" ||
@@ -690,17 +638,10 @@ export function AiCreateTripModal({
                               )}
                             </div>
 
-                            <div style={{ minWidth: 96 }}>
-                              <time
-                                style={{
-                                  display: "flex",
-                                  alignItems: "center",
-                                  gap: 4,
-                                  fontWeight: 600,
-                                  color: "var(--ocean)",
-                                }}
-                              >
-                                <Clock size={12} /> {act.start_time}
+                            <div className="ai-preview-time">
+                              <time>
+                                <Clock size={12} aria-hidden="true" />{" "}
+                                {act.start_time}
                                 {act.end_time ? `–${act.end_time}` : ""}
                               </time>
                               {act.duration_minutes != null && (
@@ -708,30 +649,18 @@ export function AiCreateTripModal({
                               )}
                             </div>
 
-                            <div style={{ flex: 1 }}>
-                              <div
-                                style={{
-                                  display: "flex",
-                                  alignItems: "center",
-                                  gap: 8,
-                                  flexWrap: "wrap",
-                                }}
-                              >
+                            <div className="ai-preview-activity-info">
+                              <div className="ai-preview-activity-head">
                                 <strong>{act.name}</strong>
                                 {requestedPlacePill(act.match_type)}
                               </div>
                               {act.description && (
-                                <small style={{ marginTop: 4 }}>
+                                <small className="ai-preview-desc">
                                   {act.description}
                                 </small>
                               )}
                               {act.reason && (
-                                <small
-                                  style={{
-                                    color: "var(--cerulean)",
-                                    marginTop: 4,
-                                  }}
-                                >
+                                <small className="ai-preview-reason">
                                   {act.reason}
                                 </small>
                               )}
@@ -746,25 +675,20 @@ export function AiCreateTripModal({
             )}
 
             {errorMessage && (
-              <div
-                className="auth-error"
-                role="alert"
-                style={{ display: "flex", gap: 8, alignItems: "flex-start" }}
-              >
-                <AlertCircle size={16} style={{ marginTop: 2 }} />
+              <div className="auth-error ai-error-banner" role="alert">
+                <AlertCircle size={16} aria-hidden="true" />
                 <span>{errorMessage}</span>
               </div>
             )}
 
-            <div
-              className="modal-actions"
-              style={{ justifyContent: "space-between" }}
-            >
+            <div className="modal-actions ai-preview-actions">
               <button
                 type="button"
                 className="btn btn-outline"
                 onClick={onClose}
-                disabled={confirmMutation.isPending}
+                disabled={
+                  generateMutation.isPending || confirmMutation.isPending
+                }
               >
                 Cancel
               </button>
@@ -791,9 +715,9 @@ export function AiCreateTripModal({
                   }
                 >
                   {generateMutation.isPending ? (
-                    <Loader2 size={15} className="animate-spin" />
+                    <Loader2 size={15} className="ai-spinner-icon" aria-hidden="true" />
                   ) : (
-                    <RefreshCw size={15} />
+                    <RefreshCw size={15} aria-hidden="true" />
                   )}
                   Generate Another Itinerary
                 </button>
@@ -809,12 +733,12 @@ export function AiCreateTripModal({
                 >
                   {confirmMutation.isPending ? (
                     <>
-                      <Loader2 size={15} className="animate-spin" />
+                      <Loader2 size={15} className="ai-spinner-icon" aria-hidden="true" />
                       Saving...
                     </>
                   ) : (
                     <>
-                      <Check size={15} />
+                      <Check size={15} aria-hidden="true" />
                       Add to Trip / Confirm
                     </>
                   )}

@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react"
-import { X } from "lucide-react"
+import { useState } from "react"
 
-import { isDialogBackdropEvent } from "@/components/schedule/ModalDialog"
+import { ModalDialog } from "@/components/schedule/ModalDialog"
 import type { AdvancedPreferencesPayload } from "@/lib/api"
 
 const INDOOR_OUTDOOR_OPTIONS = [
@@ -46,8 +45,6 @@ export function AdvancedPreferencesModal({
   onApply,
   onClose,
 }: AdvancedPreferencesModalProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const mouseDownOnBackdropRef = useRef<boolean | null>(null)
   const [draft, setDraft] = useState<AdvancedPreferencesPayload>({
     indoor_outdoor: value.indoor_outdoor ?? null,
     crowd_level: value.crowd_level ?? null,
@@ -57,18 +54,6 @@ export function AdvancedPreferencesModal({
     low_weather_dependency: Boolean(value.low_weather_dependency),
     prefer_free_or_budget: Boolean(value.prefer_free_or_budget),
   })
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (dialog && !dialog.open) {
-      dialog.showModal()
-    }
-    return () => {
-      if (dialog?.open) {
-        dialog.close()
-      }
-    }
-  }, [])
 
   const handleReset = () => {
     setDraft({
@@ -83,66 +68,30 @@ export function AdvancedPreferencesModal({
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="modal"
-      aria-label="Advanced Preferences"
-      style={{ width: "min(540px, calc(100% - 32px))" }}
-      onCancel={(e) => {
-        e.preventDefault()
-        onClose()
-      }}
-      onMouseDown={(e) => {
-        mouseDownOnBackdropRef.current = isDialogBackdropEvent(
-          dialogRef.current,
-          e,
-        )
-      }}
-      onClick={(e) => {
-        const startedInside = mouseDownOnBackdropRef.current === false
-        mouseDownOnBackdropRef.current = null
-        if (!startedInside && isDialogBackdropEvent(dialogRef.current, e)) {
-          onClose()
-        }
-      }}
+    <ModalDialog
+      title="Advanced Preferences"
+      eyebrow="OPTIONAL · PREFERRED, NOT REQUIRED"
+      titleId="advanced-prefs-title"
+      maxWidth="560px"
+      onClose={onClose}
     >
-      <div
-        data-testid="modal-surface"
-        style={{ width: "100%", minHeight: "100%" }}
-      >
-      <div className="modal-header" style={{ padding: "18px 22px" }}>
-        <div>
-          <span className="eyebrow">OPTIONAL · PREFERRED, NOT REQUIRED</span>
-          <h2 style={{ fontSize: 18, marginTop: 4 }}>Advanced Preferences</h2>
-        </div>
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label="Close advanced preferences"
-          onClick={onClose}
-        >
-          <X size={16} />
-        </button>
-      </div>
-
-      <div className="stack" style={{ padding: "18px 22px", gap: 16 }}>
-        <p className="muted" style={{ margin: 0 }}>
+      <div className="stack ai-adv-body">
+        <p className="muted ai-adv-intro">
           These options guide prioritization and are never strict filters.
           Closing without saving will keep your previous selections.
         </p>
 
-        <div>
-          <label style={{ marginBottom: 8 }}>
-            Setting preference{" "}
-            <span className="pill pill-amber" style={{ marginLeft: 6 }}>
-              Preferred, optional
-            </span>
-          </label>
-          <div className="focus-tags" style={{ margin: 0 }}>
+        <div className="ai-adv-group">
+          <div className="ai-adv-label-row">
+            <label>Setting preference</label>
+            <span className="pill pill-amber">Preferred, optional</span>
+          </div>
+          <div className="focus-tags ai-tags-flush">
             {INDOOR_OUTDOOR_OPTIONS.map((opt) => (
               <button
                 key={opt.label}
                 type="button"
+                aria-pressed={(draft.indoor_outdoor || "") === opt.value}
                 className={
                   (draft.indoor_outdoor || "") === opt.value ? "selected" : ""
                 }
@@ -159,18 +108,17 @@ export function AdvancedPreferencesModal({
           </div>
         </div>
 
-        <div>
-          <label style={{ marginBottom: 8 }}>
-            Desired atmosphere{" "}
-            <span className="pill pill-amber" style={{ marginLeft: 6 }}>
-              Preferred, optional
-            </span>
-          </label>
-          <div className="focus-tags" style={{ margin: 0 }}>
+        <div className="ai-adv-group">
+          <div className="ai-adv-label-row">
+            <label>Desired atmosphere</label>
+            <span className="pill pill-amber">Preferred, optional</span>
+          </div>
+          <div className="focus-tags ai-tags-flush">
             {CROWD_OPTIONS.map((opt) => (
               <button
                 key={opt.label}
                 type="button"
+                aria-pressed={(draft.crowd_level || "") === opt.value}
                 className={
                   (draft.crowd_level || "") === opt.value ? "selected" : ""
                 }
@@ -187,19 +135,27 @@ export function AdvancedPreferencesModal({
           </div>
         </div>
 
-        <div>
-          <label style={{ marginBottom: 8 }}>
-            Trip pace{" "}
-            <span className="pill pill-amber" style={{ marginLeft: 6 }}>
-              Preferred, optional
-            </span>
-          </label>
-          <div className="stack" style={{ gap: 8 }}>
+        <div className="ai-adv-group">
+          <div className="ai-adv-label-row">
+            <label>Trip pace</label>
+            <span className="pill pill-amber">Preferred, optional</span>
+            {draft.travel_pace && (
+              <button
+                type="button"
+                className="text-button ai-adv-clear-inline"
+                onClick={() =>
+                  setDraft((prev) => ({ ...prev, travel_pace: null }))
+                }
+              >
+                Clear
+              </button>
+            )}
+          </div>
+          <div className="stack ai-adv-options">
             {PACE_OPTIONS.map((opt) => (
               <label
                 key={opt.value}
-                className={`choice-card ${draft.travel_pace === opt.value ? "chosen" : ""}`}
-                style={{ margin: 0, padding: "10px 12px" }}
+                className={`choice-card ai-adv-choice ${draft.travel_pace === opt.value ? "chosen" : ""}`}
               >
                 <input
                   type="radio"
@@ -208,8 +164,7 @@ export function AdvancedPreferencesModal({
                   onChange={() =>
                     setDraft((prev) => ({
                       ...prev,
-                      travel_pace:
-                        prev.travel_pace === opt.value ? null : opt.value,
+                      travel_pace: opt.value,
                     }))
                   }
                 />
@@ -222,15 +177,13 @@ export function AdvancedPreferencesModal({
           </div>
         </div>
 
-        <div>
-          <label style={{ marginBottom: 8 }}>
-            Other preferences{" "}
-            <span className="pill pill-amber" style={{ marginLeft: 6 }}>
-              Preferred, optional
-            </span>
-          </label>
-          <div className="stack" style={{ gap: 8 }}>
-            <label className="checkbox-label" style={{ margin: 0 }}>
+        <div className="ai-adv-group">
+          <div className="ai-adv-label-row">
+            <label>Other preferences</label>
+            <span className="pill pill-amber">Preferred, optional</span>
+          </div>
+          <div className="stack ai-adv-options">
+            <label className="checkbox-label ai-adv-checkbox">
               <input
                 type="checkbox"
                 checked={Boolean(draft.low_walking)}
@@ -243,7 +196,7 @@ export function AdvancedPreferencesModal({
               />
               <span>Minimal walking</span>
             </label>
-            <label className="checkbox-label" style={{ margin: 0 }}>
+            <label className="checkbox-label ai-adv-checkbox">
               <input
                 type="checkbox"
                 checked={Boolean(draft.family_friendly)}
@@ -256,7 +209,7 @@ export function AdvancedPreferencesModal({
               />
               <span>Kid-friendly</span>
             </label>
-            <label className="checkbox-label" style={{ margin: 0 }}>
+            <label className="checkbox-label ai-adv-checkbox">
               <input
                 type="checkbox"
                 checked={Boolean(draft.low_weather_dependency)}
@@ -269,7 +222,7 @@ export function AdvancedPreferencesModal({
               />
               <span>Low weather dependency</span>
             </label>
-            <label className="checkbox-label" style={{ margin: 0 }}>
+            <label className="checkbox-label ai-adv-checkbox">
               <input
                 type="checkbox"
                 checked={Boolean(draft.prefer_free_or_budget)}
@@ -285,20 +238,8 @@ export function AdvancedPreferencesModal({
           </div>
         </div>
 
-        <div
-          className="modal-actions"
-          style={{
-            marginTop: 6,
-            paddingTop: 14,
-            borderTop: "1px solid var(--border)",
-            justifyContent: "space-between",
-          }}
-        >
-          <button
-            type="button"
-            className="text-button"
-            onClick={handleReset}
-          >
+        <div className="modal-actions ai-adv-footer">
+          <button type="button" className="text-button" onClick={handleReset}>
             Clear all
           </button>
           <div className="button-row">
@@ -319,7 +260,6 @@ export function AdvancedPreferencesModal({
           </div>
         </div>
       </div>
-      </div>
-    </dialog>
+    </ModalDialog>
   )
 }

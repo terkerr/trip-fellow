@@ -765,6 +765,7 @@ export function WorkspaceScreen({
 	const location = useLocation();
 	const { tripCode } = useParams<{ tripCode?: string }>();
 	const avatarMenuTriggerRef = useRef<HTMLButtonElement>(null);
+	const tripSearchInputRef = useRef<HTMLInputElement>(null);
 	const [subScreen, setSubScreen] = useState(""),
 		[menu, setMenu] = useState(false),
 		[modal, setModal] = useState(""),
@@ -848,7 +849,9 @@ export function WorkspaceScreen({
 	const {
 		data: trips = [],
 		isLoading: isLoadingTrips,
+		isError: isErrorTrips,
 		isFetching: isFetchingTrips,
+		refetch: refetchTrips,
 	} = useQuery({
 		queryKey: ["trips"],
 		queryFn: () => tripsApi.list(),
@@ -1060,6 +1063,18 @@ export function WorkspaceScreen({
 		return () => window.removeEventListener("keydown", handleKeyDown);
 	}, [menu]);
 
+	useEffect(() => {
+		if (screen !== "My Trips" || modal) return;
+		const handleShortcut = (event: KeyboardEvent) => {
+			if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+				event.preventDefault();
+				tripSearchInputRef.current?.focus();
+			}
+		};
+		window.addEventListener("keydown", handleShortcut);
+		return () => window.removeEventListener("keydown", handleShortcut);
+	}, [screen, modal]);
+
 	const matchedUrlTrip = tripCode
 		? trips.find(
 				(t) => t.trip_code === tripCode || t.trip_id === tripCode,
@@ -1174,12 +1189,17 @@ export function WorkspaceScreen({
 		routerNavigate(`/trip/${code}`);
 	};
 	const primaryCurrency = trips[0]?.base_currency || "VND";
-	const combinedBudget = trips
-		.filter((t) => t.base_currency === primaryCurrency)
-		.reduce((sum, t) => sum + Number(t.total_budget || 0), 0);
-	const combinedMySpent = trips
-		.filter((t) => t.base_currency === primaryCurrency)
-		.reduce((sum, t) => sum + Number(t.my_spent || 0), 0);
+	const primaryCurrencyTrips = trips.filter(
+		(t) => t.base_currency === primaryCurrency,
+	);
+	const combinedBudget = primaryCurrencyTrips.reduce(
+		(sum, t) => sum + Number(t.total_budget || 0),
+		0,
+	);
+	const combinedMySpent = primaryCurrencyTrips.reduce(
+		(sum, t) => sum + Number(t.my_spent || 0),
+		0,
+	);
 	const totalPlannedActivities = trips.reduce(
 		(sum, t) => sum + t.activity_count,
 		0,
@@ -1476,33 +1496,24 @@ export function WorkspaceScreen({
 					"Notifications",
 				].includes(screen) &&
 					(activeTrip || tripCode) && (
-						<div
-							className='expense-subnav'
-							style={{
-								marginBottom: "20px",
-								paddingBottom: "14px",
-								borderBottom: "1px solid var(--border)",
-								flexWrap: "wrap",
-							}}>
-							<div
-								style={{
-									display: "flex",
-									alignItems: "center",
-									gap: "12px",
-									flexWrap: "wrap",
-								}}>
+						<div className='expense-subnav trip-workspace-bar'>
+							<div className='trip-workspace-crumb'>
 								<button
 									type='button'
 									className='text-button'
 									onClick={() => navigate("My Trips")}>
 									← My Trips
 								</button>
-								<span style={{ color: "var(--muted)" }}>/</span>
+								<span
+									className='trip-workspace-sep'
+									aria-hidden='true'>
+									/
+								</span>
 								<strong
-									style={{
-										fontSize: "14px",
-										color: "var(--navy)",
-									}}>
+									className='trip-workspace-title'
+									title={
+										activeTrip?.title || "Trip Workspace"
+									}>
 									{activeTrip?.title || "Trip Workspace"}
 								</strong>
 								{(activeTrip?.trip_code || tripCode) && (
@@ -1546,27 +1557,29 @@ export function WorkspaceScreen({
 									"",
 									"Dashboard",
 									`Welcome back, ${profile.name.split(" ")[0] || profile.name}.`,
-									<Button
-										variant='outline'
-										onClick={() => navigate("My Trips")}>
-										View My Trips{" "}
-										<Icon name='arrow' size={14} />
-									</Button>,
+									<div className='heading-actions'>
+										<Button
+											variant='outline'
+											onClick={() => navigate("My Trips")}>
+											View My Trips{" "}
+											<Icon name='arrow' size={14} />
+										</Button>
+										<Button
+											icon='plus'
+											onClick={() => setModal("studio")}>
+											Create Trip
+										</Button>
+									</div>,
 								)
 							: heading(
 									"",
 									"My Trips",
 									"",
-									<div
-										style={{
-											display: "flex",
-											alignItems: "center",
-											gap: "12px",
-											flexWrap: "wrap",
-										}}>
+									<div className='trips-heading-controls'>
 										<div className='search-field'>
 											<Icon name='search' size={17} />
 											<input
+												ref={tripSearchInputRef}
 												aria-label='Search trips'
 												placeholder='Search destinations, trips…'
 												value={search}
@@ -1575,7 +1588,24 @@ export function WorkspaceScreen({
 													setTripPage(1);
 												}}
 											/>
-											<kbd>⌘ K</kbd>
+											{search ? (
+												<button
+													type='button'
+													className='search-clear-btn'
+													aria-label='Clear search'
+													onClick={() => {
+														setSearch("");
+														setTripPage(1);
+														tripSearchInputRef.current?.focus();
+													}}>
+													<Icon
+														name='close'
+														size={14}
+													/>
+												</button>
+											) : (
+												<kbd>⌘ K</kbd>
+											)}
 										</div>
 										<Button
 											icon='plus'
@@ -1586,14 +1616,9 @@ export function WorkspaceScreen({
 								)}
 						{screen === "Dashboard" && <DashboardInvitation />}
 						{myPendingInvites.length > 0 && (
-							<section
-								className='surface'
-								style={{
-									marginBottom: "18px",
-									borderLeft: "4px solid var(--ocean)",
-								}}>
+							<section className='surface pending-invites-card'>
 								<div className='section-title'>
-									<h2 role="status">
+									<h2 role='status'>
 										You have {myPendingInvites.length}{" "}
 										pending trip{" "}
 										{myPendingInvites.length === 1
@@ -1602,62 +1627,57 @@ export function WorkspaceScreen({
 									</h2>
 									<Pill tone='amber'>Invited by Email</Pill>
 								</div>
-								<div
-									style={{
-										display: "grid",
-										gap: "10px",
-										marginTop: "10px",
-									}}>
-									{myPendingInvites.map((inv) => (
-										<div
-											key={inv.invitation_id}
-											className='member-row'
-											style={{
-												display: "flex",
-												alignItems: "center",
-												justifyContent: "space-between",
-												gap: "12px",
-												flexWrap: "wrap",
-											}}>
-											<div>
-												<strong>{inv.title}</strong>
-												<p className='muted'>
-													{inv.destination} ·{" "}
-													{formatDateRange(
-														inv.start_date,
-														inv.end_date,
-													)}{" "}
-													· Invited by{" "}
-													<strong>
-														{inv.inviter_name}
-													</strong>
-												</p>
-											</div>
+								<div className='pending-invites-list'>
+									{myPendingInvites.map((inv) => {
+										const inviteBusy =
+											acceptInviteMutation.isPending ||
+											declineInviteMutation.isPending;
+										return (
 											<div
-												style={{
-													display: "flex",
-													gap: "8px",
-												}}>
-												<Button
-													variant='outline'
-													onClick={() =>
-														declineInviteMutation.mutate(
-															inv.invitation_id,
-														)
-													}>
-													Decline
-												</Button>
-												<Button
-													onClick={() =>
-														acceptInviteMutation.mutate(
-															inv.invite_token,
-														)
-													}>
-													Accept &amp; Join Trip →
-												</Button>
+												key={inv.invitation_id}
+												className='member-row pending-invite-row'>
+												<div>
+													<strong>{inv.title}</strong>
+													<p className='muted'>
+														{inv.destination} ·{" "}
+														{formatDateRange(
+															inv.start_date,
+															inv.end_date,
+														)}{" "}
+														· Invited by{" "}
+														<strong>
+															{inv.inviter_name}
+														</strong>
+													</p>
+												</div>
+												<div className='pending-invite-actions'>
+													<Button
+														variant='outline'
+														disabled={inviteBusy}
+														onClick={() =>
+															declineInviteMutation.mutate(
+																inv.invitation_id,
+															)
+														}>
+														{declineInviteMutation.isPending
+															? "Declining…"
+															: "Decline"}
+													</Button>
+													<Button
+														disabled={inviteBusy}
+														onClick={() =>
+															acceptInviteMutation.mutate(
+																inv.invite_token,
+															)
+														}>
+														{acceptInviteMutation.isPending
+															? "Joining…"
+															: "Accept & Join Trip →"}
+													</Button>
+												</div>
 											</div>
-										</div>
-									))}
+										);
+									})}
 								</div>
 							</section>
 						)}
@@ -1665,30 +1685,52 @@ export function WorkspaceScreen({
 							<div className='kpi-grid three'>
 								<KPI
 									label='ACTIVE TRIPS'
-									value={String(trips.length)}
-									detail={`${ongoingTrips.length} ongoing · ${upcomingTrips.length} upcoming · ${trips.filter((t) => getTripStatus(t) === "Past").length} past`}
+									value={
+										isLoadingTrips
+											? "—"
+											: String(trips.length)
+									}
+									detail={
+										isLoadingTrips
+											? "Loading your trips…"
+											: `${ongoingTrips.length} ongoing · ${upcomingTrips.length} upcoming · ${trips.filter((t) => getTripStatus(t) === "Past").length} past`
+									}
 									icon='calendar'
 								/>
 								<KPI
 									label='MY BUDGET USAGE'
-									value={`${formatMoney(
-										combinedMySpent,
-										primaryCurrency,
-									)} / ${formatMoney(
-										combinedBudget,
-										primaryCurrency,
-									)}`}
+									value={
+										isLoadingTrips
+											? "—"
+											: `${formatMoney(
+													combinedMySpent,
+													primaryCurrency,
+												)} / ${formatMoney(
+													combinedBudget,
+													primaryCurrency,
+												)}`
+									}
 									detail={
-										trips.length > 0
-											? `Across ${trips.length} ${trips.length === 1 ? "trip" : "trips"} (${primaryCurrency})`
-											: "No budgets set yet"
+										isLoadingTrips
+											? "Calculating budget totals…"
+											: primaryCurrencyTrips.length > 0
+												? `Across ${primaryCurrencyTrips.length} ${primaryCurrencyTrips.length === 1 ? "trip" : "trips"} (${primaryCurrency})`
+												: "No budgets set yet"
 									}
 									icon='wallet'
 								/>
 								<KPI
 									label='PLANNED ACTIVITIES'
-									value={String(totalPlannedActivities)}
-									detail={`Across ${totalScheduledDays} scheduled ${totalScheduledDays === 1 ? "day" : "days"}`}
+									value={
+										isLoadingTrips
+											? "—"
+											: String(totalPlannedActivities)
+									}
+									detail={
+										isLoadingTrips
+											? "Loading schedule counts…"
+											: `Across ${totalScheduledDays} scheduled ${totalScheduledDays === 1 ? "day" : "days"}`
+									}
 									icon='people'
 									tone='info'
 								/>
@@ -1697,274 +1739,322 @@ export function WorkspaceScreen({
 						{screen === "My Trips" && (
 							<>
 								<div className='list-toolbar'>
-									<div className='filter-tabs'>
-										{["All", "Ongoing", "Upcoming", "Past"].map(
-											(f) => (
-												<button
-													className={
-														f === filter
-															? "selected"
-															: ""
-													}
-													key={f}
-													onClick={() => {
-														setFilter(f);
-														setTripPage(1);
-													}}>
-													{f}
-													<span>
-														{f === "All"
-															? trips.length
-															: trips.filter(
-																	(t) =>
-																		getTripStatus(
-																			t,
-																		) === f,
-																).length}
-													</span>
-												</button>
-											),
-										)}
+									<div
+										className='filter-tabs'
+										role='group'
+										aria-label='Filter trips by status'>
+										{[
+											"All",
+											"Ongoing",
+											"Upcoming",
+											"Past",
+										].map((f) => (
+											<button
+												type='button'
+												aria-pressed={f === filter}
+												className={
+													f === filter
+														? "selected"
+														: ""
+												}
+												key={f}
+												onClick={() => {
+													setFilter(f);
+													setTripPage(1);
+												}}>
+												{f}
+												<span>
+													{f === "All"
+														? trips.length
+														: trips.filter(
+																(t) =>
+																	getTripStatus(
+																		t,
+																	) === f,
+															).length}
+												</span>
+											</button>
+										))}
 									</div>
-									<span>
-										Sorted by nearest departure date{" "}
-										<span className='sort-icon'>↓</span>
+									<span className='list-toolbar-meta'>
+										{filteredTrips.length}{" "}
+										{filteredTrips.length === 1
+											? "trip"
+											: "trips"}
+										{search.trim() || filter !== "All"
+											? " matched"
+											: ""}
 									</span>
 								</div>
 								{isLoadingTrips ? (
-									<div className='surface'>
+									<div
+										className='surface trip-loading-card'
+										role='status'
+										aria-live='polite'>
+										<div
+											className='auth-loading-spinner'
+											aria-hidden='true'
+										/>
 										<p className='muted'>
 											Loading your trips…
 										</p>
 									</div>
+								) : isErrorTrips ? (
+									<div
+										className='surface empty-state'
+										role='alert'>
+										<Icon name='calendar' size={28} />
+										<h3>Could not load your trips</h3>
+										<p>
+											Please check your connection and try
+											again.
+										</p>
+										<Button
+											variant='outline'
+											onClick={() => void refetchTrips()}>
+											Retry
+										</Button>
+									</div>
 								) : (
 									<div className='trip-list'>
-										{paginatedTrips.map((t) => (
-											<article
-												className='trip-row'
-												key={t.trip_id}>
-												<button
-													className='trip-image-button'
-													aria-label={`Open ${t.title}`}
-													onClick={() =>
-														openTrip(t.trip_id)
-													}>
-													<img
-														src={
-															t.cover_image ||
-															"/images/default-trip.svg"
-														}
-														alt={t.destination}
-													/>
-												</button>
-												<div className='trip-info'>
-													<div>
-														<button
-															className='trip-title'
-															onClick={() =>
-																openTrip(
-																	t.trip_id,
-																)
-															}>
-															{t.title}
-														</button>
-														<Pill
-															tone={
-																getTripStatus(
-																	t,
-																) === "Past"
-																	? "neutral"
-																	: getTripStatus(
-																				t,
-																		  ) ===
+										{paginatedTrips.map((t) => {
+											const computedStatus =
+												getTripStatus(t);
+											return (
+												<article
+													className='trip-row'
+													key={t.trip_id}>
+													<button
+														type='button'
+														className='trip-image-button'
+														aria-label={`Open ${t.title}`}
+														onClick={() =>
+															openTrip(t.trip_id)
+														}>
+														<img
+															src={
+																t.cover_image ||
+																"/images/default-trip.svg"
+															}
+															alt={t.destination}
+															onError={(e) => {
+																e.currentTarget.src =
+																	"/images/default-trip.svg";
+															}}
+														/>
+													</button>
+													<div className='trip-info'>
+														<div>
+															<button
+																type='button'
+																className='trip-title'
+																onClick={() =>
+																	openTrip(
+																		t.trip_id,
+																	)
+																}>
+																{t.title}
+															</button>
+															<Pill
+																tone={
+																	computedStatus ===
+																	"Past"
+																		? "neutral"
+																		: computedStatus ===
+																			  "Ongoing"
+																			? "amber"
+																			: t.activity_count >
+																				  0
+																				? "blue"
+																				: "amber"
+																}>
+																{computedStatus ===
+																"Past"
+																	? "Past"
+																	: computedStatus ===
 																		  "Ongoing"
-																		? "amber"
+																		? "Ongoing"
 																		: t.activity_count >
 																			  0
-																			? "blue"
-																			: "amber"
-															}>
-															{getTripStatus(
-																t,
-															) === "Past"
-																? "Past"
-																: getTripStatus(
-																			t,
-																	  ) ===
-																	  "Ongoing"
-																	? "Ongoing"
-																	: t.activity_count >
-																		  0
-																		? `${t.activity_count} activities`
-																		: "Draft schedule"}
-														</Pill>
+																			? `${t.activity_count} ${t.activity_count === 1 ? "activity" : "activities"}`
+																			: "Draft schedule"}
+															</Pill>
+														</div>
+														<p>
+															<Icon
+																name='pin'
+																size={12}
+															/>
+															{t.destination}
+															<span>·</span>
+															{formatDateRange(
+																t.start_date,
+																t.end_date,
+															)}
+														</p>
+														<span className='trip-duration'>
+															<Icon
+																name='calendar'
+																size={12}
+															/>{" "}
+															{t.duration_days}{" "}
+															{t.duration_days ===
+															1
+																? "day"
+																: "days"}
+															{t.travel_style
+																? ` · ${t.travel_style}`
+																: ""}
+														</span>
 													</div>
-													<p>
-														<Icon
-															name='pin'
-															size={12}
-														/>
-														{t.destination}
-														<span>·</span>
-														{formatDateRange(
-															t.start_date,
-															t.end_date,
-														)}
-													</p>
-													<span className='trip-duration'>
-														<Icon
-															name='calendar'
-															size={12}
-														/>{" "}
-														{t.duration_days}{" "}
-														{t.duration_days === 1
-															? "day"
-															: "days"}
-														{t.travel_style
-															? ` · ${t.travel_style}`
-															: ""}
-													</span>
-												</div>
-												<div className='trip-crew'>
-													<small>
-														{t.member_count}{" "}
-														{t.member_count === 1
-															? "traveler"
-															: "collaborators"}
-													</small>
-													<div className='avatar-stack'>
-														<Avatar
-															name={profile.name}
-															small
-														/>
+													<div className='trip-crew'>
+														<small>
+															{t.member_count}{" "}
+															{t.member_count ===
+															1
+																? "traveler"
+																: "collaborators"}
+														</small>
+														<div className='avatar-stack'>
+															<Avatar
+																name={
+																	profile.name
+																}
+																avatarUrl={
+																	profile.avatarUrl
+																}
+																small
+															/>
+														</div>
 													</div>
-												</div>
-												<div className='trip-budget'>
-													<strong>
-														{formatMoney(
-															Number(
-																t.my_spent || 0,
-															),
-															t.base_currency,
-														)}{" "}
-														<span>
-															/{" "}
+													<div className='trip-budget'>
+														<strong>
 															{formatMoney(
 																Number(
-																	t.total_budget ||
+																	t.my_spent ||
 																		0,
 																),
 																t.base_currency,
-															)}
-														</span>
-													</strong>
-													<progress
-														max={Math.max(
-															Number(
-																t.total_budget ||
-																	0,
-															),
-															1,
-														)}
-														value={Math.min(
-															Number(
-																t.my_spent || 0,
-															),
-															Math.max(
+															)}{" "}
+															<span>
+																/{" "}
+																{formatMoney(
+																	Number(
+																		t.total_budget ||
+																			0,
+																	),
+																	t.base_currency,
+																)}
+															</span>
+														</strong>
+														<progress
+															max={Math.max(
 																Number(
 																	t.total_budget ||
 																		0,
 																),
 																1,
-															),
+															)}
+															value={Math.min(
+																Number(
+																	t.my_spent ||
+																		0,
+																),
+																Math.max(
+																	Number(
+																		t.total_budget ||
+																			0,
+																	),
+																	1,
+																),
+															)}
+														/>
+														<small>
+															{Number(
+																t.total_budget,
+															) > 0
+																? `${Math.round(
+																		(Number(
+																			t.my_spent ||
+																				0,
+																		) /
+																			Number(
+																				t.total_budget,
+																			)) *
+																			100,
+																	)}% of budget used (${t.expense_count || 0} ${(t.expense_count || 0) === 1 ? "expense" : "expenses"})`
+																: Number(
+																			t.my_spent ||
+																				0,
+																	  ) > 0
+																	? `Your share across ${t.expense_count || 0} expenses`
+																	: "No budget cap set"}
+														</small>
+													</div>
+													<div className='trip-actions'>
+														{t.status === "Past" ? (
+															<>
+																<Button
+																	variant='outline'
+																	icon='download'
+																	onClick={
+																		print
+																	}>
+																	Export PDF
+																</Button>
+																<Button
+																	variant='outline'
+																	onClick={() =>
+																		openTrip(
+																			t.trip_id,
+																		)
+																	}>
+																	View archive
+																</Button>
+															</>
+														) : (
+															<>
+																<Button
+																	variant='outline'
+																	onClick={() => {
+																		setActiveTripId(
+																			t.trip_id,
+																		);
+																		routerNavigate(
+																			`/trip/${t.trip_code}/expenses`,
+																		);
+																	}}>
+																	Expenses
+																</Button>
+																<Button
+																	variant='secondary'
+																	onClick={() =>
+																		openTrip(
+																			t.trip_id,
+																		)
+																	}>
+																	Open Planner{" "}
+																	<Icon
+																		name='arrow'
+																		size={
+																			14
+																		}
+																	/>
+																</Button>
+															</>
 														)}
-													/>
-													<small>
-														{Number(
-															t.total_budget,
-														) > 0
-															? `${Math.round(
-																	(Number(
-																		t.my_spent ||
-																			0,
-																	) /
-																		Number(
-																			t.total_budget,
-																		)) *
-																		100,
-																)}% of budget used (${t.expense_count || 0} ${(t.expense_count || 0) === 1 ? "expense" : "expenses"})`
-															: Number(
-																		t.my_spent ||
-																			0,
-																  ) > 0
-																? `Your share across ${t.expense_count || 0} expenses`
-																: "No budget cap set"}
-													</small>
-												</div>
-												<div className='trip-actions'>
-													{t.status === "Past" ? (
-														<>
-															<Button
-																variant='outline'
-																icon='download'
-																onClick={print}>
-																Export PDF
-															</Button>
-															<Button
-																variant='outline'
-																onClick={() =>
-																	openTrip(
-																		t.trip_id,
-																	)
-																}>
-																View archive
-															</Button>
-														</>
-													) : (
-														<>
-															<Button
-																variant='outline'
-																onClick={() => {
-																	setActiveTripId(
-																		t.trip_id,
-																	);
-																	routerNavigate(
-																		`/trip/${t.trip_code}/expenses`,
-																	);
-																}}>
-																Expenses
-															</Button>
-															<Button
-																variant='secondary'
-																onClick={() =>
-																	openTrip(
-																		t.trip_id,
-																	)
-																}>
-																Open Planner{" "}
-																<Icon
-																	name='arrow'
-																	size={14}
-																/>
-															</Button>
-														</>
-													)}
-												</div>
-											</article>
-										))}
+													</div>
+												</article>
+											);
+										})}
 									</div>
 								)}
 								{!isLoadingTrips &&
+									!isErrorTrips &&
 									filteredTrips.length > TRIPS_PER_PAGE && (
-										<div
-											style={{
-												display: "flex",
-												alignItems: "center",
-												justifyContent: "space-between",
-												gap: "12px",
-												marginTop: "16px",
-												flexWrap: "wrap",
-											}}>
+										<nav
+											className='trip-pagination'
+											aria-label='Trip list pages'>
 											<span className='muted'>
 												Showing{" "}
 												{(safeTripPage - 1) *
@@ -1978,12 +2068,7 @@ export function WorkspaceScreen({
 												)}{" "}
 												of {filteredTrips.length} trips
 											</span>
-											<div
-												style={{
-													display: "flex",
-													alignItems: "center",
-													gap: "6px",
-												}}>
+											<div className='trip-pagination-controls'>
 												<Button
 													variant='outline'
 													disabled={safeTripPage <= 1}
@@ -1998,19 +2083,26 @@ export function WorkspaceScreen({
 													{ length: totalTripPages },
 													(_, idx) => idx + 1,
 												).map((pageNum) => (
-													<Button
+													<button
+														type='button'
 														key={pageNum}
-														variant={
+														aria-current={
 															pageNum ===
 															safeTripPage
-																? "primary"
-																: "outline"
+																? "page"
+																: undefined
 														}
+														className={`btn ${
+															pageNum ===
+															safeTripPage
+																? "btn-primary"
+																: "btn-outline"
+														}`}
 														onClick={() =>
 															setTripPage(pageNum)
 														}>
 														{pageNum}
-													</Button>
+													</button>
 												))}
 												<Button
 													variant='outline'
@@ -2029,9 +2121,10 @@ export function WorkspaceScreen({
 													Next
 												</Button>
 											</div>
-										</div>
+										</nav>
 									)}
 								{!isLoadingTrips &&
+									!isErrorTrips &&
 									filteredTrips.length === 0 && (
 										<div className='empty-state'>
 											<Icon name='calendar' size={28} />
@@ -2045,47 +2138,87 @@ export function WorkspaceScreen({
 													? "Pick from curated places across Đà Lạt, Hà Nội, Huế, Nha Trang, and Vũng Tàu or create a blank schedule."
 													: "Try a different search query or switch filters."}
 											</p>
-											<Button
-												onClick={() =>
-													setModal("studio")
-												}>
-												Create a trip
-											</Button>
+											{trips.length === 0 ? (
+												<Button
+													onClick={() =>
+														setModal("studio")
+													}>
+													Create a trip
+												</Button>
+											) : (
+												<Button
+													variant='outline'
+													onClick={() => {
+														setSearch("");
+														setFilter("All");
+														setTripPage(1);
+													}}>
+													Clear filters
+												</Button>
+											)}
 										</div>
 									)}
 							</>
 						)}
 						{screen === "Dashboard" &&
-							(trips.length === 0 ? (
+							(isLoadingTrips ? (
+								<section
+									className='surface trip-loading-card'
+									role='status'
+									aria-live='polite'>
+									<div
+										className='auth-loading-spinner'
+										aria-hidden='true'
+									/>
+									<p className='muted'>
+										Loading your dashboard…
+									</p>
+								</section>
+							) : isErrorTrips ? (
+								<section
+									className='surface empty-state'
+									role='alert'>
+									<Icon name='calendar' size={28} />
+									<h3>Could not load your trips</h3>
+									<p>
+										Please check your connection and try
+										again.
+									</p>
+									<Button
+										variant='outline'
+										onClick={() => void refetchTrips()}>
+										Retry
+									</Button>
+								</section>
+							) : trips.length === 0 ? (
 								<section className='surface empty-state'>
 									<Icon name='calendar' size={28} />
 									<h3>No trips yet</h3>
 									<p>
-										Head to My Trips to plan your first
-										itinerary.
+										Plan your first group itinerary with AI
+										or build one from curated places.
 									</p>
-									<Button
-										variant='outline'
-										onClick={() => navigate("My Trips")}>
-										Go to My Trips{" "}
-										<Icon name='arrow' size={14} />
-									</Button>
+									<div className='button-row dashboard-empty-actions'>
+										<Button
+											icon='plus'
+											onClick={() => setModal("studio")}>
+											Create your first trip
+										</Button>
+										<Button
+											variant='outline'
+											onClick={() =>
+												navigate("My Trips")
+											}>
+											Go to My Trips{" "}
+											<Icon name='arrow' size={14} />
+										</Button>
+									</div>
 								</section>
 							) : (
-								<div
-									className='two-col'
-									style={{ alignItems: "stretch" }}>
+								<div className='two-col dashboard-split'>
 									{nextUpcomingTrip && (
-										<section
-											className='surface stack'
-											style={{
-												height: "100%",
-												display: "flex",
-												flexDirection: "column",
-											}}>
-											<div
-												className='section-title'
-												style={{ marginBottom: 0 }}>
+										<section className='surface stack dashboard-featured-trip'>
+											<div className='section-title ai-section-flush'>
 												<h2>
 													{getTripStatus(
 														nextUpcomingTrip,
@@ -2115,43 +2248,24 @@ export function WorkspaceScreen({
 													)}
 												</Pill>
 											</div>
-											<div
-												style={{
-													display: "flex",
-													gap: "16px",
-													alignItems: "center",
-													flexWrap: "wrap",
-												}}>
+											<div className='dashboard-featured-media'>
 												<img
 													src={
 														nextUpcomingTrip.cover_image ||
 														"/images/default-trip.svg"
 													}
 													alt={nextUpcomingTrip.title}
-													style={{
-														width: "136px",
-														height: "96px",
-														objectFit: "cover",
-														borderRadius: "10px",
-														flexShrink: 0,
+													onError={(e) => {
+														e.currentTarget.src =
+															"/images/default-trip.svg";
 													}}
+													className='dashboard-featured-cover'
 												/>
-												<div
-													style={{
-														flex: 1,
-														minWidth: "180px",
-													}}>
-													<h3
-														style={{
-															marginBottom: "6px",
-														}}>
+												<div className='dashboard-featured-info'>
+													<h3>
 														{nextUpcomingTrip.title}
 													</h3>
-													<p
-														className='muted'
-														style={{
-															marginBottom: "6px",
-														}}>
+													<p className='muted'>
 														{
 															nextUpcomingTrip.destination
 														}{" "}
@@ -2190,7 +2304,7 @@ export function WorkspaceScreen({
 													</p>
 												</div>
 											</div>
-											<div style={{ marginTop: "auto" }}>
+											<div className='dashboard-featured-footer'>
 												<Button
 													onClick={() =>
 														openTrip(
@@ -2206,23 +2320,26 @@ export function WorkspaceScreen({
 											</div>
 										</section>
 									)}
-									<section
-										className='surface activity-feed'
-										style={{
-											marginTop: 0,
-											height: "100%",
-											display: "flex",
-											flexDirection: "column",
-										}}>
+									<section className='surface activity-feed dashboard-recent-card'>
 										<div className='section-title'>
 											<h2>Recent schedules</h2>
-											<Pill>{trips.length} trips</Pill>
+											<Pill>
+												{trips.length}{" "}
+												{trips.length === 1
+													? "trip"
+													: "trips"}
+											</Pill>
 										</div>
 										{trips.slice(0, 4).map((t) => (
 											<div
 												className='member-row'
 												key={t.trip_id}>
-												<Avatar name={profile.name} />
+												<Avatar
+													name={profile.name}
+													avatarUrl={
+														profile.avatarUrl
+													}
+												/>
 												<div>
 													<strong>{t.title}</strong>
 													<p>

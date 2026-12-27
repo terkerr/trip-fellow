@@ -722,7 +722,7 @@ export function PlannerView({
       refreshTrip(updated)
       setPendingImport(null)
       setShowExportModal(false)
-      onNotify("Itinerary imported and saved to PostgreSQL.")
+      onNotify("Itinerary imported and saved.")
     },
     onError: (err) => {
       onNotify(err instanceof ApiError ? err.message : "Import failed.")
@@ -2276,6 +2276,8 @@ export function PlannerView({
         <ModalDialog
           title="Your schedule, wherever you go."
           eyebrow="EXPORT / IMPORT ITINERARY"
+          titleId="export-import-title"
+          maxWidth="620px"
           onClose={() => {
             setPendingImport(null)
             setShowExportModal(false)
@@ -2286,8 +2288,8 @@ export function PlannerView({
               <div>
                 <strong>Export PDF or portable JSON</strong>
                 <p>
-                  Print a formatted itinerary PDF or download/re-import a Trip
-                  Fellow JSON file into PostgreSQL.
+                  Print a formatted itinerary PDF or download and re-import a
+                  Trip Fellow JSON file into your trip workspace.
                 </p>
               </div>
             </div>

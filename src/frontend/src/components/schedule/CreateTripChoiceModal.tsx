@@ -17,41 +17,27 @@ export function CreateTripChoiceModal({
     <ModalDialog
       title="Create a new trip"
       eyebrow="NEW TRIP WORKSPACE"
+      titleId="create-trip-choice-title"
+      maxWidth="680px"
       onClose={onClose}
     >
-      <div className="simple-form" style={{ maxWidth: 640 }}>
-        <p className="muted" style={{ marginBottom: 18 }}>
+      <div className="simple-form choice-modal-body">
+        <p className="muted choice-modal-intro">
           Choose how you want to start planning your next journey.
         </p>
 
-        <div className="two-col" style={{ gap: 16 }}>
+        <div className="two-col choice-option-grid">
           <button
             type="button"
-            className="choice-card chosen"
+            className="choice-card chosen choice-option-card"
             onClick={onSelectAi}
-            style={{
-              flexDirection: "column",
-              alignItems: "flex-start",
-              textAlign: "left",
-              padding: 20,
-              margin: 0,
-              gap: 10,
-            }}
           >
-            <span
-              className="note-icon"
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 10,
-                background: "var(--white)",
-              }}
-            >
-              <Sparkles size={20} />
+            <span className="note-icon choice-option-icon is-featured">
+              <Sparkles size={20} aria-hidden="true" />
             </span>
-            <div>
-              <strong style={{ fontSize: 14 }}>Create with AI</strong>
-              <p style={{ marginTop: 6 }}>
+            <div className="choice-option-copy">
+              <strong>Create with AI</strong>
+              <p>
                 Describe your trip in natural language, set optional
                 preferences, and preview a ready-made day-by-day itinerary.
               </p>
@@ -61,30 +47,15 @@ export function CreateTripChoiceModal({
 
           <button
             type="button"
-            className="choice-card"
+            className="choice-card choice-option-card"
             onClick={onSelectManual}
-            style={{
-              flexDirection: "column",
-              alignItems: "flex-start",
-              textAlign: "left",
-              padding: 20,
-              margin: 0,
-              gap: 10,
-            }}
           >
-            <span
-              className="note-icon"
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 10,
-              }}
-            >
-              <CalendarPlus size={20} />
+            <span className="note-icon choice-option-icon">
+              <CalendarPlus size={20} aria-hidden="true" />
             </span>
-            <div>
-              <strong style={{ fontSize: 14 }}>Create Manually</strong>
-              <p style={{ marginTop: 6 }}>
+            <div className="choice-option-copy">
+              <strong>Create Manually</strong>
+              <p>
                 Pick your destination, dates, and activities directly from the
                 curated place catalog or start with an empty schedule.
               </p>

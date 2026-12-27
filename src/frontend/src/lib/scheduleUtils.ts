@@ -178,12 +178,12 @@ export function getCategoryTagClass(category: string): string {
 
 export function formatLabelDisplay(label: string): string {
   const map: Record<string, string> = {
-    "địa điểm tham quan": "Địa điểm tham quan",
-    "quán ăn": "Quán ăn",
+    "địa điểm tham quan": "Sightseeing",
+    "quán ăn": "Dining",
     cafe: "Cafe",
-    "công viên giải trí": "Công viên giải trí",
-    "khu nghỉ dưỡng": "Khu nghỉ dưỡng",
-    "địa điểm mua sắm": "Địa điểm mua sắm",
+    "công viên giải trí": "Amusement Park",
+    "khu nghỉ dưỡng": "Resort",
+    "địa điểm mua sắm": "Shopping",
   }
   return map[label] || label
 }

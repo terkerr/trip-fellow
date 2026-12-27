@@ -6,10 +6,20 @@ import {
   LocateFixed,
   MapPin,
   Minus,
+  Navigation,
   Plus,
+  Route,
 } from "lucide-react"
 
 import type { ActivityItem, TripDetail } from "@/lib/api"
+import {
+  buildGoogleMapsDirectionsUrl,
+  computeRouteMetrics,
+  fetchOsrmRouteMetrics,
+  formatDistanceKm,
+  formatTravelMinutes,
+  type RouteMetricsSummary,
+} from "@/lib/routeMetrics"
 import {
   formatDayHeader,
   getTripTodayIndex,
@@ -190,6 +200,47 @@ export function TripEmbeddedMap({
     }
     return { plottedStops: plotted, unpinnedActivities: unpinned }
   }, [filteredActivities, selectedDay])
+
+  const fallbackRouteMetrics = useMemo(
+    () => computeRouteMetrics(plottedStops),
+    [plottedStops],
+  )
+  const [liveRouteMetrics, setLiveRouteMetrics] =
+    useState<RouteMetricsSummary | null>(null)
+
+  const stopsSignature = useMemo(
+    () =>
+      plottedStops
+        .map((s) => `${s.lat.toFixed(5)},${s.lon.toFixed(5)}`)
+        .join(";"),
+    [plottedStops],
+  )
+
+  useEffect(() => {
+    setLiveRouteMetrics(null)
+    if (plottedStops.length < 2) return
+    const controller = new AbortController()
+    let active = true
+    void fetchOsrmRouteMetrics(plottedStops, {
+      signal: controller.signal,
+      profile: "driving",
+    }).then((result) => {
+      if (active) {
+        setLiveRouteMetrics(result)
+      }
+    })
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [stopsSignature])
+
+  const routeMetrics = liveRouteMetrics ?? fallbackRouteMetrics
+
+  const googleMapsRouteUrl = useMemo(
+    () => buildGoogleMapsDirectionsUrl(plottedStops, "driving"),
+    [plottedStops],
+  )
 
   const perDayPinCounts = useMemo(() => {
     const counts: Record<number, number> = {}
@@ -479,27 +530,49 @@ export function TripEmbeddedMap({
           />
         ))}
 
-        {projectedPins.length >= 2 && (
-          <svg
-            width={size.width}
-            height={size.height}
-            className="trip-map-route"
-            aria-hidden="true"
-          >
-            <polyline
-              fill="none"
-              stroke="var(--cerulean)"
-              strokeWidth="3"
-              strokeDasharray="6 5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              opacity="0.85"
-              points={projectedPins
-                .map((p) => `${p.px.toFixed(1)},${p.py.toFixed(1)}`)
-                .join(" ")}
-            />
-          </svg>
-        )}
+        {projectedPins.length >= 2 && (() => {
+          const roadPoints =
+            routeMetrics.geometry && routeMetrics.geometry.length >= 2
+              ? routeMetrics.geometry
+                  .map(([lat, lon]) => {
+                    const px =
+                      size.width / 2 +
+                      (lonToWorldX(lon, viewport.zoom) - centerWorldX)
+                    const py =
+                      size.height / 2 +
+                      (latToWorldY(lat, viewport.zoom) - centerWorldY)
+                    return `${px.toFixed(1)},${py.toFixed(1)}`
+                  })
+                  .join(" ")
+              : null
+          return (
+            <svg
+              width={size.width}
+              height={size.height}
+              className="trip-map-route"
+              aria-hidden="true"
+            >
+              <polyline
+                data-testid={
+                  roadPoints ? "map-osrm-road-polyline" : "map-estimate-polyline"
+                }
+                fill="none"
+                stroke="var(--cerulean)"
+                strokeWidth={roadPoints ? "3.5" : "3"}
+                strokeDasharray={roadPoints ? undefined : "6 5"}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                opacity="0.88"
+                points={
+                  roadPoints ??
+                  projectedPins
+                    .map((p) => `${p.px.toFixed(1)},${p.py.toFixed(1)}`)
+                    .join(" ")
+                }
+              />
+            </svg>
+          )
+        })()}
 
         {projectedPins.map((pin) => {
           const isSelected =
@@ -584,13 +657,70 @@ export function TripEmbeddedMap({
         <div className="trip-map-attribution">© OpenStreetMap</div>
       </div>
 
-      {activePin ? (
+      {routeMetrics.legCount >= 1 && (
+        <div
+          data-testid="map-route-metrics-bar"
+          className="trip-map-metrics-bar"
+        >
+          <div className="trip-map-metrics-summary">
+            <Route
+              size={14}
+              className="trip-map-metrics-icon"
+              aria-hidden="true"
+            />
+            <strong>{formatDistanceKm(routeMetrics.totalDistanceKm)}</strong>
+            <span className="muted">·</span>
+            <span className="muted">
+              ~{formatTravelMinutes(routeMetrics.estimatedDriveMinutes)} drive
+            </span>
+            <span className="muted">·</span>
+            <span className="muted">{routeMetrics.stopCount} stops</span>
+            <span
+              data-testid="map-route-source-badge"
+              className={`trip-map-metrics-badge ${
+                routeMetrics.source === "osrm" ? "pill pill-blue" : "pill pill-neutral"
+              }`}
+            >
+              {routeMetrics.source === "osrm" ? "OSM Road" : "Est."}
+            </span>
+          </div>
+          {googleMapsRouteUrl && (
+            <a
+              href={googleMapsRouteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="map-open-google-route"
+              className="btn btn-outline trip-map-metrics-link"
+            >
+              <Navigation size={12} aria-hidden="true" /> Open Route in Google
+              Maps <ExternalLink size={11} aria-hidden="true" />
+            </a>
+          )}
+        </div>
+      )}
+
+      {activePin ? (() => {
+        const activeIdx = plottedStops.findIndex(
+          (s) => s.activity.activity_id === activePin.activity.activity_id,
+        )
+        const incomingLeg =
+          activeIdx > 0 ? routeMetrics.legs[activeIdx - 1] : null
+        return (
         <div className="trip-map-pin-card">
           <div className="trip-map-pin-info">
             <div className="trip-map-pin-meta">
               Pin <strong>{activePin.label}</strong> · Day{" "}
               {activePin.activity.day_index + 1} ·{" "}
               {activePin.activity.start_time}
+              {incomingLeg && (
+                <>
+                  {" · "}
+                  <span data-testid="map-active-pin-leg">
+                    +{formatDistanceKm(incomingLeg.distanceKm)} (~
+                    {formatTravelMinutes(incomingLeg.estimatedDriveMinutes)})
+                  </span>
+                </>
+              )}
             </div>
             <strong className="trip-map-pin-title">
               {activePin.activity.title}
@@ -620,7 +750,8 @@ export function TripEmbeddedMap({
             Google Maps <ExternalLink size={12} aria-hidden="true" />
           </a>
         </div>
-      ) : (
+        )
+      })() : (
         <p className="muted trip-map-empty">
           {filteredActivities.length === 0
             ? `No stops scheduled for ${selectedDay === "all" ? "this trip" : `Day ${selectedDay + 1}`} yet.`

@@ -16,10 +16,10 @@
   - Argon2 email/password login + optional Google OAuth 2.0 + HTTP-only JWT session cookie (`tripfellow_session` with server-tracked `jti` in `auth_sessions`).
   - Persisted Profile & Preferences (`PATCH /api/v1/auth/me`: name, bio, avatar upload/URL, travel & notification preferences) and Change Password (`POST /api/v1/auth/change-password`).
   - Session revocation (`GET /api/v1/auth/sessions`, `POST /api/v1/auth/logout` with `scope: "current" | "all"`).
-  - Account Deletion (`GET /api/v1/auth/me/deletion-check`, `DELETE /api/v1/auth/me` with password re-auth, `"DELETE"` phrase, sole-leader safeguard, session revocation, and PII anonymization).
+  - Account Deletion (`GET /api/v1/auth/me/deletion-check`, `DELETE /api/v1/auth/me` with password re-auth, `"DELETE"` phrase, inline Option 1 Manual / Option 2 Random Trip Leader transfer for shared led trips, direct zero-handoff deletion for Co-leaders & Members, solo-trip cleanup, session revocation, and PII anonymization).
 - **Trips, 147-Place Catalog, Interactive Planner & Embedded Map (`locations.py`, `trips.py`, `activities.py`, `PlannerView.tsx`, `TripEmbeddedMap.tsx`)**
   - 147 curated Vietnamese places seeded idempotently across 5 cities with coordinate precedence (118 direct pairs, 29 address-anchored estimates marked on map/print).
-  - Day-by-day Kanban board with FLIP drag-and-drop animations, manual Save/Discard draft bar (`unsaved-changes-bar` + leave-confirmation modal), Leader/Co-leader RBAC, activity comments, PDF print, and JSON export/import (Append/Replace).
+  - Day-by-day Kanban board with FLIP drag-and-drop animations, manual Save/Discard draft bar (`unsaved-changes-bar` + leave-confirmation modal), Leader/Co-leader RBAC, activity comments, PDF print, JSON export/import (Append/Replace inside Planner), and `Create Trip -> Import Trip` (`ImportTripModal.tsx`, `POST /api/v1/trips/import-new`) to create a new trip directly from an exported JSON schedule.
 - **Trip Buddies, Shareable & Email Invitations & Role Delegation (`0007_trip_roles_and_requests`, `TripBuddiesView.tsx`, `JoinTripPage.tsx`)**
   - Enforces 1 Leader and up to 2 Co-leaders, leadership transfer, member removal, email invitations (bell + Dashboard), moderated/open share links with QR code, and join/promotion approval workflows.
 - **Shared Expenses & Personal Budget Sync (`0005_expenses_and_coords`, `expenses.py`, `app/expenses/`, `TripExpensesPanel.tsx`)**
@@ -37,5 +37,5 @@
 
 - **Map accuracy**: The 29 estimated catalog pins use a deterministic offset near their address reference and have not been field-surveyed.
 - **Expense Ledger Enhancements**: Persisted custom expense categories and receipt attachment storage remain pending.
-- **Route Metrics (`UC 2.12`)**: Live Mapbox routing metrics remain pending.
+- **Route Metrics (`UC 2.12`)**: Keyless OpenStreetMap OSRM road-network routing (real road distance, driving duration, street-following GeoJSON polyline, per-leg badges, automatic Haversine fallback) and multi-stop Google Maps Directions links are implemented in `TripEmbeddedMap.tsx` (`lib/routeMetrics.ts`); paid Mapbox turn-by-turn routing remains optional.
 - **UI Primitives**: `shadcn/ui` and Radix UI are in the target stack but not yet installed in `src/frontend/package.json`.

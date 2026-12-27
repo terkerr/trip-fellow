@@ -1393,6 +1393,19 @@ input[type="file"]::file-selector-button:hover {
   margin-bottom: 10px;
 }
 
+.handoff-options-grid {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.handoff-select-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+}
+
 .modal-surface-inner {
   width: 100%;
   min-height: 100%;
@@ -1683,7 +1696,7 @@ input[type="file"]::file-selector-button:hover {
 
 /* Create Trip Choice Modal */
 .choice-modal-body {
-  max-width: 640px;
+  max-width: 820px;
 }
 
 .choice-modal-intro {
@@ -1691,6 +1704,8 @@ input[type="file"]::file-selector-button:hover {
 }
 
 .choice-option-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 16px;
 }
 
@@ -2727,6 +2742,44 @@ input[type="file"]::file-selector-button:hover {
   font-size: 10px;
   color: var(--text);
   z-index: 5;
+}
+
+.trip-map-metrics-bar {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: var(--canvas);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.trip-map-metrics-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+}
+
+.trip-map-metrics-icon {
+  color: var(--ocean);
+}
+
+.trip-map-metrics-badge {
+  font-size: 11px;
+  padding: 1px 7px;
+}
+
+.trip-map-metrics-link {
+  font-size: 12px;
+  min-height: 30px;
+  padding: 5px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .trip-map-pin-card {

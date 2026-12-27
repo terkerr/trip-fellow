@@ -48,6 +48,8 @@ export interface ChangePasswordPayload {
 export interface DeleteAccountPayload {
   password: string
   confirmation: string
+  leader_handoff_mode?: "manual" | "random" | null
+  leader_assignments?: Record<string, string>
 }
 
 export interface AuthSessionItem {
@@ -58,12 +60,20 @@ export interface AuthSessionItem {
   is_current: boolean
 }
 
+export interface DeletionCandidateMember {
+  user_id: string
+  full_name: string
+  email: string
+  role: "co_leader" | "member"
+}
+
 export interface DeletionGuardStatus {
   can_delete: boolean
   blocking_trips: Array<{
     trip_id: string
     trip_code: string
     title: string
+    candidates?: DeletionCandidateMember[]
   }>
 }
 
@@ -345,6 +355,18 @@ export interface TripImportPayload {
   }>
 }
 
+export interface TripImportNewPayload {
+  title: string
+  destination: string
+  description?: string | null
+  start_date: string
+  end_date: string
+  total_budget: number
+  base_currency: string
+  travel_style?: string | null
+  activities: TripImportPayload["activities"]
+}
+
 export interface ExpenseSplitItem {
   user_id: string
   full_name: string
@@ -594,6 +616,11 @@ export const tripsApi = {
     apiFetch<Record<string, unknown>>(`/api/v1/trips/${tripId}/export`),
   importJson: (tripId: string, payload: TripImportPayload) =>
     apiFetch<TripDetail>(`/api/v1/trips/${tripId}/import`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  createFromImport: (payload: TripImportNewPayload) =>
+    apiFetch<TripDetail>("/api/v1/trips/import-new", {
       method: "POST",
       body: JSON.stringify(payload),
     }),

@@ -38,6 +38,7 @@ from app.schemas.trip import (
     TripCreateRequest,
     TripDetailResponse,
     TripEmailInviteRequest,
+    TripImportNewRequest,
     TripImportRequest,
     TripInvitationResponse,
     TripInvitePreviewResponse,
@@ -796,6 +797,149 @@ def create_trip(
     )
 
 
+def _build_catalog_name_lookup(
+    db: Session,
+    destination_slug: str | None,
+) -> dict[str, Location]:
+    """Build an accent-insensitive catalog place lookup, prioritizing destination_slug."""
+    catalog_rows = db.scalars(
+        select(Location).where(Location.is_catalog.is_(True))
+    ).all()
+    lookup: dict[str, Location] = {}
+    for row in catalog_rows:
+        norm = strip_accents(row.name).lower().strip()
+        if norm and norm not in lookup:
+            lookup[norm] = row
+    if destination_slug:
+        for row in catalog_rows:
+            if row.city_slug == destination_slug:
+                norm = strip_accents(row.name).lower().strip()
+                if norm:
+                    lookup[norm] = row
+    return lookup
+
+
+@router.post(
+    "/import-new",
+    response_model=TripDetailResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_trip_from_import(
+    payload: TripImportNewRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TripDetailResponse:
+    """Create a brand-new trip workspace and daily itinerary from an exported Trip JSON."""
+    city_meta = resolve_city_meta(payload.destination)
+    destination_slug = city_meta["city_slug"] if city_meta else None
+    cover_image = city_meta["cover_image"] if city_meta else "/images/default-trip.svg"
+    duration_days = (payload.end_date - payload.start_date).days + 1
+
+    location_ids = {
+        item.location_id for item in payload.activities if item.location_id is not None
+    }
+    locations_by_id: dict[uuid.UUID, Location] = {}
+    if location_ids:
+        found = db.scalars(
+            select(Location).where(Location.location_id.in_(location_ids))
+        ).all()
+        locations_by_id = {loc.location_id: loc for loc in found}
+
+    catalog_by_name = _build_catalog_name_lookup(db, destination_slug)
+
+    trip_code = generate_trip_code()
+    while db.scalar(select(Trip.trip_id).where(Trip.trip_code == trip_code)) is not None:
+        trip_code = generate_trip_code()
+
+    trip = Trip(
+        trip_code=trip_code,
+        created_by=current_user.user_id,
+        title=payload.title,
+        destination=payload.destination,
+        destination_slug=destination_slug,
+        description=payload.description,
+        start_date=payload.start_date,
+        end_date=payload.end_date,
+        total_budget=payload.total_budget,
+        base_currency=payload.base_currency,
+        travel_style=payload.travel_style,
+        cover_image=cover_image,
+    )
+    db.add(trip)
+    db.flush()
+
+    db.add(
+        TripMember(
+            trip_id=trip.trip_id,
+            user_id=current_user.user_id,
+            role="leader",
+        )
+    )
+
+    day_orders: dict[date, int] = {}
+    for item in payload.activities:
+        if item.day_index is not None:
+            if item.day_index >= duration_days:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail=(
+                        f"Imported activity day_index {item.day_index} exceeds trip duration "
+                        f"({duration_days} days)."
+                    ),
+                )
+            target_date = payload.start_date + timedelta(days=item.day_index)
+        else:
+            assert item.activity_date is not None
+            if item.activity_date < payload.start_date or item.activity_date > payload.end_date:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail=f"Imported activity date {item.activity_date} falls outside trip dates.",
+                )
+            target_date = item.activity_date
+
+        matched_loc: Location | None = None
+        if item.location_id and item.location_id in locations_by_id:
+            matched_loc = locations_by_id[item.location_id]
+        else:
+            for candidate_name in (item.location_name, item.title):
+                if candidate_name and candidate_name.strip():
+                    norm_key = strip_accents(candidate_name).lower().strip()
+                    if norm_key in catalog_by_name:
+                        matched_loc = catalog_by_name[norm_key]
+                        break
+
+        order_index = day_orders.get(target_date, 0)
+        day_orders[target_date] = order_index + 1
+
+        db.add(
+            Activity(
+                trip_id=trip.trip_id,
+                location_id=matched_loc.location_id if matched_loc else None,
+                title=item.title,
+                description=item.description if item.description is not None else (matched_loc.description if matched_loc else None),
+                category=item.category,
+                location_name=item.location_name or (matched_loc.name if matched_loc else None),
+                activity_date=target_date,
+                start_time=item.start_time,
+                end_time=item.end_time,
+                order_index=order_index,
+                estimated_cost=item.estimated_cost,
+                is_outdoor=item.is_outdoor,
+            )
+        )
+
+    db.commit()
+
+    created_trip, membership = get_trip_and_membership(
+        db, trip.trip_id, current_user, load_details=True
+    )
+    return serialize_trip_detail(
+        created_trip,
+        membership.role,
+        current_user_id=current_user.user_id,
+    )
+
+
 @router.get("/{trip_id}", response_model=TripDetailResponse)
 def get_trip(
     trip_id: str,
@@ -1470,6 +1614,7 @@ def export_trip_json(
         "trip": {
             "title": detail.title,
             "destination": detail.destination,
+            "description": detail.description,
             "start_date": detail.start_date.isoformat(),
             "end_date": detail.end_date.isoformat(),
             "total_budget": float(detail.total_budget),
@@ -1524,6 +1669,8 @@ def import_trip_json(
         ).all()
         valid_location_ids = set(found)
 
+    catalog_by_name = _build_catalog_name_lookup(db, trip.destination_slug)
+
     day_orders: dict[date, int] = {}
     if not payload.replace_existing:
         for existing in trip.activities:
@@ -1553,6 +1700,13 @@ def import_trip_json(
         day_orders[target_date] = order_index + 1
 
         loc_id = item.location_id if item.location_id in valid_location_ids else None
+        if loc_id is None:
+            for candidate_name in (item.location_name, item.title):
+                if candidate_name and candidate_name.strip():
+                    norm_key = strip_accents(candidate_name).lower().strip()
+                    if norm_key in catalog_by_name:
+                        loc_id = catalog_by_name[norm_key].location_id
+                        break
         db.add(
             Activity(
                 trip_id=trip.trip_id,

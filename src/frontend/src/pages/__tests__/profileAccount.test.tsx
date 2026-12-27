@@ -345,4 +345,97 @@ describe("Profile, Change Password, Logout Scope & Delete Account Flows", () => 
     expect(await screen.findByRole("alert")).toHaveTextContent(/5 MB or smaller/i)
     await user.click(screen.getByRole("button", { name: /^Cancel$/i }))
   })
+
+  it("[normal] supports Option 1 (manual) Trip Leader handoff during account deletion", async () => {
+    const user = userEvent.setup()
+    vi.mocked(authApi.getDeletionCheck).mockResolvedValue({
+      can_delete: false,
+      blocking_trips: [
+        {
+          trip_id: "trip-shared-1",
+          trip_code: "88776655",
+          title: "Đà Lạt Hội Bạn",
+          candidates: [
+            {
+              user_id: "u-colead",
+              full_name: "Minh Co-Lead",
+              email: "minh@tripfellow.vn",
+              role: "co_leader",
+            },
+            {
+              user_id: "u-mem",
+              full_name: "Huy Member",
+              email: "huy@tripfellow.vn",
+              role: "member",
+            },
+          ],
+        },
+      ],
+    })
+    vi.mocked(authApi.deleteMe).mockResolvedValue({ message: "Deleted" })
+
+    renderProfileRoute("/profile")
+    await user.click(screen.getByRole("button", { name: /Delete account/i }))
+    expect(await screen.findByText(/Đà Lạt Hội Bạn/i)).toBeInTheDocument()
+
+    const submitBtn = screen.getByRole("button", { name: /Delete Account Permanently/i })
+    await user.type(screen.getByLabelText(/Current password/i), "ValidPass1!")
+    await user.type(screen.getByPlaceholderText("DELETE"), "DELETE")
+    await user.click(screen.getByRole("checkbox"))
+    expect(submitBtn).toBeDisabled()
+
+    await user.click(screen.getByTestId("handoff-option-manual"))
+    const select = screen.getByLabelText(/New leader for Đà Lạt Hội Bạn/i)
+    await user.selectOptions(select, "u-mem")
+    expect(submitBtn).not.toBeDisabled()
+
+    await user.click(submitBtn)
+    await waitFor(() => {
+      expect(vi.mocked(authApi.deleteMe).mock.calls[0]?.[0]).toEqual({
+        password: "ValidPass1!",
+        confirmation: "DELETE",
+        leader_handoff_mode: "manual",
+        leader_assignments: { "trip-shared-1": "u-mem" },
+      })
+    })
+  })
+
+  it("[normal] supports Option 2 (random) Trip Leader handoff during account deletion", async () => {
+    const user = userEvent.setup()
+    vi.mocked(authApi.getDeletionCheck).mockResolvedValue({
+      can_delete: false,
+      blocking_trips: [
+        {
+          trip_id: "trip-shared-2",
+          trip_code: "99887766",
+          title: "Huế Nhóm Thân",
+          candidates: [
+            {
+              user_id: "u-colead-2",
+              full_name: "Lan Co-Lead",
+              email: "lan@tripfellow.vn",
+              role: "co_leader",
+            },
+          ],
+        },
+      ],
+    })
+    vi.mocked(authApi.deleteMe).mockResolvedValue({ message: "Deleted" })
+
+    renderProfileRoute("/profile")
+    await user.click(screen.getByRole("button", { name: /Delete account/i }))
+    await user.click(await screen.findByTestId("handoff-option-random"))
+    await user.type(screen.getByLabelText(/Current password/i), "ValidPass1!")
+    await user.type(screen.getByPlaceholderText("DELETE"), "DELETE")
+    await user.click(screen.getByRole("checkbox"))
+    await user.click(screen.getByRole("button", { name: /Delete Account Permanently/i }))
+
+    await waitFor(() => {
+      expect(vi.mocked(authApi.deleteMe).mock.calls[0]?.[0]).toEqual({
+        password: "ValidPass1!",
+        confirmation: "DELETE",
+        leader_handoff_mode: "random",
+      })
+    })
+  })
 })

@@ -532,3 +532,156 @@ def test_delete_account_blocks_sole_leader_and_anonymizes_on_success(
     assert anon_user.full_name == "Former Traveler"
     assert anon_user.password_hash is None
     assert anon_user.email.startswith("deleted-")
+
+
+@pytest.mark.normal
+def test_delete_account_manual_and_random_leader_handoff_and_co_leader_rules(
+    db_session: Session,
+) -> None:
+    def override_get_db() -> Generator[Session, None, None]:
+        yield db_session
+
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        with (
+            TestClient(app) as leader_client,
+            TestClient(app) as co1_client,
+            TestClient(app) as co2_client,
+            TestClient(app) as mem1_client,
+            TestClient(app) as mem2_client,
+        ):
+            leader = _create_verified_user(
+                leader_client, email="lead.handoff@tripfellow.vn", password="Password123!"
+            )
+            co1 = _create_verified_user(
+                co1_client, email="colead1@tripfellow.vn", password="Password123!"
+            )
+            co2 = _create_verified_user(
+                co2_client, email="colead2@tripfellow.vn", password="Password123!"
+            )
+            mem1 = _create_verified_user(
+                mem1_client, email="mem1@tripfellow.vn", password="Password123!"
+            )
+            mem2 = _create_verified_user(
+                mem2_client, email="mem2@tripfellow.vn", password="Password123!"
+            )
+
+            trip_res = leader_client.post(
+                "/api/v1/trips",
+                json={
+                    "title": "Đà Lạt 5 Người",
+                    "destination": "Đà Lạt",
+                    "start_date": "2027-06-01",
+                    "end_date": "2027-06-03",
+                    "total_budget": 5000000,
+                    "base_currency": "VND",
+                },
+            )
+            assert trip_res.status_code == 201
+            trip_id = uuid.UUID(trip_res.json()["trip_id"])
+
+            db_session.add_all(
+                [
+                    TripMember(
+                        trip_id=trip_id,
+                        user_id=uuid.UUID(co1["user_id"]),
+                        role="co_leader",
+                    ),
+                    TripMember(
+                        trip_id=trip_id,
+                        user_id=uuid.UUID(co2["user_id"]),
+                        role="co_leader",
+                    ),
+                    TripMember(
+                        trip_id=trip_id,
+                        user_id=uuid.UUID(mem1["user_id"]),
+                        role="member",
+                    ),
+                    TripMember(
+                        trip_id=trip_id,
+                        user_id=uuid.UUID(mem2["user_id"]),
+                        role="member",
+                    ),
+                ]
+            )
+            db_session.commit()
+
+            # 1. Co-leader #1 deletes account directly without needing to transfer Co-leader role
+            co1_guard = co1_client.get("/api/v1/auth/me/deletion-check")
+            assert co1_guard.status_code == 200
+            assert co1_guard.json()["can_delete"] is True
+            assert co1_guard.json()["blocking_trips"] == []
+
+            co1_del = co1_client.request(
+                "DELETE",
+                "/api/v1/auth/me",
+                json={"password": "Password123!", "confirmation": "DELETE"},
+            )
+            assert co1_del.status_code == 200
+            remaining_after_co1 = db_session.scalars(
+                select(TripMember).where(TripMember.trip_id == trip_id)
+            ).all()
+            assert len(remaining_after_co1) == 4
+            assert [m.role for m in remaining_after_co1].count("co_leader") == 1
+
+            # 2. Trip Leader checks guard -> sees candidates (Co-leader #2 listed first, plus 2 members)
+            lead_guard = leader_client.get("/api/v1/auth/me/deletion-check")
+            assert lead_guard.status_code == 200
+            guard_body = lead_guard.json()
+            assert guard_body["can_delete"] is False
+            candidates = guard_body["blocking_trips"][0]["candidates"]
+            assert len(candidates) == 3
+            assert candidates[0]["user_id"] == co2["user_id"]
+            assert candidates[0]["role"] == "co_leader"
+
+            # Manual handoff with missing/invalid assignee -> 422
+            bad_manual = leader_client.request(
+                "DELETE",
+                "/api/v1/auth/me",
+                json={
+                    "password": "Password123!",
+                    "confirmation": "DELETE",
+                    "leader_handoff_mode": "manual",
+                    "leader_assignments": {str(trip_id): str(uuid.uuid4())},
+                },
+            )
+            assert bad_manual.status_code == 422
+
+            # Random handoff promotes existing Co-leader (#2) to Trip Leader; co-leader slots stay vacant (0)
+            random_del = leader_client.request(
+                "DELETE",
+                "/api/v1/auth/me",
+                json={
+                    "password": "Password123!",
+                    "confirmation": "DELETE",
+                    "leader_handoff_mode": "random",
+                },
+            )
+            assert random_del.status_code == 200
+            assert db_session.get(TripMember, (trip_id, uuid.UUID(leader["user_id"]))) is None
+            co2_member = db_session.get(TripMember, (trip_id, uuid.UUID(co2["user_id"])))
+            assert co2_member is not None
+            assert co2_member.role == "leader"
+            remaining_after_lead = db_session.scalars(
+                select(TripMember).where(TripMember.trip_id == trip_id)
+            ).all()
+            assert [m.role for m in remaining_after_lead].count("co_leader") == 0
+
+            # 3. New Trip Leader (co2) deletes account using manual handoff -> picks mem2 specifically
+            manual_del = co2_client.request(
+                "DELETE",
+                "/api/v1/auth/me",
+                json={
+                    "password": "Password123!",
+                    "confirmation": "DELETE",
+                    "leader_handoff_mode": "manual",
+                    "leader_assignments": {str(trip_id): mem2["user_id"]},
+                },
+            )
+            assert manual_del.status_code == 200
+            mem2_member = db_session.get(TripMember, (trip_id, uuid.UUID(mem2["user_id"])))
+            mem1_member = db_session.get(TripMember, (trip_id, uuid.UUID(mem1["user_id"])))
+            assert mem2_member is not None and mem2_member.role == "leader"
+            assert mem1_member is not None and mem1_member.role == "member"
+    finally:
+        app.dependency_overrides.clear()

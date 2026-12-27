@@ -302,3 +302,47 @@ class TripImportRequest(BaseModel):
     version: int = Field(default=1, ge=1, le=10)
     replace_existing: bool = True
     activities: list[TripImportActivityInput] = Field(..., max_length=200)
+
+
+class TripImportNewRequest(BaseModel):
+    """Payload to create a brand-new trip workspace directly from an exported Trip JSON."""
+
+    title: str = Field(..., min_length=1, max_length=255)
+    destination: str = Field(..., min_length=1, max_length=255)
+    description: str | None = None
+    start_date: date
+    end_date: date
+    total_budget: Decimal = Field(default=Decimal("0.00"), ge=0)
+    base_currency: str = Field(default="VND", min_length=3, max_length=10)
+    travel_style: str | None = Field(default=None, max_length=100)
+    activities: list[TripImportActivityInput] = Field(default_factory=list, max_length=200)
+
+    @field_validator("title", "destination")
+    @classmethod
+    def strip_required_text(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Field cannot be empty.")
+        return cleaned
+
+    @field_validator("base_currency")
+    @classmethod
+    def normalize_currency(cls, value: str) -> str:
+        return value.strip().upper()
+
+    @field_validator("description", "travel_style")
+    @classmethod
+    def strip_optional(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
+
+    @model_validator(mode="after")
+    def validate_dates(self) -> "TripImportNewRequest":
+        if self.end_date < self.start_date:
+            raise ValueError("end_date must be on or after start_date.")
+        duration_days = (self.end_date - self.start_date).days + 1
+        if duration_days > 30:
+            raise ValueError("Trip duration cannot exceed 30 days.")
+        return self

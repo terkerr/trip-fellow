@@ -2385,6 +2385,472 @@ input[type="file"]::file-selector-button:hover {
   }
 }
 
+/* Phase 3 Polish — Itinerary Planner, Activity Modal & Embedded Map */
+.pill-green {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+
+.planner-state-card {
+  margin-top: 12px;
+}
+
+.planner-error-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--terracotta);
+}
+
+.planner-error-desc {
+  margin-top: 8px;
+}
+
+.planner-error-actions {
+  margin-top: 16px;
+}
+
+.planner-breadcrumb {
+  flex-wrap: wrap;
+}
+
+.planner-breadcrumb-title {
+  min-width: 0;
+  max-width: min(380px, 55vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.planner-heading-copy {
+  min-width: 0;
+}
+
+.planner-heading-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  line-height: 1.55;
+}
+
+.planner-heading-pills {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.planner-controls {
+  flex-wrap: wrap;
+}
+
+.planner-controls-primary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.planner-controls-secondary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.kanban.kanban-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.kanban.kanban-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.activity-card.is-readonly {
+  cursor: pointer;
+}
+
+.activity-card.is-readonly:active {
+  cursor: pointer;
+}
+
+.activity-card-top {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.activity-card-top time {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.activity-card-top .category-tag {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
+}
+
+.activity-card .delete-activity {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.activity-card .delete-activity:hover {
+  background: #fff3eb;
+  color: var(--terracotta);
+}
+
+.outdoor-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #0369a1;
+  background: #eaf7fd;
+  border: 1px solid #bae6fd;
+  border-radius: 99px;
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+
+.activity-card-controls button {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.activity-card-controls button:hover:not(:disabled) {
+  background: var(--ice);
+  color: var(--cerulean);
+}
+
+.activity-card-controls button:last-child {
+  width: auto;
+  padding: 0 6px;
+}
+
+.activity-notes-label {
+  margin-top: 16px;
+}
+
+.activity-draft-note {
+  margin-top: 12px;
+}
+
+.drawer-comment-notice {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.route-stops-list {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+.route-stop-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  padding: 11px 10px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: var(--navy);
+  transition: background-color 0.15s ease;
+}
+
+.route-stop-btn:hover {
+  background: #f5fafe;
+}
+
+.route-stop-btn.selected {
+  background: var(--ice);
+  border-color: #bae6fd;
+}
+
+.route-stop-btn strong {
+  min-width: 0;
+}
+
+.route-stop-btn small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: right;
+}
+
+/* Embedded Map UI */
+.trip-map-wrap {
+  display: grid;
+  gap: 10px;
+}
+
+.trip-map-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.trip-map-tabs button {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.trip-map-canvas {
+  position: relative;
+  width: 100%;
+  height: 250px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #dceaf7;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.trip-map-canvas.is-expanded {
+  height: 430px;
+}
+
+.trip-map-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+.trip-map-tile {
+  position: absolute;
+  pointer-events: none;
+}
+
+.trip-map-route {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.trip-map-pin {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(1);
+  min-width: 30px;
+  height: 30px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 2.5px solid var(--white);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 12px;
+  box-shadow: 0 4px 12px rgba(15, 35, 66, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 3;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.trip-map-pin.is-wide {
+  min-width: 38px;
+}
+
+.trip-map-pin.is-selected {
+  transform: translate(-50%, -50%) scale(1.15);
+  z-index: 4;
+  box-shadow: 0 6px 16px rgba(194, 65, 12, 0.42);
+}
+
+.trip-map-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  z-index: 5;
+}
+
+.trip-map-ctrl-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--ocean);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+}
+
+.trip-map-ctrl-btn:hover:not(:disabled) {
+  background: var(--white);
+  border-color: var(--cerulean);
+}
+
+.trip-map-badge {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  background: rgba(12, 74, 110, 0.88);
+  color: var(--white);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.trip-map-attribution {
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  background: rgba(255, 255, 255, 0.88);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  color: var(--text);
+  z-index: 5;
+}
+
+.trip-map-pin-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 13px;
+  background: #f8fbfd;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.trip-map-pin-info {
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
+.trip-map-pin-meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.trip-map-pin-title {
+  display: block;
+  font-size: 14px;
+  color: var(--navy);
+  margin-top: 2px;
+}
+
+.trip-map-pin-coords {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+  line-height: 1.45;
+}
+
+.trip-map-gmaps-btn {
+  font-size: 12px;
+  min-height: 32px;
+  padding: 6px 10px;
+}
+
+.trip-map-empty {
+  margin: 0;
+  font-size: 13px;
+}
+
+.trip-map-unpinned {
+  display: block;
+  line-height: 1.45;
+}
+
+@media (max-width: 980px) {
+  .kanban.kanban-cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .route-drawer {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .kanban.kanban-cols-2,
+  .kanban.kanban-cols-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .kanban.kanban-scroll {
+    grid-auto-columns: minmax(265px, 84vw);
+  }
+
+  .planner-controls {
+    align-items: stretch;
+  }
+
+  .planner-controls-primary {
+    width: 100%;
+  }
+
+  .planner-controls .segments {
+    width: 100%;
+  }
+
+  .planner-controls .segments > button {
+    font-size: 12px;
+    padding: 7px 8px;
+    white-space: normal;
+  }
+
+  .trip-map-canvas.is-expanded {
+    height: 320px;
+  }
+
+  .route-stop-btn {
+    flex-wrap: wrap;
+  }
+
+  .route-stop-btn small {
+    width: 100%;
+    margin-left: 33px;
+    text-align: left;
+  }
+
+  .unsaved-changes-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    bottom: 12px;
+  }
+
+  .unsaved-changes-actions {
+    justify-content: flex-end;
+  }
+
+  .unsaved-changes-actions .btn {
+    flex: 1;
+  }
+}
+
 @media print {
   .day-strip-bar,
   .kanban-edge-btn,

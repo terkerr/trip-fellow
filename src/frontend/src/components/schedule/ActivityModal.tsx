@@ -4,6 +4,7 @@ import {
   Check,
   Clock,
   ExternalLink,
+  Loader2,
   MapPin,
   Search,
   Star,
@@ -136,7 +137,12 @@ export function ActivityModal({
   const [catalogLabel, setCatalogLabel] = useState<string>("all")
   const [catalogSearch, setCatalogSearch] = useState("")
 
-  const { data: catalogPlaces = [], isLoading: isLoadingCatalog } = useQuery({
+  const {
+    data: catalogPlaces = [],
+    isLoading: isLoadingCatalog,
+    isError: isErrorCatalog,
+    refetch: refetchCatalog,
+  } = useQuery({
     queryKey: ["locations", "activity-picker", catalogCity, catalogLabel, catalogSearch],
     queryFn: () =>
       locationsApi.list({
@@ -307,7 +313,7 @@ export function ActivityModal({
                       setClearLocationFlag(true)
                     }}
                   >
-                    <Unlink size={12} /> Unlink
+                    <Unlink size={12} aria-hidden="true" /> Unlink
                   </button>
                 </div>
                 <div className="catalog-highlights">
@@ -325,7 +331,7 @@ export function ActivityModal({
                 <div className="linked-place-meta">
                   {selectedLocation.rating !== null && (
                     <span className="rating-badge">
-                      <Star size={11} fill="currentColor" />
+                      <Star size={11} fill="currentColor" aria-hidden="true" />
                       {selectedLocation.rating.toFixed(1)} (
                       {selectedLocation.review_count?.toLocaleString() || 0})
                     </span>
@@ -334,9 +340,9 @@ export function ActivityModal({
                     <a
                       href={selectedLocation.google_maps_url}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                     >
-                      Google Maps <ExternalLink size={11} />
+                      Google Maps <ExternalLink size={11} aria-hidden="true" />
                     </a>
                   )}
                 </div>
@@ -367,7 +373,7 @@ export function ActivityModal({
                     </option>
                   ))}
                   {!CATEGORY_OPTIONS.includes(category) && (
-                    <option value={category}>{category}</option>
+                    <option value={category}>{formatLabelDisplay(category)}</option>
                   )}
                 </select>
               </label>
@@ -418,6 +424,7 @@ export function ActivityModal({
                 <input
                   type="time"
                   required
+                  aria-invalid={invalidEndTime || undefined}
                   value={startTime}
                   onChange={(e) => setStartTime(e.target.value)}
                 />
@@ -426,6 +433,7 @@ export function ActivityModal({
                 End time (optional)
                 <input
                   type="time"
+                  aria-invalid={invalidEndTime || undefined}
                   value={endTime}
                   onChange={(e) => setEndTime(e.target.value)}
                 />
@@ -441,7 +449,7 @@ export function ActivityModal({
               Outdoor activity (mark for weather awareness)
             </label>
 
-            <label style={{ marginTop: "16px" }}>
+            <label className="activity-notes-label">
               Notes / description
               <textarea
                 rows={3}
@@ -483,11 +491,11 @@ export function ActivityModal({
           <div className="modal-pane preview-pane">
             <div className="section-title">
               <div>
-                <span className="eyebrow">CHOOSE FROM DATABASE</span>
+                <span className="eyebrow">CURATED PLACE CATALOG</span>
                 <h3>Destination Place Catalog</h3>
               </div>
               <span className="pill pill-neutral">
-                {catalogPlaces.length} places
+                {catalogPlaces.length} {catalogPlaces.length === 1 ? "place" : "places"}
               </span>
             </div>
 
@@ -508,7 +516,7 @@ export function ActivityModal({
                 ))}
               </select>
               <div className="catalog-search">
-                <Search size={14} />
+                <Search size={14} aria-hidden="true" />
                 <input
                   aria-label="Search destination places"
                   placeholder="Search name, street, food…"
@@ -524,7 +532,7 @@ export function ActivityModal({
                 className={catalogLabel === "all" ? "selected" : ""}
                 onClick={() => setCatalogLabel("all")}
               >
-                Tất cả
+                All
               </button>
               {availableLabels.map((lbl) => (
                 <button
@@ -540,12 +548,40 @@ export function ActivityModal({
 
             <div className="catalog-results tall">
               {isLoadingCatalog ? (
-                <p className="muted">Loading catalog…</p>
+                <div className="catalog-state" role="status" aria-live="polite">
+                  <Loader2 size={15} className="ai-spinner-icon" aria-hidden="true" />
+                  <span className="muted">Loading curated places…</span>
+                </div>
+              ) : isErrorCatalog ? (
+                <div className="catalog-state" role="alert">
+                  <span className="muted">Could not load places right now.</span>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => void refetchCatalog()}
+                  >
+                    Retry
+                  </button>
+                </div>
               ) : catalogPlaces.length === 0 ? (
-                <p className="muted">
-                  No catalog places match. You can enter a custom plan on the
-                  left!
-                </p>
+                <div className="catalog-state">
+                  <p className="muted">
+                    No catalog places match. You can enter a custom plan on the
+                    left!
+                  </p>
+                  {(catalogSearch.trim() || catalogLabel !== "all") && (
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => {
+                        setCatalogSearch("")
+                        setCatalogLabel("all")
+                      }}
+                    >
+                      Clear search &amp; filters
+                    </button>
+                  )}
+                </div>
               ) : (
                 catalogPlaces.map((place) => {
                   const isSelected =
@@ -560,13 +596,13 @@ export function ActivityModal({
                         <span
                           className={`category-tag ${getCategoryTagClass(place.label)}`}
                         >
-                          {place.label}
+                          {formatLabelDisplay(place.label)}
                         </span>
                       </div>
                       <div className="catalog-card-meta">
                         {place.rating !== null && (
                           <span className="rating-badge">
-                            <Star size={11} fill="currentColor" />
+                            <Star size={11} fill="currentColor" aria-hidden="true" />
                             {place.rating.toFixed(1)}
                             {place.review_count
                               ? ` (${place.review_count.toLocaleString()})`
@@ -597,7 +633,7 @@ export function ActivityModal({
                         >
                           {isSelected ? (
                             <>
-                              <Check size={13} /> Selected
+                              <Check size={13} aria-hidden="true" /> Selected
                             </>
                           ) : (
                             "Use this place"
@@ -611,10 +647,10 @@ export function ActivityModal({
             </div>
 
             {draftMode && (
-              <p className="ai-inline-note">
+              <p className="ai-inline-note activity-draft-note">
                 Changes are added to your local draft. Click{" "}
-                <strong>Save Changes</strong> on the planner board to persist to
-                the database.
+                <strong>Save Changes</strong> on the planner board to save them
+                to this trip.
               </p>
             )}
 
@@ -622,6 +658,7 @@ export function ActivityModal({
               <button
                 type="button"
                 className="btn btn-outline"
+                disabled={saveMutation.isPending}
                 onClick={onClose}
               >
                 Cancel

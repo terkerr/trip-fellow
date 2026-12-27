@@ -345,6 +345,18 @@ export interface TripImportPayload {
   }>
 }
 
+export interface TripImportNewPayload {
+  title: string
+  destination: string
+  description?: string | null
+  start_date: string
+  end_date: string
+  total_budget: number
+  base_currency: string
+  travel_style?: string | null
+  activities: TripImportPayload["activities"]
+}
+
 export interface ExpenseSplitItem {
   user_id: string
   full_name: string
@@ -580,6 +592,11 @@ export const tripsApi = {
     apiFetch<Record<string, unknown>>(`/api/v1/trips/${tripId}/export`),
   importJson: (tripId: string, payload: TripImportPayload) =>
     apiFetch<TripDetail>(`/api/v1/trips/${tripId}/import`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  createFromImport: (payload: TripImportNewPayload) =>
+    apiFetch<TripDetail>("/api/v1/trips/import-new", {
       method: "POST",
       body: JSON.stringify(payload),
     }),

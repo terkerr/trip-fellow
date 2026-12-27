@@ -500,3 +500,117 @@ def test_clear_optional_fields_and_import_append_vs_replace(client: TestClient) 
     assert replace_res.json()["activities"][0]["title"] == "Replaced Coffee Stop"
 
 
+@pytest.mark.normal
+def test_export_trip_and_create_new_trip_from_imported_json(
+    client: TestClient,
+) -> None:
+    _register_and_login(client, "exporter@tripfellow.com", "Exporter A")
+    dalat_places = client.get("/api/v1/locations", params={"city": "dalat"}).json()
+    p0, p1 = dalat_places[0], dalat_places[1]
+
+    created = client.post(
+        "/api/v1/trips",
+        json={
+            "title": "Đà Lạt Gửi Bạn Bè",
+            "destination": "Đà Lạt",
+            "description": "Lịch trình chuẩn 2 ngày",
+            "start_date": "2027-03-10",
+            "end_date": "2027-03-11",
+            "total_budget": 2500000,
+            "base_currency": "VND",
+            "travel_style": "Food & chill",
+            "initial_activities": [
+                {
+                    "location_id": p0["location_id"],
+                    "day_index": 0,
+                    "start_time": "08:30",
+                    "estimated_cost": 50000,
+                },
+                {
+                    "location_id": p1["location_id"],
+                    "day_index": 1,
+                    "start_time": "14:00",
+                    "estimated_cost": 120000,
+                },
+            ],
+        },
+    )
+    assert created.status_code == 201
+    exported = client.get(f"/api/v1/trips/{created.json()['trip_id']}/export").json()
+    assert exported["trip"]["description"] == "Lịch trình chuẩn 2 ngày"
+    assert len(exported["activities"]) == 2
+
+    # Simulate sending the exported JSON to another user (even if location_id UUID came from another DB)
+    client.post("/api/v1/auth/logout")
+    _register_and_login(client, "importer@tripfellow.com", "Importer B")
+
+    foreign_activities = [
+        {
+            **exported["activities"][0],
+            "location_id": "00000000-0000-0000-0000-000000000099",
+        },
+        exported["activities"][1],
+    ]
+    imported_res = client.post(
+        "/api/v1/trips/import-new",
+        json={
+            **exported["trip"],
+            "start_date": "2027-04-01",
+            "end_date": "2027-04-02",
+            "activities": foreign_activities,
+        },
+    )
+    assert imported_res.status_code == 201, imported_res.text
+    new_trip = imported_res.json()
+    assert new_trip["title"] == "Đà Lạt Gửi Bạn Bè"
+    assert new_trip["description"] == "Lịch trình chuẩn 2 ngày"
+    assert new_trip["role"] == "leader"
+    assert new_trip["activity_count"] == 2
+    assert new_trip["activities"][0]["activity_date"] == "2027-04-01"
+    assert new_trip["activities"][1]["activity_date"] == "2027-04-02"
+    # Auto-matched catalog place by name even though foreign UUID did not exist locally!
+    assert new_trip["activities"][0]["location"]["name"] == p0["name"]
+
+
+@pytest.mark.bva
+def test_import_new_trip_validates_day_bounds_and_duration(
+    client: TestClient,
+) -> None:
+    _register_and_login(client, "importbva@tripfellow.com", "Importer BVA")
+    # Out-of-range day_index (>= duration_days) -> 422
+    bad_day = client.post(
+        "/api/v1/trips/import-new",
+        json={
+            "title": "Out of Bounds Import",
+            "destination": "Huế",
+            "start_date": "2027-05-01",
+            "end_date": "2027-05-02",
+            "total_budget": 0,
+            "base_currency": "VND",
+            "activities": [
+                {
+                    "day_index": 3,
+                    "start_time": "09:00",
+                    "title": "Day 4 on 2-day trip",
+                    "category": "cafe",
+                }
+            ],
+        },
+    )
+    assert bad_day.status_code == 422
+
+    # > 30-day trip rejected -> 422
+    too_long = client.post(
+        "/api/v1/trips/import-new",
+        json={
+            "title": "Too Long Import",
+            "destination": "Huế",
+            "start_date": "2027-05-01",
+            "end_date": "2027-06-15",
+            "activities": [],
+        },
+    )
+    assert too_long.status_code == 422
+
+
+

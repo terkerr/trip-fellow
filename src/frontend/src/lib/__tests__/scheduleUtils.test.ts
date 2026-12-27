@@ -13,6 +13,7 @@ import {
   getDayTemporalStatus,
   getTripTodayIndex,
   normalizeImportedItinerary,
+  parseExportedTripJson,
   parseIsoDate,
   parseTimeToMinutes,
   toIsoDate,
@@ -191,5 +192,55 @@ describe("Schedule & Itinerary Domain Utilities (scheduleUtils)", () => {
     expect(computeEdgeAutoScrollVelocity(100, 500, 500, 80, 16)).toBe(0)
     expect(computeEdgeAutoScrollVelocity(100, 100, 900, 0, 16)).toBe(0)
     expect(computeEdgeAutoScrollVelocity(100, 100, 900, 80, 0)).toBe(0)
+  })
+
+  it("[normal] parses full exported Trip Fellow JSON into a new-trip import payload", () => {
+    const parsed = parseExportedTripJson({
+      version: 1,
+      trip: {
+        title: "Đà Lạt 2 Ngày",
+        destination: "Đà Lạt",
+        description: "Chuyến đi nhóm",
+        start_date: "2027-03-10",
+        end_date: "2027-03-11",
+        total_budget: 2000000,
+        base_currency: "vnd",
+        travel_style: "Food & chill",
+      },
+      activities: [
+        {
+          day_index: 1,
+          start_time: "14:00",
+          title: "Day 2 Afternoon",
+          category: "cafe",
+        },
+        {
+          activity_date: "2027-03-10",
+          start_time: "08:30",
+          title: "Day 1 Morning",
+          category: "quán ăn",
+          estimated_cost: 75000,
+        },
+      ],
+    })
+    expect(parsed.title).toBe("Đà Lạt 2 Ngày")
+    expect(parsed.destination).toBe("Đà Lạt")
+    expect(parsed.description).toBe("Chuyến đi nhóm")
+    expect(parsed.duration_days).toBe(2)
+    expect(parsed.base_currency).toBe("VND")
+    expect(parsed.activities).toHaveLength(2)
+    expect(parsed.activities[0].title).toBe("Day 1 Morning")
+    expect(parsed.activities[0].day_index).toBe(0)
+    expect(parsed.activities[1].day_index).toBe(1)
+  })
+
+  it("[error] rejects invalid or >30-day exported Trip Fellow JSON files", () => {
+    expect(() => parseExportedTripJson("bad")).toThrow(/Invalid Trip Fellow JSON/i)
+    expect(() =>
+      parseExportedTripJson({
+        trip: { start_date: "2027-01-01", end_date: "2027-02-15" },
+        activities: [],
+      }),
+    ).toThrow(/cannot exceed 30 days/i)
   })
 })

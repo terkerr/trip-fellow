@@ -11,6 +11,7 @@ import { CreateTripChoiceModal } from "@/components/schedule/CreateTripChoiceMod
 import { isDialogBackdropEvent } from "@/components/schedule/ModalDialog";
 import { TripExpensesPanel } from "@/components/expenses/TripExpensesPanel";
 import { CreateTripModal } from "@/components/schedule/CreateTripModal";
+import { ImportTripModal } from "@/components/schedule/ImportTripModal";
 import { PlannerView } from "@/components/schedule/PlannerView";
 import { AiCreateTripModal } from "@/components/ai/AiCreateTripModal";
 import { AiPlannerView } from "@/components/ai/AiPlannerView";
@@ -3570,6 +3571,35 @@ export function WorkspaceScreen({
 					onClose={() => setModal("")}
 					onSelectAi={() => setModal("ai-studio")}
 					onSelectManual={() => setModal("manual-studio")}
+					onSelectImport={() => setModal("import-studio")}
+				/>
+			)}
+			{modal === "import-studio" && (
+				<ImportTripModal
+					onBack={() => setModal("studio")}
+					onClose={() => setModal("")}
+					onCreated={(created) => {
+						queryClient.setQueryData<TripSummary[]>(
+							["trips"],
+							(prev = []) => [
+								created,
+								...prev.filter(
+									(t) => t.trip_id !== created.trip_id,
+								),
+							],
+						);
+						queryClient.setQueryData(
+							["trip", created.trip_id],
+							created,
+						);
+						queryClient.invalidateQueries({ queryKey: ["trips"] });
+						setActiveTripId(created.trip_id);
+						setModal("");
+						routerNavigate(`/trip/${created.trip_code}`);
+						notify(
+							`Trip imported with ${created.activity_count} scheduled activities.`,
+						);
+					}}
 				/>
 			)}
 			{modal === "ai-studio" && (

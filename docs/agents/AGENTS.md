@@ -6,7 +6,9 @@
 
 **Trip Fellow** is a responsive web application for individual and group travel management (collaborative trip workspaces, daily itinerary planning, shared expenses and debt settlement, maps/routes, weather alerts, and AI-assisted itinerary generation).
 
-The repository currently implements **Milestone 1 (Authentication Foundation)** and **Milestone 2 (Trip & Schedule Creation with Seeded Location Catalog)** backed by PostgreSQL and FastAPI; the remaining tabs (`Expenses`, `Travel Buddies`, `Profile`) in `src/frontend/src/WorkspaceScreen.tsx` remain preserved Figma prototype views using local React state.
+The repository implements **Milestone 1 (Authentication Foundation)**, **Milestone 2 (Trip & Schedule Creation with Seeded Location Catalog)**, **Milestone 3 (Trip Buddies Collaboration, Shared Expenses & Personal Budget Sync, and Interactive Embedded Map)**, **AI-Assisted Itinerary Generation** (`app/api/v1/ai.py`, `gemini_client.py`, `itinerary_generator.py`), and the **Dual-Channel Notification & Weather Alert System** (persistent In-App notifications, optional per-trip Discord Incoming Webhooks, Open-Meteo Forecast + Geocoding alerts via `APScheduler`). See [DEVELOPMENT_STATUS.md](./DEVELOPMENT_STATUS.md) for verified behavior and remaining roadmap items.
+
+For Expense Sharing tasks, read UC 2.4, 2.6, 2.11, 2.24, and 2.25 in the [Use-Case Specification v2.1](../requirements/TripFellow-Use-Case-Specs-v2.1.pdf), §§4.3 and 4.8 of the [SAD v2.0](../analysis-and-design/TripFellow-SAD-v2.0.pdf), and the corresponding [PA4 test cases](../../pa/pa4/TripFellow-Test-Cases-v1.0.pdf). TC-UC2.11-06 defines category filtering, the filtered subtotal, and CSV export.
 
 ## 2. Fixed Technology Stack
 
@@ -14,7 +16,8 @@ The repository currently implements **Milestone 1 (Authentication Foundation)** 
 | --- | --- |
 | **Frontend** | React 19, TypeScript 5.7 (`strict: true`), Vite 8, Tailwind CSS 4 (`@tailwindcss/vite`), React Router v7, TanStack Query v5, Zustand v5, React Hook Form + Zod, Lucide React, `qrcode.react` |
 | **Frontend (Planned)** | `shadcn/ui` + Radix UI (not yet installed in `package.json`; add only when implementing new UI primitives) |
-| **Backend** | Python 3.12+, FastAPI, Uvicorn, SQLAlchemy 2, Pydantic 2 (`pydantic-settings`), Alembic, Psycopg 3 (`psycopg[binary]`) |
+| **Backend** | Python 3.12+, FastAPI, Uvicorn, SQLAlchemy 2, Pydantic 2 (`pydantic-settings`), Alembic, Psycopg 3 (`psycopg[binary]`), `APScheduler` (`AsyncIOScheduler`), `httpx` |
+| **External Integrations** | Google OAuth 2.0 (Authlib, optional), Gemini AI itinerary planner (`gemini_client.py`), Discord Incoming Webhooks (optional per trip), Open-Meteo Forecast & Geocoding APIs (free, keyless) |
 | **Auth & Security** | Argon2 (`argon2-cffi`), PyJWT (HTTP-only session cookies), Authlib + `httpx` + `itsdangerous` (optional Google OAuth 2.0) |
 | **Database** | PostgreSQL 16 (`postgres:16-alpine`) |
 | **Dev & Deployment** | Docker, Docker Compose (`src/compose.yaml`), Nginx (`nginx:alpine` in frontend container) |
@@ -31,8 +34,8 @@ trip-fellow/
 │   │   ├── ARCHITECTURE.md          # System, frontend, backend, and auth architecture
 │   │   ├── DATABASE.md              # Current PostgreSQL schema and Alembic workflow
 │   │   └── DEVELOPMENT_STATUS.md    # Implemented vs. pending features and next tasks
-│   ├── analysis-and-design/         # rup_sad.docx.pdf
-│   └── requirements/                # rup_vision_sp.docx.pdf, Use-case Specs v2.0
+│   ├── analysis-and-design/         # SAD v2.0
+│   └── requirements/                # Vision and Use-Case Specification v2.1
 └── src/
     ├── .env.example                 # Environment variable template
     ├── compose.yaml                 # Docker Compose (db, backend, frontend)
@@ -42,15 +45,17 @@ trip-fellow/
     │   ├── requirements.txt
     │   ├── alembic.ini
     │   ├── alembic/                 # Migration environment & versions/
-    │   ├── tests/                   # Pytest API & seed test suites
+    │   ├── tests/                   # Schedule API, buddies/expenses/map, expense rules, notifications & weather tests
     │   └── app/
-    │       ├── main.py              # FastAPI app, SessionMiddleware, CORS, /api/v1/health
+    │       ├── main.py              # FastAPI app, APScheduler lifespan (ENABLE_SCHEDULER), SessionMiddleware, CORS, /api/v1/health
     │       ├── api/deps.py          # `get_current_user` cookie dependency
-    │       ├── api/v1/              # auth.py, locations.py, trips.py, activities.py
+    │       ├── api/v1/              # auth.py, ai.py, locations.py, trips.py, activities.py, expenses.py, notifications.py
     │       ├── core/                # config.py, database.py, security.py, seed.py
     │       ├── data/                # DaLat.json, HaNoi.json, Hue.json, NhaTrang.json, VungTau.json
-    │       ├── models/              # SQLAlchemy ORM models
-    │       └── schemas/             # Pydantic v2 request/response schemas
+    │       ├── expenses/            # Expense validation, money, splits, and settlement rules
+    │       ├── models/              # SQLAlchemy ORM models (incl. notification.py)
+    │       ├── schemas/             # Pydantic v2 request/response schemas (incl. notification.py, ai.py)
+    │       └── services/            # gemini_client.py, itinerary_generator.py, location_filter.py, trip_analyzer.py, notifications/, weather/
     └── frontend/
         ├── Dockerfile               # Node 22 build -> Nginx serve + /api proxy
         ├── nginx.conf
@@ -61,10 +66,10 @@ trip-fellow/
         └── src/
             ├── App.tsx              # QueryClientProvider, BrowserRouter, session hydration
             ├── index.css            # Preserved Figma design tokens & styles
-            ├── WorkspaceScreen.tsx  # Main workspace shell (real Trips/Planner + preserved prototype tabs)
-            ├── components/          # AuthLayout.tsx, ProtectedRoute.tsx, schedule/*
-            ├── lib/                 # api.ts, scheduleUtils.ts
-            ├── pages/               # LoginPage.tsx, RegisterPage.tsx, DashboardPage.tsx
+            ├── WorkspaceScreen.tsx  # Main workspace shell and demo-backed Expenses
+            ├── components/          # AuthLayout.tsx, ProtectedRoute.tsx, schedule/*, expenses/*, buddies/*, ai/*, notifications/*
+            ├── lib/                 # api.ts (incl. notificationsApi), scheduleUtils.ts
+            ├── pages/               # LoginPage.tsx, RegisterPage.tsx, DashboardPage.tsx, JoinTripPage.tsx
             └── stores/authStore.ts  # Zustand auth session store
 ```
 
@@ -72,6 +77,7 @@ trip-fellow/
 
 - **API Versioning**: All backend routes live under `/api/v1/...`.
 - **Same-Origin Cookie Strategy**: Both Nginx (`src/frontend/nginx.conf`) and Vite dev server (`src/frontend/vite.config.ts`) proxy `/api/` to the FastAPI backend so HTTP-only cookies work on `localhost:5173` without cross-origin cookie issues.
+  - When Vite and FastAPI run separately, set `VITE_API_PROXY_TARGET` to the backend origin if FastAPI uses a non-default port. Verify `/api/v1/health` through the frontend port before debugging authentication.
 - **Backend Conventions**:
   - Use SQLAlchemy 2 typed mappings (`Mapped`, `mapped_column`, `DeclarativeBase`).
   - Use Pydantic 2 schemas (`BaseModel`, `ConfigDict(from_attributes=True)`) for all request/response contracts.
@@ -82,6 +88,19 @@ trip-fellow/
   - Preserve the existing Figma design language in `src/frontend/src/index.css` (`--ocean`, `--cerulean`, `--canvas`, `--terracotta`, `--amber`, Nordic Cobalt auth shell). Do not replace it with a generic template.
   - Use `React Hook Form` + `Zod` for form validation, `TanStack Query` for server state, and `Zustand` for client auth state.
   - Always send `credentials: "include"` on API requests (handled by `src/frontend/src/lib/api.ts`).
+- **Expense Sharing Conventions**:
+  - Keep financial rules in `app/expenses/` and expense UI in `src/frontend/src/components/expenses/`. Reuse `ExpenseLedgerView` when mounting the ledger and scope shared workspace edits to the Expenses branch.
+  - Use exact amounts and integer minor units for ledger calculations. Keep category filtering local to the ledger and use the full ledger for balances and trip spending.
+  - Check the use-case and test references before adding filters. The delivered filter is by category. Payer and original currency are expense fields. An expense creator filter would need an agreed creator ID.
+  - Check [DATABASE.md](./DATABASE.md) before wiring additional expense changes or designing a migration. Keep the pure expense rule tests separate from API and PostgreSQL integration tests.
+- **Notifications & Weather Conventions**:
+  - All UI copy, notification titles/messages, Discord Embeds, and WMO weather descriptions must be in **English**.
+  - Dispatch domain events immediately after DB commit via FastAPI `BackgroundTasks` using `dispatch_trip_event(..., session_factory=build_session_factory(db))` so isolated test engines and background tasks never share a closed request session or leak into global PostgreSQL `SessionLocal`.
+  - **Actor exclusion:** The user who triggered an event does not receive an In-App notification for their own action, while Discord still receives the group embed. System weather events (`actor_id=None`) deliver to all trip members.
+  - **Single summary for AI itinerary import:** `POST /api/v1/ai/confirm-trip` emits one `AI_ITINERARY_IMPORTED` notification instead of N `ACTIVITY_CREATED` notifications.
+  - **Option A balances & settlements:** Expense create/delete emit concise per-expense alerts; manual `balance-summary` sends the full net balance & transfer breakdown to Discord (bypassing mute toggle); recording/reversing a settlement emits a new notification confirming the payment and summarizing remaining debts (or `"All balances are settled!"`).
+  - **Timezones & scheduler:** Store DB timestamps in **UTC**. Evaluate evening weather briefings (default `20:00`) and waking-hour severe alerts (`06:00–20:59`, `3h` cooldown, `>= 70%` rain or severe WMO code) in each trip's IANA `timezone` (default `Asia/Ho_Chi_Minh`). Gate the in-process `APScheduler` 15-minute job in `main.py` lifespan with `ENABLE_SCHEDULER` (set `ENABLE_SCHEDULER=false` during tests).
+  - Include **Open-Meteo** attribution in weather UI settings (`TripNotificationsView.tsx`).
 
 ## 5. Database Management Rules
 
@@ -93,8 +112,9 @@ trip-fellow/
 
 - **Password Hashing**: Always use Argon2 (`app/core/security.py`). Never store plaintext passwords.
 - **Session Cookies**: Auth tokens are signed JWTs stored in `HTTP-only` cookies (`SameSite=lax`, `Secure` controlled by `COOKIE_SECURE`). Never store auth tokens in `localStorage` or `sessionStorage`.
-- **Optional Third-Party Services**: Google OAuth (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`) must remain **optional**. Missing env vars must never crash the backend or block Email/Password auth; `GET /api/v1/auth/providers` reports availability without exposing secrets.
-- **No Hardcoded Secrets**: Never commit `.env` files, real API keys, or OAuth secrets.
+- **Optional Third-Party Services**: Google OAuth (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`), Discord Incoming Webhooks (per-trip DB field, zero global `.env` credentials), and Gemini API key remain **optional**. Missing env vars must never crash the backend or block Email/Password auth; `GET /api/v1/auth/providers` reports availability without exposing secrets.
+- **Webhook & External HTTP Security**: Validate `discord_webhook_url` strictly via `validate_discord_webhook_url` (HTTPS only, `discord.com` / `discordapp.com`, `/api/webhooks/<id>/<token>`, no credentials/custom ports/queries/fragments). Use async `httpx.AsyncClient` with a `5s` timeout for all Discord and Open-Meteo calls, mask webhook tokens via `mask_webhook_url` before logging, swallow transport errors without failing primary API calls, and never expose `discord_webhook_url` to non-leader trip members.
+- **No Hardcoded Secrets**: Never commit `.env` files, real API keys, webhook tokens, or OAuth secrets.
 
 ## 7. Docker Commands
 
@@ -122,15 +142,15 @@ All feature development and verification in this repository MUST follow the **PA
 
 - **Testing Agents**: Maintain runnable automated testing agent scripts (under `scripts/testing_agents/` or `src/backend/tests/agents/` and `src/frontend/tests/agents/`) that automatically discover/generate, execute, and report unit tests for all main components without manual intervention.
 - **Target Components**:
-  - **Backend**: API routers (`app/api/v1/*`), auth/security (`app/core/security.py`, `app/api/deps.py`), seed/data-access utilities (`app/core/seed.py`, ORM helpers), business logic (`app/expenses/*`, route/weather/AI/notification/sync services), and Pydantic schema validators.
-  - **Frontend**: Typed API client (`src/lib/api.ts`), domain utilities (`src/lib/scheduleUtils.ts`, `src/components/expenses/expenseViewData.ts`), auth/offline stores (`src/stores/*`), and core interactive UI components (`components/schedule/*`, `components/expenses/*`, `pages/*`).
+  - **Backend**: API routers (`app/api/v1/*`), auth/security (`app/core/security.py`, `app/api/deps.py`), seed/data-access utilities (`app/core/seed.py`, ORM helpers), business logic (`app/expenses/*`, notification/weather/AI services), and Pydantic schema validators.
+  - **Frontend**: Typed API client (`src/lib/api.ts`), domain utilities (`src/lib/scheduleUtils.ts`, `src/components/expenses/expenseViewData.ts`), auth store (`src/stores/authStore.ts`), and core interactive UI components (`components/schedule/*`, `components/expenses/*`, `components/buddies/*`, `components/notifications/*`, `pages/*`).
 - **Required Libraries & Mocking**:
-  - **Backend**: `pytest`, `pytest-cov`, `coverage[toml]`, and `unittest.mock` (`Mock`, `MagicMock`, `AsyncMock`, `patch`) to isolate components from PostgreSQL, SMTP, Google OAuth, Mapbox, OpenWeather, and LLM services.
-  - **Frontend**: `vitest`, `@vitest/coverage-v8`, `@testing-library/react`, `@testing-library/user-event`, `jsdom`, and `vi.mock()` / `vi.spyOn()` to isolate API calls and browser storage/network APIs.
+  - **Backend**: `pytest`, `pytest-cov`, `coverage[toml]`, and `unittest.mock` (`Mock`, `MagicMock`, `AsyncMock`, `patch`) to isolate components from PostgreSQL, SMTP, Google OAuth, Open-Meteo, Discord, and Gemini services.
+  - **Frontend**: `vitest`, `@vitest/coverage-v8`, `@testing-library/react`, `@testing-library/user-event`, `jsdom`, and `vi.mock()` / `vi.spyOn()` to isolate API calls and browser APIs.
 - **Test Design Rules**: Every component's unit test suite MUST assert expected outputs and cover:
   1. **Normal cases** (happy paths & typical inputs),
   2. **Boundary cases (BVA)** (empty/min/max lengths, zero/negative/precision limits, date/day bounds, pagination/quota limits such as 20 custom categories or 200 imported activities), and
-  3. **Error / exception cases** (`401`/`403`/`404`/`409`/`422`/`503`, invalid tokens, expired OTPs, offline/external API failures, permission violations).
+  3. **Error / exception cases** (`401`/`403`/`404`/`409`/`422`/`503`, invalid tokens, expired OTPs, external API failures, permission violations).
 - **Single-Command Execution**: All unit tests MUST be runnable via a single documented command (e.g., `./scripts/run_unit_tests.sh`, `pytest`, `pnpm test:unit`), and that exact command MUST be kept up to date in the root `README.md`.
 
 ### 8.2 Automated System & UI Testing (`c.2`)

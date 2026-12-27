@@ -85,14 +85,14 @@ def _register_and_login(
 @pytest.mark.normal
 def test_seed_locations_loads_all_five_json_files_idempotently(db_session: Session) -> None:
     records = load_catalog_records()
-    assert len(records) == 98
+    assert len(records) == 147
 
     # Running seed_locations again must not duplicate catalog entries
     second_run = seed_locations(db_session)
-    assert second_run == {"inserted": 0, "updated": 0, "total": 98}
+    assert second_run == {"inserted": 0, "updated": 0, "total": 147}
 
     stored = db_session.scalars(select(Location).where(Location.is_catalog.is_(True))).all()
-    assert len(stored) == 98
+    assert len(stored) == 147
     assert {loc.city_slug for loc in stored} == {
         "dalat",
         "hanoi",
@@ -111,17 +111,17 @@ def test_locations_endpoints_filter_and_search(client: TestClient) -> None:
     assert len(destinations) == 5
     counts = {d["city_slug"]: d["total_places"] for d in destinations}
     assert counts == {
-        "dalat": 20,
-        "hanoi": 19,
-        "hue": 20,
-        "nhatrang": 19,
-        "vungtau": 20,
+        "dalat": 30,
+        "hanoi": 29,
+        "hue": 30,
+        "nhatrang": 28,
+        "vungtau": 30,
     }
 
     # Filter by city (with or without accents) and label
     dalat_cafes = client.get("/api/v1/locations", params={"city": "Đà Lạt", "label": "cafe"})
     assert dalat_cafes.status_code == 200
-    assert len(dalat_cafes.json()) == 5
+    assert len(dalat_cafes.json()) == 6
     assert all(p["city_slug"] == "dalat" and p["label"] == "cafe" for p in dalat_cafes.json())
 
     # Accent-insensitive search
@@ -149,7 +149,7 @@ def test_trip_and_schedule_full_lifecycle(client: TestClient) -> None:
 
     # Fetch 2 catalog places from Huế
     hue_places = client.get("/api/v1/locations", params={"city": "hue"}).json()
-    assert len(hue_places) == 20
+    assert len(hue_places) == 30
     place_1 = hue_places[0]
     place_2 = hue_places[1]
 
@@ -394,12 +394,14 @@ def test_alembic_migration_chain_is_linear_and_valid() -> None:
     script = ScriptDirectory.from_config(alembic_cfg)
 
     heads = script.get_heads()
-    assert heads == ["0006_planner_extensions_tables"]
+    assert heads == ["0008_auth_otp_sessions_profile"]
 
     revisions = [rev.revision for rev in script.walk_revisions()]
     assert revisions == [
-        "0006_planner_extensions_tables",
-        "0005_auth_otp_sessions_profile",
+        "0008_auth_otp_sessions_profile",
+        "0007_trip_roles_and_requests",
+        "0006_notifications_and_weather",
+        "0005_expenses_and_coords",
         "0004_add_trip_code",
         "0003_seed_locations",
         "0002_create_schedule_tables",
@@ -413,11 +415,11 @@ def test_seed_locations_without_autocommit_and_json_integrity(db_session: Sessio
     db_session.commit()
 
     res = seed_locations(db_session, commit=False)
-    assert res == {"inserted": 98, "updated": 0, "total": 98}
+    assert res == {"inserted": 147, "updated": 0, "total": 147}
     db_session.commit()
 
     count = len(db_session.scalars(select(Location).where(Location.is_catalog.is_(True))).all())
-    assert count == 98
+    assert count == 147
 
 
 def test_clear_optional_fields_and_import_append_vs_replace(client: TestClient) -> None:

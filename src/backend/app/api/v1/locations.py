@@ -6,7 +6,13 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.core.database import get_db
-from app.core.seed import CITY_CATALOG, resolve_city_meta, strip_accents
+from app.core.seed import (
+    CITY_CATALOG,
+    compute_deterministic_coords,
+    extract_coords_from_url,
+    resolve_city_meta,
+    strip_accents,
+)
 from app.models.location import Location
 from app.models.user import User
 from app.schemas.location import (
@@ -118,6 +124,15 @@ def create_custom_location(
     city = city_meta["city"] if city_meta else payload.city
     city_slug = city_meta["city_slug"] if city_meta else "custom"
 
+    lat = payload.latitude
+    lon = payload.longitude
+    if lat is None or lon is None:
+        parsed = extract_coords_from_url(payload.google_maps_url) or compute_deterministic_coords(
+            city_slug, payload.name, payload.address
+        )
+        if parsed:
+            lat, lon = parsed
+
     location = Location(
         city=city,
         city_slug=city_slug,
@@ -129,6 +144,8 @@ def create_custom_location(
         website=payload.website,
         google_maps_url=payload.google_maps_url,
         description=payload.description,
+        latitude=lat,
+        longitude=lon,
         is_catalog=False,
         source_file=None,
     )

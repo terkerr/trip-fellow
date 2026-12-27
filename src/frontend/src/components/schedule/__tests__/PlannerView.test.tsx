@@ -8,11 +8,9 @@ import {
   activitiesApi,
   ApiError,
   locationsApi,
-  plannerExtensionsApi,
   tripsApi,
   type TripDetail,
 } from "@/lib/api"
-import { useOfflineStore } from "@/stores/offlineStore"
 
 vi.mock("@/lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/api")>()
@@ -39,13 +37,6 @@ vi.mock("@/lib/api", async (importOriginal) => {
       ...actual.locationsApi,
       list: vi.fn(),
     },
-    plannerExtensionsApi: {
-      ...actual.plannerExtensionsApi,
-      getWeather: vi.fn(),
-      dismissWeatherAlert: vi.fn(),
-      aiGenerate: vi.fn(),
-      aiImport: vi.fn(),
-    },
   }
 })
 
@@ -65,6 +56,7 @@ const sampleTrip: TripDetail = {
   travel_style: "Slow & local",
   cover_image: "/images/dalat.svg",
   invite_token: "inv-1",
+  link_requires_approval: true,
   is_public: false,
   version: 1,
   created_at: "2026-12-20T00:00:00Z",
@@ -74,7 +66,11 @@ const sampleTrip: TripDetail = {
   member_count: 1,
   activity_count: 2,
   estimated_activities_cost: 150000,
+  my_spent: 0,
+  total_spent: 0,
+  expense_count: 0,
   members: [],
+  pending_requests: [],
   activities: [
     {
       activity_id: "act-1",
@@ -116,6 +112,7 @@ const sampleTrip: TripDetail = {
         description: "Waterfall",
         latitude: 11.903,
         longitude: 108.45,
+        coordinates_estimated: false,
         is_catalog: true,
         created_at: "2026-12-01T00:00:00Z",
       },
@@ -158,7 +155,6 @@ function renderPlanner(props: Partial<React.ComponentProps<typeof PlannerView>> 
         onBack={vi.fn()}
         onDeleted={vi.fn()}
         onNotify={vi.fn()}
-        onOpenSyncCenter={vi.fn()}
         {...props}
       />
     </QueryClientProvider>,
@@ -168,8 +164,6 @@ function renderPlanner(props: Partial<React.ComponentProps<typeof PlannerView>> 
 beforeEach(() => {
   vi.clearAllMocks()
   window.localStorage.clear()
-  useOfflineStore.getState().clearAll()
-  useOfflineStore.getState().setOffline(false)
 
   vi.mocked(tripsApi.get).mockResolvedValue(sampleTrip)
   vi.mocked(locationsApi.list).mockResolvedValue([])
@@ -184,62 +178,12 @@ beforeEach(() => {
       created_at: "2026-12-20T10:00:00Z",
     },
   ])
-  vi.mocked(plannerExtensionsApi.getWeather).mockResolvedValue({
-    trip_id: "trip-1",
-    destination: "Đà Lạt",
-    provider: "deterministic_local",
-    notifications_muted: false,
-    fallback_notice: null,
-    days: [
-      {
-        day_index: 0,
-        forecast_date: "2027-03-01",
-        condition: "storm",
-        temperature_c: 19.5,
-        precipitation_prob: 85,
-        severity: "high",
-        is_extended_horizon: false,
-        outdoor_activity_count: 1,
-        summary: "Storm alert (85% rain).",
-      },
-    ],
-    alerts: [
-      {
-        alert_id: "al-1",
-        trip_id: "trip-1",
-        activity_id: "act-1",
-        activity_title: "Datanla Waterfall",
-        alert_date: "2027-03-01",
-        condition: "storm",
-        severity: "high",
-        temperature_c: 19.5,
-        precipitation_prob: 85,
-        message: 'Storm risk affects outdoor stop "Datanla Waterfall" on Day 1.',
-        dismissed: false,
-        fetched_at: "2026-12-20T00:00:00Z",
-      },
-    ],
-  })
 })
 
-describe("PlannerView Component (UC 2.10, 2.13, 2.15-2.20, 2.26)", () => {
-  it("[normal] renders Kanban board, Weather Alert + outdoor badge, dismiss alert, and comments", async () => {
+describe("PlannerView Component (UC 2.10, 2.17, 2.19, 2.20)", () => {
+  it("[normal] renders Kanban board, Embedded Map, comments, manual draft save, and export/delete modals", async () => {
     const user = userEvent.setup()
     const onNotify = vi.fn()
-    vi.mocked(plannerExtensionsApi.dismissWeatherAlert).mockResolvedValueOnce({
-      alert_id: "al-1",
-      trip_id: "trip-1",
-      activity_id: "act-1",
-      activity_title: "Datanla Waterfall",
-      alert_date: "2027-03-01",
-      condition: "storm",
-      severity: "high",
-      temperature_c: 19.5,
-      precipitation_prob: 85,
-      message: "Dismissed",
-      dismissed: true,
-      fetched_at: "2026-12-20T00:00:00Z",
-    })
     vi.mocked(activitiesApi.addComment).mockResolvedValueOnce({
       comment_id: "c2",
       activity_id: "act-1",
@@ -253,18 +197,10 @@ describe("PlannerView Component (UC 2.10, 2.13, 2.15-2.20, 2.26)", () => {
     renderPlanner({ onNotify })
 
     expect(await screen.findByRole("heading", { name: "Đà Lạt Planner Test" })).toBeInTheDocument()
-    expect(await screen.findByTestId("weather-banner")).toBeInTheDocument()
-    expect(screen.getByTestId("outdoor-weather-risk-badge")).toBeInTheDocument()
 
     // Open expanded map view
-    await user.click(screen.getByRole("button", { name: /Route Metrics & Map/i }))
+    await user.click(screen.getByRole("button", { name: /Embedded Map & Day Stops/i }))
     expect(screen.getByTestId("expanded-route-view")).toBeInTheDocument()
-
-    // Dismiss weather alert
-    await user.click(screen.getByRole("button", { name: /Dismiss Alert/i }))
-    await waitFor(() => {
-      expect(plannerExtensionsApi.dismissWeatherAlert).toHaveBeenCalledWith("trip-1", "al-1")
-    })
 
     // Post comment
     await user.type(screen.getByLabelText("Add a comment"), "See you at 8:30!")
@@ -293,7 +229,7 @@ describe("PlannerView Component (UC 2.10, 2.13, 2.15-2.20, 2.26)", () => {
       expect(activitiesApi.reorder).toHaveBeenCalledTimes(1)
     })
 
-    // Export / Import modal + Export JSON + Delete Trip confirm + AI modal open
+    // Export / Import modal + Export JSON + Edit Trip + Delete Trip confirm
     vi.mocked(tripsApi.exportJson).mockResolvedValueOnce({ version: 1, activities: [] })
     const origCreateObjectURL = URL.createObjectURL
     const origRevokeObjectURL = URL.revokeObjectURL
@@ -308,11 +244,6 @@ describe("PlannerView Component (UC 2.10, 2.13, 2.15-2.20, 2.26)", () => {
     URL.createObjectURL = origCreateObjectURL
     URL.revokeObjectURL = origRevokeObjectURL
 
-    // Open Edit Trip, AI Assistant, and Delete Trip confirmation modals
-    await user.click(screen.getByRole("button", { name: /AI Assistant/i }))
-    expect(screen.getByText(/AI Itinerary Studio/i)).toBeInTheDocument()
-    await user.click(screen.getByRole("button", { name: /^Cancel$/i }))
-
     await user.click(screen.getByRole("button", { name: /Edit Trip/i }))
     expect(screen.getByText(/Edit trip details/i)).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: /^Cancel$/i }))
@@ -325,32 +256,21 @@ describe("PlannerView Component (UC 2.10, 2.13, 2.15-2.20, 2.26)", () => {
     })
   })
 
-  it("[bva] renders cached offline itinerary, disables AI offline, and queues offline delete", async () => {
+  it("[bva] enforces Member read-only controls and toggles details drawer", async () => {
     const user = userEvent.setup()
-    const onNotify = vi.fn()
-    useOfflineStore.getState().cacheTripDetail(sampleTrip)
-    useOfflineStore.getState().setOffline(true)
+    vi.mocked(tripsApi.get).mockResolvedValueOnce({
+      ...sampleTrip,
+      role: "member",
+    })
 
-    renderPlanner({ onNotify })
+    renderPlanner()
 
-    expect(await screen.findByTestId("planner-offline-banner")).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: /AI Assistant/i })).toBeDisabled()
+    expect(await screen.findByRole("heading", { name: "Đà Lạt Planner Test" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /Edit Trip/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /^Delete$/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /New Activity/i })).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole("button", { name: /Remove Evening Hotpot/i }))
-    expect(useOfflineStore.getState().queue).toHaveLength(1)
-    expect(onNotify).toHaveBeenCalledWith(expect.stringMatching(/Offline delete queued/i))
-
-    // Queue offline activity creation & offline edit via ActivityModal
-    await user.click(screen.getByRole("button", { name: /New Activity/i }))
-    await user.type(screen.getByPlaceholderText(/Pick from catalog/i), "Offline Queued Stop")
-    await user.click(screen.getByRole("button", { name: /Queue Offline Change/i }))
-    expect(useOfflineStore.getState().queue).toHaveLength(2)
-
-    await user.click(screen.getByRole("button", { name: /Edit Datanla Waterfall/i }))
-    await user.click(screen.getByRole("button", { name: /Queue Offline Change/i }))
-    expect(useOfflineStore.getState().queue).toHaveLength(3)
-
-    // Toggle details drawer closed and reopened via button and via clicking an activity card (inspects details offline)
+    // Toggle details drawer closed and reopened
     await user.click(screen.getByRole("button", { name: /Close drawer/i }))
     expect(screen.queryByText(/Route, Details & Notes/i)).not.toBeInTheDocument()
     await user.click(screen.getByRole("heading", { name: "Datanla Waterfall" }))
@@ -412,15 +332,11 @@ describe("PlannerView Component (UC 2.10, 2.13, 2.15-2.20, 2.26)", () => {
     printSpy.mockRestore()
   })
 
-  it("[error] displays uncached offline error notice and handles remote trip load errors", async () => {
-    useOfflineStore.getState().setOffline(true)
-    renderPlanner({ tripId: "uncached-trip" })
-    expect(await screen.findByText(/Trip not available offline yet/i)).toBeInTheDocument()
-
-    useOfflineStore.getState().setOffline(false)
+  it("[error] handles 403 access restricted and remote trip load errors", async () => {
     vi.mocked(tripsApi.get).mockRejectedValueOnce(new ApiError("Access denied.", 403))
     renderPlanner({ tripId: "forbidden-trip" })
-    expect(await screen.findByText(/Access denied/i)).toBeInTheDocument()
+    expect(await screen.findByText(/Access restricted — Invitation required/i)).toBeInTheDocument()
+    expect(screen.getByText(/Access denied/i)).toBeInTheDocument()
   })
 
   it("[normal] stages modal edits, supports drag-and-drop, discard, and leave confirmation", async () => {

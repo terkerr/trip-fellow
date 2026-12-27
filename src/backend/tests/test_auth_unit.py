@@ -747,9 +747,12 @@ def test_delete_account_blocks_sole_leader_and_anonymizes_on_success(
     )
     assert blocked.status_code == 409
 
-    # Promote member_b to leader -> unblocks deletion!
+    # Transfer leadership from user_a to member_b (respecting single-leader constraint) -> unblocks deletion!
+    ma_row = db_session.get(TripMember, (shared_trip_id, uuid.UUID(user_a["user_id"])))
     mb_row = db_session.get(TripMember, (shared_trip_id, member_b.user_id))
-    assert mb_row is not None
+    assert ma_row is not None and mb_row is not None
+    ma_row.role = "member"
+    db_session.flush()
     mb_row.role = "leader"
     db_session.commit()
 

@@ -4,14 +4,12 @@ import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { ActivityModal } from "@/components/schedule/ActivityModal"
-import { AiItineraryModal } from "@/components/schedule/AiItineraryModal"
 import { CreateTripModal } from "@/components/schedule/CreateTripModal"
 import { EditTripModal } from "@/components/schedule/EditTripModal"
 import {
   activitiesApi,
   ApiError,
   locationsApi,
-  plannerExtensionsApi,
   tripsApi,
   type DestinationSummary,
   type LocationItem,
@@ -35,11 +33,6 @@ vi.mock("@/lib/api", async (importOriginal) => {
       ...actual.activitiesApi,
       create: vi.fn(),
       update: vi.fn(),
-    },
-    plannerExtensionsApi: {
-      ...actual.plannerExtensionsApi,
-      aiGenerate: vi.fn(),
-      aiImport: vi.fn(),
     },
   }
 })
@@ -73,6 +66,7 @@ const catalogPlace: LocationItem = {
   description: "Pine hill coffee spot.",
   latitude: 11.945,
   longitude: 108.46,
+  coordinates_estimated: false,
   is_catalog: true,
   created_at: "2026-12-01T00:00:00Z",
 }
@@ -93,6 +87,7 @@ const sampleTrip: TripDetail = {
   travel_style: "Slow & local",
   cover_image: "/images/dalat.svg",
   invite_token: "inv-1",
+  link_requires_approval: true,
   is_public: false,
   version: 1,
   created_at: "2026-12-20T00:00:00Z",
@@ -102,7 +97,11 @@ const sampleTrip: TripDetail = {
   member_count: 1,
   activity_count: 1,
   estimated_activities_cost: 60000,
+  my_spent: 0,
+  total_spent: 0,
+  expense_count: 0,
   members: [],
+  pending_requests: [],
   activities: [
     {
       activity_id: "act-1",
@@ -142,7 +141,7 @@ beforeEach(() => {
   vi.mocked(locationsApi.list).mockResolvedValue([catalogPlace])
 })
 
-describe("Schedule Modals (CreateTripModal, ActivityModal, EditTripModal, AiItineraryModal)", () => {
+describe("Schedule Modals (CreateTripModal, ActivityModal, EditTripModal)", () => {
   it("[normal] creates a trip from catalog places and switches to manual empty schedule", async () => {
     const user = userEvent.setup()
     const onCreated = vi.fn()
@@ -236,127 +235,24 @@ describe("Schedule Modals (CreateTripModal, ActivityModal, EditTripModal, AiItin
     })
   })
 
-  it("[bva] generates AI draft, toggles selective items (0 disables import), and imports subset", async () => {
+  it("[bva] validates invalid end_time <= start_time in ActivityModal and inverted dates in EditTripModal", async () => {
     const user = userEvent.setup()
-    const onImported = vi.fn()
-    vi.mocked(plannerExtensionsApi.aiGenerate).mockResolvedValueOnce({
-      prompt_id: "p-1",
-      provider: "catalog_planner",
-      destination: "Đà Lạt",
-      duration_days: 3,
-      budget: 5000000,
-      travel_style: "Slow & local",
-      total_estimated_cost: 200000,
-      summary: "Generated 2 stops",
-      items: [
-        {
-          draft_id: "d1",
-          day_index: 0,
-          start_time: "08:30",
-          end_time: "10:30",
-          title: "AI Stop 1",
-          location_id: null,
-          location_name: "Đà Lạt",
-          category: "cafe",
-          estimated_cost: 100000,
-          description: "Stop 1",
-          is_outdoor: false,
-        },
-        {
-          draft_id: "d2",
-          day_index: 1,
-          start_time: "14:00",
-          end_time: "16:00",
-          title: "AI Stop 2",
-          location_id: null,
-          location_name: "Đà Lạt",
-          category: "địa điểm tham quan",
-          estimated_cost: 100000,
-          description: "Stop 2",
-          is_outdoor: true,
-        },
-      ],
-    })
-    vi.mocked(plannerExtensionsApi.aiImport).mockResolvedValueOnce(sampleTrip)
-
-    wrap(<AiItineraryModal trip={sampleTrip} onClose={vi.fn()} onImported={onImported} />)
-    await user.click(screen.getByRole("button", { name: /Generate AI Itinerary/i }))
-
-    expect(await screen.findByText(/AI Stop 1/i)).toBeInTheDocument()
-
-    // BVA: Uncheck all disables Import button and shows message
-    await user.click(screen.getByRole("button", { name: /Uncheck all/i }))
-    expect(screen.getByText(/Select at least 1 activity/i)).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: /Import 0 Selected/i })).toBeDisabled()
-
-    // Re-check only 1 item and import in Replace mode
-    await user.click(screen.getByRole("checkbox", { name: /AI Stop 1/i }))
-    await user.click(screen.getByLabelText(/Replace existing itinerary/i))
-    await user.click(screen.getByRole("button", { name: /Import 1 Selected/i }))
-
-    await waitFor(() => {
-      expect(plannerExtensionsApi.aiImport).toHaveBeenCalledWith(
-        "trip-1",
-        expect.objectContaining({ mode: "replace", items: [expect.objectContaining({ title: "AI Stop 1" })] }),
-      )
-      expect(onImported).toHaveBeenCalled()
-    })
-  })
-
-  it("[error] validates invalid end_time <= start_time, offline queueing, and AI server errors", async () => {
-    const user = userEvent.setup()
-    const onQueueOffline = vi.fn()
     const first = wrap(
       <ActivityModal
         trip={sampleTrip}
         destinations={destinations}
         initialDayIndex={0}
-        isOffline={true}
-        onQueueOffline={onQueueOffline}
         onClose={vi.fn()}
         onSaved={vi.fn()}
       />,
     )
 
-    await user.type(screen.getByPlaceholderText(/Pick from catalog/i), "Offline Stop")
+    await user.type(screen.getByPlaceholderText(/Pick from catalog/i), "Morning Stop")
     const endTimeInput = screen.getByLabelText(/End time/i)
     await user.type(endTimeInput, "08:00") // earlier than default 09:00
     expect(screen.getByText(/End time must be after start time/i)).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: /Queue Offline Change/i })).toBeDisabled()
-
-    await user.clear(endTimeInput)
-    await user.type(endTimeInput, "10:30")
-    await user.click(screen.getByRole("button", { name: /Queue Offline Change/i }))
-    expect(onQueueOffline).toHaveBeenCalledWith(
-      "create_activity",
-      expect.objectContaining({ title: "Offline Stop" }),
-    )
+    expect(screen.getByRole("button", { name: /Add to Schedule/i })).toBeDisabled()
     first.unmount()
-
-    // AI client validation (blank destination, invalid days=0) + server error (429 rate limit)
-    vi.mocked(plannerExtensionsApi.aiGenerate).mockRejectedValueOnce(
-      new ApiError("Daily AI generation limit reached.", 429),
-    )
-    const second = wrap(<AiItineraryModal trip={sampleTrip} onClose={vi.fn()} onImported={vi.fn()} />)
-    const destInput = screen.getByLabelText(/^Destination$/i)
-    await user.clear(destInput)
-    await user.click(screen.getByRole("button", { name: /Generate AI Itinerary/i }))
-    expect(screen.getByRole("alert")).toHaveTextContent(/Please enter a destination/i)
-
-    await user.type(destInput, "Đà Lạt")
-    const daysInput = screen.getByLabelText(/Days \(trip has/i)
-    await user.clear(daysInput)
-    await user.type(daysInput, "0")
-    await user.click(screen.getByRole("button", { name: /Generate AI Itinerary/i }))
-    expect(screen.getByRole("alert")).toHaveTextContent(/between 1 and 30 days/i)
-
-    await user.clear(daysInput)
-    await user.type(daysInput, "3")
-    await user.type(screen.getByLabelText(/Custom preferences/i), "Local cafes")
-    await user.selectOptions(screen.getByLabelText(/Travel vibe/i), "Food & hidden gems")
-    await user.click(screen.getByRole("button", { name: /Generate AI Itinerary/i }))
-    expect(await screen.findByRole("alert")).toHaveTextContent(/Daily AI generation limit/i)
-    second.unmount()
 
     // EditTripModal inverted date validation, field edits & server error
     vi.mocked(tripsApi.update).mockRejectedValueOnce(new ApiError("Version conflict", 409))
@@ -379,40 +275,9 @@ describe("Schedule Modals (CreateTripModal, ActivityModal, EditTripModal, AiItin
     expect(await screen.findByText(/Version conflict/i)).toBeInTheDocument()
   })
 
-  it("[normal] renders AI loading animation stage while generating draft and CreateTripModal AI overlay", async () => {
+  it("[error] reports server error when trip creation fails", async () => {
     const user = userEvent.setup()
-    let resolveGenerate!: (value: unknown) => void
-    vi.mocked(plannerExtensionsApi.aiGenerate).mockReturnValueOnce(
-      new Promise((resolve) => {
-        resolveGenerate = resolve
-      }) as never,
-    )
-
-    const aiView = wrap(<AiItineraryModal trip={sampleTrip} onClose={vi.fn()} onImported={vi.fn()} />)
-    await user.click(screen.getByRole("button", { name: /Generate AI Itinerary/i }))
-    expect(await screen.findByTestId("ai-loading-stage")).toBeInTheDocument()
-    expect(screen.getByText(/Analyzing destination/i)).toBeInTheDocument()
-
-    resolveGenerate({
-      prompt_id: "p-anim",
-      provider: "catalog_planner",
-      destination: "Đà Lạt",
-      duration_days: 3,
-      budget: 5000000,
-      travel_style: "Slow & local",
-      total_estimated_cost: 0,
-      summary: "Animated draft",
-      items: [],
-    })
-    expect(await screen.findByText(/Animated draft/i)).toBeInTheDocument()
-    aiView.unmount()
-
-    let resolveCreate!: (value: unknown) => void
-    vi.mocked(tripsApi.create).mockReturnValueOnce(
-      new Promise((resolve) => {
-        resolveCreate = resolve
-      }) as never,
-    )
+    vi.mocked(tripsApi.create).mockRejectedValueOnce(new ApiError("Failed to create trip.", 500))
     wrap(
       <CreateTripModal
         destinations={destinations}
@@ -420,11 +285,9 @@ describe("Schedule Modals (CreateTripModal, ActivityModal, EditTripModal, AiItin
         onCreated={vi.fn()}
       />,
     )
-    await user.type(screen.getByPlaceholderText(/Đà Lạt 3 ngày/i), "AI Launch Trip")
-    await user.click(screen.getByLabelText(/Open AI Itinerary Studio/i))
+    await user.type(screen.getByPlaceholderText(/Đà Lạt 3 ngày/i), "Error Trip")
+    await user.click(screen.getByRole("button", { name: /Empty Schedule/i }))
     await user.click(screen.getByRole("button", { name: /Create Trip Workspace/i }))
-    expect(await screen.findByTestId("create-trip-ai-overlay")).toBeInTheDocument()
-    expect(screen.getByText(/launching AI Studio/i)).toBeInTheDocument()
-    resolveCreate(sampleTrip)
+    expect(await screen.findByText(/Failed to create trip/i)).toBeInTheDocument()
   })
 })

@@ -4,10 +4,9 @@ import userEvent from "@testing-library/user-event"
 import { MemoryRouter, Route, Routes } from "react-router-dom"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { ApiError, activitiesApi, authApi, locationsApi, tripsApi } from "@/lib/api"
+import { ApiError, authApi, locationsApi, notificationsApi, tripsApi } from "@/lib/api"
 import { DashboardPage } from "@/pages/DashboardPage"
 import { useAuthStore } from "@/stores/authStore"
-import { useOfflineStore } from "@/stores/offlineStore"
 
 vi.mock("@/lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/api")>()
@@ -26,15 +25,15 @@ vi.mock("@/lib/api", async (importOriginal) => {
       ...actual.tripsApi,
       list: vi.fn(),
       get: vi.fn(),
-    },
-    activitiesApi: {
-      ...actual.activitiesApi,
-      create: vi.fn(),
-      update: vi.fn(),
+      listMyInvitations: vi.fn(),
     },
     locationsApi: {
       ...actual.locationsApi,
       getDestinations: vi.fn(),
+    },
+    notificationsApi: {
+      ...actual.notificationsApi,
+      getGlobalFeed: vi.fn(),
     },
   }
 })
@@ -79,7 +78,15 @@ beforeEach(() => {
   vi.clearAllMocks()
   useAuthStore.setState({ user: baseUser, isInitialized: true })
   vi.mocked(tripsApi.list).mockResolvedValue([])
+  vi.mocked(tripsApi.listMyInvitations).mockResolvedValue([])
   vi.mocked(locationsApi.getDestinations).mockResolvedValue([])
+  vi.mocked(notificationsApi.getGlobalFeed).mockResolvedValue({
+    items: [],
+    unread_count: 0,
+    total: 0,
+    limit: 20,
+    offset: 0,
+  })
   vi.mocked(authApi.getSessions).mockResolvedValue([
     {
       session_id: "s-1",
@@ -211,10 +218,8 @@ describe("Profile, Change Password, Logout Scope & Delete Account Flows", () => 
     expect(await screen.findByRole("alert")).toHaveTextContent(/Incorrect password/i)
   })
 
-  it("[normal] renders My Trips list with search/filters and Sync Center conflict resolution", async () => {
+  it("[normal] renders My Trips list with search and filters", async () => {
     const user = userEvent.setup()
-    useOfflineStore.getState().clearAll()
-    useOfflineStore.getState().setOffline(false)
 
     vi.mocked(tripsApi.list).mockResolvedValue([
       {
@@ -233,6 +238,7 @@ describe("Profile, Change Password, Logout Scope & Delete Account Flows", () => 
         travel_style: "Slow & local",
         cover_image: "/images/dalat.svg",
         invite_token: "inv",
+        link_requires_approval: true,
         is_public: false,
         version: 1,
         created_at: "2026-12-20T00:00:00Z",
@@ -242,94 +248,16 @@ describe("Profile, Change Password, Logout Scope & Delete Account Flows", () => 
         member_count: 1,
         activity_count: 2,
         estimated_activities_cost: 200000,
+        my_spent: 0,
+        total_spent: 0,
+        expense_count: 0,
       },
     ])
-
-    // Seed a pending offline operation in Sync Center
-    useOfflineStore.getState().enqueueOperation({
-      tripId: "t-1",
-      tripTitle: "Đà Lạt Retreat",
-      kind: "create_activity",
-      label: 'Add "Offline Cafe"',
-      createPayload: { title: "Offline Cafe", day_index: 0, start_time: "09:00" },
-    })
 
     renderProfileRoute("/trip")
     expect(await screen.findByText("Đà Lạt Retreat")).toBeInTheDocument()
     await user.type(screen.getByLabelText("Search trips"), "Đà Lạt")
     expect(screen.getByText("Đà Lạt Retreat")).toBeInTheDocument()
-
-    // Navigate to Sync Center from account menu and replay queue
-    await user.click(screen.getByRole("button", { name: /Open account menu/i }))
-    await user.click(screen.getByRole("button", { name: /Sync Center/i }))
-    expect(await screen.findByTestId("sync-status-bar")).toBeInTheDocument()
-    expect(screen.getByText(/Add "Offline Cafe"/i)).toBeInTheDocument()
-
-    vi.mocked(activitiesApi.create).mockResolvedValueOnce({} as never)
-    vi.mocked(tripsApi.get).mockResolvedValueOnce({
-      trip_id: "t-1",
-      trip_code: "11223344",
-      activities: [],
-      members: [],
-    } as never)
-    await user.click(screen.getByRole("button", { name: /Sync Now/i }))
-    await waitFor(() => {
-      expect(activitiesApi.create).toHaveBeenCalled()
-    })
-
-    // Clear Synced & verify 409 Conflict resolver (Keep Local / Use Server)
-    await user.click(screen.getByRole("button", { name: /Clear Synced/i }))
-    useOfflineStore.setState({
-      queue: [
-        {
-          id: "op-conflict",
-          tripId: "t-1",
-          tripTitle: "Đà Lạt Retreat",
-          kind: "update_activity",
-          label: 'Edit "Morning Coffee"',
-          activityId: "a-1",
-          updatePayload: { title: "Local Coffee", version: 1 },
-          status: "conflict",
-          errorMessage: "Version mismatch",
-          serverActivity: {
-            activity_id: "a-1",
-            trip_id: "t-1",
-            location_id: null,
-            title: "Server Tea",
-            description: null,
-            category: "cafe",
-            location_name: null,
-            activity_date: "2027-04-01",
-            day_index: 0,
-            start_time: "09:00",
-            end_time: null,
-            order_index: 0,
-            estimated_cost: 0,
-            is_outdoor: false,
-            transit_distance_km: null,
-            transit_duration_mins: null,
-            version: 2,
-            created_at: "2026-12-20T00:00:00Z",
-            updated_at: "2026-12-20T00:00:00Z",
-            comments_count: 0,
-            location: null,
-          },
-          createdAt: "2026-12-20T00:00:00Z",
-        },
-      ],
-    })
-    expect(await screen.findByTestId("conflict-resolver")).toBeInTheDocument()
-    await user.click(screen.getByLabelText(/Use Server/i))
-    vi.mocked(tripsApi.get).mockResolvedValue({
-      trip_id: "t-1",
-      trip_code: "11223344",
-      activities: [],
-      members: [],
-    } as never)
-    await user.click(screen.getByRole("button", { name: /Apply Choice & Resolve/i }))
-    await waitFor(() => {
-      expect(screen.getByText(/No unresolved conflicts/i)).toBeInTheDocument()
-    })
   })
 
   it("[normal] navigates Dashboard, changes password, and completes account deletion cleanly", async () => {
@@ -353,6 +281,7 @@ describe("Profile, Change Password, Logout Scope & Delete Account Flows", () => 
         travel_style: "Culture & discovery",
         cover_image: "/images/hue.svg",
         invite_token: "inv-2",
+        link_requires_approval: true,
         is_public: false,
         version: 1,
         created_at: "2026-12-20T00:00:00Z",
@@ -362,11 +291,14 @@ describe("Profile, Change Password, Logout Scope & Delete Account Flows", () => 
         member_count: 1,
         activity_count: 0,
         estimated_activities_cost: 0,
+        my_spent: 0,
+        total_spent: 0,
+        expense_count: 0,
       },
     ])
 
     renderProfileRoute("/dashboard")
-    expect(await screen.findByText("Huế Heritage")).toBeInTheDocument()
+    expect((await screen.findAllByText("Huế Heritage")).length).toBeGreaterThanOrEqual(1)
     await user.click(screen.getByRole("button", { name: /^Profile$/i }))
 
     // Change password success
@@ -391,42 +323,9 @@ describe("Profile, Change Password, Logout Scope & Delete Account Flows", () => 
     })
   })
 
-  it("[bva] validates avatar upload type/size, handles offline banner, and toggles preferences/navigation", async () => {
+  it("[bva] validates avatar upload type/size and toggles preferences/navigation", async () => {
     const user = userEvent.setup()
-    const onLineSpy = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false)
-    useOfflineStore.getState().setOffline(true)
-    useOfflineStore.getState().cacheTrips([
-      {
-        trip_id: "t-cached",
-        trip_code: "99887766",
-        created_by: "u-1",
-        title: "Cached Offline Trip",
-        destination: "Nha Trang",
-        destination_slug: "nhatrang",
-        description: null,
-        start_date: "2027-06-01",
-        end_date: "2027-06-02",
-        duration_days: 2,
-        total_budget: 1000000,
-        base_currency: "VND",
-        travel_style: "Slow & local",
-        cover_image: "/images/nhatrang.svg",
-        invite_token: "inv-c",
-        is_public: false,
-        version: 1,
-        created_at: "2026-12-20T00:00:00Z",
-        updated_at: "2026-12-20T00:00:00Z",
-        status: "Upcoming",
-        role: "leader",
-        member_count: 1,
-        activity_count: 0,
-        estimated_activities_cost: 0,
-      },
-    ])
-
     const { container } = renderProfileRoute("/trip")
-    expect(await screen.findByTestId("workspace-offline-banner")).toBeInTheDocument()
-    expect(screen.getByText("Cached Offline Trip")).toBeInTheDocument()
 
     // Switch filter tabs and go to Profile
     await user.click(screen.getByRole("button", { name: /^Upcoming/i }))
@@ -445,14 +344,5 @@ describe("Profile, Change Password, Logout Scope & Delete Account Flows", () => 
     await user.upload(fileInput, bigFile)
     expect(await screen.findByRole("alert")).toHaveTextContent(/5 MB or smaller/i)
     await user.click(screen.getByRole("button", { name: /^Cancel$/i }))
-
-    // Go back online and open CreateTripModal
-    onLineSpy.mockReturnValue(true)
-    useOfflineStore.getState().setOffline(false)
-    window.dispatchEvent(new Event("online"))
-    await user.click(screen.getByRole("button", { name: /Create Trip/i }))
-    expect(await screen.findByRole("heading", { name: /Plan a new trip/i })).toBeInTheDocument()
-    await user.click(screen.getByRole("button", { name: /^Cancel$/i }))
-    onLineSpy.mockRestore()
   })
 })

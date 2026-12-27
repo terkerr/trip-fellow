@@ -1,24 +1,32 @@
 # Trip Fellow — System Architecture
 
-This document describes the **currently implemented** architecture of Trip Fellow (**PA5 Part 1 Complete**: 17/26 Use Cases implemented across Auth/Account Lifecycle, Trip & Interactive Schedule Planner, Weather Alerts & AI Itinerary, Offline Viewing & Sync Center, and Automated Testing/Coverage Harness; `UC 2.12` Route Metrics reserved for Workstream C).
+This document describes the current architecture of Trip Fellow, including authentication (with OTP verification, password recovery, session revocation, profile & account deletion), collaborative trips & itineraries (with manual draft save & animations), Gemini AI-assisted itinerary generation, shared expenses, interactive embedded maps, the dual-channel Notification & Open-Meteo Weather Alert System, and the PA5 automated testing/coverage harness.
 
 ## 1. Overall System Architecture
 
-Trip Fellow runs as a three-container Docker Compose stack (`db`, `backend`, `frontend`) with Nginx serving the built Vite SPA and reverse-proxying `/api/` requests to FastAPI. External integrations (Google OAuth, SMTP, Mapbox, OpenWeather, LLM) are strictly optional and gracefully degrade to deterministic local providers when unconfigured.
+Trip Fellow runs as a three-container Docker Compose stack (`db`, `backend`, `frontend`) with Nginx serving the built Vite SPA and reverse-proxying `/api/` requests to FastAPI. External integrations (Google OAuth, SMTP, Gemini AI, Discord webhooks, Open-Meteo) are optional and fail safely or fall back cleanly when unconfigured.
 
 ```mermaid
 flowchart LR
-    Browser["User Browser\n(http://localhost:5173)\n+ localStorage Offline Cache & Queue"]
+    Browser["User Browser\n(http://localhost:5173)"]
     Nginx["frontend container\nNginx (:80 -> :5173)\nStatic Vite SPA + /api proxy"]
-    FastAPI["backend container\nFastAPI + Uvicorn (:8000)"]
+    FastAPI["backend container\nFastAPI + Uvicorn (:8000)\n+ APScheduler (15-min tick)"]
     Postgres["db container\nPostgreSQL 16 (:5432)"]
-    External["Optional External APIs\n(Google OAuth, SMTP,\nMapbox, OpenWeather, LLM)"]
+    Google["Google OAuth 2.0\n(Optional external IdP)"]
+    SMTP["SMTP Mailer\n(Optional OTP & Recovery)"]
+    Gemini["Gemini API\n(AI Itinerary Planner)"]
+    Discord["Discord Incoming Webhook\n(Optional per trip)"]
+    OpenMeteo["Open-Meteo APIs\n(Forecast + Geocoding)"]
 
     Browser -->|"HTTP + HTTP-only JWT Cookie (jti)"| Nginx
     Nginx -->|"Static assets / index.html"| Browser
     Nginx -->|"/api/* proxy_pass"| FastAPI
     FastAPI -->|"SQLAlchemy 2 + Psycopg 3"| Postgres
-    FastAPI -.->|"Optional w/ deterministic fallbacks"| External
+    FastAPI -.->|"Authlib OIDC (if configured)"| Google
+    FastAPI -.->|"SMTP / dev OTP fallback"| SMTP
+    FastAPI -.->|"HTTPS JSON"| Gemini
+    FastAPI -.->|"HTTPS POST Embeds (5s timeout)"| Discord
+    FastAPI -.->|"HTTPS GET Forecast / Geocode (5s)"| OpenMeteo
 ```
 
 ## 2. Docker Compose Services (`src/compose.yaml`)
@@ -34,45 +42,75 @@ flowchart LR
 - **Entry & Routing (`App.tsx`)**:
   - Wraps the app in `QueryClientProvider` (TanStack Query) and `BrowserRouter` (React Router), hydrating session state on mount via `GET /api/v1/auth/me`.
   - Routes:
-    - `/login` → `LoginPage.tsx` (includes `"Forgot password?"` link, reset/deleted notices, optional Google OAuth button)
-    - `/register` → `RegisterPage.tsx` (registration form + 6-digit OTP verification step + resend + dev OTP banner when SMTP is unconfigured)
-    - `/forgot-password` → `ForgotPasswordPage.tsx` (2-step recovery OTP + password reset)
-    - `/dashboard` → `DashboardPage.tsx` → `WorkspaceScreen.tsx` (Overview KPIs & upcoming trips)
-    - `/trip` → `WorkspaceScreen.tsx` (My Trips list, search, status filters, Create Trip; `/trips` redirects here)
-    - `/trip/:tripCode` → `WorkspaceScreen.tsx` → `PlannerView.tsx` (Interactive Planner, Weather Alerts, AI Assistant, Comments, Export/Import, Offline Mode; Route Metrics `UC 2.12` reserved for Workstream C)
-    - `/trip/:tripCode/expenses` & `/trip/:tripCode/buddies` → `DeferredWorkspaceTabs.tsx` (isolated prototype placeholders for Workstreams A & B)
-    - `/profile` → `WorkspaceScreen.tsx` (Profile edit + avatar upload, Travel & Notification preferences, Change Password, Logout Current/All Devices with active sessions, Delete Account with leader guard, and Sync Center)
+    - `/login` -> `LoginPage.tsx` (includes `"Forgot password?"` link, reset/deleted notices, optional Google OAuth button; redirects to `/dashboard` if already authenticated)
+    - `/register` -> `RegisterPage.tsx` (registration form + 6-digit email OTP verification step + resend + local dev OTP preview when SMTP is unconfigured)
+    - `/forgot-password` -> `ForgotPasswordPage.tsx` (2-step recovery OTP + password reset)
+    - `/dashboard` -> `DashboardPage.tsx` -> `WorkspaceScreen.tsx` (Overview KPIs, pending invitations, & upcoming schedules)
+    - `/join/:inviteToken` -> `JoinTripPage.tsx` (direct/email invitation preview & join request flow)
+    - `/trip` -> `WorkspaceScreen.tsx` (My Trips list, pagination, search, filters, Create Trip; `/trips` redirects here)
+    - `/trip/:tripCode` -> `WorkspaceScreen.tsx` (Trip Workspace: **Planner** tab using 8-digit `trip_code`)
+    - `/trip/:tripCode/expenses` -> `WorkspaceScreen.tsx` (trip-scoped **Expenses** tab)
+    - `/trip/:tripCode/buddies` -> `WorkspaceScreen.tsx` (Trip Workspace: **Travel Buddies** tab)
+    - `/trip/:tripCode/notifications` -> `WorkspaceScreen.tsx` (Trip Workspace: **Notifications** tab)
+    - `/profile` -> `WorkspaceScreen.tsx` (Profile editing + avatar upload, travel & notification preferences, change password, server-backed session revocation, and account deletion with leader guard)
+    - `*` -> redirects to `/dashboard` or `/login`
+  - **Navigation Hierarchy**:
+    - Global top navbar: **Dashboard** (`/dashboard`), **My Trips** (`/trip`), **Profile** (`/profile`), and global **`NotificationBell.tsx`** (20-second polling, unread count badge, quick mark-read dropdown).
+    - Trip-scoped sub-navigation (inside `/trip/:tripCode/*`): **Planner**, **Expenses**, **Travel Buddies**, **Notifications** (4th tab), plus the trip's 8-digit `trip_code` badge.
 - **API Client (`lib/api.ts`)**:
-  - Typed `apiFetch<T>()` wrapper using `credentials: "include"` and `ApiError`.
-  - Exposes `authApi`, `locationsApi`, `tripsApi`, `activitiesApi`, and `plannerExtensionsApi`.
-- **State Stores (`stores/`)**:
-  - **`authStore.ts`**: Holds `user`, `isInitialized`, and `loginRedirect` (preserves `?deleted=1` redirect cleanly).
-  - **`offlineStore.ts`**: Manages `isOffline`, `localStorage` persistence (`tripfellow_offline_cache_v1`) for trip summaries, trip details, and queued offline activity mutations (`create_activity`, `update_activity`, `delete_activity`), sequential replay (`replayQueue`), and `409` optimistic-lock conflict resolution (`keep_local` / `use_server`). Cleared automatically on sign-out.
-- **Schedule & Smart Planner UI (`components/schedule/`)**:
-  - `CreateTripModal.tsx`: Create empty or catalog-populated trips (optional auto-launch into AI Studio).
-  - `PlannerView.tsx`: Multi-day Kanban board, drag-and-drop & up/down/move-day reordering, static schedule map preview (`UC 2.12` live route metrics reserved for Workstream C), Weather Forecast Banner & Outdoor Risk badges + Dismiss, activity spotlight & persisted comments, JSON/PDF export & previewed JSON import (Append/Replace), offline viewing banner & local mutation queueing.
-  - `AiItineraryModal.tsx`: Structured AI itinerary draft preview, regeneration, item-level checkboxes, and Append/Replace selective import.
-  - `ActivityModal.tsx`, `EditTripModal.tsx`, `ModalDialog.tsx`.
+  - Typed `apiFetch<T>()` wrapper using `fetch` with `credentials: "include"` so the browser automatically sends and receives HTTP-only session cookies.
+  - Exposes `authApi`, `aiApi`, `locationsApi`, `tripsApi`, `activitiesApi`, `expensesApi`, and `notificationsApi`.
+- **State & Forms**:
+  - **Zustand (`stores/authStore.ts`)**: Holds `user`, `isInitialized`, and `loginRedirect`.
+  - **TanStack Query**: Manages `/auth/providers`, `/auth/me`, `/auth/sessions`, `/auth/me/deletion-check`, `/locations/destinations`, `/locations`, `/trips`, `/trips/{id}`, `/trips/{id}/expenses`, activity comments, notifications, and mutations.
+  - **React Hook Form + Zod**: Client-side validation on `LoginPage.tsx` and `RegisterPage.tsx`.
+- **UI Layer**:
+  - `AuthLayout.tsx` + `index.css` preserve the Figma *Nordic Cobalt & Sunlit Amber* authentication shell, with pending `/join/:inviteToken` links.
+  - `WorkspaceScreen.tsx` renders real database-backed `My Trips` and `Overview` screens (displaying live per-user `my_spent / total_budget` progress), opens `CreateTripChoiceModal.tsx` / `CreateTripModal.tsx` / `AiCreateTripModal.tsx`, handles persisted Profile/Preferences/Password/Session Revocation/Delete Account flows, and mounts:
+    - `PlannerView.tsx` + `TripEmbeddedMap.tsx` (dynamic multi-day Kanban board with FLIP drag-and-drop animations and manual draft Save/Discard bar, interactive Web-Mercator OpenStreetMap embedded map plotting `latitude`/`longitude` pins by `All Days` or `Day 1, 2, 3...`, `ActivityModal.tsx`, `EditTripModal.tsx`, persisted activity comments, and JSON export/import).
+    - `TripExpensesPanel.tsx` (PostgreSQL-backed shared expenses with default equal split across selected buddies, personal trip budget tracking, optimal debt settlements, and Leader/Co-leader **"Send Balance Summary to Discord"** shortcut).
+    - `TripBuddiesView.tsx` + `JoinTripPage.tsx` (`/join/:inviteToken` invitation links, QR code sharing, invite rotation, server-enforced `403` non-member guard, Leader/Co-leader role delegation, and leave/handoff flow).
+    - `TripNotificationsView.tsx` + `NotificationBell.tsx` (`components/notifications/`): global header bell with 20s polling; dedicated 4th trip tab showing category-filterable In-App feed, **Leader** Discord webhook/toggle/weather settings + manual demo controls (`Test Discord`, `Send Balance Summary`, `Check Weather Now`) + Open-Meteo attribution vs **Member** read-only connection status card.
+    - `AiCreateTripModal.tsx`, `AiPlannerView.tsx`, and `AdvancedPreferencesModal.tsx` (`components/ai/`): Gemini AI-assisted itinerary generation and confirmation flow.
+  - Destination cover SVGs live in `src/frontend/public/images/` (`dalat.svg`, `hanoi.svg`, `hue.svg`, `nhatrang.svg`, `vungtau.svg`, `default-trip.svg`).
 
 ## 4. Backend Architecture (`src/backend/app/`)
 
 - **Application Factory (`main.py`)**:
-  - Registers `SessionMiddleware`, `CORSMiddleware` (`allow_credentials=True`), and routers: `/api/v1/auth`, `/api/v1/locations`, `/api/v1/trips`, `/api/v1/trips/{trip_id}/activities`, `/api/v1/trips/{trip_id}` (`planner_extensions`), plus `GET /api/v1/health`.
-- **Security & Sessions (`core/security.py`, `api/deps.py`, `services/email.py`)**:
-  - Argon2 password hashing (`argon2-cffi`), HMAC-SHA256 6-digit OTP generation/verification with 10-min expiry & 5-attempt lockout, and `PyJWT` (`HS256`) tokens embedding `jti` mapped to `auth_sessions` rows for server-side revocation.
-  - `services/email.py` sends SMTP mail when `SMTP_HOST` is configured or delivers deterministic local dev/test OTPs when unconfigured in non-production environments.
-- **Smart Planner Services (`services/`)**:
-  - **`weather.py`** (`UC 2.13`): Calls OpenWeather 5-day forecast API when `OPENWEATHER_API_KEY` is configured; falls back deterministically by city/date, reports extended >7-day horizons, flags `is_outdoor=True` stops on rain/storm days into `weather_alerts`, supports dismissal, and respects `user.notification_preferences["weather_alerts"]`.
-  - **`ai_planner.py`** (`UC 2.15`, `UC 2.16`): Validates inputs & prompt-injection guards, enforces daily per-user generation quota (`AI_DAILY_QUOTA_PER_USER`), logs requests/drafts in `ai_prompt_logs`, calls OpenAI-compatible LLM when `LLM_API_KEY` is configured or synthesizes structured multi-day itineraries from the 98 seeded locations, and imports selected stops via `append` or `replace` (leader-only).
-  - *(Reserved for Workstream C — Diệp Minh Khánh Tuân)*: `services/routing.py` & `GET /api/v1/trips/{trip_id}/routes` (`UC 2.12`).
-- **Pre-built Domain Modules (Workstream A)**:
-  - `app/expenses/{money,settlements,validation}.py` — pure fixed-point FX conversion, equal/exact/percentage splits, optimal minimal-transfer debt solver, and custom category validation (ready for `api/v1/expenses.py` wiring by Workstream A).
+  - Uses an async `lifespan` context manager that starts and stops the in-process `APScheduler` (`AsyncIOScheduler`, 15-minute weather tick) when `settings.ENABLE_SCHEDULER` is `True`.
+  - Registers Starlette `SessionMiddleware` (required by Authlib for OAuth state/nonce), `CORSMiddleware` (`allow_credentials=True`), `/api/v1/auth`, `/api/v1/ai`, `/api/v1/locations`, `/api/v1/trips`, `/api/v1/trips/{trip_id}/activities`, `/api/v1/trips/{trip_id}/expenses`, and `/api/v1` notification routers, plus `GET /api/v1/health`.
+- **Configuration (`core/config.py`)**:
+  - Loads env vars via `pydantic-settings` (Google OAuth, SMTP/dev OTP delivery, Gemini AI, and `ENABLE_SCHEDULER`).
+- **Seed Data Loader (`core/seed.py` & `app/data/*.json`)**:
+  - Loads and normalizes the 5 destination JSON files (`DaLat.json`, `HaNoi.json`, `Hue.json`, `NhaTrang.json`, `VungTau.json` — 147 curated places) into the `locations` table idempotently.
+  - Prefer complete, valid JSON coordinate pairs. Then check Google Maps URL point coordinates, query coordinates and lastly the viewport center. Only unresolved items are hashed (anchored via `coordinate_hint`).
+- **Security (`core/security.py`), Email (`services/email.py`) & Auth Dependency (`api/deps.py`)**:
+  - Argon2 password hashing (`argon2-cffi`), HMAC-SHA256 6-digit OTP generation/verification (10-min expiry, 5-attempt lockout), and `PyJWT` (`HS256`) tokens embedding `jti` mapped to `auth_sessions` rows for server-side revocation.
+  - `get_current_user` reads `tripfellow_session` cookie, decodes JWT `sub`/`jti`, verifies active `auth_sessions` row, and loads non-deleted `User` from PostgreSQL.
+- **Routers (`api/v1/`)**:
+  - **`auth.py`** (`/api/v1/auth`): `/providers`, `/register`, `/verify-otp`, `/resend-otp`, `/login`, `/forgot-password`, `/reset-password`, `/logout` (`current` | `all`), `/sessions`, `/me` (`GET`, `PATCH`, `DELETE`), `/me/deletion-check`, `/change-password`, `/google/login`, `/google/callback`.
+  - **`locations.py`** (`/api/v1/locations`): `/destinations`, `GET ""`, `GET /{location_id}`, `POST ""`.
+  - **`trips.py`** (`/api/v1/trips`): full CRUD, export/import, shareable & email invitations, approval policy, join/promotion requests, RBAC role delegation (1 Leader, up to 2 Co-leaders), member removal, and leadership transfer.
+  - **`activities.py`** (`/api/v1/trips/{trip_id}/activities`): itinerary CRUD, atomic reorder, optimistic `version` check, and activity comments.
+  - **`expenses.py`** (`/api/v1/trips/{trip_id}/expenses`): shared expenses, splits, settlements, undo, and personal budget tracking.
+  - **`ai.py`** (`/api/v1/ai`): Gemini AI trip analysis, itinerary generation, and trip confirmation (single `AI_ITINERARY_IMPORTED` notification).
+  - **`notifications.py`** (`/api/v1`, **9 endpoints**): global & trip feeds, read/read-all, role-gated notification settings, Discord webhook test, balance summary broadcast, and manual Open-Meteo weather check.
+- **Backend Services (`app/services/`)**:
+  - **Email (`email.py`)**: Optional SMTP delivery with deterministic local dev/test OTP fallback.
+  - **AI Planner**: `gemini_client.py`, `trip_analyzer.py`, `location_filter.py`, `itinerary_generator.py`.
+  - **Notifications (`app/services/notifications/`)**: `types.py`, `dispatcher.py`, `in_app_channel.py`, `discord_channel.py`, `formatters.py`.
+  - **Weather (`app/services/weather/`)**: `open_meteo.py`, `wmo_codes.py`, `weather_service.py`, `scheduler.py`.
 
-## 5. Automated Testing & Coverage Architecture (`scripts/`)
+## 5. Expense Sharing & External Integrations
+
+- **Expenses (`app/expenses/` + `app/api/v1/expenses.py` + `TripExpensesPanel.tsx`)**: Fixed-point `Decimal` FX & split math, optimal minimal-transfer debt solver, persisted ledger and settlements, plus Discord balance summary broadcast.
+- **External Integrations**: Google OAuth 2.0 (optional), SMTP email delivery (optional with local dev OTP fallback), Gemini AI API (optional), Discord Incoming Webhooks (optional per trip, SSRF-validated), and Open-Meteo Forecast & Geocoding APIs (free, keyless, scheduled via `APScheduler`).
+
+## 6. Automated Testing & Coverage Architecture (`scripts/`)
 
 - **Unit Testing Agents (`./scripts/run_unit_tests.sh`)**:
   - `scripts/testing_agents/components_manifest.json`: Central component registry (source files, UCs, test file, mock requirement).
-  - `scripts/testing_agents/backend_unit_agent.py`: Runs `coverage.py` (`--branch`) + `pytest`, enforces `normal`/`bva`/`error` markers, computes AST-based Python method coverage via `py_coverage_metrics.py`, and enforces `>= 80%` statement coverage.
+  - `scripts/testing_agents/backend_unit_agent.py`: Runs `coverage.py` (`--branch`) + `pytest` (`ENABLE_SCHEDULER=false`), enforces `normal`/`bva`/`error` markers, computes AST-based Python method coverage via `py_coverage_metrics.py`, and enforces `>= 80%` statement coverage.
   - `scripts/testing_agents/frontend_unit_agent.mjs`: Runs Vitest + `@vitest/coverage-v8`, enforces `[normal]`/`[bva]`/`[error]` tags, enforces `>= 80%` statement coverage, and merges combined reports into `reports/unit_testing_agent_report.{json,md}`.
 - **System & UI Testing Harness (`./scripts/run_system_tests.sh`)**:
-  - Starts FastAPI under `coverage run --branch --source=app -m uvicorn app.main:app` against an isolated seeded database, starts Vite with `VITE_COVERAGE=true` (`vite-plugin-istanbul`), runs Playwright (`src/frontend/e2e/*.spec.ts` via `./fixtures/coverage` dumping `window.__coverage__` into `.nyc_output/`), shuts down cleanly to flush `.coverage`, merges NYC coverage, and runs `scripts/testing_agents/system_coverage_report.mjs` against `src/frontend/e2e/functional_coverage_map.json` to output `reports/system_testing_report.{json,md}` and separate HTML coverage reports.
+  - Starts FastAPI under `coverage run --branch --source=app -m uvicorn app.main:app` against an isolated seeded database, starts Vite with `VITE_COVERAGE=true` (`vite-plugin-istanbul`), runs Playwright (`src/frontend/e2e/*.spec.ts`), and outputs `reports/system_testing_report.{json,md}` and HTML coverage reports.

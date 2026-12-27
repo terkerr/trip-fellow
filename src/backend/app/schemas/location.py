@@ -1,7 +1,9 @@
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
+
+from app.core.seed import catalog_estimates
 
 
 class LocationResponse(BaseModel):
@@ -30,6 +32,12 @@ class LocationResponse(BaseModel):
     is_catalog: bool
     created_at: datetime
 
+    @computed_field
+    @property
+    def coordinates_estimated(self) -> bool:
+        """Mark catalog fallback coordinates so pins do not imply surveyed accuracy."""
+        return self.is_catalog and (self.city_slug, self.name) in catalog_estimates()
+
 
 class LocationCreateRequest(BaseModel):
     """Create a custom place for itinerary activities."""
@@ -43,6 +51,8 @@ class LocationCreateRequest(BaseModel):
     website: str | None = Field(default=None, max_length=512)
     google_maps_url: str | None = Field(default=None, max_length=512)
     description: str | None = None
+    latitude: float | None = Field(default=None, ge=-90.0, le=90.0)
+    longitude: float | None = Field(default=None, ge=-180.0, le=180.0)
 
     @field_validator("city", "label", "name", "address")
     @classmethod

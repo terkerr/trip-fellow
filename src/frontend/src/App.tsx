@@ -10,6 +10,7 @@ import { ProtectedRoute } from "@/components/ProtectedRoute"
 import { authApi } from "@/lib/api"
 import { DashboardPage } from "@/pages/DashboardPage"
 import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage"
+import { JoinTripPage } from "@/pages/JoinTripPage"
 import { LoginPage } from "@/pages/LoginPage"
 import { RegisterPage } from "@/pages/RegisterPage"
 import { useAuthStore } from "@/stores/authStore"
@@ -73,10 +74,13 @@ function AppRoutes() {
       />
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/join/:inviteToken" element={<JoinTripPage />} />
         <Route path="/trip" element={<DashboardPage />} />
         <Route path="/trip/:tripCode" element={<DashboardPage />} />
         <Route path="/trip/:tripCode/expenses" element={<DashboardPage />} />
         <Route path="/trip/:tripCode/buddies" element={<DashboardPage />} />
+        <Route path="/trip/:tripCode/notifications" element={<DashboardPage />} />
+        <Route path="/ai-planner" element={<DashboardPage />} />
         <Route path="/profile" element={<DashboardPage />} />
         <Route path="/trips" element={<Navigate to="/trip" replace />} />
       </Route>

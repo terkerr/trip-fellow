@@ -2,9 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
   ApiError,
   activitiesApi,
+  aiApi,
   authApi,
+  expensesApi,
   locationsApi,
-  plannerExtensionsApi,
+  notificationsApi,
   tripsApi,
 } from "@/lib/api"
 import { useAuthStore } from "@/stores/authStore"
@@ -161,22 +163,16 @@ describe("Typed API Client & Auth Store", () => {
     await activitiesApi.addComment("t1", "a1", "Nice!")
 
     mockFetch.mockReturnValueOnce(okJson({}))
-    await plannerExtensionsApi.getWeather("t1", { simulate: "storm" })
-    expect(mockFetch.mock.calls.at(-1)?.[0]).toBe("/api/v1/trips/t1/weather?simulate=storm")
+    await aiApi.getStatus()
+    expect(mockFetch.mock.calls.at(-1)?.[0]).toBe("/api/v1/ai/status")
+    mockFetch.mockReturnValueOnce(okJson([]))
+    await aiApi.getCities()
     mockFetch.mockReturnValueOnce(okJson({}))
-    await plannerExtensionsApi.dismissWeatherAlert("t1", "al-1")
-    mockFetch.mockReturnValueOnce(okJson({}))
-    await plannerExtensionsApi.aiGenerate("t1", {
-      destination: "Đà Lạt",
-      duration_days: 2,
-      budget: 2000000,
-      travel_style: "Slow & local",
-    })
-    mockFetch.mockReturnValueOnce(okJson({}))
-    await plannerExtensionsApi.aiImport("t1", {
-      mode: "append",
-      items: [{ day_index: 0, start_time: "09:00", title: "AI Stop", category: "cafe" }],
-    })
+    await expensesApi.getOverview("t1")
+    expect(mockFetch.mock.calls.at(-1)?.[0]).toBe("/api/v1/trips/t1/expenses")
+    mockFetch.mockReturnValueOnce(okJson({ items: [], unread_count: 0, total: 0, limit: 20, offset: 0 }))
+    await notificationsApi.getGlobalFeed({ unread_only: true, limit: 10 })
+    expect(mockFetch.mock.calls.at(-1)?.[0]).toBe("/api/v1/notifications?unread_only=true&limit=10")
 
     // Zustand auth store state transitions
     useAuthStore.getState().setInitialized(true)

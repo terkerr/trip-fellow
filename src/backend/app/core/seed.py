@@ -1,8 +1,12 @@
 import hashlib
 import json
+import math
+import re
 import unicodedata
+from functools import cache
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs, urlparse
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -45,13 +49,13 @@ CITY_CATALOG: list[dict[str, str]] = [
     },
 ]
 
-# Geographic city centers (lat, lon) for deterministic coordinate backfill
-CITY_CENTERS: dict[str, tuple[float, float]] = {
-    "dalat": (11.9404, 108.4583),
-    "hanoi": (21.0285, 105.8542),
-    "hue": (16.4637, 107.5909),
-    "nhatrang": (12.2388, 109.1967),
-    "vungtau": (10.3460, 107.0843),
+# Inland-safe city centers and (lat_radius, lon_radius) spreads for Vietnamese destinations
+CITY_COORDS: dict[str, tuple[float, float, float, float]] = {
+    "dalat": (11.9404, 108.4383, 0.018, 0.022),
+    "hanoi": (21.0285, 105.8480, 0.020, 0.020),
+    "hue": (16.4637, 107.5850, 0.016, 0.020),
+    "nhatrang": (12.2450, 109.1880, 0.015, 0.006),
+    "vungtau": (10.3520, 107.0840, 0.010, 0.008),
 }
 
 _CITY_ALIASES: dict[str, dict[str, str]] = {
@@ -65,6 +69,9 @@ _CITY_ALIASES: dict[str, dict[str, str]] = {
     "vungtau": CITY_CATALOG[4],
     "vung tau": CITY_CATALOG[4],
 }
+
+_GMAPS_AT_PATTERN = re.compile(r"@(-?\d+\.\d+),(-?\d+\.\d+)")
+_GMAPS_3D4D_PATTERN = re.compile(r"!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)")
 
 
 def strip_accents(value: str) -> str:
@@ -87,17 +94,83 @@ def resolve_city_meta(destination: str | None) -> dict[str, str] | None:
     return None
 
 
-def compute_deterministic_coords(city_slug: str, place_name: str) -> tuple[float, float] | None:
-    """Compute realistic deterministic (latitude, longitude) coordinates near a city center."""
-    center = CITY_CENTERS.get(city_slug)
-    if not center:
+def _valid_pair(latitude: Any, longitude: Any) -> tuple[float, float] | None:
+    """Only accept a complete finite pair. Never mix a known axis with an estimate."""
+    if isinstance(latitude, bool) or isinstance(longitude, bool):
         return None
-    digest = hashlib.sha256(f"{city_slug}:{place_name.strip().lower()}".encode("utf-8")).digest()
-    # Deterministic offset within roughly +/- 0.032 deg (~3.5 km radius around city center)
-    lat_unit = int.from_bytes(digest[0:4], "big") / 0xFFFFFFFF
-    lon_unit = int.from_bytes(digest[4:8], "big") / 0xFFFFFFFF
-    lat = round(center[0] + (lat_unit - 0.5) * 0.064, 6)
-    lon = round(center[1] + (lon_unit - 0.5) * 0.064, 6)
+    try:
+        lat, lon = float(latitude), float(longitude)
+    except (ValueError, TypeError, OverflowError):
+        return None
+    if -90 <= lat <= 90 and -180 <= lon <= 180:
+        return lat, lon
+    return None
+
+
+def _explicit_coords(item: dict[str, Any]) -> tuple[float, float] | None:
+    return _valid_pair(item.get("latitude"), item.get("longitude")) or _valid_pair(
+        item.get("lat"), item.get("lng", item.get("long", item.get("lon")))
+    )
+
+
+def extract_coords_from_url(url: str | None) -> tuple[float, float] | None:
+    """Extract (latitude, longitude) from a Google Maps URL when embedded."""
+    if not url:
+        return None
+    match = _GMAPS_3D4D_PATTERN.search(url)
+    if match and (point := _valid_pair(*match.groups())):
+        return point
+    try:
+        params = parse_qs(urlparse(url).query)
+    except ValueError:
+        return None
+    for key in ("query", "q"):
+        for value in params.get(key, []):
+            parts = value.split(",")
+            if len(parts) == 2 and (point := _valid_pair(*parts)):
+                return point
+    # A viewport center alone need not be the point of interest.
+    match = _GMAPS_AT_PATTERN.search(url)
+    return _valid_pair(*match.groups()) if match else None
+
+
+@cache
+def catalog_estimates() -> frozenset[tuple[str, str]]:
+    """Find unresolved catalog keys once per API process without recomputing pins."""
+    keys = set()
+    for meta in CITY_CATALOG:
+        path = DATA_DIR / meta["filename"]
+        if not path.exists():
+            continue
+        for item in json.loads(path.read_text(encoding="utf-8")):
+            if not (_explicit_coords(item) or extract_coords_from_url(item.get("google_maps_url"))):
+                keys.add((meta["city_slug"], item["name"].strip()))
+    return frozenset(keys)
+
+
+def compute_deterministic_coords(
+    city_slug: str,
+    place_name: str,
+    address: str = "",
+    *,
+    anchor: tuple[float, float] | None = None,
+) -> tuple[float, float] | None:
+    """Estimate near an address anchor, using a city fallback only for unanchored data."""
+    bounds = CITY_COORDS.get(city_slug)
+    if not bounds:
+        return None
+    center_lat, center_lon, lat_spread, lon_spread = bounds
+    seed_key = f"{city_slug}:{place_name.strip().lower()}:{address.strip().lower()}"
+    digest = hashlib.sha256(seed_key.encode("utf-8")).digest()
+    unit_lat = (int.from_bytes(digest[:4], "big") / 0xFFFFFFFF) * 2.0 - 1.0
+    unit_lon = (int.from_bytes(digest[4:8], "big") / 0xFFFFFFFF) * 2.0 - 1.0
+    if anchor is not None:
+        # The offset only separates nearby pins. The address match determines accuracy.
+        center_lat, center_lon = anchor
+        lat_spread = 12.0 / 111_320
+        lon_spread = lat_spread / max(0.01, math.cos(math.radians(center_lat)))
+    lat = round(center_lat + unit_lat * lat_spread, 6)
+    lon = round(center_lon + unit_lon * lon_spread, 6)
     return lat, lon
 
 
@@ -125,17 +198,16 @@ def load_catalog_records(data_dir: Path = DATA_DIR) -> list[dict[str, Any]]:
         items = json.loads(file_path.read_text(encoding="utf-8"))
         for item in items:
             name = str(item["name"]).strip()
-            coords = compute_deterministic_coords(meta["city_slug"], name)
-            lat = (
-                float(item["latitude"])
-                if item.get("latitude") is not None
-                else (coords[0] if coords else None)
-            )
-            lon = (
-                float(item["longitude"])
-                if item.get("longitude") is not None
-                else (coords[1] if coords else None)
-            )
+            address = str(item.get("address") or meta["city"]).strip()
+            gmaps_url = _clean_optional_str(item.get("google_maps_url"))
+
+            coords = _explicit_coords(item) or extract_coords_from_url(gmaps_url)
+            if coords is None:
+                hint = item.get("coordinate_hint") or {}
+                anchor = _valid_pair(hint.get("latitude"), hint.get("longitude"))
+                coords = compute_deterministic_coords(meta["city_slug"], name, address, anchor=anchor)
+            lat, lon = coords or (None, None)
+
             records.append(
                 {
                     "city": meta["city"],
@@ -148,14 +220,14 @@ def load_catalog_records(data_dir: Path = DATA_DIR) -> list[dict[str, Any]]:
                         if item.get("review_count") is not None
                         else None
                     ),
-                    "address": str(item.get("address") or meta["city"]).strip(),
+                    "address": address,
                     "opening_hours": _clean_hours(item.get("opening_hours")),
                     "phone_number": _clean_optional_str(item.get("phone_number")),
                     "website": _clean_optional_str(item.get("website")),
                     "menu_url": _clean_optional_str(item.get("menu")),
                     "booking_url": _clean_optional_str(item.get("booking")),
                     "booking_time": _clean_hours(item.get("booking time")),
-                    "google_maps_url": _clean_optional_str(item.get("google_maps_url")),
+                    "google_maps_url": gmaps_url,
                     "description": _clean_optional_str(item.get("description")),
                     "latitude": lat,
                     "longitude": lon,

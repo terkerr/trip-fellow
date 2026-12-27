@@ -1,7 +1,7 @@
 """add otp_tokens, auth_sessions, and extended user profile columns
 
-Revision ID: 0005_auth_otp_sessions_profile
-Revises: 0004_add_trip_code
+Revision ID: 0008_auth_otp_sessions_profile
+Revises: 0007_trip_roles_and_requests
 Create Date: 2026-12-23 00:00:00.000000
 
 """
@@ -12,8 +12,8 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
-revision: str = "0005_auth_otp_sessions_profile"
-down_revision: Union[str, None] = "0004_add_trip_code"
+revision: str = "0008_auth_otp_sessions_profile"
+down_revision: Union[str, None] = "0007_trip_roles_and_requests"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

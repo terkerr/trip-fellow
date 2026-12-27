@@ -1,13 +1,13 @@
 # Trip Fellow
 
-Trip Fellow is a responsive web application for individual and group travel management — combining trip workspaces, daily itinerary planning, route metrics, weather alerts, AI-assisted itinerary generation, offline viewing & reconnection sync, shared expense tracking, and debt settlement.
+Trip Fellow is a responsive web application for individual and group travel management — combining trip workspaces, daily itinerary planning with embedded maps, collaborative roles & invitations, dual-channel notifications & Open-Meteo weather alerts, Gemini AI-assisted itinerary generation, shared expense tracking, debt settlement, and full account security (OTP verification, password recovery, session revocation).
 
-> **Current Milestone**: **PA5 Part 1 Complete (`17 / 26` Use Cases Implemented & Automated-Test Verified)** — Full Auth/OTP/Password Recovery/Session Revocation/Profile/Account Deletion (`UC 2.1, 2.2, 2.3, 2.7, 2.8, 2.21, 2.22`), Trips/Catalog/Interactive Planner/Comments/Export-Import (`UC 2.9, 2.10, 2.17, 2.19, 2.20`), Weather Alerts, AI Itinerary & Offline Sync (`UC 2.13, 2.15, 2.16, 2.18, 2.26`), plus reusable automated Unit & System Testing harnesses (`>= 80%` statement coverage on both layers) and 5 pre-written skipped E2E scenarios for `UC 2.12` Route Metrics. See [docs/agents/DEVELOPMENT_STATUS.md](./docs/agents/DEVELOPMENT_STATUS.md) and [docs/agents/TEAM_HANDOFF.md](./docs/agents/TEAM_HANDOFF.md) for the remaining 9 UCs.
+> **Current Milestone**: PostgreSQL 16 and Alembic through `0008_auth_otp_sessions_profile` — Full Auth/OTP/Password Recovery/Session Revocation/Profile/Account Deletion (`UC 2.1, 2.2, 2.3, 2.7, 2.8, 2.21, 2.22`), Trips/147-Place Catalog/Interactive Planner with Embedded Map & Draft Save (`UC 2.9, 2.10, 2.17, 2.19, 2.20`), Trip Roles & Invitations (1 Leader, up to 2 Co-leaders), Shared Expenses & Debt Settlement, Gemini AI Itinerary Generation, Dual-Channel In-App & Discord Notifications + Open-Meteo Weather Alerts, plus automated Unit & System Testing harnesses. See [docs/agents/DEVELOPMENT_STATUS.md](./docs/agents/DEVELOPMENT_STATUS.md) for verification and limitations.
 
 ## Technology Stack
 
 - **Frontend**: React 19, TypeScript, Vite 8, Tailwind CSS 4, React Router, TanStack Query, Zustand, React Hook Form + Zod, Lucide React
-- **Backend**: Python 3.12, FastAPI, Uvicorn, SQLAlchemy 2, Pydantic 2, Alembic (`head = 0006_planner_extensions_tables`), Psycopg 3, Argon2 (`argon2-cffi`), Authlib, PyJWT, HTTPX
+- **Backend**: Python 3.12, FastAPI, Uvicorn, SQLAlchemy 2, Pydantic 2, Alembic (`head = 0008_auth_otp_sessions_profile`), Psycopg 3, Argon2 (`argon2-cffi`), Authlib, PyJWT, HTTPX, APScheduler
 - **Database**: PostgreSQL 16 (with automatic SQLite compatibility for isolated local test runs)
 - **Automated Testing & Coverage**: `pytest` + `coverage.py` (`--branch`), `Vitest` + `@vitest/coverage-v8`, `@testing-library/react`, `Playwright` + `vite-plugin-istanbul` + `nyc`, custom unit & system testing agents under `scripts/testing_agents/`
 - **Infrastructure**: Docker, Docker Compose, Nginx
@@ -29,12 +29,12 @@ Trip Fellow is a responsive web application for individual and group travel mana
    cp .env.example .env
    ```
    *(On Windows PowerShell: `Copy-Item .env.example .env`)*  
-   This step is optional — `compose.yaml` provides sensible local defaults and deterministic fallbacks when optional external APIs (Google OAuth, SMTP, Mapbox, OpenWeather, LLM) are not configured.
+   This step is optional — `compose.yaml` provides sensible local defaults and deterministic fallbacks when optional external APIs (Google OAuth, SMTP, Gemini AI) are not configured.
 3. Build and start all services:
    ```bash
    docker compose up --build
    ```
-   Docker Compose starts PostgreSQL, waits for its healthcheck, automatically runs `alembic upgrade head` (revisions `0001`–`0006`) and idempotent location seeding (98 curated Vietnamese places with coordinates), starts FastAPI, and serves the React frontend via Nginx.
+   Docker Compose starts PostgreSQL, waits for its healthcheck, automatically runs `alembic upgrade head` (revisions `0001`–`0008`) and idempotent location seeding (147 curated Vietnamese places with coordinates), starts FastAPI, and serves the React frontend via Nginx.
 4. Open the app:
    - **Frontend**: [http://localhost:5173](http://localhost:5173)
    - **Backend Swagger Docs**: [http://localhost:8000/docs](http://localhost:8000/docs)
@@ -81,11 +81,9 @@ Generated reports (under `reports/`, git-ignored):
 | `COOKIE_SECURE` | `false` | Set to `true` when serving over HTTPS |
 | `FRONTEND_URL` | `http://localhost:5173` | Frontend origin for OAuth redirects & CORS |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REDIRECT_URI` | *(empty)* | Optional Google OAuth 2.0 credentials |
-| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USERNAME` / `SMTP_PASSWORD` / `SMTP_FROM` | *(empty)* | Optional SMTP delivery for 6-digit OTP & password recovery (falls back to deterministic local dev mode when unconfigured) |
-| `MAPBOX_ACCESS_TOKEN` | *(empty)* | Optional Mapbox Directions API token (falls back to deterministic Haversine routing) |
-| `OPENWEATHER_API_KEY` | *(empty)* | Optional OpenWeather 5-day forecast API key (falls back to deterministic seasonal forecast) |
-| `LLM_API_BASE_URL` / `LLM_API_KEY` / `LLM_MODEL` | *(empty)* | Optional OpenAI-compatible LLM endpoint for AI Itinerary Studio (falls back to curated 98-location catalog planner) |
-| `AI_DAILY_QUOTA_PER_USER` | `20` | Daily per-user AI generation rate limit |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | *(empty)* | Optional SMTP delivery for 6-digit OTP & password recovery (falls back to deterministic local dev mode when unconfigured) |
+| `GEMINI_API_KEY` / `GEMINI_MODEL` | *(empty)* / `gemini-flash-lite-latest` | Optional Gemini API key for AI trip requirement analysis and itinerary generation |
+| `ENABLE_SCHEDULER` | `true` | Enables the 15-minute Open-Meteo background weather scheduler (`false` in test runs) |
 
 ## Stopping, Restarting & Database Backup
 
@@ -107,8 +105,8 @@ cat backup.sql | docker compose -f src/compose.yaml exec -T db psql -U tripfello
 
 - [AGENTS.md](./docs/agents/AGENTS.md) — Repository rules, coding conventions, and **PA5 Section 8 Automated Testing Standard**
 - [TEAM_HANDOFF.md](./docs/agents/TEAM_HANDOFF.md) — **Teammate AI Agent Handoff Guide** for the remaining 9 UCs (Workstream A: Expenses, Workstream B: Collaboration/Notifications, Workstream C: Route Metrics `UC 2.12`)
-- [ARCHITECTURE.md](./docs/agents/ARCHITECTURE.md) — System, frontend, backend, offline sync, and automated testing architecture
-- [DATABASE.md](./docs/agents/DATABASE.md) — Current PostgreSQL schema (10 tables, Alembic `0001`–`0006`) and migration workflow
+- [ARCHITECTURE.md](./docs/agents/ARCHITECTURE.md) — System, frontend, backend, notifications, and automated testing architecture
+- [DATABASE.md](./docs/agents/DATABASE.md) — Current PostgreSQL schema (15 tables, Alembic `0001`–`0008`) and migration workflow
 - [DEVELOPMENT_STATUS.md](./docs/agents/DEVELOPMENT_STATUS.md) — Implemented vs. pending Use Cases and verified coverage metrics
 - [TripFellow-SAD-v2.0.pdf](./docs/analysis-and-design/TripFellow-SAD-v2.0.pdf) — Software Architecture Document (v2.0)
 - [TripFellow-Use-Case-Specs-v2.1.pdf](./docs/requirements/TripFellow-Use-Case-Specs-v2.1.pdf) — Consolidated Use-Case Specifications (`UC 2.1–2.26`)

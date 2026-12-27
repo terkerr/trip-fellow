@@ -79,10 +79,15 @@ export function LoginPage() {
         : initialOauthError
 
   const googleEnabled = Boolean(providers?.google)
+  const rawGoogleMessage = providers?.google_message?.trim() || ""
   const googleNotConfiguredNotice =
     !isLoadingProviders && providers && !providers.google
-      ? providers.google_message ||
-        "Google Login is not configured. Please set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_REDIRECT_URI in your backend environment configuration to enable this feature."
+      ? rawGoogleMessage &&
+        !/GOOGLE_CLIENT_ID|GOOGLE_CLIENT_SECRET|GOOGLE_REDIRECT_URI/i.test(
+          rawGoogleMessage,
+        )
+        ? rawGoogleMessage
+        : "Google Login is not configured yet. Please sign in with your email and password."
       : null
 
   return (
@@ -93,17 +98,10 @@ export function LoginPage() {
     >
       {deletedSuccess && (
         <div
-          className="info-banner"
+          className="auth-banner auth-banner-success"
           role="status"
-          style={{
-            marginBottom: "14px",
-            textAlign: "left",
-            display: "flex",
-            gap: "8px",
-            alignItems: "center",
-          }}
         >
-          <CheckCircle2 size={16} />
+          <CheckCircle2 size={16} aria-hidden="true" />
           <span>Your account has been permanently deleted.</span>
         </div>
       )}
@@ -119,7 +117,7 @@ export function LoginPage() {
             : "Google Login is not configured"
         }
       >
-        <span className="google-g">G</span>
+        <span className="google-g" aria-hidden="true">G</span>
         {isLoadingProviders
           ? "Checking Google sign-in..."
           : googleEnabled
@@ -129,17 +127,10 @@ export function LoginPage() {
 
       {googleNotConfiguredNotice && (
         <div
-          className="info-banner"
+          className="auth-banner auth-banner-info"
           role="status"
-          style={{
-            marginTop: "12px",
-            textAlign: "left",
-            display: "flex",
-            gap: "8px",
-            alignItems: "flex-start",
-          }}
         >
-          <Info size={15} style={{ marginTop: "2px" }} />
+          <Info size={15} aria-hidden="true" />
           <span>{googleNotConfiguredNotice}</span>
         </div>
       )}
@@ -151,17 +142,18 @@ export function LoginPage() {
       <form className="auth-form" onSubmit={handleSubmit(onSubmit)} noValidate>
         <label>
           Email address
-          <span className="auth-input">
-            <Mail size={16} />
+          <span className={`auth-input ${errors.email ? "has-error" : ""}`}>
+            <Mail size={16} aria-hidden="true" />
             <input
               type="email"
               autoComplete="email"
               placeholder="you@example.com"
+              aria-invalid={Boolean(errors.email)}
               {...register("email")}
             />
           </span>
           {errors.email && (
-            <span className="field-error" style={{ display: "block" }}>
+            <span className="field-error" role="alert">
               {errors.email.message}
             </span>
           )}
@@ -169,12 +161,13 @@ export function LoginPage() {
 
         <label>
           Password
-          <span className="auth-input">
-            <Lock size={16} />
+          <span className={`auth-input ${errors.password ? "has-error" : ""}`}>
+            <Lock size={16} aria-hidden="true" />
             <input
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               placeholder="Enter your password"
+              aria-invalid={Boolean(errors.password)}
               {...register("password")}
             />
             <button
@@ -182,11 +175,15 @@ export function LoginPage() {
               aria-label={showPassword ? "Hide password" : "Show password"}
               onClick={() => setShowPassword((prev) => !prev)}
             >
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              {showPassword ? (
+                <EyeOff size={16} aria-hidden="true" />
+              ) : (
+                <Eye size={16} aria-hidden="true" />
+              )}
             </button>
           </span>
           {errors.password && (
-            <span className="field-error" style={{ display: "block" }}>
+            <span className="field-error" role="alert">
               {errors.password.message}
             </span>
           )}
@@ -207,7 +204,7 @@ export function LoginPage() {
             "Signing in..."
           ) : (
             <>
-              Sign in to workspace <ArrowRight size={15} />
+              Sign in to workspace <ArrowRight size={15} aria-hidden="true" />
             </>
           )}
         </button>

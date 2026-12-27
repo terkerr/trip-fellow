@@ -510,6 +510,36 @@ function Pill({
 		</span>
 	);
 }
+function formatSessionDevice(userAgent?: string | null): string {
+	const raw = (userAgent || "").trim();
+	if (!raw) return "Browser session";
+	if (!raw.startsWith("Mozilla/")) {
+		return raw.length > 48 ? `${raw.slice(0, 47)}…` : raw;
+	}
+	const browser = raw.includes("Edg/")
+		? "Microsoft Edge"
+		: raw.includes("Firefox/")
+			? "Firefox"
+			: raw.includes("Chrome/")
+				? "Chrome"
+				: raw.includes("Safari/")
+					? "Safari"
+					: "Browser";
+	const os = raw.includes("Windows")
+		? "Windows"
+		: raw.includes("iPhone")
+			? "iPhone"
+			: raw.includes("iPad")
+				? "iPad"
+				: raw.includes("Android")
+					? "Android"
+					: raw.includes("Mac OS")
+						? "macOS"
+						: raw.includes("Linux")
+							? "Linux"
+							: "";
+	return os ? `${browser} on ${os}` : browser;
+}
 function Avatar({
 	name = "Traveler",
 	avatarUrl = null,
@@ -519,12 +549,17 @@ function Avatar({
 	avatarUrl?: string | null;
 	small?: boolean;
 }) {
-	if (avatarUrl) {
+	const [imgFailed, setImgFailed] = useState(false);
+	useEffect(() => {
+		setImgFailed(false);
+	}, [avatarUrl]);
+	if (avatarUrl && !imgFailed) {
 		return (
 			<img
 				src={avatarUrl}
 				alt={name}
 				title={name}
+				onError={() => setImgFailed(true)}
 				className={`avatar ${small ? "avatar-small" : ""}`}
 				style={{ objectFit: "cover" }}
 			/>
@@ -633,15 +668,14 @@ function Modal({
 					onClose();
 				}
 			}}>
-			<div
-				data-testid='modal-surface'
-				style={{ width: "100%", minHeight: "100%" }}>
+			<div data-testid='modal-surface' className='modal-surface-inner'>
 				<div className='modal-header'>
 					<div>
 						<span className='eyebrow'>{eyebrow}</span>
 						<h2>{title}</h2>
 					</div>
 					<button
+						type='button'
 						className='icon-btn'
 						aria-label='Close dialog'
 						onClick={onClose}>
@@ -715,11 +749,13 @@ function downloadJSON(name: string, data: unknown) {
 
 export function WorkspaceScreen({
 	user,
+	isSigningOut = false,
 	onUserUpdated,
 	onSignOut,
 	onAccountDeleted,
 }: {
 	user?: AuthUser | null;
+	isSigningOut?: boolean;
 	onUserUpdated?: (user: AuthUser) => void;
 	onSignOut: (scope?: "current" | "all") => void;
 	onAccountDeleted?: () => void;
@@ -728,6 +764,7 @@ export function WorkspaceScreen({
 	const routerNavigate = useNavigate();
 	const location = useLocation();
 	const { tripCode } = useParams<{ tripCode?: string }>();
+	const avatarMenuTriggerRef = useRef<HTMLButtonElement>(null);
 	const [subScreen, setSubScreen] = useState(""),
 		[menu, setMenu] = useState(false),
 		[modal, setModal] = useState(""),
@@ -826,12 +863,16 @@ export function WorkspaceScreen({
 		refetchInterval: 15000,
 		refetchOnWindowFocus: true,
 	});
-	const { data: activeSessions = [] } = useQuery({
+	const { data: activeSessions = [], isLoading: isLoadingSessions } = useQuery({
 		queryKey: ["auth", "sessions"],
 		queryFn: authApi.getSessions,
 		enabled: Boolean(user),
 	});
-	const { data: deletionGuard } = useQuery({
+	const {
+		data: deletionGuard,
+		isLoading: isLoadingDeletionGuard,
+		isError: isErrorDeletionGuard,
+	} = useQuery({
 		queryKey: ["auth", "deletion-check"],
 		queryFn: authApi.getDeletionCheck,
 		enabled: Boolean(user),
@@ -1006,6 +1047,18 @@ export function WorkspaceScreen({
 		const id = setTimeout(() => setNotice(""), 5000);
 		return () => clearTimeout(id);
 	}, [notice]);
+
+	useEffect(() => {
+		if (!menu) return;
+		const handleKeyDown = (event: KeyboardEvent) => {
+			if (event.key === "Escape") {
+				setMenu(false);
+				avatarMenuTriggerRef.current?.focus();
+			}
+		};
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	}, [menu]);
 
 	const matchedUrlTrip = tripCode
 		? trips.find(
@@ -1295,7 +1348,10 @@ export function WorkspaceScreen({
 	return (
 		<div className='app'>
 			<header className='top-navbar'>
-				<button className='brand' onClick={() => navigate("Dashboard")}>
+				<button
+					type='button'
+					className='brand'
+					onClick={() => navigate("Dashboard")}>
 					<span className='brand-mark'>
 						<Icon name='pin' size={24} />
 					</span>
@@ -1306,35 +1362,36 @@ export function WorkspaceScreen({
 						["Dashboard", "grid"],
 						["My Trips", "calendar"],
 						["Profile", "user"],
-					].map(([item, icon]) => (
-						<button
-							key={item}
-							className={
-								screen === item ||
-								([
-									"Planner",
-									"Expenses",
-									"Travel Buddies",
-									"Notifications",
-									"Leave Trip",
-									"Sync Center",
-								].includes(screen) &&
-									item === "My Trips") ||
-								(screen === "Delete Account" &&
-									item === "Profile")
-									? "active"
-									: ""
-							}
-							onClick={() => navigate(item)}>
-							<Icon name={icon} size={15} />
-							<span>
-								{item}
-								{item === "My Trips" && (
-									<small>{trips.length}</small>
-								)}
-							</span>
-						</button>
-					))}
+					].map(([item, icon]) => {
+						const isActive =
+							screen === item ||
+							([
+								"Planner",
+								"Expenses",
+								"Travel Buddies",
+								"Notifications",
+								"Leave Trip",
+								"Sync Center",
+							].includes(screen) &&
+								item === "My Trips") ||
+							(screen === "Delete Account" && item === "Profile");
+						return (
+							<button
+								type='button'
+								key={item}
+								className={isActive ? "active" : ""}
+								aria-current={isActive ? "page" : undefined}
+								onClick={() => navigate(item)}>
+								<Icon name={icon} size={15} />
+								<span>
+									{item}
+									{item === "My Trips" && (
+										<small>{trips.length}</small>
+									)}
+								</span>
+							</button>
+						);
+					})}
 				</nav>
 				<div className='nav-actions'>
 					<NotificationBell
@@ -1352,38 +1409,50 @@ export function WorkspaceScreen({
 					/>
 					<div className='avatar-menu'>
 						<button
+							ref={avatarMenuTriggerRef}
+							type='button'
 							className='avatar-trigger'
 							aria-label='Open account menu'
 							aria-expanded={menu}
+							aria-haspopup='true'
 							onClick={() => setMenu(!menu)}>
 							<Avatar name={profile.name} avatarUrl={profile.avatarUrl} />
 						</button>
 						{menu && (
 							<>
 								<button
+									type='button'
 									className='menu-scrim'
 									aria-label='Close account menu'
 									onClick={() => setMenu(false)}
 								/>
-								<div className='account-menu'>
+								<div
+									className='account-menu'
+									aria-label='Account options'>
 									<div>
 										<strong>{profile.name}</strong>
 										<small>{profile.email}</small>
 									</div>
-									<button onClick={() => navigate("Profile")}>
+									<button
+										type='button'
+										onClick={() => navigate("Profile")}>
 										<Icon name='user' />
-										Profile & Preferences
+										Profile &amp; Preferences
 									</button>
 									<button
+										type='button'
 										onClick={() => {
 											setMenu(false);
 											setModal("logout");
 										}}>
 										<Icon name='shield' />
 										Active Sessions{" "}
-										<b>{activeSessions.length || 1}</b>
+										<span className='account-menu-count'>
+											{activeSessions.length || 1}
+										</span>
 									</button>
 									<button
+										type='button'
 										className='danger-text'
 										onClick={() => {
 											setMenu(false);
@@ -2769,12 +2838,7 @@ export function WorkspaceScreen({
 											<h2>{profile.name}</h2>
 											<p>{profile.email}</p>
 											{profile.bio && (
-												<p
-													style={{
-														marginTop: "4px",
-														color: "var(--muted)",
-														fontSize: "13px",
-													}}>
+												<p className='profile-bio'>
 													{profile.bio}
 												</p>
 											)}
@@ -2830,6 +2894,13 @@ export function WorkspaceScreen({
 											}}>
 											Password
 										</Button>
+										<Button
+											variant='outline'
+											icon='logout'
+											onClick={() => setModal("logout")}>
+											Active Sessions (
+											{activeSessions.length || 1})
+										</Button>
 									</div>
 								</section>
 								<section className='surface danger-zone'>
@@ -2872,6 +2943,7 @@ export function WorkspaceScreen({
 											</p>
 										</div>
 										<button
+											type='button'
 											className={`toggle ${preferences[i] ? "on" : ""}`}
 											role='switch'
 											aria-checked={preferences[i]}
@@ -2894,11 +2966,19 @@ export function WorkspaceScreen({
 										onChange={(e) =>
 											setHomeCurrency(e.target.value)
 										}>
-										<option value='VND'>VND</option>
-										<option value='USD'>USD</option>
-										<option value='EUR'>EUR</option>
-										<option value='GBP'>GBP</option>
-										<option value='JPY'>JPY</option>
+										<option value='VND'>
+											VND — Vietnamese Dong
+										</option>
+										<option value='USD'>
+											USD — US Dollar
+										</option>
+										<option value='EUR'>EUR — Euro</option>
+										<option value='GBP'>
+											GBP — British Pound
+										</option>
+										<option value='JPY'>
+											JPY — Japanese Yen
+										</option>
 									</select>
 								</label>
 								<label>
@@ -2909,16 +2989,16 @@ export function WorkspaceScreen({
 											setTimezone(e.target.value)
 										}>
 										<option value='Asia/Ho_Chi_Minh'>
-											Asia/Ho_Chi_Minh
+											Asia/Ho_Chi_Minh (ICT, UTC+7)
 										</option>
 										<option value='Asia/Tokyo'>
-											Asia/Tokyo
+											Asia/Tokyo (JST, UTC+9)
 										</option>
 										<option value='Europe/London'>
-											Europe/London
+											Europe/London (GMT/BST)
 										</option>
 										<option value='America/New_York'>
-											America/New_York
+											America/New_York (EST/EDT)
 										</option>
 									</select>
 								</label>
@@ -2952,6 +3032,7 @@ export function WorkspaceScreen({
 				{screen === "Delete Account" && (
 					<>
 						<button
+							type='button'
 							className='back-link'
 							onClick={() => navigate("Profile")}>
 							← Back to Profile
@@ -2974,17 +3055,48 @@ export function WorkspaceScreen({
 										<p>{profile.email}</p>
 									</div>
 								</div>
-								{deletionGuard && !deletionGuard.can_delete ? (
+								{isLoadingDeletionGuard ? (
+									<Safeguard title='Checking workspace leadership status...'>
+										<p>
+											Verifying whether any shared trips
+											need a new Trip Leader before
+											deletion.
+										</p>
+									</Safeguard>
+								) : isErrorDeletionGuard ? (
 									<Safeguard
 										tone='warning'
-										title={`${deletionGuard.blocking_trips.length} shared workspace(s) require leadership transfer`}>
+										title='Unable to verify leadership safeguards'>
 										<p>
-											Transfer Trip Leader ownership on:{" "}
-											{deletionGuard.blocking_trips
-												.map((t) => t.title)
-												.join(", ")}{" "}
-											before deleting your account.
+											Please refresh this page before
+											deleting your account.
 										</p>
+									</Safeguard>
+								) : deletionGuard && !deletionGuard.can_delete ? (
+									<Safeguard
+										tone='warning'
+										title={`${deletionGuard.blocking_trips.length} shared workspace${deletionGuard.blocking_trips.length === 1 ? "" : "s"} require leadership transfer`}>
+										<p>
+											Transfer Trip Leader ownership
+											before deleting your account:
+										</p>
+										<div className='blocking-trip-list'>
+											{deletionGuard.blocking_trips.map(
+												(t) => (
+													<button
+														type='button'
+														key={t.trip_id}
+														className='blocking-trip-link'
+														onClick={() =>
+															routerNavigate(
+																`/trip/${t.trip_code}/buddies`,
+															)
+														}>
+														{t.title} →
+													</button>
+												),
+											)}
+										</div>
 									</Safeguard>
 								) : (
 									<Safeguard title='Leadership safeguard satisfied'>
@@ -3008,6 +3120,15 @@ export function WorkspaceScreen({
 								onSubmit={(e) => {
 									e.preventDefault();
 									setDeleteError("");
+									if (
+										isLoadingDeletionGuard ||
+										isErrorDeletionGuard
+									) {
+										setDeleteError(
+											"Please wait until leadership checks complete before continuing.",
+										);
+										return;
+									}
 									const blocked =
 										deletionGuard &&
 										!deletionGuard.can_delete;
@@ -3047,6 +3168,7 @@ export function WorkspaceScreen({
 													? "text"
 													: "password"
 											}
+											autoComplete='current-password'
 											required
 											value={deletePassword}
 											onChange={(e) =>
@@ -3057,6 +3179,11 @@ export function WorkspaceScreen({
 										/>
 										<button
 											type='button'
+											aria-label={
+												showDeletePassword
+													? "Hide password"
+													: "Show password"
+											}
 											onClick={() =>
 												setShowDeletePassword(
 													!showDeletePassword,
@@ -3072,6 +3199,7 @@ export function WorkspaceScreen({
 									Type DELETE to confirm
 									<input
 										required
+										autoComplete='off'
 										value={deletePhrase}
 										onChange={(e) =>
 											setDeletePhrase(e.target.value)
@@ -3115,9 +3243,8 @@ export function WorkspaceScreen({
 								)}
 								{deleteError && (
 									<div
-										className='auth-error'
-										role='alert'
-										style={{ marginBottom: "10px" }}>
+										className='auth-error delete-error-banner'
+										role='alert'>
 										{deleteError}
 									</div>
 								)}
@@ -3131,6 +3258,8 @@ export function WorkspaceScreen({
 										type='submit'
 										disabled={
 											deleteAccountMutation.isPending ||
+											isLoadingDeletionGuard ||
+											isErrorDeletionGuard ||
 											Boolean(
 												deletionGuard &&
 													!deletionGuard.can_delete,
@@ -4212,12 +4341,12 @@ export function WorkspaceScreen({
 									[
 										"current",
 										"This device only",
-										"Revoke only your current browser session",
+										"Sign out of this browser only",
 									],
 									[
 										"all",
 										"All active devices",
-										`Revoke all ${activeSessions.length || 1} active session(s) on the server`,
+										`Sign out from all ${activeSessions.length || 1} active session${(activeSessions.length || 1) === 1 ? "" : "s"} across your devices`,
 									],
 								] as const
 							).map(([value, title, detail]) => (
@@ -4246,71 +4375,107 @@ export function WorkspaceScreen({
 										setClearCache(e.target.checked)
 									}
 								/>
-								Clear local cached state from this shared
+								Clear local session data from this shared
 								browser
 							</label>
 						</div>
 						<div className='modal-pane'>
 							<Safeguard
 								tone='info'
-								title='Server-tracked session revocation'>
+								title='Instant session sign-out'>
 								<p>
-									Signing out immediately revokes your JWT
-									session token in PostgreSQL and clears
-									cached workspace queries.
+									Signing out immediately ends your selected
+									sessions and clears your local workspace
+									data on this device.
 								</p>
 							</Safeguard>
 							<h3>
 								Active session devices (
 								{activeSessions.length || 1})
 							</h3>
-							{(activeSessions.length > 0
-								? activeSessions
-								: [
-										{
-											session_id: "current",
-											user_agent: "Current browser",
-											created_at:
-												new Date().toISOString(),
-											expires_at:
-												new Date().toISOString(),
-											is_current: true,
-										},
-									]
-							).map((s) => (
-								<div className='device-row' key={s.session_id}>
-									<Icon name='shield' />
-									<span>
-										{(
-											s.user_agent || "Browser session"
-										).slice(0, 48)}
-										<small>
-											{s.is_current
-												? "Current device"
-												: "Signed-in device"}
-										</small>
-									</span>
-									<Pill
-										tone={
-											s.is_current ? "blue" : "neutral"
-										}>
-										{s.is_current ? "Current" : "Active"}
-									</Pill>
-								</div>
-							))}
+							{isLoadingSessions ? (
+								<p className='muted'>
+									Loading active sessions…
+								</p>
+							) : (
+								(activeSessions.length > 0
+									? activeSessions
+									: [
+											{
+												session_id: "current",
+												user_agent: "Current browser",
+												created_at:
+													new Date().toISOString(),
+												expires_at:
+													new Date().toISOString(),
+												is_current: true,
+											},
+										]
+								).map((s) => {
+									const startedAt =
+										s.created_at &&
+										!Number.isNaN(Date.parse(s.created_at))
+											? new Date(
+													s.created_at,
+												).toLocaleDateString("en-US", {
+													month: "short",
+													day: "numeric",
+												})
+											: null;
+									return (
+										<div
+											className='device-row'
+											key={s.session_id}>
+											<Icon name='shield' />
+											<span>
+												{formatSessionDevice(
+													s.user_agent,
+												)}
+												<small>
+													{s.is_current
+														? "Current device"
+														: "Signed-in device"}
+													{startedAt
+														? ` · Signed in ${startedAt}`
+														: ""}
+												</small>
+											</span>
+											<Pill
+												tone={
+													s.is_current
+														? "blue"
+														: "neutral"
+												}>
+												{s.is_current
+													? "Current"
+													: "Active"}
+											</Pill>
+										</div>
+									);
+								})
+							)}
 							<div className='modal-actions'>
 								<Button
 									variant='outline'
+									disabled={isSigningOut}
 									onClick={() => setModal("")}>
 									Stay signed in
 								</Button>
 								<Button
 									icon='logout'
+									disabled={isSigningOut}
 									onClick={() => {
 										setModal("");
 										onSignOut(logoutScope);
 									}}>
-									Sign Out Now <Icon name='arrow' size={15} />
+									{isSigningOut ? (
+										"Signing out..."
+									) : (
+										<>
+											Sign Out Now{" "}
+											<Icon name='arrow' size={15} />
+										</>
+									)}
 								</Button>
 							</div>
 						</div>
@@ -4429,10 +4594,34 @@ export function WorkspaceScreen({
 								avatar_url: editAvatarUrl.trim() || null,
 							});
 						}}>
+						<div className='profile-avatar-preview'>
+							<Avatar
+								name={editName.trim() || profile.name}
+								avatarUrl={editAvatarUrl.trim() || null}
+							/>
+							<div className='profile-avatar-preview-meta'>
+								<strong>
+									{editName.trim() || profile.name}
+								</strong>
+								<small>
+									{editAvatarUrl.trim()
+										? "Custom avatar preview"
+										: "Using initials avatar"}
+								</small>
+							</div>
+							{editAvatarUrl.trim() && (
+								<Button
+									variant='outline'
+									onClick={() => setEditAvatarUrl("")}>
+									Remove photo
+								</Button>
+							)}
+						</div>
 						<label>
 							Full name
 							<input
 								name='name'
+								autoComplete='name'
 								required
 								maxLength={255}
 								value={editName}
@@ -4440,7 +4629,7 @@ export function WorkspaceScreen({
 							/>
 						</label>
 						<label>
-							Email (immutable)
+							Email address
 							<input
 								name='email'
 								type='email'
@@ -4566,11 +4755,21 @@ export function WorkspaceScreen({
 								new_password: newPasswordInput,
 							});
 						}}>
+						{user?.auth_provider === "google" && (
+							<Safeguard title='Google sign-in account'>
+								<p>
+									Your account signs in with Google. Password
+									updates apply only to accounts created with
+									an email and password.
+								</p>
+							</Safeguard>
+						)}
 						<label>
 							Current password
 							<input
 								type='password'
 								name='current'
+								autoComplete='current-password'
 								required
 								value={currentPasswordInput}
 								onChange={(e) =>
@@ -4583,6 +4782,7 @@ export function WorkspaceScreen({
 							<input
 								type='password'
 								name='new'
+								autoComplete='new-password'
 								required
 								minLength={8}
 								maxLength={128}
@@ -4597,6 +4797,7 @@ export function WorkspaceScreen({
 							<input
 								type='password'
 								name='confirm'
+								autoComplete='new-password'
 								required
 								minLength={8}
 								maxLength={128}
@@ -4632,10 +4833,11 @@ export function WorkspaceScreen({
 				</Modal>
 			)}
 			{notice && (
-				<div className='toast' role='status'>
+				<div className='toast' role='status' aria-live='polite'>
 					<Icon name='check' size={18} />
 					<span>{notice}</span>
 					<button
+						type='button'
 						aria-label='Dismiss notification'
 						onClick={() => setNotice("")}>
 						<Icon name='close' size={15} />

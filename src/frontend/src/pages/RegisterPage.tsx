@@ -67,6 +67,13 @@ export function RegisterPage() {
     registerMutation.error instanceof ApiError &&
     registerMutation.error.status === 409
 
+  const passwordStrengthLabel =
+    passwordValue.length >= 12
+      ? "Strong length"
+      : passwordValue.length >= 8
+        ? "Good length"
+        : "Use 8+ characters"
+
   return (
     <AuthLayout
       mode="register"
@@ -76,17 +83,18 @@ export function RegisterPage() {
       <form className="auth-form" onSubmit={handleSubmit(onSubmit)} noValidate>
         <label>
           Full name
-          <span className="auth-input">
-            <User size={16} />
+          <span className={`auth-input ${errors.full_name ? "has-error" : ""}`}>
+            <User size={16} aria-hidden="true" />
             <input
               type="text"
               autoComplete="name"
               placeholder="How should we call you?"
+              aria-invalid={Boolean(errors.full_name)}
               {...register("full_name")}
             />
           </span>
           {errors.full_name && (
-            <span className="field-error" style={{ display: "block" }}>
+            <span className="field-error" role="alert">
               {errors.full_name.message}
             </span>
           )}
@@ -94,17 +102,18 @@ export function RegisterPage() {
 
         <label>
           Email address
-          <span className="auth-input">
-            <Mail size={16} />
+          <span className={`auth-input ${errors.email ? "has-error" : ""}`}>
+            <Mail size={16} aria-hidden="true" />
             <input
               type="email"
               autoComplete="email"
               placeholder="you@example.com"
+              aria-invalid={Boolean(errors.email)}
               {...register("email")}
             />
           </span>
           {errors.email && (
-            <span className="field-error" style={{ display: "block" }}>
+            <span className="field-error" role="alert">
               {errors.email.message}
             </span>
           )}
@@ -112,12 +121,13 @@ export function RegisterPage() {
 
         <label>
           Password
-          <span className="auth-input">
-            <Lock size={16} />
+          <span className={`auth-input ${errors.password ? "has-error" : ""}`}>
+            <Lock size={16} aria-hidden="true" />
             <input
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
               placeholder="At least 8 characters"
+              aria-invalid={Boolean(errors.password)}
               {...register("password")}
             />
             <button
@@ -125,34 +135,33 @@ export function RegisterPage() {
               aria-label={showPassword ? "Hide password" : "Show password"}
               onClick={() => setShowPassword((prev) => !prev)}
             >
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              {showPassword ? (
+                <EyeOff size={16} aria-hidden="true" />
+              ) : (
+                <Eye size={16} aria-hidden="true" />
+              )}
             </button>
           </span>
           {errors.password && (
-            <span className="field-error" style={{ display: "block" }}>
+            <span className="field-error" role="alert">
               {errors.password.message}
             </span>
           )}
         </label>
 
-        <div className="password-hint">
+        <div className="password-hint" aria-live="polite">
           <span className={passwordValue.length >= 8 ? "met" : ""} />
           <span className={passwordValue.length >= 10 ? "met" : ""} />
           <span className={passwordValue.length >= 12 ? "met" : ""} />
-          <small>Use 8+ characters</small>
+          <small>{passwordStrengthLabel}</small>
         </div>
 
         {serverError && (
           <div className="auth-error" role="alert">
             {serverError}
             {isDuplicateEmail && (
-              <div style={{ marginTop: "6px" }}>
-                <Link
-                  to="/login"
-                  style={{ color: "var(--cobalt)", fontWeight: 600 }}
-                >
-                  Sign in instead
-                </Link>
+              <div className="auth-error-action">
+                <Link to="/login">Sign in instead</Link>
               </div>
             )}
           </div>
@@ -167,7 +176,7 @@ export function RegisterPage() {
             "Creating account..."
           ) : (
             <>
-              Create my account <ArrowRight size={15} />
+              Create my account <ArrowRight size={15} aria-hidden="true" />
             </>
           )}
         </button>

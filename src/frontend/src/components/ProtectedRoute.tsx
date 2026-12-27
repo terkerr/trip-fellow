@@ -10,8 +10,18 @@ export function ProtectedRoute() {
   if (!isInitialized) {
     return (
       <div className="auth-shell">
+        <div className="auth-mountains" aria-hidden="true">
+          <div />
+          <div />
+          <div />
+        </div>
         <div className="auth-main">
-          <div className="auth-card">
+          <div
+            className="auth-card auth-loading-card"
+            role="status"
+            aria-live="polite"
+          >
+            <div className="auth-loading-spinner" aria-hidden="true" />
             <span className="auth-eyebrow">TRIP FELLOW</span>
             <h2>Loading workspace...</h2>
             <p className="auth-intro">Checking your active session.</p>

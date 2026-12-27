@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { ModalDialog } from "@/components/schedule/ModalDialog";
+import "@/components/expenses/expenseViews.css";
 import {
 	expenseLedgerCsv,
 	type ExpenseLedgerEntry,
@@ -242,6 +243,7 @@ export function TripExpensesPanel({
 		data: trip,
 		isLoading: isLoadingTrip,
 		error: tripError,
+		refetch: refetchTrip,
 	} = useQuery({
 		queryKey: ["trip", tripRef],
 		queryFn: () => tripsApi.get(tripRef),
@@ -254,6 +256,7 @@ export function TripExpensesPanel({
 		data: overview,
 		isLoading: isLoadingOverview,
 		error: overviewError,
+		refetch: refetchOverview,
 	} = useQuery({
 		queryKey: ["trip-expenses", trip?.trip_id],
 		queryFn: () => expensesApi.getOverview(trip!.trip_id),
@@ -782,7 +785,11 @@ export function TripExpensesPanel({
 
 	if (isLoadingTrip || isLoadingOverview) {
 		return (
-			<div className='surface' style={{ marginTop: "12px" }}>
+			<div
+				className='surface trip-loading-card planner-state-card'
+				role='status'
+				aria-live='polite'>
+				<div className='auth-loading-spinner' aria-hidden='true' />
 				<p className='muted'>
 					Loading shared expenses &amp; personal budget…
 				</p>
@@ -795,30 +802,37 @@ export function TripExpensesPanel({
 		const isForbidden =
 			activeError instanceof ApiError && activeError.status === 403;
 		return (
-			<div className='surface' style={{ marginTop: "12px" }}>
-				<h2
-					style={{
-						display: "flex",
-						alignItems: "center",
-						gap: "8px",
-					}}>
-					<ShieldAlert size={20} />
+			<div className='surface planner-state-card' role='alert'>
+				<h2 className='planner-error-title'>
+					<ShieldAlert size={20} aria-hidden='true' />
 					{isForbidden
 						? "Access restricted — Invitation required"
 						: "Unable to load trip expenses"}
 				</h2>
-				<p className='muted' style={{ marginTop: "6px" }}>
+				<p className='muted planner-error-desc'>
 					{activeError instanceof ApiError
 						? activeError.message
 						: "This trip workspace could not be loaded."}
 				</p>
-				<button
-					type='button'
-					className='btn btn-outline'
-					style={{ marginTop: "14px" }}
-					onClick={onBackToTrips}>
-					← Back to My Trips
-				</button>
+				<div className='button-row planner-error-actions'>
+					<button
+						type='button'
+						className='btn btn-outline'
+						onClick={onBackToTrips}>
+						← Back to My Trips
+					</button>
+					{!isForbidden && (
+						<button
+							type='button'
+							className='btn btn-secondary'
+							onClick={() => {
+								void refetchTrip();
+								void refetchOverview();
+							}}>
+							Retry
+						</button>
+					)}
+				</div>
 			</div>
 		);
 	}
@@ -1109,7 +1123,7 @@ export function TripExpensesPanel({
 								onClick={() =>
 									sendBalanceSummaryMutation.mutate()
 								}>
-								<Send size={14} />{" "}
+								<Send size={14} aria-hidden='true' />{" "}
 								{sendBalanceSummaryMutation.isPending
 									? "Sending…"
 									: "Send Balance Summary to Discord"}
@@ -1120,7 +1134,7 @@ export function TripExpensesPanel({
 						className='btn btn-outline'
 						disabled={filteredExpenses.length === 0}
 						onClick={exportExpensesCsv}>
-						<Download size={14} />{" "}
+						<Download size={14} aria-hidden='true' />{" "}
 						{hasActiveFilters
 							? "Export Filtered CSV"
 							: "Export CSV"}
@@ -1129,7 +1143,7 @@ export function TripExpensesPanel({
 						type='button'
 						className='btn btn-primary'
 						onClick={openAddExpenseDialog}>
-						<Plus size={15} /> Add Expense
+						<Plus size={15} aria-hidden='true' /> Add Expense
 					</button>
 				</div>
 			</div>
@@ -1138,26 +1152,21 @@ export function TripExpensesPanel({
 				<div className='kpi'>
 					<div className='kpi-top'>
 						<span>MY TRIP BUDGET USAGE</span>
-						<Wallet size={17} />
+						<Wallet size={17} aria-hidden='true' />
 					</div>
 					<h2>
 						{formatMoney(mySpent, baseCurrency)}{" "}
-						<span
-							style={{
-								fontSize: "14px",
-								fontWeight: 500,
-								color: "var(--muted)",
-							}}>
+						<span className='exp-kpi-budget-cap'>
 							/ {formatMoney(totalBudget, baseCurrency)}
 						</span>
 					</h2>
 					<progress
+						className={`exp-kpi-progress ${totalBudget > 0 && mySpent > totalBudget ? "is-over-budget" : ""}`}
 						max={Math.max(totalBudget, 1)}
 						value={Math.min(
 							mySpent,
 							Math.max(totalBudget, mySpent, 1),
 						)}
-						style={{ width: "100%", margin: "6px 0" }}
 					/>
 					<p>
 						{totalBudget > 0
@@ -1169,7 +1178,7 @@ export function TripExpensesPanel({
 				<div className='kpi'>
 					<div className='kpi-top'>
 						<span>TOTAL GROUP SPENDING</span>
-						<Users size={17} />
+						<Users size={17} aria-hidden='true' />
 					</div>
 					<h2>{formatMoney(totalSpent, baseCurrency)}</h2>
 					<p>
@@ -1183,7 +1192,7 @@ export function TripExpensesPanel({
 				<div className='kpi info'>
 					<div className='kpi-top'>
 						<span>YOUR NET BALANCE</span>
-						<Wallet size={17} />
+						<Wallet size={17} aria-hidden='true' />
 					</div>
 					<h2 className={myNet >= 0 ? "credit" : "debit"}>
 						{myNet >= 0 ? "+" : "−"}
@@ -1201,23 +1210,30 @@ export function TripExpensesPanel({
 				<div className='kpi'>
 					<div className='kpi-top'>
 						<span>TRANSFERS TO SETTLE</span>
-						<ArrowRight size={17} />
+						<ArrowRight size={17} aria-hidden='true' />
 					</div>
 					<h2>{overview.suggested_transfers.length}</h2>
 					<p>Minimum transfers needed to settle everyone</p>
 				</div>
 			</div>
 
-			<div className='expense-subnav' style={{ marginTop: "18px" }}>
-				<div className='segments'>
+			<div className='expense-subnav exp-subnav'>
+				<div
+					className='segments exp-view-segments'
+					role='tablist'
+					aria-label='Expense views'>
 					<button
 						type='button'
+						role='tab'
+						aria-selected={activeTab === "ledger"}
 						className={activeTab === "ledger" ? "selected" : ""}
 						onClick={() => setActiveTab("ledger")}>
 						Shared Ledger ({overview.expenses.length})
 					</button>
 					<button
 						type='button'
+						role='tab'
+						aria-selected={activeTab === "settlement"}
 						className={activeTab === "settlement" ? "selected" : ""}
 						onClick={() => setActiveTab("settlement")}>
 						Balances &amp; Settlement (
@@ -1226,9 +1242,13 @@ export function TripExpensesPanel({
 				</div>
 
 				{activeTab === "ledger" && (
-					<div className='filter-tabs'>
+					<div
+						className='filter-tabs exp-cat-tabs'
+						role='group'
+						aria-label='Filter expenses by category'>
 						<button
 							type='button'
+							aria-pressed={categoryFilter === "all"}
 							className={
 								categoryFilter === "all" ? "selected" : ""
 							}
@@ -1239,6 +1259,7 @@ export function TripExpensesPanel({
 							<button
 								type='button'
 								key={cat}
+								aria-pressed={categoryFilter === cat}
 								className={
 									categoryFilter === cat ? "selected" : ""
 								}
@@ -1251,7 +1272,7 @@ export function TripExpensesPanel({
 			</div>
 
 			{activeTab === "ledger" && (
-				<section className='surface' style={{ marginTop: "14px" }}>
+				<section className='surface exp-section'>
 					<div className='section-title'>
 						<h2>Shared Expense Ledger</h2>
 						<span className='pill pill-blue'>
@@ -1264,30 +1285,9 @@ export function TripExpensesPanel({
 					</div>
 
 					{overview.expenses.length > 0 && (
-						<div
-							style={{
-								display: "flex",
-								flexWrap: "wrap",
-								gap: "10px",
-								alignItems: "center",
-								marginTop: "12px",
-							}}>
-							<label
-								style={{
-									position: "relative",
-									flex: "1 1 220px",
-									display: "flex",
-									alignItems: "center",
-								}}>
-								<Search
-									size={15}
-									style={{
-										position: "absolute",
-										left: "10px",
-										color: "var(--muted)",
-										pointerEvents: "none",
-									}}
-								/>
+						<div className='exp-toolbar'>
+							<label className='exp-search'>
+								<Search size={15} aria-hidden='true' />
 								<input
 									type='search'
 									aria-label='Search expenses'
@@ -1296,18 +1296,14 @@ export function TripExpensesPanel({
 										setSearchQuery(e.target.value)
 									}
 									placeholder='Search description, note, or payer…'
-									style={{
-										paddingLeft: "32px",
-										width: "100%",
-									}}
 								/>
 							</label>
 
 							<select
 								aria-label='Filter by payer'
+								className='exp-select'
 								value={payerFilter}
-								onChange={(e) => setPayerFilter(e.target.value)}
-								style={{ minWidth: "160px" }}>
+								onChange={(e) => setPayerFilter(e.target.value)}>
 								<option value='all'>All payers</option>
 								{payerFilterOptions.map((p) => (
 									<option key={p.user_id} value={p.user_id}>
@@ -1318,11 +1314,11 @@ export function TripExpensesPanel({
 
 							<select
 								aria-label='Sort expenses'
+								className='exp-select'
 								value={sortBy}
 								onChange={(e) =>
 									setSortBy(e.target.value as SortOrder)
-								}
-								style={{ minWidth: "160px" }}>
+								}>
 								<option value='newest'>Newest first</option>
 								<option value='oldest'>Oldest first</option>
 								<option value='amount_desc'>
@@ -1349,9 +1345,8 @@ export function TripExpensesPanel({
 					)}
 
 					{overview.expenses.length === 0 ? (
-						<div
-							className='empty-state'
-							style={{ padding: "28px 16px" }}>
+						<div className='empty-state exp-empty-state'>
+							<Wallet size={28} aria-hidden='true' />
 							<h3>No shared expenses recorded yet</h3>
 							<p>
 								Add a meal, taxi, or ticket and select the
@@ -1362,13 +1357,13 @@ export function TripExpensesPanel({
 								type='button'
 								className='btn btn-primary'
 								onClick={openAddExpenseDialog}>
-								<Plus size={15} /> Add First Expense
+								<Plus size={15} aria-hidden='true' /> Add First
+								Expense
 							</button>
 						</div>
 					) : filteredExpenses.length === 0 ? (
-						<div
-							className='empty-state'
-							style={{ padding: "28px 16px" }}>
+						<div className='empty-state exp-empty-state'>
+							<Search size={26} aria-hidden='true' />
 							<h3>No expenses match your current filters</h3>
 							<p>
 								Try adjusting your category, payer, or search
@@ -1386,12 +1381,7 @@ export function TripExpensesPanel({
 							</button>
 						</div>
 					) : (
-						<div
-							style={{
-								display: "grid",
-								gap: "12px",
-								marginTop: "12px",
-							}}>
+						<div className='exp-card-list'>
 							{filteredExpenses.map((exp) => {
 								const canModify =
 									canManageTrip(trip.role) ||
@@ -1422,36 +1412,13 @@ export function TripExpensesPanel({
 								return (
 									<article
 										key={exp.expense_id}
-										style={{
-											border: "1px solid var(--border)",
-											borderRadius: "14px",
-											padding: "14px 16px",
-											display: "flex",
-											alignItems: "center",
-											justifyContent: "space-between",
-											gap: "14px",
-											flexWrap: "wrap",
-											background: "var(--surface)",
-										}}>
-										<div
-											style={{
-												minWidth: "220px",
-												flex: 1,
-											}}>
-											<div
-												style={{
-													display: "flex",
-													alignItems: "center",
-													gap: "8px",
-													flexWrap: "wrap",
-												}}>
-												<strong
-													style={{
-														fontSize: "15px",
-													}}>
+										className='exp-card'>
+										<div className='exp-card-main'>
+											<div className='exp-card-head'>
+												<strong>
 													{exp.description}
 												</strong>
-												<span className='pill'>
+												<span className='pill pill-neutral'>
 													{exp.category}
 												</span>
 												{exp.split_mode !== "equal" && (
@@ -1462,18 +1429,13 @@ export function TripExpensesPanel({
 													</span>
 												)}
 												<span
-													className={`pill ${includedInThis ? "pill-amber" : ""}`}>
+													className={`pill ${includedInThis ? "pill-amber" : "pill-neutral"}`}>
 													{includedInThis
 														? `Your share: ${formatMoney(exp.my_share, baseCurrency)}`
 														: "Not in this split (0)"}
 												</span>
 											</div>
-											<p
-												className='muted'
-												style={{
-													margin: "4px 0 0",
-													fontSize: "13px",
-												}}>
+											<p className='muted exp-card-meta'>
 												Paid by{" "}
 												<strong>
 													{exp.paid_by_name}
@@ -1494,90 +1456,73 @@ export function TripExpensesPanel({
 												)
 											</p>
 											{exp.note && (
-												<small className='muted'>
+												<small className='muted exp-card-note'>
 													Note: {exp.note}
 												</small>
 											)}
 										</div>
 
-										<div
-											style={{
-												display: "flex",
-												alignItems: "center",
-												gap: "10px",
-											}}>
-											<div style={{ textAlign: "right" }}>
-												<strong
-													style={{
-														fontSize: "16px",
-													}}>
+										<div className='exp-card-right'>
+											<div className='exp-card-amount'>
+												<strong>
 													{formatMoney(
 														exp.amount,
 														baseCurrency,
 													)}
 												</strong>
 												{isForeignExp && (
-													<div
-														style={{
-															fontSize: "12px",
-															color: "var(--muted)",
-														}}>
+													<small>
 														Orig:{" "}
 														{formatMoney(
 															exp.original_amount,
 															exp.currency,
 														)}
-													</div>
+													</small>
 												)}
 												{exp.splits.length > 0 &&
 													exp.split_mode ===
 														"equal" && (
-														<div
-															style={{
-																fontSize:
-																	"12px",
-																color: "var(--muted)",
-															}}>
+														<small>
 															{minSplit ===
 															maxSplit
 																? `${formatMoney(minSplit, baseCurrency)} / person`
 																: `${formatMoney(minSplit, baseCurrency)}–${formatMoney(maxSplit, baseCurrency)} / person`}
-														</div>
+														</small>
 													)}
 												{exp.splits.length > 0 &&
 													exp.split_mode !==
 														"equal" && (
-														<div
-															style={{
-																fontSize:
-																	"12px",
-																color: "var(--muted)",
-															}}>
+														<small>
 															{exp.split_mode ===
 															"percentage"
 																? "Custom % shares"
 																: "Custom exact shares"}
-														</div>
+														</small>
 													)}
 											</div>
 											{canModify && (
-												<>
+												<div className='exp-card-actions'>
 													<button
 														type='button'
 														className='icon-btn'
 														aria-label={`Edit ${exp.description}`}
+														title={`Edit ${exp.description}`}
 														disabled={isRowDeleting}
 														onClick={() =>
 															openEditExpenseDialog(
 																exp,
 															)
 														}>
-														<Pencil size={15} />
+														<Pencil
+															size={15}
+															aria-hidden='true'
+														/>
 													</button>
 													<button
 														type='button'
-														className='icon-btn'
+														className='icon-btn exp-delete-icon'
 														aria-label={`Delete ${exp.description}`}
+														title={`Delete ${exp.description}`}
 														disabled={isRowDeleting}
 														onClick={() => {
 															setDeleteError(
@@ -1587,9 +1532,12 @@ export function TripExpensesPanel({
 																exp,
 															);
 														}}>
-														<Trash2 size={15} />
+														<Trash2
+															size={15}
+															aria-hidden='true'
+														/>
 													</button>
-												</>
+												</div>
 											)}
 										</div>
 									</article>
@@ -1601,14 +1549,15 @@ export function TripExpensesPanel({
 			)}
 
 			{activeTab === "settlement" && (
-				<div
-					className='two-col settlement-layout'
-					style={{ marginTop: "14px" }}>
+				<div className='two-col settlement-layout exp-section'>
 					<section className='surface'>
 						<div className='section-title'>
 							<h2>Member balances</h2>
-							<span className='pill'>
-								{overview.balances.length} members
+							<span className='pill pill-neutral'>
+								{overview.balances.length}{" "}
+								{overview.balances.length === 1
+									? "member"
+									: "members"}
 							</span>
 						</div>
 						<p className='muted'>
@@ -1833,20 +1782,8 @@ export function TripExpensesPanel({
 								clientValidationError)) && (
 							<div
 								role='alert'
-								style={{
-									display: "flex",
-									alignItems: "center",
-									gap: "8px",
-									padding: "10px 12px",
-									marginBottom: "14px",
-									borderRadius: "10px",
-									background: "rgba(194, 65, 12, 0.08)",
-									border: "1px solid rgba(194, 65, 12, 0.35)",
-									color: "var(--terracotta, #c2410c)",
-									fontSize: "13px",
-									fontWeight: 500,
-								}}>
-								<AlertCircle size={16} />
+								className='auth-error ai-error-banner exp-modal-alert'>
+								<AlertCircle size={16} aria-hidden='true' />
 								<span>
 									{expenseFormError || clientValidationError}
 								</span>
@@ -2032,10 +1969,9 @@ export function TripExpensesPanel({
 								</div>
 
 								<div
-									className='segments'
+									className='segments exp-split-segments'
 									role='group'
-									aria-label='Split mode'
-									style={{ marginBottom: "10px" }}>
+									aria-label='Split mode'>
 									{(
 										[
 											{ id: "equal", label: "Equal" },
@@ -2049,6 +1985,7 @@ export function TripExpensesPanel({
 										<button
 											key={opt.id}
 											type='button'
+											aria-pressed={splitMode === opt.id}
 											className={
 												splitMode === opt.id
 													? "selected"
@@ -2062,14 +1999,7 @@ export function TripExpensesPanel({
 									))}
 								</div>
 
-								<div
-									style={{
-										display: "flex",
-										justifyContent: "space-between",
-										alignItems: "center",
-										marginBottom: "8px",
-										fontSize: "13px",
-									}}>
+								<div className='exp-split-header'>
 									<span className='muted'>
 										{splitMode === "equal"
 											? "Checked members split the bill equally:"
@@ -2100,15 +2030,7 @@ export function TripExpensesPanel({
 											<div
 												key={m.user_id}
 												className={`split-member ${!checked ? "excluded" : ""}`}>
-												<label
-													style={{
-														display: "flex",
-														alignItems: "center",
-														gap: "10px",
-														flex: 1,
-														cursor: "pointer",
-														margin: 0,
-													}}>
+												<label className='exp-split-label'>
 													<input
 														type='checkbox'
 														checked={checked}
@@ -2123,7 +2045,7 @@ export function TripExpensesPanel({
 															m.full_name,
 														)}
 													</span>
-													<div style={{ flex: 1 }}>
+													<div className='exp-split-member-meta'>
 														<strong>
 															{m.full_name}
 															{m.user_id ===
@@ -2131,11 +2053,7 @@ export function TripExpensesPanel({
 																? " (you)"
 																: ""}
 														</strong>
-														<small
-															style={{
-																display:
-																	"block",
-															}}>
+														<small>
 															{!checked
 																? "Not included (0)"
 																: splitMode ===
@@ -2166,6 +2084,7 @@ export function TripExpensesPanel({
 													<input
 														type='number'
 														aria-label={`${m.full_name} share`}
+														className='exp-split-input'
 														disabled={!checked}
 														min='0'
 														step={
@@ -2205,10 +2124,6 @@ export function TripExpensesPanel({
 																? "0%"
 																: "0"
 														}
-														style={{
-															width: "110px",
-															textAlign: "right",
-														}}
 													/>
 												)}
 											</div>
@@ -2216,10 +2131,8 @@ export function TripExpensesPanel({
 									})}
 								</div>
 
-								<div
-									className='safeguard'
-									style={{ marginTop: "12px" }}>
-									<Wallet size={16} />
+								<div className='safeguard exp-split-summary'>
+									<Wallet size={16} aria-hidden='true' />
 									<div>
 										{splitMode === "equal" ? (
 											<>
@@ -2247,11 +2160,11 @@ export function TripExpensesPanel({
 										) : (
 											<>
 												<strong
-													style={{
-														color: customSplitStatus.valid
+													className={
+														customSplitStatus.valid
 															? undefined
-															: "var(--terracotta, #c2410c)",
-													}}>
+															: "danger-text"
+													}>
 													{customSplitStatus.message ||
 														"Enter custom shares for selected participants"}
 												</strong>
@@ -2272,12 +2185,11 @@ export function TripExpensesPanel({
 							</div>
 						</div>
 
-						<div
-							className='modal-actions'
-							style={{ marginTop: "18px" }}>
+						<div className='modal-actions exp-modal-footer'>
 							<button
 								type='button'
 								className='btn btn-outline'
+								disabled={isSavingExpense}
 								onClick={() => {
 									setShowExpenseModal(false);
 									setEditingExpense(null);
@@ -2304,105 +2216,93 @@ export function TripExpensesPanel({
 				<ModalDialog
 					eyebrow='RECORD DEBT REPAYMENT'
 					title={`Settle ${formatMoney(settlingTransfer.amount, baseCurrency)}`}
+					titleId='settle-transfer-title'
 					onClose={() => {
 						setSettlingTransfer(null);
 						setSettlementFormError(null);
 					}}
-					maxWidth='460px'>
-					{settlementFormError && (
-						<div
-							role='alert'
-							style={{
-								display: "flex",
-								alignItems: "center",
-								gap: "8px",
-								padding: "10px 12px",
-								marginBottom: "12px",
-								borderRadius: "10px",
-								background: "rgba(194, 65, 12, 0.08)",
-								border: "1px solid rgba(194, 65, 12, 0.35)",
-								color: "var(--terracotta, #c2410c)",
-								fontSize: "13px",
-								fontWeight: 500,
-							}}>
-							<AlertCircle size={16} />
-							<span>{settlementFormError}</span>
+					maxWidth='480px'>
+					<div className='simple-form'>
+						{settlementFormError && (
+							<div
+								role='alert'
+								className='auth-error ai-error-banner exp-inline-alert'>
+								<AlertCircle size={16} aria-hidden='true' />
+								<span>{settlementFormError}</span>
+							</div>
+						)}
+						<p className='muted exp-modal-lead'>
+							Confirm that{" "}
+							<strong>{settlingTransfer.from_name}</strong> paid{" "}
+							<strong>{settlingTransfer.to_name}</strong>{" "}
+							<strong>
+								{formatMoney(
+									settlingTransfer.amount,
+									baseCurrency,
+								)}
+							</strong>
+							.
+						</p>
+						<div className='stack exp-modal-fields'>
+							<label>
+								Payment method
+								<select
+									value={paymentMethod}
+									onChange={(e) => {
+										setPaymentMethod(e.target.value);
+										setSettlementFormError(null);
+									}}>
+									<option>Bank Transfer</option>
+									<option>Cash</option>
+									<option>E-Wallet / Card</option>
+								</select>
+							</label>
+							<label>
+								Payment date
+								<input
+									type='date'
+									required
+									value={paymentDate}
+									onChange={(e) => {
+										setPaymentDate(e.target.value);
+										setSettlementFormError(null);
+									}}
+								/>
+							</label>
+							<label>
+								Reference note (optional)
+								<input
+									value={paymentReference}
+									onChange={(e) =>
+										setPaymentReference(e.target.value)
+									}
+									placeholder='e.g. Transfer reference #1234'
+								/>
+							</label>
 						</div>
-					)}
-					<p className='muted'>
-						Confirm that{" "}
-						<strong>{settlingTransfer.from_name}</strong> paid{" "}
-						<strong>{settlingTransfer.to_name}</strong>{" "}
-						<strong>
-							{formatMoney(settlingTransfer.amount, baseCurrency)}
-						</strong>
-						.
-					</p>
-					<div
-						style={{
-							display: "grid",
-							gap: "12px",
-							marginTop: "12px",
-						}}>
-						<label>
-							Payment method
-							<select
-								value={paymentMethod}
-								onChange={(e) => {
-									setPaymentMethod(e.target.value);
+						<div className='modal-actions'>
+							<button
+								type='button'
+								className='btn btn-outline'
+								disabled={settleMutation.isPending}
+								onClick={() => {
+									setSettlingTransfer(null);
 									setSettlementFormError(null);
 								}}>
-								<option>Bank Transfer</option>
-								<option>Cash</option>
-								<option>E-Wallet / Card</option>
-							</select>
-						</label>
-						<label>
-							Payment date
-							<input
-								type='date'
-								required
-								value={paymentDate}
-								onChange={(e) => {
-									setPaymentDate(e.target.value);
-									setSettlementFormError(null);
-								}}
-							/>
-						</label>
-						<label>
-							Reference note (optional)
-							<input
-								value={paymentReference}
-								onChange={(e) =>
-									setPaymentReference(e.target.value)
-								}
-								placeholder='e.g. Transfer reference #1234'
-							/>
-						</label>
-					</div>
-					<div
-						className='modal-actions'
-						style={{ marginTop: "18px" }}>
-						<button
-							type='button'
-							className='btn btn-outline'
-							onClick={() => {
-								setSettlingTransfer(null);
-								setSettlementFormError(null);
-							}}>
-							Cancel
-						</button>
-						<button
-							type='button'
-							className='btn btn-primary'
-							disabled={settleMutation.isPending}
-							onClick={() =>
-								settleMutation.mutate(settlingTransfer)
-							}>
-							{settleMutation.isPending
-								? "Recording…"
-								: "Confirm Settled"}
-						</button>
+								Cancel
+							</button>
+							<button
+								type='button'
+								className='btn btn-primary'
+								disabled={settleMutation.isPending}
+								onClick={() =>
+									settleMutation.mutate(settlingTransfer)
+								}>
+								{settleMutation.isPending
+									? "Recording…"
+									: "Confirm Settled"}
+							</button>
+						</div>
 					</div>
 				</ModalDialog>
 			)}
@@ -2411,65 +2311,59 @@ export function TripExpensesPanel({
 				<ModalDialog
 					eyebrow='CONFIRM DELETION'
 					title='Delete this expense?'
+					titleId='delete-expense-title'
 					onClose={() => {
 						setDeletingExpense(null);
 						setDeleteError(null);
 					}}
-					maxWidth='440px'>
-					{deleteError && (
-						<div
-							role='alert'
-							style={{
-								display: "flex",
-								alignItems: "center",
-								gap: "8px",
-								padding: "10px 12px",
-								marginBottom: "12px",
-								borderRadius: "10px",
-								background: "rgba(194, 65, 12, 0.08)",
-								border: "1px solid rgba(194, 65, 12, 0.35)",
-								color: "var(--terracotta, #c2410c)",
-								fontSize: "13px",
-							}}>
-							<AlertCircle size={16} />
-							<span>{deleteError}</span>
+					maxWidth='460px'>
+					<div className='simple-form'>
+						{deleteError && (
+							<div
+								role='alert'
+								className='auth-error ai-error-banner exp-inline-alert'>
+								<AlertCircle size={16} aria-hidden='true' />
+								<span>{deleteError}</span>
+							</div>
+						)}
+						<p className='muted'>
+							Remove{" "}
+							<strong>{deletingExpense.description}</strong> (
+							<strong>
+								{formatMoney(
+									deletingExpense.amount,
+									baseCurrency,
+								)}
+							</strong>
+							, paid by {deletingExpense.paid_by_name})? Member
+							balances and personal budgets will be recalculated
+							immediately.
+						</p>
+						<div className='modal-actions'>
+							<button
+								type='button'
+								className='btn btn-outline'
+								disabled={deleteExpenseMutation.isPending}
+								onClick={() => {
+									setDeletingExpense(null);
+									setDeleteError(null);
+								}}>
+								Cancel
+							</button>
+							<button
+								type='button'
+								className='btn btn-primary'
+								disabled={deleteExpenseMutation.isPending}
+								onClick={() =>
+									deleteExpenseMutation.mutate(
+										deletingExpense.expense_id,
+									)
+								}>
+								{deleteExpenseMutation.isPending
+									? "Deleting…"
+									: "Delete Expense"}
+							</button>
 						</div>
-					)}
-					<p className='muted'>
-						Remove <strong>{deletingExpense.description}</strong> (
-						<strong>
-							{formatMoney(deletingExpense.amount, baseCurrency)}
-						</strong>
-						, paid by {deletingExpense.paid_by_name})? Member
-						balances and personal budgets will be recalculated
-						immediately.
-					</p>
-					<div
-						className='modal-actions'
-						style={{ marginTop: "18px" }}>
-						<button
-							type='button'
-							className='btn btn-outline'
-							onClick={() => {
-								setDeletingExpense(null);
-								setDeleteError(null);
-							}}>
-							Cancel
-						</button>
-						<button
-							type='button'
-							className='btn btn-primary'
-							style={{ background: "var(--terracotta, #c2410c)" }}
-							disabled={deleteExpenseMutation.isPending}
-							onClick={() =>
-								deleteExpenseMutation.mutate(
-									deletingExpense.expense_id,
-								)
-							}>
-							{deleteExpenseMutation.isPending
-								? "Deleting…"
-								: "Delete Expense"}
-						</button>
 					</div>
 				</ModalDialog>
 			)}
@@ -2478,69 +2372,60 @@ export function TripExpensesPanel({
 				<ModalDialog
 					eyebrow='CONFIRM REVERSAL'
 					title='Reverse this settlement?'
+					titleId='reverse-settlement-title'
 					onClose={() => {
 						setUndoingSettlement(null);
 						setUndoError(null);
 					}}
-					maxWidth='440px'>
-					{undoError && (
-						<div
-							role='alert'
-							style={{
-								display: "flex",
-								alignItems: "center",
-								gap: "8px",
-								padding: "10px 12px",
-								marginBottom: "12px",
-								borderRadius: "10px",
-								background: "rgba(194, 65, 12, 0.08)",
-								border: "1px solid rgba(194, 65, 12, 0.35)",
-								color: "var(--terracotta, #c2410c)",
-								fontSize: "13px",
-							}}>
-							<AlertCircle size={16} />
-							<span>{undoError}</span>
+					maxWidth='460px'>
+					<div className='simple-form'>
+						{undoError && (
+							<div
+								role='alert'
+								className='auth-error ai-error-banner exp-inline-alert'>
+								<AlertCircle size={16} aria-hidden='true' />
+								<span>{undoError}</span>
+							</div>
+						)}
+						<p className='muted'>
+							Reverse the recorded payment of{" "}
+							<strong>
+								{formatMoney(
+									undoingSettlement.amount,
+									baseCurrency,
+								)}
+							</strong>{" "}
+							from{" "}
+							<strong>{undoingSettlement.from_name}</strong> to{" "}
+							<strong>{undoingSettlement.to_name}</strong> (
+							{undoingSettlement.payment_method} ·{" "}
+							{undoingSettlement.payment_date})?
+						</p>
+						<div className='modal-actions'>
+							<button
+								type='button'
+								className='btn btn-outline'
+								disabled={undoSettlementMutation.isPending}
+								onClick={() => {
+									setUndoingSettlement(null);
+									setUndoError(null);
+								}}>
+								Cancel
+							</button>
+							<button
+								type='button'
+								className='btn btn-primary'
+								disabled={undoSettlementMutation.isPending}
+								onClick={() =>
+									undoSettlementMutation.mutate(
+										undoingSettlement.settlement_id,
+									)
+								}>
+								{undoSettlementMutation.isPending
+									? "Reversing…"
+									: "Reverse Settlement"}
+							</button>
 						</div>
-					)}
-					<p className='muted'>
-						Reverse the recorded payment of{" "}
-						<strong>
-							{formatMoney(
-								undoingSettlement.amount,
-								baseCurrency,
-							)}
-						</strong>{" "}
-						from <strong>{undoingSettlement.from_name}</strong> to{" "}
-						<strong>{undoingSettlement.to_name}</strong> (
-						{undoingSettlement.payment_method} ·{" "}
-						{undoingSettlement.payment_date})?
-					</p>
-					<div
-						className='modal-actions'
-						style={{ marginTop: "18px" }}>
-						<button
-							type='button'
-							className='btn btn-outline'
-							onClick={() => {
-								setUndoingSettlement(null);
-								setUndoError(null);
-							}}>
-							Cancel
-						</button>
-						<button
-							type='button'
-							className='btn btn-primary'
-							style={{ background: "var(--terracotta, #c2410c)" }}
-							disabled={undoSettlementMutation.isPending}
-							onClick={() =>
-								undoSettlementMutation.mutate(
-									undoingSettlement.settlement_id,
-								)
-							}>
-							{undoSettlementMutation.isPending
-								? "Reversing…"
-								: "Reverse Settlement"}
-						</button>
 					</div>
 				</ModalDialog>
 			)}

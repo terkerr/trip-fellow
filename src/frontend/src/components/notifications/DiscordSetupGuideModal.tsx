@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { BookOpen, ShieldCheck, Webhook, X } from "lucide-react"
 
 interface DiscordSetupGuideModalProps {
@@ -10,15 +10,23 @@ export function DiscordSetupGuideModal({
   isOpen,
   onClose,
 }: DiscordSetupGuideModalProps) {
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const mouseDownOnBackdropRef = useRef(false)
+
   useEffect(() => {
     if (!isOpen) return
+    const previous = document.activeElement as HTMLElement | null
+    closeButtonRef.current?.focus()
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         onClose()
       }
     }
     window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown)
+      previous?.focus()
+    }
   }, [isOpen, onClose])
 
   if (!isOpen) return null
@@ -27,8 +35,13 @@ export function DiscordSetupGuideModal({
     <div
       className="notif-modal-backdrop"
       role="presentation"
+      onMouseDown={(e) => {
+        mouseDownOnBackdropRef.current = e.target === e.currentTarget
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose()
+        const startedOnBackdrop = mouseDownOnBackdropRef.current
+        mouseDownOnBackdropRef.current = false
+        if (startedOnBackdrop && e.target === e.currentTarget) onClose()
       }}
     >
       <div
@@ -53,12 +66,13 @@ export function DiscordSetupGuideModal({
             </div>
           </div>
           <button
+            ref={closeButtonRef}
             type="button"
             className="icon-btn"
             aria-label="Close setup guide"
             onClick={onClose}
           >
-            <X size={16} />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 

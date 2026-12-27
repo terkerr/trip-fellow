@@ -69,7 +69,7 @@ flowchart LR
     - `PlannerView.tsx` + `TripEmbeddedMap.tsx` (dynamic multi-day Kanban board, interactive Web-Mercator OpenStreetMap embedded map plotting `latitude`/`longitude` pins by `All Days` or `Day 1, 2, 3...`, `ActivityModal.tsx`, `EditTripModal.tsx`, persisted activity comments, and JSON export/import).
     - `TripExpensesPanel.tsx` (PostgreSQL-backed shared expenses with default equal split across selected buddies, personal trip budget tracking, optimal debt settlements, and leader-only **"Send Balance Summary to Discord"** shortcut).
     - `TripBuddiesView.tsx` + `JoinTripPage.tsx` (`/join/:inviteToken` invitation links, QR code sharing, invite rotation, server-enforced `403` non-member guard, Leader role delegation, and leave/handoff flow).
-    - `TripNotificationsView.tsx` + `NotificationBell.tsx` (`components/notifications/`): global header bell with 20s polling; dedicated 4th trip tab showing category-filterable In-App feed, **Leader** Discord webhook/toggle/weather settings + manual demo controls (`Test Discord`, `Send Balance Summary`, `Check Weather Now`) + Open-Meteo attribution vs **Member** read-only connection status card.
+    - `TripNotificationsView.tsx` + `DiscordSetupGuideModal.tsx` + `NotificationBell.tsx` (`components/notifications/`): global header bell with 20s polling; dedicated 4th trip tab showing category-filterable In-App feed, **Leader** Discord webhook/server invite link/setup guide modal/toggle/weather settings + manual demo controls (`Test Discord`, `Send Balance Summary`, `Check Weather Now`) + Open-Meteo attribution vs **Member** read-only connection status card with one-click **"Join Discord Server"** link when configured.
     - `AiCreateTripModal.tsx`, `AiPlannerView.tsx`, and `AdvancedPreferencesModal.tsx` (`components/ai/`): AI-assisted itinerary generation and confirmation flow.
   - Destination cover SVGs live in `src/frontend/public/images/` (`dalat.svg`, `hanoi.svg`, `hue.svg`, `nhatrang.svg`, `vungtau.svg`, `default-trip.svg`).
 
@@ -115,8 +115,8 @@ flowchart LR
     - `PATCH /notifications/{notification_id}/read` — mark a single owned notification read (`404` if missing or owned by another user).
     - `POST /notifications/read-all` — mark all unread notifications for the current user as read.
     - `GET /trips/{trip_id}/notifications` — trip-scoped notification feed with optional `category` filter.
-    - `GET /trips/{trip_id}/notification-settings` — returns trip settings (`discord_webhook_url` masked to `null` for non-leaders; `discord_connected` exposed to all members).
-    - `PATCH /trips/{trip_id}/notification-settings` — leader-only update of webhook URL (SSRF-validated), category toggles, `weather_briefing_hour`, and IANA `timezone`; emits non-leaking generic `warning` if another active trip shares the same webhook URL.
+    - `GET /trips/{trip_id}/notification-settings` — returns trip settings (`discord_webhook_url` masked to `null` for non-leaders; `discord_connected` and optional `discord_invite_url` exposed to all members).
+    - `PATCH /trips/{trip_id}/notification-settings` — leader-only update of webhook URL (SSRF-validated), server invite link (`validate_discord_invite_url`), category toggles, `weather_briefing_hour`, and IANA `timezone`; emits non-leaking generic `warning` if another active trip shares the same webhook URL.
     - `POST /trips/{trip_id}/notifications/test-discord` — leader-only sample Discord Embed check (`400` if unconfigured, `502` on delivery error).
     - `POST /trips/{trip_id}/notifications/balance-summary` — leader-only Option A full net balance & suggested transfers broadcast (`category_enabled=True`).
     - `POST /trips/{trip_id}/notifications/weather-check` — leader-only immediate Open-Meteo check (`mode`: `"briefing"` | `"alert"`, bypasses mute toggle, does not mutate scheduler state).

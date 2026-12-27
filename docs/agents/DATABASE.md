@@ -13,7 +13,7 @@ The [SAD v2.0](../analysis-and-design/TripFellow-SAD-v2.0.pdf) §4.8 shows the t
 
 ## 2. Implemented Schema (Actual Tables)
 
-Twelve tables currently exist in PostgreSQL, managed by Alembic revisions `0001_create_users`, `0002_create_schedule_tables`, `0003_seed_locations`, `0004_add_trip_code`, `0005_expenses_and_coords`, and `0006_notifications_and_weather`.
+Twelve tables currently exist in PostgreSQL, managed by Alembic revisions `0001_create_users`, `0002_create_schedule_tables`, `0003_seed_locations`, `0004_add_trip_code`, `0005_expenses_and_coords`, `0006_notifications_and_weather`, and `0007_add_discord_invite_url`.
 
 ### Table: `users` (`0001_create_users`)
 
@@ -61,7 +61,7 @@ Defined in `src/backend/app/models/location.py` (`Location`). Stores the 98 cura
 
 Constraints & Indexes: `uq_locations_catalog_entry` unique constraint on `(city_slug, name, source_file)`, plus `ix_locations_city_slug_label` composite index.
 
-### Table: `trips` (`0002_create_schedule_tables` + `0004_add_trip_code` + `0006_notifications_and_weather`)
+### Table: `trips` (`0002_create_schedule_tables` + `0004_add_trip_code` + `0006_notifications_and_weather` + `0007_add_discord_invite_url`)
 
 Defined in `src/backend/app/models/trip.py` (`Trip`).
 
@@ -85,6 +85,7 @@ Defined in `src/backend/app/models/trip.py` (`Trip`).
 | `is_public` | `BOOLEAN` | `NO` | `False` | Public visibility flag |
 | `version` | `INTEGER` | `NO` | `1` | Optimistic concurrency version |
 | `discord_webhook_url` | `VARCHAR(512)` | `YES` | `NULL` | Optional SSRF-validated Discord Incoming Webhook URL (hidden from non-leaders) |
+| `discord_invite_url` | `VARCHAR(255)` | `YES` | `NULL` | Optional validated Discord server invite link (`discord.gg` / `discord.com/invite`, editable by leader, visible to all trip members) |
 | `notify_members_trip` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for trip & member events |
 | `notify_schedule` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for itinerary schedule events |
 | `notify_expenses` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for expense & settlement events |

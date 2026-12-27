@@ -836,6 +836,7 @@ export interface TripNotificationSettings {
   trip_id: string
   discord_connected: boolean
   discord_webhook_url: string | null
+  discord_invite_url: string | null
   notify_members_trip: boolean
   notify_schedule: boolean
   notify_expenses: boolean
@@ -847,6 +848,7 @@ export interface TripNotificationSettings {
 
 export interface TripNotificationSettingsUpdatePayload {
   discord_webhook_url?: string | null
+  discord_invite_url?: string | null
   notify_members_trip?: boolean
   notify_schedule?: boolean
   notify_expenses?: boolean

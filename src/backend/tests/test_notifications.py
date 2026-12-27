@@ -26,7 +26,10 @@ from app.core.database import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models.notification import Notification  # noqa: E402
 from app.models.trip import Trip  # noqa: E402
-from app.schemas.notification import validate_discord_webhook_url  # noqa: E402
+from app.schemas.notification import (  # noqa: E402
+    validate_discord_invite_url,
+    validate_discord_webhook_url,
+)
 from app.services.notifications.discord_channel import (  # noqa: E402
     mask_webhook_url,
     send_discord_message,
@@ -788,5 +791,130 @@ def test_phase3_expense_hooks_option_a_settlement_and_balance_summary(
             for r in recorded
         )
         assert any(r.event_type == "SETTLEMENT_REVERSED" for r in rows)
+    finally:
+        app.dependency_overrides.clear()
+
+
+@pytest.mark.parametrize(
+    "bad_invite_url",
+    [
+        "http://discord.gg/tripfellow",
+        "http://discord.com/invite/tripfellow",
+        "javascript:alert(1)",
+        "https://evil.example/invite/tripfellow",
+        "https://127.0.0.1/invite/tripfellow",
+        "https://user:pass@discord.gg/tripfellow",
+        "https://discord.gg:8443/tripfellow",
+        "https://discord.gg/tripfellow?ref=1",
+        "https://discord.gg/tripfellow#section",
+        "https://discord.gg/",
+        "https://discord.gg/extra/path",
+        "https://discord.com/tripfellow",
+        "https://discord.com/invite/",
+        "https://discord.com/invite/bad_underscore",
+    ],
+)
+def test_discord_invite_url_validation_rejects_unsafe_urls(bad_invite_url: str) -> None:
+    with pytest.raises(ValueError):
+        validate_discord_invite_url(bad_invite_url)
+
+
+def test_discord_invite_url_validation_accepts_official_hosts_and_blank() -> None:
+    assert (
+        validate_discord_invite_url("https://discord.gg/Trip-123/")
+        == "https://discord.gg/Trip-123"
+    )
+    assert (
+        validate_discord_invite_url("https://discord.com/invite/DaLat-2026")
+        == "https://discord.com/invite/DaLat-2026"
+    )
+    assert (
+        validate_discord_invite_url("https://discordapp.com/invite/Hue-789/")
+        == "https://discordapp.com/invite/Hue-789"
+    )
+    assert validate_discord_invite_url("") is None
+    assert validate_discord_invite_url("   ") is None
+    assert validate_discord_invite_url(None) is None
+
+
+def test_discord_invite_url_rbac_set_read_and_clear(db_session: Session) -> None:
+    try:
+        ctx = _create_trip_with_members(db_session)
+        trip_id = ctx["trip_id"]
+        leader_c = ctx["leader_client"]
+        member_c = ctx["member_client"]
+
+        # Reject invalid invite URLs with 422
+        bad_res = leader_c.patch(
+            f"/api/v1/trips/{trip_id}/notification-settings",
+            json={"discord_invite_url": "http://discord.gg/insecure"},
+        )
+        assert bad_res.status_code == 422
+
+        bad_domain_res = leader_c.patch(
+            f"/api/v1/trips/{trip_id}/notification-settings",
+            json={"discord_invite_url": "https://evil.example/invite/abc"},
+        )
+        assert bad_domain_res.status_code == 422
+
+        # Leader sets both webhook and server invite URL
+        set_res = leader_c.patch(
+            f"/api/v1/trips/{trip_id}/notification-settings",
+            json={
+                "discord_webhook_url": VALID_WEBHOOK,
+                "discord_invite_url": "https://discord.gg/TripFellow-01/",
+            },
+        )
+        assert set_res.status_code == 200, set_res.text
+        assert set_res.json()["discord_invite_url"] == "https://discord.gg/TripFellow-01"
+        assert set_res.json()["discord_webhook_url"] == VALID_WEBHOOK
+
+        # Regular member CAN read discord_invite_url while discord_webhook_url stays None
+        member_get = member_c.get(f"/api/v1/trips/{trip_id}/notification-settings")
+        assert member_get.status_code == 200
+        assert member_get.json()["discord_connected"] is True
+        assert member_get.json()["discord_webhook_url"] is None
+        assert member_get.json()["discord_invite_url"] == "https://discord.gg/TripFellow-01"
+
+        # Regular member receives 403 when attempting to edit discord_invite_url
+        member_patch = member_c.patch(
+            f"/api/v1/trips/{trip_id}/notification-settings",
+            json={"discord_invite_url": "https://discord.gg/other"},
+        )
+        assert member_patch.status_code == 403
+
+        # Updating another setting without discord_invite_url preserves it
+        preserve_res = leader_c.patch(
+            f"/api/v1/trips/{trip_id}/notification-settings",
+            json={"notify_schedule": False},
+        )
+        assert preserve_res.status_code == 200
+        assert preserve_res.json()["discord_invite_url"] == "https://discord.gg/TripFellow-01"
+
+        # Leader clears discord_invite_url with empty string
+        clear_empty = leader_c.patch(
+            f"/api/v1/trips/{trip_id}/notification-settings",
+            json={"discord_invite_url": ""},
+        )
+        assert clear_empty.status_code == 200
+        assert clear_empty.json()["discord_invite_url"] is None
+        assert member_c.get(
+            f"/api/v1/trips/{trip_id}/notification-settings"
+        ).json()["discord_invite_url"] is None
+
+        # Leader sets discord.com/invite/... and clears with null
+        set_full = leader_c.patch(
+            f"/api/v1/trips/{trip_id}/notification-settings",
+            json={"discord_invite_url": "https://discord.com/invite/DaLat2026"},
+        )
+        assert set_full.status_code == 200
+        assert set_full.json()["discord_invite_url"] == "https://discord.com/invite/DaLat2026"
+
+        clear_null = leader_c.patch(
+            f"/api/v1/trips/{trip_id}/notification-settings",
+            json={"discord_invite_url": None},
+        )
+        assert clear_null.status_code == 200
+        assert clear_null.json()["discord_invite_url"] is None
     finally:
         app.dependency_overrides.clear()

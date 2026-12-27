@@ -1110,10 +1110,6 @@ export function PlannerView({
     setSelectedActivityId(act.activity_id)
     setFocusedDay(dayIndex)
     setDrawerOpen(true)
-    if (canEdit && !saveDraftMutation.isPending) {
-      setEditingActivity(act)
-      setActivityModalDay(dayIndex)
-    }
     if (
       typeof window !== "undefined" &&
       window.innerWidth <= 980
@@ -1170,27 +1166,6 @@ export function PlannerView({
 
   return (
     <>
-      <div className="planner-breadcrumb">
-        <button type="button" onClick={handleBackClick}>
-          My Trips
-        </button>
-        <span aria-hidden="true">/</span>
-        <strong className="planner-breadcrumb-title" title={trip.title}>
-          {trip.title}
-        </strong>
-        <span className="sync-pill">
-          <span
-            className={`pill ${isDirty ? "pill-amber" : "pill-blue"}`}
-            data-testid="planner-save-status"
-          >
-            <span className="status-dot" aria-hidden="true" />{" "}
-            {isDirty
-              ? `Unsaved changes (${pendingChangesCount})`
-              : "All changes saved"}
-          </span>
-        </span>
-      </div>
-
       <div className="page-heading">
         <div className="planner-heading-copy">
           <div className="eyebrow">
@@ -1209,6 +1184,15 @@ export function PlannerView({
               </strong>
             </span>
             <span className="planner-heading-pills">
+              <span
+                className={`pill ${isDirty ? "pill-amber" : "pill-blue"}`}
+                data-testid="planner-save-status"
+              >
+                <span className="status-dot" aria-hidden="true" />{" "}
+                {isDirty
+                  ? `Unsaved changes (${pendingChangesCount})`
+                  : "All changes saved"}
+              </span>
               <span className="pill pill-green">
                 Trip total · {formatMoney(trip.total_spent, trip.base_currency)}
               </span>
@@ -1301,17 +1285,19 @@ export function PlannerView({
           </span>
         </div>
 
-        <div className="planner-controls-secondary">
-          <button
-            type="button"
-            className="text-button"
-            aria-expanded={drawerOpen}
-            onClick={() => setDrawerOpen((prev) => !prev)}
-          >
-            <Route size={15} aria-hidden="true" />
-            {drawerOpen ? "Hide" : "Show"} details &amp; comments
-          </button>
-        </div>
+        {!mapFull && (
+          <div className="planner-controls-secondary">
+            <button
+              type="button"
+              className="text-button"
+              aria-expanded={drawerOpen}
+              onClick={() => setDrawerOpen((prev) => !prev)}
+            >
+              <Route size={15} aria-hidden="true" />
+              {drawerOpen ? "Hide" : "Show"} details &amp; comments
+            </button>
+          </div>
+        )}
       </div>
 
       {trip.duration_days > 1 && (
@@ -1412,6 +1398,7 @@ export function PlannerView({
         </div>
       )}
 
+      {!mapFull && (
       <div className={`planner-layout ${drawerOpen ? "" : "drawer-hidden"}`}>
         <div
           className={`kanban-viewport ${canScrollLeft ? "has-left-fade" : ""} ${
@@ -1786,7 +1773,7 @@ export function PlannerView({
                                         shiftWithinDay(act, -1)
                                       }}
                                     >
-                                      <ArrowUp size={12} />
+                                      <ArrowUp size={15} />
                                     </button>
                                     <button
                                       type="button"
@@ -1797,7 +1784,7 @@ export function PlannerView({
                                         shiftWithinDay(act, 1)
                                       }}
                                     >
-                                      <ArrowDown size={12} />
+                                      <ArrowDown size={15} />
                                     </button>
                                     <button
                                       type="button"
@@ -1808,7 +1795,7 @@ export function PlannerView({
                                         setActivityModalDay(d)
                                       }}
                                     >
-                                      <Edit3 size={12} />
+                                      <Edit3 size={15} />
                                     </button>
                                   </>
                                 )}
@@ -1821,7 +1808,7 @@ export function PlannerView({
                                     setDrawerOpen(true)
                                   }}
                                 >
-                                  <MessageSquare size={12} />
+                                  <MessageSquare size={15} />
                                   {act.comments_count}
                                 </button>
                               </div>
@@ -2178,6 +2165,7 @@ export function PlannerView({
           </aside>
         )}
       </div>
+      )}
 
       {mapFull && (
         <section className="surface expanded-map" data-testid="expanded-route-view">

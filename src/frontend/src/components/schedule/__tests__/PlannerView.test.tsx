@@ -686,11 +686,12 @@ describe("PlannerView Component (UC 2.10, 2.17, 2.19, 2.20)", () => {
       />,
     )
     expect(screen.getByText(/All Days · 2 pins/i)).toBeInTheDocument()
-    await user.click(screen.getByRole("button", { name: /^Day 1/i }))
+    const dayFilter = screen.getByLabelText("Filter map pins by trip day")
+    await user.click(within(dayFilter).getByRole("tab", { name: /^Day 1/i }))
     expect(onSelectDay).toHaveBeenCalledWith(0)
-    await user.click(screen.getByRole("button", { name: /^Day 2/i }))
+    await user.click(within(dayFilter).getByRole("tab", { name: /^Day 2/i }))
     expect(onSelectDay).toHaveBeenCalledWith(1)
-    await user.click(screen.getByRole("button", { name: /^All Days/i }))
+    await user.click(within(dayFilter).getByRole("tab", { name: /^All Days/i }))
     await user.click(screen.getByTitle(/Pin Two Estimated/i))
     expect(onSelectActivity).toHaveBeenCalledWith("act-p2")
 

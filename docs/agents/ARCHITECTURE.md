@@ -105,8 +105,8 @@ flowchart LR
 ## 6. Automated Testing & Coverage Architecture (`scripts/`)
 
 - **Unit Testing Agents (`./scripts/run_unit_tests.sh`)**:
-  - `scripts/testing_agents/components_manifest.json`: Central component registry (source files, UCs, test file, mock requirement).
+  - `scripts/testing_agents/components_manifest.json`: Central component registry (9 backend components and 12 frontend components with source files, UCs, test file, and mock requirement).
   - `scripts/testing_agents/backend_unit_agent.py`: Runs `coverage.py` (`--branch`) + `pytest` (`ENABLE_SCHEDULER=false`), enforces `normal`/`bva`/`error` markers, computes AST-based Python method coverage via `py_coverage_metrics.py`, and enforces `>= 80%` statement coverage.
   - `scripts/testing_agents/frontend_unit_agent.mjs`: Runs Vitest + `@vitest/coverage-v8`, enforces `[normal]`/`[bva]`/`[error]` tags, enforces `>= 80%` statement coverage, and merges combined reports into `reports/unit_testing_agent_report.{json,md}`.
 - **System & UI Testing Harness (`./scripts/run_system_tests.sh`)**:
-  - Starts FastAPI under `coverage run --branch --source=app -m uvicorn app.main:app` against an isolated seeded database, starts Vite with `VITE_COVERAGE=true` (`vite-plugin-istanbul`), runs Playwright (`src/frontend/e2e/*.spec.ts`), and outputs `reports/system_testing_report.{json,md}` and HTML coverage reports.
+  - Starts FastAPI under `coverage run --branch --source=app -m uvicorn app.main:app` against an isolated seeded database (147 places, 63 REST endpoints across 7 routers), starts Vite with `VITE_COVERAGE=true` (`vite-plugin-istanbul`), runs Playwright (`src/frontend/e2e/*.spec.ts` covering `UC 2.1` to `UC 2.25`), and outputs `reports/system_testing_report.{json,md}` and HTML coverage reports.

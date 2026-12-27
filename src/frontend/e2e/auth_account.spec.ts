@@ -676,4 +676,70 @@ test.describe("UC 2.21 - Delete Account", () => {
     await page.getByRole("button", { name: /Delete Account Permanently/i }).click()
     await expect(page).toHaveURL(/\/login\?deleted=1/)
   })
+
+  test("[E2E-UC2.21-06] Delete leader account on shared trip using inline Manual and Random leader handoff", async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    const { password } = await registerViaUi(page, {
+      email: uniqueEmail("uc221.handoff"),
+      fullName: "Outgoing Leader",
+    })
+    const createRes = await page.request.post("/api/v1/trips", {
+      data: {
+        title: "Shared Handoff Trip",
+        destination: "Đà Lạt",
+        start_date: "2027-04-01",
+        end_date: "2027-04-03",
+        total_budget: 3000000,
+        base_currency: "VND",
+      },
+    })
+    expect(createRes.status()).toBe(201)
+    const trip = await createRes.json()
+    const policyRes = await page.request.patch(`/api/v1/trips/${trip.trip_id}/invite/policy`, {
+      data: { requires_approval: false },
+    })
+    expect(policyRes.status()).toBe(200)
+
+    const memberCtx = await browser.newContext({ baseURL })
+    const memberPage = await memberCtx.newPage()
+    const memberReg = await memberPage.request.post("/api/v1/auth/register", {
+      data: {
+        full_name: "Successor Member",
+        email: uniqueEmail("uc221.successor"),
+        password: "Password123!",
+      },
+    })
+    expect(memberReg.status()).toBe(201)
+    const memberUser = await memberReg.json()
+    const joinRes = await memberPage.request.post(`/api/v1/trips/join/${trip.invite_token}`)
+    expect([200, 201]).toContain(joinRes.status())
+
+    await page.goto("/profile")
+    await page.getByRole("button", { name: /Delete account/i }).click()
+    await expect(page.getByTestId("handoff-option-manual")).toBeVisible()
+    await expect(page.getByTestId("handoff-option-random")).toBeVisible()
+
+    // Toggle Manual option and verify candidate selector renders
+    await page.getByTestId("handoff-option-manual").click()
+    await expect(page.getByLabel(/New leader for Shared Handoff Trip/i)).toBeVisible()
+
+    // Switch to Random option and complete account deletion
+    await page.getByTestId("handoff-option-random").click()
+    await page.locator('input[type="password"]').fill(password)
+    await page.getByPlaceholder("DELETE").fill("DELETE")
+    await page.getByRole("checkbox").check()
+    await page.getByRole("button", { name: /Delete Account Permanently/i }).click()
+    await expect(page).toHaveURL(/\/login\?deleted=1/)
+
+    // Surviving member must now be Trip Leader
+    const tripAfter = await (await memberPage.request.get(`/api/v1/trips/${trip.trip_id}`)).json()
+    const me = tripAfter.members.find(
+      (m: { user_id: string }) => m.user_id === memberUser.user_id,
+    )
+    expect(me?.role).toBe("leader")
+    await memberCtx.close()
+  })
 })

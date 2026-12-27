@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
 import { beforeEach, describe, expect, it, vi } from "vitest"
@@ -211,10 +211,18 @@ describe("NotificationBell & TripNotificationsView (UC 2.13, UC 2.14, UC 2.25)",
       />,
     )
 
-    expect(await screen.findByText(/Discord Webhook/i)).toBeInTheDocument()
+    expect(await screen.findByText(/Discord Integration/i)).toBeInTheDocument()
     expect(screen.getByText(/Open-Meteo.com/i)).toBeInTheDocument()
 
     // Show webhook URL, edit it, toggle schedule switch, change briefing hour, save
+    await user.click(screen.getByRole("button", { name: /Setup Guide/i }))
+    expect(await screen.findByRole("heading", { name: /How to Set Up Discord Alerts/i })).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: /^Got it$/i }))
+    await user.click(screen.getByRole("button", { name: /Setup Guide/i }))
+    fireEvent.keyDown(window, { key: "Escape" })
+    expect(screen.queryByRole("heading", { name: /How to Set Up Discord Alerts/i })).not.toBeInTheDocument()
+    await user.type(screen.getByPlaceholderText("https://discord.gg/your-invite"), "https://discord.gg/tripfellow")
+
     await user.click(screen.getByLabelText("Show webhook URL"))
     await user.click(screen.getByLabelText("Toggle Schedule Discord notifications"))
     fireEvent.change(screen.getByLabelText(/Evening Briefing Hour/i), { target: { value: "19" } })
@@ -241,6 +249,8 @@ describe("NotificationBell & TripNotificationsView (UC 2.13, UC 2.14, UC 2.25)",
     await waitFor(() => expect(notificationsApi.markRead).toHaveBeenCalledWith("n-1"))
     await user.click(screen.getByRole("button", { name: /^Weather$/i }))
     await user.click(screen.getByRole("button", { name: /^Disconnect$/i }))
+    const disconnectDialog = await screen.findByRole("dialog", { name: /Disconnect Discord webhook/i })
+    await user.click(within(disconnectDialog).getByRole("button", { name: /^Disconnect$/i }))
     await waitFor(() => expect(notificationsApi.updateTripSettings).toHaveBeenCalledTimes(2))
   })
 

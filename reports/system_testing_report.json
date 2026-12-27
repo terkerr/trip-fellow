@@ -1,56 +1,56 @@
 {
-  "generated_at": "2026-12-27T12:50:49.218Z",
+  "generated_at": "2026-12-27T15:30:22.699Z",
   "functional_coverage": {
-    "tested_features": 24,
+    "tested_features": 25,
     "implemented_features": 25,
     "total_features": 25,
-    "pct": 96,
+    "pct": 100,
     "formula": "(tested_features / total_features) * 100",
     "target_pct": 80,
     "minimum_scenarios_per_uc": 5
   },
   "playwright_summary": {
-    "executed_total": 125,
-    "passed": 124,
-    "failed": 1,
-    "mapped_scenarios": 125,
-    "mapped_passed": 124,
-    "mapped_failed": 1
+    "executed_total": 130,
+    "passed": 130,
+    "failed": 0,
+    "mapped_scenarios": 130,
+    "mapped_passed": 130,
+    "mapped_failed": 0
   },
   "code_coverage": {
     "backend_system": {
       "statements": {
-        "covered": 3436,
-        "total": 4309,
-        "pct": 79.74
+        "covered": 3782,
+        "total": 4742,
+        "pct": 79.76
       },
       "methods": {
-        "covered": 191,
-        "total": 221,
-        "pct": 86.43
+        "covered": 215,
+        "total": 244,
+        "pct": 88.11
       },
       "branches": {
-        "covered": 582,
-        "total": 1120,
-        "pct": 51.96
+        "covered": 687,
+        "total": 1298,
+        "pct": 52.93
       },
       "html_report": "reports/coverage/backend-system/index.html"
     },
     "frontend_system": {
       "statements": {
-        "covered": 1954,
-        "total": 2808,
-        "pct": 69.58
+        "covered": 2545,
+        "total": 3566,
+        "pct": 71.36
       },
       "methods": {
-        "covered": 481,
-        "total": 756,
-        "pct": 63.62
+        "covered": 565,
+        "total": 872,
+        "pct": 64.79
       },
       "branches": {
-        "covered": 1738,
-        "total": 2640,
-        "pct": 65.83
+        "covered": 2359,
+        "total": 3485,
+        "pct": 67.69
       },
       "html_report": "reports/coverage/frontend-system/index.html"
     }
@@ -293,7 +293,7 @@
         },
         {
           "id": "E2E-UC2.6-05",
-          "title": "Export trip expense and settlement summary JSON from Expenses panel",
+          "title": "Export trip expense ledger CSV from Expenses panel",
           "file": "expenses_collab_map.spec.ts",
           "status": "Passed"
         }
@@ -501,10 +501,16 @@
           "title": "Block non-member access to trip expenses and mutations with 403",
           "file": "expenses_collab_map.spec.ts",
           "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.11-06",
+          "title": "Edit existing shared expense via UI modal and emit change-only EXPENSE_UPDATED alert",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
         }
       ],
-      "scenario_count": 5,
-      "passed_count": 5,
+      "scenario_count": 6,
+      "passed_count": 6,
       "meets_min_scenarios": true
     },
     {
@@ -542,10 +548,16 @@
           "title": "Verify all 147 seeded catalog places return valid latitude and longitude",
           "file": "expenses_collab_map.spec.ts",
           "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.12-06",
+          "title": "Render OSRM road route metrics, Google Maps link, and Haversine fallback",
+          "file": "expenses_collab_map.spec.ts",
+          "status": "Passed"
         }
       ],
-      "scenario_count": 5,
-      "passed_count": 5,
+      "scenario_count": 6,
+      "passed_count": 6,
       "meets_min_scenarios": true
     },
     {
@@ -658,7 +670,7 @@
           "id": "E2E-UC2.15-04",
           "title": "Inspect parsed requirements and Python-scored places in AI Planner console",
           "file": "notifications_weather_ai.spec.ts",
-          "status": "Failed"
+          "status": "Passed"
         },
         {
           "id": "E2E-UC2.15-05",
@@ -668,8 +680,8 @@
         }
       ],
       "scenario_count": 5,
-      "passed_count": 4,
-      "meets_min_scenarios": false
+      "passed_count": 5,
+      "meets_min_scenarios": true
     },
     {
       "id": "UC 2.16",
@@ -829,10 +841,16 @@
           "title": "Enforce unsupported schema version (422) and non-member RBAC (403) via API",
           "file": "trips_planner_core.spec.ts",
           "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.19-06",
+          "title": "Create new trip workspace directly from JSON via Create Trip Import flow",
+          "file": "trips_planner_core.spec.ts",
+          "status": "Passed"
         }
       ],
-      "scenario_count": 5,
-      "passed_count": 5,
+      "scenario_count": 6,
+      "passed_count": 6,
       "meets_min_scenarios": true
     },
     {
@@ -911,10 +929,16 @@
           "title": "Delete account cleanly when user owns a solo trip",
           "file": "auth_account.spec.ts",
           "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.21-06",
+          "title": "Delete leader account on shared trip using inline Manual and Random leader handoff",
+          "file": "auth_account.spec.ts",
+          "status": "Passed"
         }
       ],
-      "scenario_count": 5,
-      "passed_count": 5,
+      "scenario_count": 6,
+      "passed_count": 6,
       "meets_min_scenarios": true
     },
     {
@@ -1075,10 +1099,16 @@
           "title": "Enforce Member read-only settings panel, hide webhook URL, and block PATCH (403)",
           "file": "notifications_weather_ai.spec.ts",
           "status": "Passed"
+        },
+        {
+          "id": "E2E-UC2.25-06",
+          "title": "Open Discord Setup Guide modal, save invite link, reject invalid URL, and show Join button to members",
+          "file": "notifications_weather_ai.spec.ts",
+          "status": "Passed"
         }
       ],
-      "scenario_count": 5,
-      "passed_count": 5,
+      "scenario_count": 6,
+      "passed_count": 6,
       "meets_min_scenarios": true
     }
   ]

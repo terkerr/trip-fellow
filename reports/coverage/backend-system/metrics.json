@@ -1,18 +1,18 @@
 {
   "statements": {
-    "covered": 3436,
-    "total": 4309,
-    "pct": 79.74
+    "covered": 3782,
+    "total": 4742,
+    "pct": 79.76
   },
   "methods": {
-    "covered": 191,
-    "total": 221,
-    "pct": 86.43
+    "covered": 215,
+    "total": 244,
+    "pct": 88.11
   },
   "branches": {
-    "covered": 582,
-    "total": 1120,
-    "pct": 51.96
+    "covered": 687,
+    "total": 1298,
+    "pct": 52.93
   },
   "files": {
     "app/api/deps.py": {
@@ -75,9 +75,9 @@
     },
     "app/api/v1/auth.py": {
       "statements": {
-        "covered": 169,
-        "total": 211,
-        "pct": 80.09
+        "covered": 193,
+        "total": 246,
+        "pct": 78.46
       },
       "methods": {
         "covered": 16,
@@ -86,27 +86,27 @@
         "uncovered": []
       },
       "branches": {
-        "covered": 43,
-        "total": 66,
-        "pct": 65.15
+        "covered": 53,
+        "total": 86,
+        "pct": 61.63
       }
     },
     "app/api/v1/expenses.py": {
       "statements": {
-        "covered": 262,
-        "total": 275,
-        "pct": 95.27
+        "covered": 364,
+        "total": 404,
+        "pct": 90.1
       },
       "methods": {
-        "covered": 15,
-        "total": 15,
+        "covered": 17,
+        "total": 17,
         "pct": 100.0,
         "uncovered": []
       },
       "branches": {
-        "covered": 54,
-        "total": 74,
-        "pct": 72.97
+        "covered": 80,
+        "total": 118,
+        "pct": 67.8
       }
     },
     "app/api/v1/locations.py": {
@@ -129,9 +129,9 @@
     },
     "app/api/v1/notifications.py": {
       "statements": {
-        "covered": 128,
-        "total": 138,
-        "pct": 92.75
+        "covered": 131,
+        "total": 142,
+        "pct": 92.25
       },
       "methods": {
         "covered": 10,
@@ -140,27 +140,27 @@
         "uncovered": []
       },
       "branches": {
-        "covered": 34,
-        "total": 42,
-        "pct": 80.95
+        "covered": 37,
+        "total": 46,
+        "pct": 80.43
       }
     },
     "app/api/v1/trips.py": {
       "statements": {
-        "covered": 506,
-        "total": 565,
-        "pct": 89.56
+        "covered": 559,
+        "total": 631,
+        "pct": 88.59
       },
       "methods": {
-        "covered": 33,
-        "total": 33,
+        "covered": 35,
+        "total": 35,
         "pct": 100.0,
         "uncovered": []
       },
       "branches": {
-        "covered": 141,
-        "total": 212,
-        "pct": 66.51
+        "covered": 168,
+        "total": 252,
+        "pct": 66.67
       }
     },
     "app/core/config.py": {
@@ -239,44 +239,42 @@
     },
     "app/expenses/money.py": {
       "statements": {
-        "covered": 59,
-        "total": 81,
-        "pct": 72.84
+        "covered": 85,
+        "total": 102,
+        "pct": 83.33
       },
       "methods": {
-        "covered": 4,
-        "total": 5,
-        "pct": 80.0,
-        "uncovered": [
-          "convert_expense"
-        ]
+        "covered": 9,
+        "total": 9,
+        "pct": 100.0,
+        "uncovered": []
       },
       "branches": {
-        "covered": 19,
-        "total": 36,
-        "pct": 52.78
+        "covered": 27,
+        "total": 44,
+        "pct": 61.36
       }
     },
     "app/expenses/settlements.py": {
       "statements": {
-        "covered": 111,
-        "total": 138,
-        "pct": 80.43
+        "covered": 118,
+        "total": 158,
+        "pct": 74.68
       },
       "methods": {
-        "covered": 5,
-        "total": 8,
-        "pct": 62.5,
+        "covered": 6,
+        "total": 9,
+        "pct": 66.67,
         "uncovered": [
-          "_authorize_settlement",
+          "_greedy_transfers",
           "confirm_transfer",
           "reverse_settlement"
         ]
       },
       "branches": {
-        "covered": 25,
-        "total": 48,
-        "pct": 52.08
+        "covered": 28,
+        "total": 56,
+        "pct": 50.0
       }
     },
     "app/expenses/validation.py": {
@@ -410,8 +408,8 @@
     },
     "app/models/trip.py": {
       "statements": {
-        "covered": 85,
-        "total": 85,
+        "covered": 86,
+        "total": 86,
         "pct": 100.0
       },
       "methods": {
@@ -482,9 +480,9 @@
     },
     "app/schemas/auth.py": {
       "statements": {
-        "covered": 114,
-        "total": 119,
-        "pct": 95.8
+        "covered": 126,
+        "total": 131,
+        "pct": 96.18
       },
       "methods": {
         "covered": 8,
@@ -500,20 +498,20 @@
     },
     "app/schemas/expense.py": {
       "statements": {
-        "covered": 107,
-        "total": 109,
-        "pct": 98.17
+        "covered": 167,
+        "total": 180,
+        "pct": 92.78
       },
       "methods": {
-        "covered": 3,
-        "total": 3,
+        "covered": 11,
+        "total": 11,
         "pct": 100.0,
         "uncovered": []
       },
       "branches": {
-        "covered": 4,
-        "total": 6,
-        "pct": 66.67
+        "covered": 16,
+        "total": 28,
+        "pct": 57.14
       }
     },
     "app/schemas/location.py": {
@@ -536,38 +534,38 @@
     },
     "app/schemas/notification.py": {
       "statements": {
-        "covered": 88,
-        "total": 96,
-        "pct": 91.67
+        "covered": 115,
+        "total": 134,
+        "pct": 85.82
       },
       "methods": {
-        "covered": 4,
-        "total": 4,
+        "covered": 6,
+        "total": 6,
         "pct": 100.0,
         "uncovered": []
       },
       "branches": {
-        "covered": 16,
-        "total": 24,
-        "pct": 66.67
+        "covered": 28,
+        "total": 48,
+        "pct": 58.33
       }
     },
     "app/schemas/trip.py": {
       "statements": {
-        "covered": 203,
-        "total": 210,
-        "pct": 96.67
+        "covered": 234,
+        "total": 246,
+        "pct": 95.12
       },
       "methods": {
-        "covered": 9,
-        "total": 9,
+        "covered": 13,
+        "total": 13,
         "pct": 100.0,
         "uncovered": []
       },
       "branches": {
-        "covered": 15,
-        "total": 22,
-        "pct": 68.18
+        "covered": 19,
+        "total": 30,
+        "pct": 63.33
       }
     },
     "app/services/gemini_client.py": {

@@ -886,4 +886,53 @@ test.describe("UC 2.19 - Import Trip from JSON File", () => {
     expect(forbidden.status()).toBe(403)
     await ctx.close()
   })
+
+  test("[E2E-UC2.19-06] Create new trip workspace directly from JSON via Create Trip Import flow", async ({
+    page,
+  }) => {
+    await authenticateFreshUser(page, "uc219.importnew")
+    await page.goto("/trip")
+    await page.getByRole("button", { name: /^Create Trip$/i }).click()
+    await page.getByTestId("choice-import-trip").click()
+
+    // Reject malformed JSON before accepting valid file
+    await page.getByTestId("import-trip-file-input").setInputFiles({
+      name: "bad.json",
+      mimeType: "application/json",
+      buffer: Buffer.from("{broken"),
+    })
+    await expect(page.getByRole("alert")).toBeVisible()
+
+    // Upload valid exported JSON schedule
+    await page.getByTestId("import-trip-file-input").setInputFiles({
+      name: "imported-dalat.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(
+        JSON.stringify({
+          version: 1,
+          trip: {
+            title: "JSON Import Source",
+            destination: "Đà Lạt",
+            start_date: "2027-04-10",
+            end_date: "2027-04-11",
+            total_budget: 2500000,
+            base_currency: "VND",
+          },
+          activities: [
+            { day_index: 0, start_time: "08:30", end_time: "10:00", title: "Imported Coffee", category: "cafe", estimated_cost: 60000 },
+            { day_index: 1, start_time: "11:30", end_time: "13:00", title: "Imported Lunch", category: "dining", estimated_cost: 150000 },
+          ],
+        }),
+      ),
+    })
+
+    await expect(page.getByText(/Loaded: imported-dalat\.json/i)).toBeVisible()
+    await page.getByLabel(/Trip name/i).fill("Imported Workspace Trip")
+    await page.getByRole("button", { name: /Create Trip \(2 Stops\)/i }).click()
+
+    await expect(page).toHaveURL(/\/trip\/\d{8}/)
+    await expect(page.getByRole("heading", { name: "Imported Workspace Trip" })).toBeVisible()
+    await expect(page.getByRole("heading", { name: "Imported Coffee" }).first()).toBeVisible()
+    await expect(page.getByRole("heading", { name: "Imported Lunch" }).first()).toBeVisible()
+  })
 })

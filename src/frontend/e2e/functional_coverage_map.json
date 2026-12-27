@@ -79,7 +79,7 @@
         { "id": "E2E-UC2.6-02", "title": "Synchronize personal trip budget usage (my_spent / total_budget) after split", "file": "expenses_collab_map.spec.ts" },
         { "id": "E2E-UC2.6-03", "title": "Display accurate per-member paid, owed, and net balance breakdown", "file": "expenses_collab_map.spec.ts" },
         { "id": "E2E-UC2.6-04", "title": "Show all settled state when group balances sum to zero", "file": "expenses_collab_map.spec.ts" },
-        { "id": "E2E-UC2.6-05", "title": "Export trip expense and settlement summary JSON from Expenses panel", "file": "expenses_collab_map.spec.ts" }
+        { "id": "E2E-UC2.6-05", "title": "Export trip expense ledger CSV from Expenses panel", "file": "expenses_collab_map.spec.ts" }
       ]
     },
     {
@@ -144,7 +144,8 @@
         { "id": "E2E-UC2.11-02", "title": "Delete shared expense and recalculate trip spending and balances", "file": "expenses_collab_map.spec.ts" },
         { "id": "E2E-UC2.11-03", "title": "Select subset of participants when splitting a shared expense", "file": "expenses_collab_map.spec.ts" },
         { "id": "E2E-UC2.11-04", "title": "Reject zero/negative amount and blank description with 422 validation", "file": "expenses_collab_map.spec.ts" },
-        { "id": "E2E-UC2.11-05", "title": "Block non-member access to trip expenses and mutations with 403", "file": "expenses_collab_map.spec.ts" }
+        { "id": "E2E-UC2.11-05", "title": "Block non-member access to trip expenses and mutations with 403", "file": "expenses_collab_map.spec.ts" },
+        { "id": "E2E-UC2.11-06", "title": "Edit existing shared expense via UI modal and emit change-only EXPENSE_UPDATED alert", "file": "expenses_collab_map.spec.ts" }
       ]
     },
     {
@@ -157,7 +158,8 @@
         { "id": "E2E-UC2.12-02", "title": "Filter map pins by All Days, Day 1, and Day 2 controls", "file": "expenses_collab_map.spec.ts" },
         { "id": "E2E-UC2.12-03", "title": "Zoom in, zoom out, and fit all pins on interactive map canvas", "file": "expenses_collab_map.spec.ts" },
         { "id": "E2E-UC2.12-04", "title": "Click plotted map pin to focus corresponding itinerary activity", "file": "expenses_collab_map.spec.ts" },
-        { "id": "E2E-UC2.12-05", "title": "Verify all 147 seeded catalog places return valid latitude and longitude", "file": "expenses_collab_map.spec.ts" }
+        { "id": "E2E-UC2.12-05", "title": "Verify all 147 seeded catalog places return valid latitude and longitude", "file": "expenses_collab_map.spec.ts" },
+        { "id": "E2E-UC2.12-06", "title": "Render OSRM road route metrics, Google Maps link, and Haversine fallback", "file": "expenses_collab_map.spec.ts" }
       ]
     },
     {
@@ -248,7 +250,8 @@
         { "id": "E2E-UC2.19-02", "title": "Support Append mode vs Replace mode when importing into populated trip", "file": "trips_planner_core.spec.ts" },
         { "id": "E2E-UC2.19-03", "title": "Reject malformed JSON syntax upload without mutating DB", "file": "trips_planner_core.spec.ts" },
         { "id": "E2E-UC2.19-04", "title": "Reject JSON missing activities array or containing out-of-bounds day_index", "file": "trips_planner_core.spec.ts" },
-        { "id": "E2E-UC2.19-05", "title": "Enforce unsupported schema version (422) and non-member RBAC (403) via API", "file": "trips_planner_core.spec.ts" }
+        { "id": "E2E-UC2.19-05", "title": "Enforce unsupported schema version (422) and non-member RBAC (403) via API", "file": "trips_planner_core.spec.ts" },
+        { "id": "E2E-UC2.19-06", "title": "Create new trip workspace directly from JSON via Create Trip Import flow", "file": "trips_planner_core.spec.ts" }
       ]
     },
     {
@@ -274,7 +277,8 @@
         { "id": "E2E-UC2.21-02", "title": "Keep Delete submit disabled when phrase is lowercase or checkbox unchecked", "file": "auth_account.spec.ts" },
         { "id": "E2E-UC2.21-03", "title": "Reject incorrect password on Delete Account and preserve account", "file": "auth_account.spec.ts" },
         { "id": "E2E-UC2.21-04", "title": "Cancel Delete Account via Keep my account returns to Profile", "file": "auth_account.spec.ts" },
-        { "id": "E2E-UC2.21-05", "title": "Delete account cleanly when user owns a solo trip", "file": "auth_account.spec.ts" }
+        { "id": "E2E-UC2.21-05", "title": "Delete account cleanly when user owns a solo trip", "file": "auth_account.spec.ts" },
+        { "id": "E2E-UC2.21-06", "title": "Delete leader account on shared trip using inline Manual and Random leader handoff", "file": "auth_account.spec.ts" }
       ]
     },
     {
@@ -326,7 +330,8 @@
         { "id": "E2E-UC2.25-02", "title": "Toggle Discord notification category switches and persist across reload", "file": "notifications_weather_ai.spec.ts" },
         { "id": "E2E-UC2.25-03", "title": "Reject unsafe non-Discord SSRF webhook URLs with 422 validation", "file": "notifications_weather_ai.spec.ts" },
         { "id": "E2E-UC2.25-04", "title": "Disconnect Discord webhook as Leader and trigger balance summary endpoint", "file": "notifications_weather_ai.spec.ts" },
-        { "id": "E2E-UC2.25-05", "title": "Enforce Member read-only settings panel, hide webhook URL, and block PATCH (403)", "file": "notifications_weather_ai.spec.ts" }
+        { "id": "E2E-UC2.25-05", "title": "Enforce Member read-only settings panel, hide webhook URL, and block PATCH (403)", "file": "notifications_weather_ai.spec.ts" },
+        { "id": "E2E-UC2.25-06", "title": "Open Discord Setup Guide modal, save invite link, reject invalid URL, and show Join button to members", "file": "notifications_weather_ai.spec.ts" }
       ]
     }
   ]

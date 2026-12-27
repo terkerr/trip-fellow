@@ -202,7 +202,7 @@ test.describe("UC 2.5 - Manage Workspace Members and Roles", () => {
     const trip = await createTrip(page.request, { title: "Roster View Trip" })
 
     await page.goto(`/trip/${trip.trip_code}/buddies`)
-    await expect(page.getByRole("heading", { name: "Travelers", exact: true })).toBeVisible()
+    await expect(page.getByRole("heading", { name: /^Travelers/i })).toBeVisible()
     await expect(page.getByText("0/2 Co-leaders")).toBeVisible()
     await expect(page.locator(".crew-roster").getByText(/Thinh Leader/)).toBeVisible()
     await expect(page.getByText(/Trip permissions/i)).toBeVisible()
@@ -284,7 +284,7 @@ test.describe("UC 2.5 - Manage Workspace Members and Roles", () => {
     await expect(co.page.getByText(/Awaiting Leader approval/i)).toBeVisible()
 
     await page.goto(`/trip/${trip.trip_code}/buddies`)
-    await expect(page.getByText(/Nominated for Co-leader by Cara CoLeader/i)).toBeVisible()
+    await expect(page.getByText(/Nominated by Cara CoLeader/i)).toBeVisible()
     await page.getByRole("button", { name: /^Approve$/i }).click()
     await expect(page.getByText("2/2 Co-leaders")).toBeVisible()
 
@@ -346,7 +346,7 @@ test.describe("UC 2.6 - Calculate Optimal Debt Settlement", () => {
     expect(ov.suggested_transfers).toHaveLength(2)
 
     await page.goto(`/trip/${trip.trip_code}/expenses`)
-    await page.getByRole("button", { name: /Settlement/i }).click()
+    await page.getByRole("tab", { name: /Settlement/i }).click()
     await expect(page.getByText(/Optimal debt settlement/i)).toBeVisible()
     await expect(page.getByText(/100[.,]000/).first()).toBeVisible()
 
@@ -416,7 +416,7 @@ test.describe("UC 2.6 - Calculate Optimal Debt Settlement", () => {
     const trip = await createTrip(page.request, { title: "Zero Debt Trip" })
 
     await page.goto(`/trip/${trip.trip_code}/expenses`)
-    await page.getByRole("button", { name: /Settlement/i }).click()
+    await page.getByRole("tab", { name: /Settlement/i }).click()
     await expect(page.getByText(/settled/i).first()).toBeVisible()
   })
 
@@ -431,9 +431,9 @@ test.describe("UC 2.6 - Calculate Optimal Debt Settlement", () => {
 
     await page.goto(`/trip/${trip.trip_code}/expenses`)
     const dlPromise = page.waitForEvent("download")
-    await page.getByRole("button", { name: /Export Summary/i }).click()
+    await page.getByRole("button", { name: /Export CSV/i }).click()
     const dl = await dlPromise
-    expect(dl.suggestedFilename()).toContain(".json")
+    expect(dl.suggestedFilename()).toContain(".csv")
   })
 })
 
@@ -447,17 +447,26 @@ test.describe("UC 2.11 - Manage Shared Expenses", () => {
     await page.goto(`/trip/${trip.trip_code}/expenses`)
     await page.getByRole("button", { name: /Add Expense/i }).click()
     const expDialog = page.locator("dialog.modal").last()
-    await page.getByPlaceholder(/Đi ăn nướng/i).fill("Highland Hotpot")
+    await page.getByPlaceholder(/Group BBQ dinner/i).fill("Highland Hotpot")
     await page.getByPlaceholder("100000").fill("250000")
-    await expDialog.locator("select").first().selectOption("Transport")
-    await expDialog.locator("select").first().selectOption("Food & drinks")
+    await expDialog.getByRole("combobox", { name: /^Category$/i }).selectOption("Transport")
+    await expDialog.getByRole("combobox", { name: /^Category$/i }).selectOption("Food & drinks")
     await page.getByPlaceholder(/Optional note/i).fill("Hotpot with broth")
     await page.getByRole("button", { name: /^Clear all$/i }).click()
+    await page.getByRole("button", { name: /^Select all$/i }).click()
     await page.getByRole("button", { name: /Save Expense & Update Budgets/i }).click()
 
     await expect(page.getByText("Highland Hotpot")).toBeVisible()
-    await page.getByRole("button", { name: /Settlement/i }).click()
-    await page.getByRole("button", { name: /Shared Ledger/i }).click()
+    await page.getByLabel("Search expenses").fill("nonexistent-xyz")
+    await expect(page.getByText(/No expenses match your current filters/i)).toBeVisible()
+    await page.getByRole("button", { name: /Clear filters/i }).first().click()
+    await page.getByLabel("Sort expenses").selectOption("amount_desc")
+    await page.getByLabel("Sort expenses").selectOption("amount_asc")
+    await page.getByLabel("Sort expenses").selectOption("oldest")
+    await page.getByLabel("Filter by payer").selectOption({ index: 1 })
+    await page.getByRole("button", { name: /Clear filters/i }).first().click()
+    await page.getByRole("tab", { name: /Settlement/i }).click()
+    await page.getByRole("tab", { name: /Shared Ledger/i }).click()
     await page.reload()
     await expect(page.getByText("Highland Hotpot")).toBeVisible()
   })
@@ -474,7 +483,9 @@ test.describe("UC 2.11 - Manage Shared Expenses", () => {
     await page.goto(`/trip/${trip.trip_code}/expenses`)
     await expect(page.getByText("Removable Snack")).toBeVisible()
     await page.getByLabel(/Delete Removable Snack/i).click()
-    await expect(page.getByText("Removable Snack")).toBeHidden()
+    await page.getByRole("button", { name: /^Delete Expense$/i }).click()
+    await expect(page.getByRole("dialog")).toBeHidden()
+    await expect(page.locator(".exp-card-list").getByText("Removable Snack")).toBeHidden()
   })
 
   test("[E2E-UC2.11-03] Select subset of participants when splitting a shared expense", async ({
@@ -619,6 +630,74 @@ test.describe("UC 2.11 - Manage Shared Expenses", () => {
 
     await outsider.ctx.close()
   })
+
+  test("[E2E-UC2.11-06] Edit existing shared expense via UI modal and emit change-only EXPENSE_UPDATED alert", async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    const leader = await registerApiUser(page.request, "uc211.edit1", "Edit Leader")
+    const trip = await createTrip(page.request, { title: "Edit Expense Trip" })
+    const member = await createAuthedContext(browser, baseURL, "uc211.edit2", "Edit Member")
+    await addMemberViaOpenLink(page.request, member.page.request, trip)
+
+    const createdRes = await page.request.post(`/api/v1/trips/${trip.trip_id}/expenses`, {
+      data: {
+        description: "Original Dinner",
+        amount: 120000,
+        category: "Food & drinks",
+        paid_by_user_id: leader.user_id,
+      },
+    })
+    expect(createdRes.status()).toBe(201)
+    const createdOv = await createdRes.json()
+    const expenseId = createdOv.expenses[0].expense_id
+
+    await page.goto(`/trip/${trip.trip_code}/expenses`)
+    await expect(page.getByText("Original Dinner")).toBeVisible()
+    await page.getByRole("button", { name: /Edit Original Dinner/i }).click()
+    await page.getByPlaceholder(/Group BBQ dinner/i).fill("Updated Dinner")
+    await page.getByPlaceholder("100000").fill("180000")
+    await page.getByRole("dialog").getByRole("combobox", { name: /^Currency$/i }).selectOption("USD")
+    await page.getByRole("dialog").getByLabel(/Exchange rate/i).fill("25000")
+    await page.getByRole("dialog").getByRole("combobox", { name: /^Currency$/i }).selectOption("VND")
+    await page.getByRole("button", { name: /^Percentage$/i }).click()
+    await page.getByLabel("Edit Leader share").fill("50")
+    await page.getByLabel("Edit Member share").fill("50")
+    await page.getByRole("button", { name: /^Exact$/i }).click()
+    await page.getByLabel("Edit Leader share").fill("100000")
+    await page.getByLabel("Edit Member share").fill("80000")
+    await page.getByRole("button", { name: /^Save Changes$/i }).click()
+
+    await expect(page.getByText("Updated Dinner")).toBeVisible()
+    await page.reload()
+    await expect(page.getByText("Updated Dinner")).toBeVisible()
+
+    // No-op PATCH should succeed without adding duplicate EXPENSE_UPDATED events
+    const beforeFeed = await (
+      await member.page.request.get(`/api/v1/trips/${trip.trip_id}/notifications`)
+    ).json()
+    const updatedEventsBefore = beforeFeed.items.filter(
+      (n: { event_type: string }) => n.event_type === "EXPENSE_UPDATED",
+    )
+    expect(updatedEventsBefore.length).toBeGreaterThanOrEqual(1)
+
+    const noopRes = await page.request.patch(
+      `/api/v1/trips/${trip.trip_id}/expenses/${expenseId}`,
+      { data: { description: "Updated Dinner", amount: 180000 } },
+    )
+    expect(noopRes.status()).toBe(200)
+
+    const afterFeed = await (
+      await member.page.request.get(`/api/v1/trips/${trip.trip_id}/notifications`)
+    ).json()
+    const updatedEventsAfter = afterFeed.items.filter(
+      (n: { event_type: string }) => n.event_type === "EXPENSE_UPDATED",
+    )
+    expect(updatedEventsAfter.length).toBe(updatedEventsBefore.length)
+
+    await member.ctx.close()
+  })
 })
 
 test.describe("UC 2.12 - View Interactive Trip Map", () => {
@@ -636,8 +715,8 @@ test.describe("UC 2.12 - View Interactive Trip Map", () => {
     })
 
     await page.goto(`/trip/${trip.trip_code}`)
-    await expect(page.getByText(/Day 1 · 1 pins/i)).toBeVisible()
-    await page.getByLabel("Filter map pins by trip day").getByRole("button", { name: /All Days/i }).click()
+    await expect(page.getByText(/Day 1 · 1 pins?/i)).toBeVisible()
+    await page.getByLabel("Filter map pins by trip day").getByRole("tab", { name: /All Days/i }).click()
     await expect(page.getByText(/All Days · 2 pins/i)).toBeVisible()
   })
 
@@ -656,13 +735,13 @@ test.describe("UC 2.12 - View Interactive Trip Map", () => {
     })
 
     await page.goto(`/trip/${trip.trip_code}`)
-    await expect(page.getByText(/Day 1 · 1 pins/i)).toBeVisible()
-    await page.getByLabel("Filter map pins by trip day").getByRole("button", { name: /All Days/i }).click()
+    await expect(page.getByText(/Day 1 · 1 pins?/i)).toBeVisible()
+    await page.getByLabel("Filter map pins by trip day").getByRole("tab", { name: /All Days/i }).click()
     await expect(page.getByText(/All Days · 2 pins/i)).toBeVisible()
-    await page.getByLabel("Filter map pins by trip day").getByRole("button", { name: /^Day 1/i }).click()
-    await expect(page.getByText(/Day 1 · 1 pins/i)).toBeVisible()
-    await page.getByLabel("Filter map pins by trip day").getByRole("button", { name: /^Day 2/i }).click()
-    await expect(page.getByText(/Day 2 · 1 pins/i)).toBeVisible()
+    await page.getByLabel("Filter map pins by trip day").getByRole("tab", { name: /^Day 1/i }).click()
+    await expect(page.getByText(/Day 1 · 1 pins?/i)).toBeVisible()
+    await page.getByLabel("Filter map pins by trip day").getByRole("tab", { name: /^Day 2/i }).click()
+    await expect(page.getByText(/Day 2 · 1 pins?/i)).toBeVisible()
   })
 
   test("[E2E-UC2.12-03] Zoom in, zoom out, and fit all pins on interactive map canvas", async ({
@@ -689,7 +768,7 @@ test.describe("UC 2.12 - View Interactive Trip Map", () => {
     await page
       .getByTestId("expanded-route-view")
       .getByLabel("Filter map pins by trip day")
-      .getByRole("button", { name: /All Days/i })
+      .getByRole("tab", { name: /All Days/i })
       .click()
     await expect(
       page.getByTestId("expanded-route-view").getByText(/All Days · 2 pins/i),
@@ -749,6 +828,69 @@ test.describe("UC 2.12 - View Interactive Trip Map", () => {
       },
     })
     expect(customLoc.status()).toBe(201)
+  })
+
+  test("[E2E-UC2.12-06] Render OSRM road route metrics, Google Maps link, and Haversine fallback", async ({
+    page,
+  }) => {
+    await registerApiUser(page.request, "uc212.osrm", "OSRM User")
+    const locs = await (await page.request.get("/api/v1/locations?city=dalat&limit=3")).json()
+    const trip = await createTrip(page.request, {
+      title: "OSRM Route Trip",
+      initial_activities: [
+        { location_id: locs[0].location_id, title: locs[0].name, day_index: 0, start_time: "08:00" },
+        { location_id: locs[1].location_id, title: locs[1].name, day_index: 0, start_time: "10:00" },
+        { location_id: locs[2].location_id, title: locs[2].name, day_index: 0, start_time: "13:00" },
+      ],
+    })
+
+    await page.route("**/route/v1/driving/**", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          code: "Ok",
+          routes: [
+            {
+              distance: 5400,
+              duration: 720,
+              geometry: {
+                type: "LineString",
+                coordinates: [
+                  [locs[0].longitude, locs[0].latitude],
+                  [locs[1].longitude, locs[1].latitude],
+                  [locs[2].longitude, locs[2].latitude],
+                ],
+              },
+              legs: [
+                { distance: 2400, duration: 300 },
+                { distance: 3000, duration: 420 },
+              ],
+            },
+          ],
+        }),
+      })
+    })
+
+    await page.goto(`/trip/${trip.trip_code}`)
+    const gmapsLink = page.getByTestId("map-open-google-route")
+    await expect(gmapsLink).toBeVisible()
+    const href = await gmapsLink.getAttribute("href")
+    expect(href).toContain("https://www.google.com/maps/dir/")
+    await expect(page.getByText(/5\.4\s*km/i).first()).toBeVisible()
+
+    // Click pin 2 to confirm per-leg incoming badge
+    const pin2 = page.locator(`button[title*="${locs[1].name}"]`).first()
+    await pin2.click()
+    await expect(page.getByTestId("map-active-pin-leg")).toBeVisible()
+
+    // Verify graceful Haversine fallback when OSRM returns HTTP 500
+    await page.unroute("**/route/v1/driving/**")
+    await page.route("**/route/v1/driving/**", async (route) => {
+      await route.fulfill({ status: 500, contentType: "application/json", body: "{}" })
+    })
+    await page.reload()
+    await expect(page.getByTestId("map-open-google-route")).toBeVisible()
   })
 })
 
@@ -867,10 +1009,10 @@ test.describe("UC 2.23 - Mark Debt as Settled", () => {
     })
 
     await page.goto(`/trip/${trip.trip_code}/expenses`)
-    await page.getByRole("button", { name: /Settlement/i }).click()
+    await page.getByRole("tab", { name: /Settlement/i }).click()
     await page.getByRole("button", { name: /Mark settled/i }).click()
     await page.getByLabel(/Payment method/i).selectOption("Cash")
-    await page.getByPlaceholder(/Vietcombank/i).fill("Paid at cafe")
+    await page.getByPlaceholder(/Transfer reference/i).fill("Paid at cafe")
     await page.getByRole("button", { name: /Confirm Settled/i }).click()
     await expect(page.getByText(/Recorded settlements/i)).toBeVisible()
     await expect(page.getByText(/Cash/i).first()).toBeVisible()
@@ -940,8 +1082,9 @@ test.describe("UC 2.23 - Mark Debt as Settled", () => {
     })
 
     await page.goto(`/trip/${trip.trip_code}/expenses`)
-    await page.getByRole("button", { name: /Settlement/i }).click()
+    await page.getByRole("tab", { name: /Settlement/i }).click()
     await page.getByRole("button", { name: /Undo/i }).click()
+    await page.getByRole("button", { name: /^Reverse Settlement$/i }).click()
     await expect(page.getByRole("button", { name: /Mark settled/i })).toBeVisible()
     await bob.ctx.close()
   })
@@ -1152,7 +1295,7 @@ test.describe("UC 2.24 - Join Trip via Invite Link, QR Code and Email Invitation
     const oldToken = trip.invite_token
 
     await page.goto(`/trip/${trip.trip_code}/buddies`)
-    await page.getByRole("button", { name: /By link/i }).click()
+    await page.getByRole("tab", { name: /By link/i }).click()
     await expect(page.locator("svg[role='img'], svg title").first()).toBeAttached()
     await page.getByRole("button", { name: /New link/i }).click()
     await page.getByRole("button", { name: /^Confirm$/i }).click()

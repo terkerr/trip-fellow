@@ -29,7 +29,7 @@
 - **Dual-Channel Notifications, Open-Meteo Weather Alerts & Discord Setup Guide/Invite Link (`0006_notifications_and_weather`, `0009_add_discord_invite_url`, `notifications.py`, `NotificationBell.tsx`, `TripNotificationsView.tsx`, `DiscordSetupGuideModal.tsx`)**
   - Persistent In-App notifications, optional SSRF-validated per-trip Discord Incoming Webhooks, optional validated Discord server invite link (`discord_invite_url`, editable by Trip Leader only, visible to all trip members as a one-click **"Join Discord Server"** button), accessible English Setup Guide modal (`DiscordSetupGuideModal.tsx`), Open-Meteo Forecast & Geocoding alerts via `APScheduler` (`ENABLE_SCHEDULER`), evening briefings, severe alert cooldowns, and manual trigger endpoints.
 - **Automated Testing & Coverage Infrastructure (`scripts/testing_agents/`, `scripts/run_unit_tests.sh`, `scripts/run_system_tests.sh`)**
-  - Backend pytest & coverage agent (`test_auth_unit.py`, `test_schedule_api.py`, `test_expenses.py`, `test_expenses_api.py`, `test_buddies_expenses_map.py`, `test_catalog_coordinates.py`, `test_notifications.py`, `test_weather_notifications.py`) and Frontend Vitest + Playwright harness.
+  - Backend pytest & coverage agent (`9` registered suites: `test_auth_unit.py`, `test_schedule_api.py`, `test_catalog_coordinates.py`, `test_buddies_expenses_map.py`, `test_expenses_api.py`, `test_expenses.py`, `test_ai_unit.py`, `test_notifications.py`, `test_weather_notifications.py`) and Frontend Vitest + Playwright harness (`12` registered unit suites incl. `routeMetrics.test.ts` and `TripEmbeddedMap.test.tsx`, plus 4 E2E spec files covering `UC 2.1` to `UC 2.25`).
 
 ---
 

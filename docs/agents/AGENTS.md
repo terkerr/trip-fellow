@@ -8,7 +8,7 @@
 
 The repository implements **Milestone 1 (Authentication Foundation)**, **Milestone 2 (Trip & Schedule Creation with Seeded Location Catalog)**, **Milestone 3 (Trip Buddies Collaboration, Shared Expenses & Personal Budget Sync, and Interactive Embedded Map)**, **AI-Assisted Itinerary Generation** (`app/api/v1/ai.py`, `gemini_client.py`, `itinerary_generator.py`), and the **Dual-Channel Notification & Weather Alert System** (persistent In-App notifications, optional per-trip Discord Incoming Webhooks, Open-Meteo Forecast + Geocoding alerts via `APScheduler`). See [DEVELOPMENT_STATUS.md](./DEVELOPMENT_STATUS.md) for verified behavior and remaining roadmap items.
 
-For Expense Sharing tasks, read UC 2.4, 2.6, 2.11, 2.24, and 2.25 in the [Use-Case Specification v2.1](../requirements/TripFellow-Use-Case-Specs-v2.1.pdf), §§4.3 and 4.8 of the [SAD v2.0](../analysis-and-design/TripFellow-SAD-v2.0.pdf), and the corresponding [PA4 test cases](../../pa/pa4/TripFellow-Test-Cases-v1.0.pdf). TC-UC2.11-06 defines category filtering, the filtered subtotal, and CSV export.
+For Expense Sharing tasks, read UC 2.4, 2.6, 2.11, and 2.23 in the [Use-Case Specification v3.0](../requirements/TripFellow-Use-Case-Specs-v3.0.pdf), §§4.4 and 4.8 of the [SAD v3.0](../analysis-and-design/TripFellow-SAD-v3.0.pdf), and the corresponding [PA5 test cases](../../pa/pa5/TripFellow-Test-Cases-v2.0.pdf). TC-UC2.4-02 and TC-UC2.6-05 define custom category filtering and CSV export.
 
 ## 2. Fixed Technology Stack
 
@@ -150,15 +150,15 @@ All feature development and verification in this repository MUST follow the **PA
 - **Test Design Rules**: Every component's unit test suite MUST assert expected outputs and cover:
   1. **Normal cases** (happy paths & typical inputs),
   2. **Boundary cases (BVA)** (empty/min/max lengths, zero/negative/precision limits, date/day bounds, pagination/quota limits such as 20 custom categories or 200 imported activities), and
-  3. **Error / exception cases** (`401`/`403`/`404`/`409`/`422`/`503`, invalid tokens, expired OTPs, external API failures, permission violations).
+  3. **Error / exception cases** (`401`/`403`/`404`/`409`/`422`/`503`, invalid tokens, revoked sessions, external API failures, permission violations).
 - **Single-Command Execution**: All unit tests MUST be runnable via a single documented command (e.g., `./scripts/run_unit_tests.sh`, `pytest`, `pnpm test:unit`), and that exact command MUST be kept up to date in the root `README.md`.
 
 ### 8.2 Automated System & UI Testing (`c.2`)
 
 - **Framework**: Use **Playwright** (`@playwright/test`, under `tests/e2e/` or `src/frontend/e2e/`) against the live running application (FastAPI backend + Vite/Nginx frontend).
-- **Scenario Requirement**: Implement **at least 5 automated system/UI test scenarios per Use Case** across implemented use cases (`UC 2.1 – UC 2.26`).
+- **Scenario Requirement**: Implement **at least 5 automated system/UI test scenarios per Use Case** across implemented use cases (`UC 2.1` to `UC 2.25`).
 - **Functional Coverage (`>= 80%`)**:
-  - Maintain a machine-readable feature/use-case mapping file (e.g., `tests/e2e/functional_coverage_map.json`) listing all application features (`UC 2.1 – UC 2.26`) and mapping each Playwright scenario ID to the feature(s) it exercises.
+  - Maintain a machine-readable feature/use-case mapping file (`src/frontend/e2e/functional_coverage_map.json`) listing all application features (`UC 2.1` to `UC 2.25`) and mapping each Playwright scenario ID to the feature(s) it exercises.
   - Report: `Functional coverage = (number of features tested by automated system tests / total number of features) × 100%` (must be **>= 80%**).
 
 ### 8.3 Code Coverage Measurement (`c.3`)

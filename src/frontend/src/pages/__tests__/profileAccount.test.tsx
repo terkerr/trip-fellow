@@ -195,13 +195,40 @@ describe("Profile, Change Password, Logout Scope & Delete Account Flows", () => 
     const user = userEvent.setup()
     vi.mocked(authApi.getDeletionCheck).mockResolvedValueOnce({
       can_delete: false,
-      blocking_trips: [{ trip_id: "t1", trip_code: "12345678", title: "Shared Đà Lạt" }],
+      blocking_trips: [
+        {
+          trip_id: "t1",
+          trip_code: "12345678",
+          title: "Shared Đà Lạt",
+          candidates: [
+            { user_id: "u2", full_name: "Bob Successor", email: "bob@example.com", role: "co_leader" },
+            { user_id: "u3", full_name: "Cara Member", email: "cara@example.com", role: "member" },
+          ],
+        },
+      ],
     })
 
-    renderProfileRoute("/profile")
+    const rFirst = renderProfileRoute("/profile")
     await user.click(screen.getByRole("button", { name: /Delete account/i }))
     expect(await screen.findByText(/Shared Đà Lạt/i)).toBeInTheDocument()
     expect(screen.getByRole("button", { name: /Delete Account Permanently/i })).toBeDisabled()
+    await user.click(screen.getByTestId("handoff-option-manual"))
+    await user.selectOptions(screen.getByLabelText(/New leader for Shared Đà Lạt/i), "u3")
+    await user.click(screen.getByTestId("handoff-option-random"))
+    await user.type(screen.getByLabelText(/Current password/i), "Password123!")
+    await user.type(screen.getByPlaceholderText("DELETE"), "DELETE")
+    await user.click(screen.getByRole("checkbox"))
+    vi.mocked(authApi.deleteMe).mockResolvedValueOnce({
+      deleted: true,
+      message: "Account deleted",
+    } as never)
+    await user.click(screen.getByRole("button", { name: /Delete Account Permanently/i }))
+    await waitFor(() =>
+      expect(vi.mocked(authApi.deleteMe).mock.calls[0]?.[0]).toEqual(
+        expect.objectContaining({ leader_handoff_mode: "random" }),
+      ),
+    )
+    rFirst.unmount()
 
     // Test server 401 wrong password when guard allows deletion
     vi.mocked(authApi.getDeletionCheck).mockResolvedValue({
@@ -558,7 +585,7 @@ describe("Profile, Change Password, Logout Scope & Delete Account Flows", () => 
 
     // AI Planner route
     const rAi = renderProfileRoute("/ai-planner")
-    expect(await screen.findByText(/AI Planner Debug Console/i)).toBeInTheDocument()
+    expect(await screen.findByText(/AI Planner Sandbox/i)).toBeInTheDocument()
     rAi.unmount()
 
     // Trip-scoped tabs: Expenses, Buddies, Notifications
@@ -594,7 +621,7 @@ describe("Profile, Change Password, Logout Scope & Delete Account Flows", () => 
     rExp.unmount()
 
     const rBud = renderProfileRoute("/trip/10000001/buddies")
-    expect(await screen.findByRole("heading", { name: "Travelers" })).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: /^Travelers/i })).toBeInTheDocument()
     rBud.unmount()
 
     const rNotif = renderProfileRoute("/trip/10000001/notifications")

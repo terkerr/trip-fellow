@@ -1,9 +1,12 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   ArrowDown,
   ArrowRight,
   ArrowUp,
+  CalendarClock,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Download,
   Edit3,
@@ -43,12 +46,19 @@ import { ModalDialog } from "@/components/schedule/ModalDialog"
 import { TripEmbeddedMap } from "@/components/schedule/TripEmbeddedMap"
 import {
   addDaysIso,
+  computeEdgeAutoScrollVelocity,
+  computeNowLineIndex,
   diffDaysInclusive,
   formatDateRange,
   formatDayHeader,
+  formatMinutesToTime,
   formatMoney,
   getCategoryTagClass,
+  getDayTemporalStatus,
+  getTripTodayIndex,
   normalizeImportedItinerary,
+  parseTimeToMinutes,
+  toIsoDate,
 } from "@/lib/scheduleUtils"
 
 function isDraftActivityId(id: string): boolean {
@@ -139,12 +149,31 @@ export function PlannerView({
     activityId: string
     position: "before" | "after"
   } | null>(null)
+  const [dragOverChipDay, setDragOverChipDay] = useState<number | null>(null)
+  const [autoScrollDir, setAutoScrollDir] = useState<"left" | "right" | null>(
+    null,
+  )
+  const [canScrollLeft, setCanScrollLeft] = useState(false)
+  const [canScrollRight, setCanScrollRight] = useState(false)
+  const [isPanningBoard, setIsPanningBoard] = useState(false)
+  const [now, setNow] = useState(() => new Date())
   const [justMovedId, setJustMovedId] = useState<string | null>(null)
   const cardRefs = useRef<Map<string, HTMLElement>>(new Map())
+  const columnRefs = useRef<Map<number, HTMLElement>>(new Map())
+  const dayChipRefs = useRef<Map<number, HTMLButtonElement>>(new Map())
+  const kanbanRef = useRef<HTMLDivElement>(null)
   const drawerRef = useRef<HTMLElement>(null)
   const prevRectsRef = useRef<Map<string, DOMRect>>(new Map())
   const justMovedTimerRef = useRef<number | null>(null)
   const draftCounterRef = useRef(0)
+  const autoScrollVelocityRef = useRef(0)
+  const autoScrollRafRef = useRef<number | null>(null)
+  const panStateRef = useRef<{
+    pointerId: number
+    startX: number
+    startScrollLeft: number
+  } | null>(null)
+  const initialTodayScrollTripRef = useRef<string | null>(null)
 
   // Manual Save draft state (all edits staged until user clicks Save Changes)
   const [draftTrip, setDraftTrip] = useState<TripDetail | null>(null)
@@ -201,7 +230,18 @@ export function PlannerView({
       if (justMovedTimerRef.current !== null) {
         window.clearTimeout(justMovedTimerRef.current)
       }
+      if (autoScrollRafRef.current !== null) {
+        window.cancelAnimationFrame(autoScrollRafRef.current)
+      }
     }
+  }, [])
+
+  // Keep live "Now" clock fresh for Today column indicator & current-time line
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setNow(new Date())
+    }, 60_000)
+    return () => window.clearInterval(interval)
   }, [])
 
   const {
@@ -303,12 +343,192 @@ export function PlannerView({
     }, 680)
   }
 
-  const clearDragState = () => {
+  const clearDragState = useCallback(() => {
     setDraggedId(null)
     setDragOverDay(null)
     setDragOverDropzoneDay(null)
     setDragOverTarget(null)
-  }
+    setDragOverChipDay(null)
+    autoScrollVelocityRef.current = 0
+    setAutoScrollDir(null)
+  }, [])
+
+  const todayIso = useMemo(() => toIsoDate(now), [now])
+  const nowMinutes = now.getHours() * 60 + now.getMinutes()
+  const nowLabel = formatMinutesToTime(nowMinutes)
+
+  const todayDayIndex = useMemo(
+    () =>
+      trip
+        ? getTripTodayIndex(trip.start_date, trip.end_date, todayIso)
+        : null,
+    [trip, todayIso],
+  )
+
+  const updateBoardScrollEdges = useCallback(() => {
+    const el = kanbanRef.current
+    if (!el) {
+      setCanScrollLeft(false)
+      setCanScrollRight(false)
+      return
+    }
+    const maxScroll = el.scrollWidth - el.clientWidth
+    setCanScrollLeft(el.scrollLeft > 4)
+    setCanScrollRight(maxScroll > 4 && el.scrollLeft < maxScroll - 4)
+  }, [])
+
+  const scrollToDay = useCallback(
+    (dayIndex: number, behavior: ScrollBehavior = "smooth") => {
+      setFocusedDay(dayIndex)
+      const col = columnRefs.current.get(dayIndex)
+      const board = kanbanRef.current
+      if (col && board && board.scrollWidth > board.clientWidth + 4) {
+        const targetLeft = Math.max(
+          0,
+          col.offsetLeft - Math.max(24, (board.clientWidth - col.offsetWidth) / 2),
+        )
+        if (typeof board.scrollTo === "function") {
+          board.scrollTo({ left: targetLeft, behavior })
+        } else {
+          board.scrollLeft = targetLeft
+        }
+      }
+      const chip = dayChipRefs.current.get(dayIndex)
+      if (chip && typeof chip.scrollIntoView === "function") {
+        chip.scrollIntoView({ behavior, block: "nearest", inline: "center" })
+      }
+    },
+    [],
+  )
+
+  const scrollBoardBy = useCallback((direction: -1 | 1) => {
+    const board = kanbanRef.current
+    if (!board) return
+    const step = Math.max(280, Math.round(board.clientWidth * 0.72))
+    if (typeof board.scrollBy === "function") {
+      board.scrollBy({ left: direction * step, behavior: "smooth" })
+    } else {
+      board.scrollLeft += direction * step
+    }
+  }, [])
+
+  // Track horizontal overflow edges for floating arrows & fade indicators
+  useEffect(() => {
+    updateBoardScrollEdges()
+    const el = kanbanRef.current
+    if (!el) return
+    const onResize = () => updateBoardScrollEdges()
+    window.addEventListener("resize", onResize)
+    let observer: ResizeObserver | null = null
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(updateBoardScrollEdges)
+      observer.observe(el)
+    }
+    return () => {
+      window.removeEventListener("resize", onResize)
+      observer?.disconnect()
+    }
+  }, [trip?.trip_id, trip?.duration_days, drawerOpen, updateBoardScrollEdges])
+
+  // Auto-scroll smoothly to Today once when opening an active multi-day trip
+  useEffect(() => {
+    if (!trip || todayDayIndex === null) return
+    if (initialTodayScrollTripRef.current === trip.trip_id) return
+    initialTodayScrollTripRef.current = trip.trip_id
+    setFocusedDay(todayDayIndex)
+    setMapDay(todayDayIndex)
+    if (trip.duration_days > 3) {
+      window.requestAnimationFrame(() => {
+        scrollToDay(todayDayIndex, "auto")
+        updateBoardScrollEdges()
+      })
+    }
+  }, [trip, todayDayIndex, scrollToDay, updateBoardScrollEdges])
+
+  // Smooth edge auto-scroll loop while dragging an activity card on scrollable boards
+  useEffect(() => {
+    if (!draggedId || !trip || trip.duration_days <= 3) {
+      autoScrollVelocityRef.current = 0
+      setAutoScrollDir(null)
+      return
+    }
+
+    const updateVelocityFromPointer = (clientX: number, clientY: number) => {
+      const board = kanbanRef.current
+      if (!board) return
+      const rect = board.getBoundingClientRect()
+      // Avoid auto-scrolling horizontally when the user is dragging up to the Day Strip
+      if (clientY < rect.top - 24 || clientY > rect.bottom + 48) {
+        autoScrollVelocityRef.current = 0
+        setAutoScrollDir(null)
+        return
+      }
+      const velocity = computeEdgeAutoScrollVelocity(
+        clientX,
+        rect.left,
+        rect.right,
+        96,
+        18,
+      )
+      autoScrollVelocityRef.current = velocity
+      const maxScroll = board.scrollWidth - board.clientWidth
+      if (velocity < 0 && board.scrollLeft > 0) {
+        setAutoScrollDir("left")
+      } else if (velocity > 0 && board.scrollLeft < maxScroll - 1) {
+        setAutoScrollDir("right")
+      } else {
+        setAutoScrollDir(null)
+      }
+    }
+
+    const handleWindowDragOver = (e: DragEvent) => {
+      if (e.clientX === 0 && e.clientY === 0) return
+      updateVelocityFromPointer(e.clientX, e.clientY)
+    }
+
+    const handleWindowDragEnd = () => {
+      clearDragState()
+    }
+
+    let active = true
+    const tick = () => {
+      if (!active) return
+      const board = kanbanRef.current
+      const velocity = autoScrollVelocityRef.current
+      if (board && Math.abs(velocity) > 0.25) {
+        const prev = board.scrollLeft
+        const maxScroll = Math.max(0, board.scrollWidth - board.clientWidth)
+        const next = Math.max(0, Math.min(maxScroll, prev + velocity))
+        if (next !== prev) {
+          board.scrollLeft = next
+          updateBoardScrollEdges()
+        } else {
+          setAutoScrollDir(null)
+        }
+      }
+      autoScrollRafRef.current = window.requestAnimationFrame(tick)
+    }
+
+    // Use capture phase on dragover so child cards/dropzones calling stopPropagation() never block edge auto-scroll.
+    // Keep dragend/drop in bubble phase so target onDrop handlers execute before cleanup.
+    window.addEventListener("dragover", handleWindowDragOver, true)
+    window.addEventListener("dragend", handleWindowDragEnd)
+    window.addEventListener("drop", handleWindowDragEnd)
+    autoScrollRafRef.current = window.requestAnimationFrame(tick)
+
+    return () => {
+      active = false
+      window.removeEventListener("dragover", handleWindowDragOver, true)
+      window.removeEventListener("dragend", handleWindowDragEnd)
+      window.removeEventListener("drop", handleWindowDragEnd)
+      if (autoScrollRafRef.current !== null) {
+        window.cancelAnimationFrame(autoScrollRafRef.current)
+        autoScrollRafRef.current = null
+      }
+      autoScrollVelocityRef.current = 0
+      setAutoScrollDir(null)
+    }
+  }, [draggedId, trip, clearDragState, updateBoardScrollEdges])
 
   useEffect(() => {
     if (!trip) return
@@ -966,6 +1186,17 @@ export function PlannerView({
             </strong>{" "}
             ·{" "}
             <span className="pill pill-green">Trip total · {formatMoney(trip.total_spent, trip.base_currency)}</span>{" "}
+            {todayDayIndex !== null && (
+              <>
+                <span
+                  className="pill pill-today"
+                  data-testid="trip-in-progress-pill"
+                >
+                  <span className="today-pulse-dot" aria-hidden="true" />
+                  In Progress · Day {todayDayIndex + 1} of {trip.duration_days}
+                </span>{" "}
+              </>
+            )}
             <span className={`pill ${canEdit ? "pill-blue" : "pill-amber"}`}>
               {roleLabels[trip.role]}
             </span>
@@ -1034,7 +1265,9 @@ export function PlannerView({
             </button>
           </div>
           <span className="muted desktop-only">
-            Drag cards across days or pick curated places from the database.
+            {trip.duration_days > 3
+              ? "Drag cards to board edges to auto-scroll, or drop onto any day chip below."
+              : "Drag cards across days or pick curated places from the database."}
           </span>
         </div>
 
@@ -1050,334 +1283,605 @@ export function PlannerView({
         </div>
       </div>
 
+      {trip.duration_days > 1 && (
+        <div
+          className="day-strip-bar"
+          data-testid="planner-day-strip"
+          aria-label="Trip days quick navigator"
+        >
+          {todayDayIndex !== null && (
+            <button
+              type="button"
+              className="jump-today-btn"
+              data-testid="jump-to-today-btn"
+              onClick={() => {
+                scrollToDay(todayDayIndex)
+                setMapDay(todayDayIndex)
+              }}
+            >
+              <CalendarClock size={13} aria-hidden="true" />
+              <span>Today · Day {todayDayIndex + 1}</span>
+            </button>
+          )}
+
+          <div className="day-strip-scroll" role="tablist" aria-label="Jump to trip day">
+            {Array.from({ length: trip.duration_days }, (_, d) => {
+              const info = formatDayHeader(trip.start_date, d)
+              const count = trip.activities.filter((a) => a.day_index === d).length
+              const temporal = getDayTemporalStatus(info.isoDate, todayIso)
+              const isDropTarget = Boolean(draggedId && dragOverChipDay === d)
+              return (
+                <button
+                  key={d}
+                  ref={(el) => {
+                    if (el) dayChipRefs.current.set(d, el)
+                    else dayChipRefs.current.delete(d)
+                  }}
+                  type="button"
+                  role="tab"
+                  aria-selected={focusedDay === d}
+                  data-testid={`day-strip-chip-${d}`}
+                  className={`day-chip ${focusedDay === d ? "active" : ""} ${
+                    temporal === "today" ? "is-today" : ""
+                  } ${temporal === "past" ? "is-past" : ""} ${
+                    isDropTarget ? "drag-over-chip" : ""
+                  }`}
+                  onClick={() => scrollToDay(d)}
+                  onDragOver={(e) => {
+                    if (!canEdit || !draggedId) return
+                    e.preventDefault()
+                    e.dataTransfer.dropEffect = "move"
+                    if (dragOverChipDay !== d) setDragOverChipDay(d)
+                  }}
+                  onDragLeave={() => {
+                    setDragOverChipDay((curr) => (curr === d ? null : curr))
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault()
+                    if (draggedId) {
+                      moveActivity(draggedId, d)
+                      scrollToDay(d)
+                    }
+                    clearDragState()
+                  }}
+                >
+                  {temporal === "today" && (
+                    <span className="today-pulse-dot" aria-hidden="true" />
+                  )}
+                  <span className="day-chip-label">D{d + 1}</span>
+                  <span className="day-chip-date">{info.shortDate}</span>
+                  {count > 0 && <span className="day-chip-count">{count}</span>}
+                </button>
+              )
+            })}
+          </div>
+
+          {trip.duration_days > 3 && (
+            <div className="day-strip-arrows">
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Scroll timeline left"
+                disabled={!canScrollLeft}
+                onClick={() => scrollBoardBy(-1)}
+              >
+                <ChevronLeft size={15} />
+              </button>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Scroll timeline right"
+                disabled={!canScrollRight}
+                onClick={() => scrollBoardBy(1)}
+              >
+                <ChevronRight size={15} />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
       <div className={`planner-layout ${drawerOpen ? "" : "drawer-hidden"}`}>
         <div
-          className={`kanban ${trip.duration_days > 3 ? "kanban-scroll" : ""}`}
-          style={
-            trip.duration_days <= 3
-              ? {
-                  gridTemplateColumns: `repeat(${Math.max(trip.duration_days, 1)}, minmax(0, 1fr))`,
-                }
-              : undefined
-          }
+          className={`kanban-viewport ${canScrollLeft ? "has-left-fade" : ""} ${
+            canScrollRight ? "has-right-fade" : ""
+          } ${draggedId && trip.duration_days > 3 ? "is-dragging-scrollable" : ""}`}
         >
-          {Array.from({ length: trip.duration_days }, (_, d) => {
-            const dayInfo = formatDayHeader(trip.start_date, d)
-            const dayActivities = trip.activities.filter(
-              (a) => a.day_index === d,
-            )
-            const dayCost = dayActivities.reduce(
-              (sum, a) => sum + Number(a.estimated_cost || 0),
-              0,
-            )
+          {trip.duration_days > 3 && !draggedId && canScrollLeft && (
+            <button
+              type="button"
+              className="kanban-edge-btn left"
+              aria-label="Scroll days left"
+              onClick={() => scrollBoardBy(-1)}
+            >
+              <ChevronLeft size={18} />
+            </button>
+          )}
+          {trip.duration_days > 3 && !draggedId && canScrollRight && (
+            <button
+              type="button"
+              className="kanban-edge-btn right"
+              aria-label="Scroll days right"
+              onClick={() => scrollBoardBy(1)}
+            >
+              <ChevronRight size={18} />
+            </button>
+          )}
 
-            return (
-              <section
-                key={d}
-                className={`kanban-column ${focusedDay === d ? "focused-day" : ""} ${
-                  draggedId && dragOverDay === d ? "drag-over-column" : ""
+          {trip.duration_days > 3 && draggedId && (
+            <>
+              <div
+                className={`kanban-edge-glow left ${
+                  autoScrollDir === "left" ? "active" : ""
                 }`}
-                onClick={() => setFocusedDay(d)}
-                onDragOver={(e) => {
-                  if (!canEdit || !draggedId) return
-                  e.preventDefault()
-                  e.dataTransfer.dropEffect = "move"
-                  if (dragOverDay !== d) setDragOverDay(d)
-                }}
-                onDragLeave={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-                    setDragOverDay((curr) => (curr === d ? null : curr))
-                    setDragOverTarget((curr) => {
-                      if (!curr) return null
-                      const stillHere = dayActivities.some(
-                        (a) => a.activity_id === curr.activityId,
-                      )
-                      return stillHere ? null : curr
-                    })
-                  }
-                }}
-                onDrop={(e) => {
-                  e.preventDefault()
-                  if (draggedId) {
-                    moveActivity(draggedId, d)
-                  }
-                  clearDragState()
-                }}
+                data-testid="kanban-autoscroll-left"
+                aria-hidden="true"
               >
-                <div className="column-title">
-                  <div>
-                    <h2>
-                      Day {d + 1} <span>· {dayInfo.shortDate}</span>
-                    </h2>
-                    <small>
-                      {dayInfo.weekday} · {dayActivities.length}{" "}
-                      {dayActivities.length === 1 ? "activity" : "activities"}
-                    </small>
-                  </div>
-                  <span className="pill pill-neutral">
-                    {formatMoney(dayCost, trip.base_currency)}
-                  </span>
-                </div>
+                <ChevronLeft size={20} />
+              </div>
+              <div
+                className={`kanban-edge-glow right ${
+                  autoScrollDir === "right" ? "active" : ""
+                }`}
+                data-testid="kanban-autoscroll-right"
+                aria-hidden="true"
+              >
+                <ChevronRight size={20} />
+              </div>
+            </>
+          )}
 
-                <div className="column-cards">
-                  {dayActivities.map((act, idx) => {
-                    const isDragging = draggedId === act.activity_id
-                    const dropPos =
-                      draggedId &&
-                      draggedId !== act.activity_id &&
-                      dragOverTarget?.activityId === act.activity_id
-                        ? dragOverTarget.position
-                        : null
-                    return (
-                      <article
-                        key={act.activity_id}
-                        ref={(el) => {
-                          if (el) cardRefs.current.set(act.activity_id, el)
-                          else cardRefs.current.delete(act.activity_id)
-                        }}
-                        className={`activity-card ${
-                          selectedActivity?.activity_id === act.activity_id
-                            ? "selected-card"
+          <div
+            ref={kanbanRef}
+            data-testid="planner-kanban"
+            className={`kanban ${trip.duration_days > 3 ? "kanban-scroll" : ""} ${
+              trip.duration_days === 1 ? "kanban-single" : ""
+            } ${isPanningBoard ? "is-panning" : ""}`}
+            style={
+              trip.duration_days === 2 || trip.duration_days === 3
+                ? {
+                    gridTemplateColumns: `repeat(${trip.duration_days}, minmax(0, 1fr))`,
+                  }
+                : undefined
+            }
+            onScroll={updateBoardScrollEdges}
+            onPointerDown={(e) => {
+              if (trip.duration_days <= 3 || e.button !== 0) return
+              const target = e.target as HTMLElement
+              if (
+                target.closest(
+                  "article.activity-card, button, select, input, textarea, a, [draggable='true']",
+                )
+              ) {
+                return
+              }
+              const board = kanbanRef.current
+              if (!board) return
+              panStateRef.current = {
+                pointerId: e.pointerId,
+                startX: e.clientX,
+                startScrollLeft: board.scrollLeft,
+              }
+              setIsPanningBoard(true)
+              if (typeof e.currentTarget.setPointerCapture === "function") {
+                e.currentTarget.setPointerCapture(e.pointerId)
+              }
+            }}
+            onPointerMove={(e) => {
+              const pan = panStateRef.current
+              const board = kanbanRef.current
+              if (!pan || !board) return
+              const dx = e.clientX - pan.startX
+              board.scrollLeft = pan.startScrollLeft - dx
+              updateBoardScrollEdges()
+            }}
+            onPointerUp={() => {
+              if (panStateRef.current) {
+                panStateRef.current = null
+                setIsPanningBoard(false)
+              }
+            }}
+            onPointerCancel={() => {
+              if (panStateRef.current) {
+                panStateRef.current = null
+                setIsPanningBoard(false)
+              }
+            }}
+          >
+            {Array.from({ length: trip.duration_days }, (_, d) => {
+              const dayInfo = formatDayHeader(trip.start_date, d)
+              const temporal = getDayTemporalStatus(dayInfo.isoDate, todayIso)
+              const dayActivities = trip.activities.filter(
+                (a) => a.day_index === d,
+              )
+              const dayCost = dayActivities.reduce(
+                (sum, a) => sum + Number(a.estimated_cost || 0),
+                0,
+              )
+              const nowLineIdx =
+                temporal === "today"
+                  ? computeNowLineIndex(dayActivities, nowMinutes)
+                  : -1
+
+              return (
+                <section
+                  key={d}
+                  ref={(el) => {
+                    if (el) columnRefs.current.set(d, el)
+                    else columnRefs.current.delete(d)
+                  }}
+                  data-testid={`kanban-day-${d}`}
+                  className={`kanban-column ${focusedDay === d ? "focused-day" : ""} ${
+                    temporal === "today" ? "is-today" : ""
+                  } ${temporal === "past" ? "is-past" : ""} ${
+                    draggedId && dragOverDay === d ? "drag-over-column" : ""
+                  }`}
+                  onClick={() => setFocusedDay(d)}
+                  onDragOver={(e) => {
+                    if (!canEdit || !draggedId) return
+                    e.preventDefault()
+                    e.dataTransfer.dropEffect = "move"
+                    if (dragOverDay !== d) setDragOverDay(d)
+                  }}
+                  onDragLeave={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                      setDragOverDay((curr) => (curr === d ? null : curr))
+                      setDragOverTarget((curr) => {
+                        if (!curr) return null
+                        const stillHere = dayActivities.some(
+                          (a) => a.activity_id === curr.activityId,
+                        )
+                        return stillHere ? null : curr
+                      })
+                    }
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault()
+                    if (draggedId) {
+                      moveActivity(draggedId, d)
+                    }
+                    clearDragState()
+                  }}
+                >
+                  <div className="column-title">
+                    <div>
+                      <h2>
+                        Day {d + 1} <span>· {dayInfo.shortDate}</span>
+                        {temporal === "today" && (
+                          <span
+                            className="today-badge"
+                            data-testid="today-column-badge"
+                          >
+                            <span className="today-pulse-dot" aria-hidden="true" />
+                            Today
+                          </span>
+                        )}
+                        {temporal === "past" && (
+                          <span className="past-badge" data-testid="past-column-badge">
+                            Past
+                          </span>
+                        )}
+                      </h2>
+                      <small>
+                        {dayInfo.weekday} · {dayActivities.length}{" "}
+                        {dayActivities.length === 1 ? "activity" : "activities"}
+                      </small>
+                    </div>
+                    <span className="pill pill-neutral">
+                      {formatMoney(dayCost, trip.base_currency)}
+                    </span>
+                  </div>
+
+                  <div className="column-cards">
+                    {temporal === "today" && dayActivities.length === 0 && (
+                      <div
+                        className="now-time-line"
+                        data-testid="now-time-line"
+                        aria-label={`Current time ${nowLabel}`}
+                      >
+                        <span className="now-time-dot" aria-hidden="true" />
+                        <span className="now-time-label">{nowLabel} · Now</span>
+                        <span className="now-time-rule" aria-hidden="true" />
+                      </div>
+                    )}
+
+                    {dayActivities.map((act, idx) => {
+                      const isDragging = draggedId === act.activity_id
+                      const dropPos =
+                        draggedId &&
+                        draggedId !== act.activity_id &&
+                        dragOverTarget?.activityId === act.activity_id
+                          ? dragOverTarget.position
+                          : null
+                      const actEndOrStartMins =
+                        parseTimeToMinutes(act.end_time || act.start_time)
+                      const isPastTodayActivity =
+                        temporal === "today" &&
+                        actEndOrStartMins !== null &&
+                        actEndOrStartMins < nowMinutes
+                      return (
+                        <div key={act.activity_id} className="activity-slot">
+                          {temporal === "today" && nowLineIdx === idx && (
+                            <div
+                              className="now-time-line"
+                              data-testid="now-time-line"
+                              aria-label={`Current time ${nowLabel}`}
+                            >
+                              <span className="now-time-dot" aria-hidden="true" />
+                              <span className="now-time-label">
+                                {nowLabel} · Now
+                              </span>
+                              <span className="now-time-rule" aria-hidden="true" />
+                            </div>
+                          )}
+                          <article
+                            ref={(el) => {
+                              if (el) cardRefs.current.set(act.activity_id, el)
+                              else cardRefs.current.delete(act.activity_id)
+                            }}
+                            className={`activity-card ${
+                              selectedActivity?.activity_id === act.activity_id
+                                ? "selected-card"
+                                : ""
+                            } ${isDragging ? "dragging" : ""} ${
+                              dropPos === "before" ? "drop-before" : ""
+                            } ${dropPos === "after" ? "drop-after" : ""} ${
+                              justMovedId === act.activity_id ? "just-moved" : ""
+                            } ${isPastTodayActivity ? "is-past-activity" : ""}`}
+                            draggable={canEdit && !saveDraftMutation.isPending}
+                            onDragStart={(e) => {
+                              e.dataTransfer.effectAllowed = "move"
+                              e.dataTransfer.setData("text/plain", act.activity_id)
+                              setDraggedId(act.activity_id)
+                              setDragOverDay(d)
+                            }}
+                            onDragEnd={() => clearDragState()}
+                            onDragOver={(e) => {
+                              if (!draggedId || draggedId === act.activity_id) return
+                              e.preventDefault()
+                              e.stopPropagation()
+                              e.dataTransfer.dropEffect = "move"
+                              const rect = e.currentTarget.getBoundingClientRect()
+                              const position: "before" | "after" =
+                                e.clientY < rect.top + rect.height / 2
+                                  ? "before"
+                                  : "after"
+                              setDragOverDay(d)
+                              setDragOverDropzoneDay(null)
+                              if (
+                                dragOverTarget?.activityId !== act.activity_id ||
+                                dragOverTarget.position !== position
+                              ) {
+                                setDragOverTarget({
+                                  activityId: act.activity_id,
+                                  position,
+                                })
+                              }
+                            }}
+                            onDrop={(e) => {
+                              e.preventDefault()
+                              e.stopPropagation()
+                              const rect = e.currentTarget.getBoundingClientRect()
+                              const position: "before" | "after" =
+                                e.clientY < rect.top + rect.height / 2
+                                  ? "before"
+                                  : "after"
+                              handleDropOnCard(act, d, position)
+                            }}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              openActivityDetails(act, d)
+                            }}
+                          >
+                            <div className="activity-card-top">
+                              <span className="drag-handle" aria-hidden="true">
+                                ⠿
+                              </span>
+                              <time>
+                                {act.start_time}
+                                {act.end_time ? ` – ${act.end_time}` : ""}
+                              </time>
+                              <span
+                                className={`category-tag ${getCategoryTagClass(act.category)}`}
+                              >
+                                {act.category}
+                              </span>
+                              {canEdit && (
+                                <button
+                                  type="button"
+                                  className="delete-activity"
+                                  aria-label={`Remove ${act.title}`}
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    handleDeleteActivity(act)
+                                  }}
+                                >
+                                  ×
+                                </button>
+                              )}
+                            </div>
+
+                            <h3>{act.title}</h3>
+
+                            <p>
+                              <MapPin size={12} />
+                              <span>
+                                {act.location?.address ||
+                                  act.location_name ||
+                                  trip.destination}
+                              </span>
+                            </p>
+
+                            {act.location?.rating != null && (
+                              <div className="activity-place-meta">
+                                <span className="rating-badge">
+                                  <Star size={10} fill="currentColor" />
+                                  {act.location.rating.toFixed(1)}
+                                </span>
+                                {act.location.opening_hours?.[0] && (
+                                  <small>{act.location.opening_hours[0]}</small>
+                                )}
+                              </div>
+                            )}
+
+                            <div className="activity-card-bottom">
+                              <span>
+                                {Number(act.estimated_cost) > 0
+                                  ? `Est. ${formatMoney(Number(act.estimated_cost), trip.base_currency)}`
+                                  : "Free / Flexible"}
+                              </span>
+                              <div className="activity-card-controls">
+                                {canEdit && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      aria-label={`Move ${act.title} up`}
+                                      disabled={idx === 0}
+                                      onClick={(e) => {
+                                        e.stopPropagation()
+                                        shiftWithinDay(act, -1)
+                                      }}
+                                    >
+                                      <ArrowUp size={12} />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      aria-label={`Move ${act.title} down`}
+                                      disabled={idx === dayActivities.length - 1}
+                                      onClick={(e) => {
+                                        e.stopPropagation()
+                                        shiftWithinDay(act, 1)
+                                      }}
+                                    >
+                                      <ArrowDown size={12} />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      aria-label={`Edit ${act.title}`}
+                                      onClick={(e) => {
+                                        e.stopPropagation()
+                                        setEditingActivity(act)
+                                        setActivityModalDay(d)
+                                      }}
+                                    >
+                                      <Edit3 size={12} />
+                                    </button>
+                                  </>
+                                )}
+                                <button
+                                  type="button"
+                                  aria-label={`Comments on ${act.title}`}
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    setSelectedActivityId(act.activity_id)
+                                    setDrawerOpen(true)
+                                  }}
+                                >
+                                  <MessageSquare size={12} />
+                                  {act.comments_count}
+                                </button>
+                              </div>
+                            </div>
+
+                            {canEdit && trip.duration_days > 1 && (
+                              <select
+                                aria-label={`Move ${act.title} to day`}
+                                className="move-day"
+                                value={act.day_index}
+                                onClick={(e) => e.stopPropagation()}
+                                onChange={(e) =>
+                                  moveActivity(
+                                    act.activity_id,
+                                    Number(e.target.value),
+                                  )
+                                }
+                              >
+                                {Array.from(
+                                  { length: trip.duration_days },
+                                  (_, target) => (
+                                    <option key={target} value={target}>
+                                      Move to Day {target + 1}
+                                    </option>
+                                  ),
+                                )}
+                              </select>
+                            )}
+                          </article>
+                        </div>
+                      )
+                    })}
+
+                    {temporal === "today" &&
+                      dayActivities.length > 0 &&
+                      nowLineIdx === dayActivities.length && (
+                        <div
+                          className="now-time-line"
+                          data-testid="now-time-line"
+                          aria-label={`Current time ${nowLabel}`}
+                        >
+                          <span className="now-time-dot" aria-hidden="true" />
+                          <span className="now-time-label">
+                            {nowLabel} · Now
+                          </span>
+                          <span className="now-time-rule" aria-hidden="true" />
+                        </div>
+                      )}
+
+                    {canEdit && (
+                      <button
+                        type="button"
+                        className={`dropzone ${
+                          draggedId && dragOverDropzoneDay === d
+                            ? "drag-over-zone"
                             : ""
-                        } ${isDragging ? "dragging" : ""} ${
-                          dropPos === "before" ? "drop-before" : ""
-                        } ${dropPos === "after" ? "drop-after" : ""} ${
-                          justMovedId === act.activity_id ? "just-moved" : ""
                         }`}
-                        draggable={canEdit && !saveDraftMutation.isPending}
-                        onDragStart={(e) => {
-                          e.dataTransfer.effectAllowed = "move"
-                          e.dataTransfer.setData("text/plain", act.activity_id)
-                          setDraggedId(act.activity_id)
-                          setDragOverDay(d)
-                        }}
-                        onDragEnd={() => clearDragState()}
                         onDragOver={(e) => {
-                          if (!draggedId || draggedId === act.activity_id) return
+                          if (!draggedId) return
                           e.preventDefault()
                           e.stopPropagation()
-                          e.dataTransfer.dropEffect = "move"
-                          const rect = e.currentTarget.getBoundingClientRect()
-                          const position: "before" | "after" =
-                            e.clientY < rect.top + rect.height / 2
-                              ? "before"
-                              : "after"
                           setDragOverDay(d)
-                          setDragOverDropzoneDay(null)
-                          if (
-                            dragOverTarget?.activityId !== act.activity_id ||
-                            dragOverTarget.position !== position
-                          ) {
-                            setDragOverTarget({
-                              activityId: act.activity_id,
-                              position,
-                            })
+                          setDragOverTarget(null)
+                          if (dragOverDropzoneDay !== d) {
+                            setDragOverDropzoneDay(d)
                           }
+                        }}
+                        onDragLeave={() => {
+                          setDragOverDropzoneDay((curr) =>
+                            curr === d ? null : curr,
+                          )
                         }}
                         onDrop={(e) => {
                           e.preventDefault()
                           e.stopPropagation()
-                          const rect = e.currentTarget.getBoundingClientRect()
-                          const position: "before" | "after" =
-                            e.clientY < rect.top + rect.height / 2
-                              ? "before"
-                              : "after"
-                          handleDropOnCard(act, d, position)
+                          if (draggedId) {
+                            moveActivity(draggedId, d)
+                          }
+                          clearDragState()
                         }}
                         onClick={(e) => {
                           e.stopPropagation()
-                          openActivityDetails(act, d)
+                          setEditingActivity(null)
+                          setActivityModalDay(d)
                         }}
                       >
-                        <div className="activity-card-top">
-                          <span className="drag-handle" aria-hidden="true">
-                            ⠿
-                          </span>
-                          <time>
-                            {act.start_time}
-                            {act.end_time ? ` – ${act.end_time}` : ""}
-                          </time>
-                          <span
-                            className={`category-tag ${getCategoryTagClass(act.category)}`}
-                          >
-                            {act.category}
-                          </span>
-                          {canEdit && (
-                            <button
-                              type="button"
-                              className="delete-activity"
-                              aria-label={`Remove ${act.title}`}
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                handleDeleteActivity(act)
-                              }}
-                            >
-                              ×
-                            </button>
-                          )}
-                        </div>
+                        <Plus size={15} />
+                        {`Add place or activity to Day ${d + 1}`}
+                      </button>
+                    )}
+                  </div>
 
-                        <h3>{act.title}</h3>
-
-                        <p>
-                          <MapPin size={12} />
-                          <span>
-                            {act.location?.address ||
-                              act.location_name ||
-                              trip.destination}
-                          </span>
-                        </p>
-
-                        {act.location?.rating != null && (
-                          <div className="activity-place-meta">
-                            <span className="rating-badge">
-                              <Star size={10} fill="currentColor" />
-                              {act.location.rating.toFixed(1)}
-                            </span>
-                            {act.location.opening_hours?.[0] && (
-                              <small>{act.location.opening_hours[0]}</small>
-                            )}
-                          </div>
-                        )}
-
-                        <div className="activity-card-bottom">
-                          <span>
-                            {Number(act.estimated_cost) > 0
-                              ? `Est. ${formatMoney(Number(act.estimated_cost), trip.base_currency)}`
-                              : "Free / Flexible"}
-                          </span>
-                          <div className="activity-card-controls">
-                            {canEdit && (
-                              <>
-                                <button
-                                  type="button"
-                                  aria-label={`Move ${act.title} up`}
-                                  disabled={idx === 0}
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    shiftWithinDay(act, -1)
-                                  }}
-                                >
-                                  <ArrowUp size={12} />
-                                </button>
-                                <button
-                                  type="button"
-                                  aria-label={`Move ${act.title} down`}
-                                  disabled={idx === dayActivities.length - 1}
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    shiftWithinDay(act, 1)
-                                  }}
-                                >
-                                  <ArrowDown size={12} />
-                                </button>
-                                <button
-                                  type="button"
-                                  aria-label={`Edit ${act.title}`}
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    setEditingActivity(act)
-                                    setActivityModalDay(d)
-                                  }}
-                                >
-                                  <Edit3 size={12} />
-                                </button>
-                              </>
-                            )}
-                            <button
-                              type="button"
-                              aria-label={`Comments on ${act.title}`}
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                setSelectedActivityId(act.activity_id)
-                                setDrawerOpen(true)
-                              }}
-                            >
-                              <MessageSquare size={12} />
-                              {act.comments_count}
-                            </button>
-                          </div>
-                        </div>
-
-                        {canEdit && trip.duration_days > 1 && (
-                          <select
-                            aria-label={`Move ${act.title} to day`}
-                            className="move-day"
-                            value={act.day_index}
-                            onClick={(e) => e.stopPropagation()}
-                            onChange={(e) =>
-                              moveActivity(
-                                act.activity_id,
-                                Number(e.target.value),
-                              )
-                            }
-                          >
-                            {Array.from(
-                              { length: trip.duration_days },
-                              (_, target) => (
-                                <option key={target} value={target}>
-                                  Move to Day {target + 1}
-                                </option>
-                              ),
-                            )}
-                          </select>
-                        )}
-                      </article>
-                    )
-                  })}
-
-                  {canEdit && (
-                    <button
-                      type="button"
-                      className={`dropzone ${
-                        draggedId && dragOverDropzoneDay === d
-                          ? "drag-over-zone"
-                          : ""
-                      }`}
-                      onDragOver={(e) => {
-                        if (!draggedId) return
-                        e.preventDefault()
-                        e.stopPropagation()
-                        setDragOverDay(d)
-                        setDragOverTarget(null)
-                        if (dragOverDropzoneDay !== d) {
-                          setDragOverDropzoneDay(d)
-                        }
-                      }}
-                      onDragLeave={() => {
-                        setDragOverDropzoneDay((curr) =>
-                          curr === d ? null : curr,
-                        )
-                      }}
-                      onDrop={(e) => {
-                        e.preventDefault()
-                        e.stopPropagation()
-                        if (draggedId) {
-                          moveActivity(draggedId, d)
-                        }
-                        clearDragState()
-                      }}
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        setEditingActivity(null)
-                        setActivityModalDay(d)
-                      }}
-                    >
-                      <Plus size={15} />
-                      {`Add place or activity to Day ${d + 1}`}
-                    </button>
-                  )}
-                </div>
-
-                <div className="column-footer">
-                  <Clock size={13} />
-                  {dayActivities.length > 0
-                    ? `${dayActivities[0].start_time} start · ${dayActivities.length} planned`
-                    : "Open day ready for activities"}
-                </div>
-              </section>
-            )
-          })}
+                  <div className="column-footer">
+                    <Clock size={13} />
+                    {dayActivities.length > 0
+                      ? `${dayActivities[0].start_time} start · ${dayActivities.length} planned`
+                      : temporal === "today"
+                        ? "Today is open — add your first stop"
+                        : "Open day ready for activities"}
+                  </div>
+                </section>
+              )
+            })}
+          </div>
         </div>
 
         {drawerOpen && (

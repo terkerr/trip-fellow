@@ -23,13 +23,6 @@ async function authenticateFreshUser(
     data: { full_name: fullName, email, password },
   })
   expect(regRes.status()).toBe(201)
-  const regBody = await regRes.json()
-  expect(regBody.dev_otp).toMatch(/^\d{6}$/)
-
-  const verifyRes = await page.request.post("/api/v1/auth/verify-otp", {
-    data: { email, code: regBody.dev_otp },
-  })
-  expect(verifyRes.status()).toBe(200)
 
   return { email, password, fullName }
 }

@@ -23,7 +23,6 @@ export default defineConfig({
               "src/main.tsx",
               "src/vite-env.d.ts",
               "src/components/expenses/**",
-              "src/components/prototype/**",
             ],
             extension: [".js", ".ts", ".jsx", ".tsx"],
             requireEnv: false,

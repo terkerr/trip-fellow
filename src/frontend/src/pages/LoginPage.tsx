@@ -25,7 +25,6 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
 
   const oauthErrorParam = searchParams.get("error")
-  const resetSuccess = searchParams.get("reset") === "1"
   const deletedSuccess = searchParams.get("deleted") === "1"
 
   const initialOauthError =
@@ -45,14 +44,11 @@ export function LoginPage() {
     register,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   })
-
-  const currentEmail = watch("email")
 
   const loginMutation = useMutation({
     mutationFn: authApi.login,
@@ -82,10 +78,6 @@ export function LoginPage() {
         ? "Unable to sign in right now. Please try again."
         : initialOauthError
 
-  const isUnverifiedError =
-    loginMutation.error instanceof ApiError &&
-    loginMutation.error.status === 403
-
   const googleEnabled = Boolean(providers?.google)
   const googleNotConfiguredNotice =
     !isLoadingProviders && providers && !providers.google
@@ -99,25 +91,6 @@ export function LoginPage() {
       title="Welcome to Trip Fellow"
       description="Sign in to return to your trips, people, and plans."
     >
-      {resetSuccess && (
-        <div
-          className="info-banner"
-          role="status"
-          style={{
-            marginBottom: "14px",
-            textAlign: "left",
-            display: "flex",
-            gap: "8px",
-            alignItems: "center",
-          }}
-        >
-          <CheckCircle2 size={16} />
-          <span>
-            Password updated successfully. Sign in with your new password.
-          </span>
-        </div>
-      )}
-
       {deletedSuccess && (
         <div
           className="info-banner"
@@ -195,20 +168,7 @@ export function LoginPage() {
         </label>
 
         <label>
-          <span className="label-row">
-            <span>Password</span>
-            <Link
-              to="/forgot-password"
-              style={{
-                color: "var(--cobalt)",
-                fontSize: "13px",
-                fontWeight: 600,
-                textDecoration: "none",
-              }}
-            >
-              Forgot password?
-            </Link>
-          </span>
+          Password
           <span className="auth-input">
             <Lock size={16} />
             <input
@@ -235,16 +195,6 @@ export function LoginPage() {
         {serverError && (
           <div className="auth-error" role="alert">
             {serverError}
-            {isUnverifiedError && currentEmail && (
-              <div style={{ marginTop: "6px" }}>
-                <Link
-                  to={`/register?verify=${encodeURIComponent(currentEmail)}`}
-                  style={{ color: "var(--cobalt)", fontWeight: 600 }}
-                >
-                  Enter 6-digit verification code
-                </Link>
-              </div>
-            )}
           </div>
         )}
 

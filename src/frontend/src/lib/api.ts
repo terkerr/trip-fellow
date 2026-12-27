@@ -28,40 +28,6 @@ export interface RegisterPayload {
   password: string
 }
 
-export interface RegisterResponse {
-  user: AuthUser
-  requires_verification: boolean
-  message: string
-  otp_expires_in_seconds: number
-  dev_otp: string | null
-}
-
-export interface OtpActionResponse {
-  message: string
-  otp_expires_in_seconds: number
-  dev_otp: string | null
-}
-
-export interface VerifyOtpPayload {
-  email: string
-  code: string
-}
-
-export interface ResendOtpPayload {
-  email: string
-  purpose?: "verify_email" | "reset_password"
-}
-
-export interface ForgotPasswordPayload {
-  email: string
-}
-
-export interface ResetPasswordPayload {
-  email: string
-  code: string
-  new_password: string
-}
-
 export interface LogoutPayload {
   scope?: "current" | "all"
 }
@@ -525,30 +491,7 @@ export const authApi = {
       body: JSON.stringify(payload),
     }),
   register: (payload: RegisterPayload) =>
-    apiFetch<RegisterResponse>("/api/v1/auth/register", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-  verifyOtp: (payload: VerifyOtpPayload) =>
-    apiFetch<AuthUser>("/api/v1/auth/verify-otp", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-  resendOtp: (payload: ResendOtpPayload) =>
-    apiFetch<OtpActionResponse>("/api/v1/auth/resend-otp", {
-      method: "POST",
-      body: JSON.stringify({
-        email: payload.email,
-        purpose: payload.purpose ?? "verify_email",
-      }),
-    }),
-  forgotPassword: (payload: ForgotPasswordPayload) =>
-    apiFetch<OtpActionResponse>("/api/v1/auth/forgot-password", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-  resetPassword: (payload: ResetPasswordPayload) =>
-    apiFetch<{ message: string }>("/api/v1/auth/reset-password", {
+    apiFetch<AuthUser>("/api/v1/auth/register", {
       method: "POST",
       body: JSON.stringify(payload),
     }),

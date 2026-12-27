@@ -1,5 +1,5 @@
 from app.models.activity import Activity, ActivityComment
-from app.models.auth import AuthSession, OtpToken
+from app.models.auth import AuthSession
 from app.models.expense import Expense, ExpenseSettlement, ExpenseSplit
 from app.models.location import Location
 from app.models.notification import Notification, WeatherAlertState
@@ -15,7 +15,6 @@ __all__ = [
     "ExpenseSplit",
     "Location",
     "Notification",
-    "OtpToken",
     "Trip",
     "TripInvitation",
     "TripRequest",

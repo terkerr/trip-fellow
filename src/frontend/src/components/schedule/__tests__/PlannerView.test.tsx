@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -11,6 +11,7 @@ import {
   tripsApi,
   type TripDetail,
 } from "@/lib/api"
+import { addDaysIso, toIsoDate } from "@/lib/scheduleUtils"
 
 vi.mock("@/lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/api")>()
@@ -448,5 +449,162 @@ describe("PlannerView Component (UC 2.10, 2.17, 2.19, 2.20)", () => {
       expect(activitiesApi.create).toHaveBeenCalledTimes(1)
       expect(onBack).toHaveBeenCalled()
     })
+  })
+
+  it("[normal] renders Today column highlight, Now time line, Day Strip drop, edge auto-scroll, and compact map bar for multi-day trips", async () => {
+    const user = userEvent.setup()
+    const todayIso = toIsoDate(new Date())
+    const startIso = addDaysIso(todayIso, -1)
+    const endIso = addDaysIso(todayIso, 5)
+    const longActiveTrip: TripDetail = {
+      ...sampleTrip,
+      trip_id: "trip-long-active",
+      start_date: startIso,
+      end_date: endIso,
+      duration_days: 7,
+      activity_count: 2,
+      activities: [
+        {
+          ...sampleTrip.activities[0],
+          activity_id: "today-morning",
+          title: "Morning Coffee",
+          day_index: 1,
+          activity_date: todayIso,
+          start_time: "06:00",
+          end_time: "07:00",
+          order_index: 0,
+        },
+        {
+          ...sampleTrip.activities[1],
+          activity_id: "today-night",
+          title: "Night Market",
+          day_index: 1,
+          activity_date: todayIso,
+          start_time: "23:30",
+          end_time: "23:55",
+          order_index: 1,
+        },
+      ],
+    }
+
+    vi.mocked(tripsApi.get).mockResolvedValueOnce(longActiveTrip)
+
+    renderPlanner({ tripId: "trip-long-active" })
+
+    // In Progress pill, Past badge on Day 1, Today badge & Now time line on Day 2
+    expect(await screen.findByTestId("trip-in-progress-pill")).toHaveTextContent(
+      /In Progress · Day 2 of 7/i,
+    )
+    expect(screen.getByTestId("kanban-day-0")).toHaveClass("is-past")
+    expect(screen.getByTestId("past-column-badge")).toHaveTextContent("Past")
+    expect(screen.getByTestId("kanban-day-1")).toHaveClass("is-today")
+    expect(screen.getByTestId("today-column-badge")).toHaveTextContent("Today")
+    expect(screen.getByTestId("now-time-line")).toBeInTheDocument()
+
+    // Compact Day Strip + Jump to Today + Compact Map selector (> 4 days)
+    expect(screen.getByTestId("planner-day-strip")).toBeInTheDocument()
+    expect(screen.getByTestId("jump-to-today-btn")).toHaveTextContent(/Today · Day 2/i)
+    expect(screen.getByTestId("map-compact-day-bar")).toBeInTheDocument()
+
+    // Navigate via Day Strip chips and Jump to Today
+    await user.click(screen.getByTestId("day-strip-chip-5"))
+    expect(screen.getByTestId("kanban-day-5")).toHaveClass("focused-day")
+    await user.click(screen.getByTestId("jump-to-today-btn"))
+    expect(screen.getByTestId("kanban-day-1")).toHaveClass("focused-day")
+
+    // Compact map selector dropdown and steppers
+    const mapSelect = screen.getByLabelText(/Select trip day on map/i)
+    await user.selectOptions(mapSelect, "all")
+    expect(mapSelect).toHaveValue("all")
+    await user.click(screen.getByRole("button", { name: /Next map day/i }))
+    expect(mapSelect).toHaveValue("0")
+    await user.click(screen.getByRole("button", { name: /Next map day/i }))
+    expect(mapSelect).toHaveValue("1")
+    await user.click(screen.getByRole("button", { name: /Previous map day/i }))
+    expect(mapSelect).toHaveValue("0")
+
+    // Dragging an activity near the right edge activates edge auto-scroll, and dropping on Day 6 chip moves it
+    const board = screen.getByTestId("planner-kanban")
+    Object.defineProperty(board, "scrollWidth", { configurable: true, value: 2200 })
+    Object.defineProperty(board, "clientWidth", { configurable: true, value: 800 })
+    board.getBoundingClientRect = () =>
+      ({
+        left: 0,
+        right: 800,
+        top: 0,
+        bottom: 600,
+        width: 800,
+        height: 600,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect
+
+    const dataTransfer = {
+      effectAllowed: "move",
+      dropEffect: "move",
+      setData: vi.fn(),
+      getData: vi.fn(() => "today-morning"),
+    }
+    const card = within(screen.getByTestId("kanban-day-1"))
+      .getByRole("heading", { name: "Morning Coffee" })
+      .closest("article")!
+    fireEvent.dragStart(card, { dataTransfer })
+    expect(screen.getByTestId("kanban-autoscroll-right")).toBeInTheDocument()
+
+    fireEvent(
+      window,
+      Object.assign(new Event("dragover", { bubbles: true, cancelable: true }), {
+        clientX: 790,
+        clientY: 200,
+      }),
+    )
+    await waitFor(() => {
+      expect(screen.getByTestId("kanban-autoscroll-right")).toHaveClass("active")
+    })
+
+    // Also verify left-edge auto-scroll activation when scrolled right
+    board.scrollLeft = 300
+    fireEvent(
+      window,
+      Object.assign(new Event("dragover", { bubbles: true, cancelable: true }), {
+        clientX: 10,
+        clientY: 200,
+      }),
+    )
+    await waitFor(() => {
+      expect(screen.getByTestId("kanban-autoscroll-left")).toHaveClass("active")
+    })
+
+    // Drop straight onto Day 6 chip in the Day Strip
+    const day6Chip = screen.getByTestId("day-strip-chip-5")
+    fireEvent.dragOver(day6Chip, { dataTransfer })
+    expect(day6Chip).toHaveClass("drag-over-chip")
+    fireEvent.drop(day6Chip, { dataTransfer })
+
+    expect(screen.getByTestId("kanban-day-5")).toHaveTextContent("Morning Coffee")
+    expect(screen.getByTestId("unsaved-changes-bar")).toBeInTheDocument()
+
+    // Grab-to-pan on empty board space updates scrollLeft
+    board.scrollLeft = 200
+    fireEvent(
+      board,
+      Object.assign(new MouseEvent("pointerdown", { bubbles: true, button: 0, clientX: 400 }), {
+        pointerId: 1,
+      }),
+    )
+    fireEvent(
+      board,
+      Object.assign(new MouseEvent("pointermove", { bubbles: true, clientX: 300 }), {
+        pointerId: 1,
+      }),
+    )
+    expect(board.scrollLeft).toBe(300)
+    fireEvent(
+      board,
+      Object.assign(new MouseEvent("pointerup", { bubbles: true }), {
+        pointerId: 1,
+      }),
+    )
   })
 })

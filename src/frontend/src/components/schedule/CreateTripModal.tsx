@@ -31,6 +31,7 @@ interface DraftPick extends InitialActivityPayload {
 
 interface CreateTripModalProps {
   destinations: DestinationSummary[]
+  onBack?: () => void
   onClose: () => void
   onCreated: (trip: TripDetail, openAi?: boolean) => void
 }
@@ -39,6 +40,7 @@ const DEFAULT_TIME_SLOTS = ["08:30", "11:00", "14:00", "16:30", "19:00"]
 
 export function CreateTripModal({
   destinations,
+  onBack,
   onClose,
   onCreated,
 }: CreateTripModalProps) {
@@ -196,6 +198,9 @@ export function CreateTripModal({
       title="Plan a new trip & schedule."
       eyebrow="TRIP FELLOW · SCHEDULE STUDIO"
       titleId="create-trip-title"
+      onBack={onBack}
+      backLabel="Back to creation options"
+      backDisabled={createMutation.isPending}
       onClose={onClose}
     >
       <form onSubmit={handleSubmit} className="modal-relative">

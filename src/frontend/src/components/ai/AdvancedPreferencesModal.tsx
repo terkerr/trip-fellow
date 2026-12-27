@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { X } from "lucide-react"
 
+import { isDialogBackdropEvent } from "@/components/schedule/ModalDialog"
 import type { AdvancedPreferencesPayload } from "@/lib/api"
 
 const INDOOR_OUTDOOR_OPTIONS = [
@@ -46,6 +47,7 @@ export function AdvancedPreferencesModal({
   onClose,
 }: AdvancedPreferencesModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const mouseDownOnBackdropRef = useRef<boolean | null>(null)
   const [draft, setDraft] = useState<AdvancedPreferencesPayload>({
     indoor_outdoor: value.indoor_outdoor ?? null,
     crowd_level: value.crowd_level ?? null,
@@ -90,10 +92,24 @@ export function AdvancedPreferencesModal({
         e.preventDefault()
         onClose()
       }}
+      onMouseDown={(e) => {
+        mouseDownOnBackdropRef.current = isDialogBackdropEvent(
+          dialogRef.current,
+          e,
+        )
+      }}
       onClick={(e) => {
-        if (e.target === dialogRef.current) onClose()
+        const startedInside = mouseDownOnBackdropRef.current === false
+        mouseDownOnBackdropRef.current = null
+        if (!startedInside && isDialogBackdropEvent(dialogRef.current, e)) {
+          onClose()
+        }
       }}
     >
+      <div
+        data-testid="modal-surface"
+        style={{ width: "100%", minHeight: "100%" }}
+      >
       <div className="modal-header" style={{ padding: "18px 22px" }}>
         <div>
           <span className="eyebrow">OPTIONAL · PREFERRED, NOT REQUIRED</span>
@@ -302,6 +318,7 @@ export function AdvancedPreferencesModal({
             </button>
           </div>
         </div>
+      </div>
       </div>
     </dialog>
   )

@@ -110,12 +110,14 @@ function getCityCover(
 
 interface AiCreateTripModalProps {
   destinations?: DestinationSummary[]
+  onBack?: () => void
   onClose: () => void
   onCreated: (trip: TripDetail) => void
 }
 
 export function AiCreateTripModal({
   destinations = [],
+  onBack,
   onClose,
   onCreated,
 }: AiCreateTripModalProps) {
@@ -241,6 +243,24 @@ export function AiCreateTripModal({
           step === "preview"
             ? "ITINERARY PREVIEW · NOT SAVED YET"
             : "AI TRIP PLANNER"
+        }
+        onBack={
+          step === "preview"
+            ? () => {
+                confirmMutation.reset()
+                setStep("form")
+              }
+            : onBack
+        }
+        backLabel={
+          step === "preview"
+            ? "Back to trip preferences"
+            : "Back to creation options"
+        }
+        backDisabled={
+          step === "preview"
+            ? generateMutation.isPending || confirmMutation.isPending
+            : generateMutation.isPending
         }
         onClose={onClose}
       >

@@ -1,14 +1,20 @@
 import { describe, expect, it } from "vitest"
 import {
   addDaysIso,
+  computeEdgeAutoScrollVelocity,
+  computeNowLineIndex,
   diffDaysInclusive,
   formatDateRange,
   formatDayHeader,
   formatLabelDisplay,
+  formatMinutesToTime,
   formatMoney,
   getCategoryTagClass,
+  getDayTemporalStatus,
+  getTripTodayIndex,
   normalizeImportedItinerary,
   parseIsoDate,
+  parseTimeToMinutes,
   toIsoDate,
 } from "@/lib/scheduleUtils"
 
@@ -128,5 +134,62 @@ describe("Schedule & Itinerary Domain Utilities (scheduleUtils)", () => {
         3,
       ),
     ).toThrow(/Invalid cost/i)
+  })
+
+  it("[normal] resolves Today temporal status, Now line index, and drag edge auto-scroll velocity", () => {
+    expect(getDayTemporalStatus("2026-12-26", "2026-12-27")).toBe("past")
+    expect(getDayTemporalStatus("2026-12-27", "2026-12-27")).toBe("today")
+    expect(getDayTemporalStatus("2026-12-28", "2026-12-27")).toBe("future")
+
+    expect(getTripTodayIndex("2026-12-25", "2026-12-30", "2026-12-27")).toBe(2)
+    expect(parseTimeToMinutes("09:30")).toBe(570)
+    expect(formatMinutesToTime(17 * 60 + 10)).toBe("17:10")
+
+    const stops = [
+      { start_time: "08:30" },
+      { start_time: "13:00" },
+      { start_time: "19:00" },
+    ]
+    expect(computeNowLineIndex(stops, 8 * 60)).toBe(0)
+    expect(computeNowLineIndex(stops, 15 * 60)).toBe(2)
+    expect(computeNowLineIndex(stops, 21 * 60)).toBe(3)
+
+    // Center returns 0; left/right edges accelerate closer to boundary
+    expect(computeEdgeAutoScrollVelocity(500, 100, 900, 80, 16)).toBe(0)
+    const gentleRight = computeEdgeAutoScrollVelocity(840, 100, 900, 80, 16)
+    const strongRight = computeEdgeAutoScrollVelocity(896, 100, 900, 80, 16)
+    expect(gentleRight).toBeGreaterThan(0)
+    expect(strongRight).toBeGreaterThan(gentleRight)
+
+    const gentleLeft = computeEdgeAutoScrollVelocity(160, 100, 900, 80, 16)
+    const strongLeft = computeEdgeAutoScrollVelocity(104, 100, 900, 80, 16)
+    expect(gentleLeft).toBeLessThan(0)
+    expect(strongLeft).toBeLessThan(gentleLeft)
+  })
+
+  it("[bva] handles trip date boundaries, midnight/end-of-day clamps, and edge threshold limits", () => {
+    // Inclusive first & last day match; 1 day before/after returns null
+    expect(getTripTodayIndex("2026-12-27", "2026-12-29", "2026-12-27")).toBe(0)
+    expect(getTripTodayIndex("2026-12-27", "2026-12-29", "2026-12-29")).toBe(2)
+    expect(getTripTodayIndex("2026-12-27", "2026-12-29", "2026-12-26")).toBeNull()
+    expect(getTripTodayIndex("2026-12-27", "2026-12-29", "2026-12-30")).toBeNull()
+
+    expect(formatMinutesToTime(-50)).toBe("00:00")
+    expect(formatMinutesToTime(9999)).toBe("23:59")
+    expect(computeNowLineIndex([], 600)).toBe(0)
+
+    // Pointer beyond viewport boundary clamps to +/- maxSpeed
+    expect(computeEdgeAutoScrollVelocity(50, 100, 900, 80, 16)).toBe(-16)
+    expect(computeEdgeAutoScrollVelocity(950, 100, 900, 80, 16)).toBe(16)
+  })
+
+  it("[error] handles invalid time formats and degenerate auto-scroll bounds safely", () => {
+    expect(parseTimeToMinutes("invalid")).toBeNull()
+    expect(parseTimeToMinutes("25:00")).toBeNull()
+    expect(getTripTodayIndex("", "", "2026-12-27")).toBeNull()
+    expect(computeNowLineIndex([{ start_time: "bad" }], 500)).toBe(1)
+    expect(computeEdgeAutoScrollVelocity(100, 500, 500, 80, 16)).toBe(0)
+    expect(computeEdgeAutoScrollVelocity(100, 100, 900, 0, 16)).toBe(0)
+    expect(computeEdgeAutoScrollVelocity(100, 100, 900, 80, 0)).toBe(0)
   })
 })

@@ -1,13 +1,33 @@
 import { useEffect, useRef, type ReactNode } from "react"
-import { X } from "lucide-react"
+import { ArrowLeft, X } from "lucide-react"
 
 interface ModalDialogProps {
   title: string
   eyebrow: string
   titleId?: string
   maxWidth?: string
+  onBack?: () => void
+  backLabel?: string
+  backDisabled?: boolean
   onClose: () => void
   children: ReactNode
+}
+
+export function isDialogBackdropEvent(
+  dialog: HTMLDialogElement | null,
+  e: { target: EventTarget | null; clientX: number; clientY: number },
+): boolean {
+  if (!dialog || e.target !== dialog) return false
+  const rect = dialog.getBoundingClientRect()
+  // In non-layout environments (e.g. JSDOM), rect is 0x0; because all dialog
+  // content is wrapped in a full-bleed surface div, target === dialog means backdrop.
+  if (rect.width === 0 && rect.height === 0) return true
+  return (
+    e.clientX < rect.left ||
+    e.clientX > rect.right ||
+    e.clientY < rect.top ||
+    e.clientY > rect.bottom
+  )
 }
 
 export function ModalDialog({
@@ -15,10 +35,14 @@ export function ModalDialog({
   eyebrow,
   titleId,
   maxWidth,
+  onBack,
+  backLabel = "Back",
+  backDisabled = false,
   onClose,
   children,
 }: ModalDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const mouseDownOnBackdropRef = useRef<boolean | null>(null)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -44,25 +68,67 @@ export function ModalDialog({
         e.preventDefault()
         onClose()
       }}
+      onMouseDown={(e) => {
+        mouseDownOnBackdropRef.current = isDialogBackdropEvent(
+          dialogRef.current,
+          e,
+        )
+      }}
       onClick={(e) => {
-        if (e.target === dialogRef.current) onClose()
+        const startedInside = mouseDownOnBackdropRef.current === false
+        mouseDownOnBackdropRef.current = null
+        if (!startedInside && isDialogBackdropEvent(dialogRef.current, e)) {
+          onClose()
+        }
       }}
     >
-      <div className="modal-header">
-        <div>
-          <span className="eyebrow">{eyebrow}</span>
-          <h2 id={titleId}>{title}</h2>
+      <div
+        data-testid="modal-surface"
+        style={{ width: "100%", minHeight: "100%" }}
+      >
+        <div className="modal-header">
+          <div
+            style={{
+              display: "flex",
+              alignItems: "flex-start",
+              gap: 12,
+              minWidth: 0,
+            }}
+          >
+            {onBack && (
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label={backLabel}
+                title={backLabel}
+                disabled={backDisabled}
+                onClick={onBack}
+                style={{
+                  marginTop: 2,
+                  flexShrink: 0,
+                  opacity: backDisabled ? 0.45 : 1,
+                  cursor: backDisabled ? "not-allowed" : "pointer",
+                }}
+              >
+                <ArrowLeft size={16} />
+              </button>
+            )}
+            <div style={{ minWidth: 0 }}>
+              <span className="eyebrow">{eyebrow}</span>
+              <h2 id={titleId}>{title}</h2>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Close dialog"
+            onClick={onClose}
+          >
+            <X size={16} />
+          </button>
         </div>
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label="Close dialog"
-          onClick={onClose}
-        >
-          <X size={16} />
-        </button>
+        {children}
       </div>
-      {children}
     </dialog>
   )
 }

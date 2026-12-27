@@ -637,3 +637,500 @@ footer, footer > button { font-size: 12.5px; }
   0% { border-color: var(--cerulean); background: #e0f2fe; box-shadow: 0 0 0 3px #bae6fd99; }
   100% { border-color: var(--border); background: #f8fbfd; box-shadow: none; }
 }
+
+/* Dynamic Multi-Day Schedule: Day Strip, Edge Auto-Scroll, Today Highlight & Now Line */
+.pill-today {
+  background: #fff3eb;
+  color: var(--terracotta);
+  border-color: #f4bda3;
+  font-weight: 700;
+}
+
+.today-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--terracotta);
+  display: inline-block;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 0 rgba(194, 65, 12, 0.45);
+  animation: today-dot-pulse 2s infinite;
+}
+
+.today-dot-inline {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--terracotta);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+@keyframes today-dot-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0.5); }
+  70% { box-shadow: 0 0 0 6px rgba(194, 65, 12, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0); }
+}
+
+.day-strip-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 8px 10px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 2px 6px #0c4a6e08;
+}
+
+.jump-today-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 99px;
+  background: #fff3eb;
+  border: 1px solid #f4bda3;
+  color: var(--terracotta);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.jump-today-btn:hover {
+  background: #ffe8d9;
+  border-color: var(--terracotta);
+}
+
+.day-strip-scroll {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  flex: 1;
+  min-width: 0;
+  padding: 2px 2px;
+  scrollbar-width: none;
+}
+.day-strip-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.day-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: #f8fbfd;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+.day-chip:hover {
+  border-color: #93c5fd;
+  background: var(--ice);
+  color: var(--ocean);
+}
+.day-chip.active {
+  background: var(--ocean);
+  border-color: var(--ocean);
+  color: var(--white);
+}
+.day-chip.active .day-chip-date {
+  color: #bae6fd;
+}
+.day-chip.active .day-chip-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--white);
+}
+.day-chip.is-today:not(.active) {
+  background: #fff7f3;
+  border-color: #f4bda3;
+  color: var(--terracotta);
+}
+.day-chip.is-today.active {
+  background: var(--terracotta);
+  border-color: var(--terracotta);
+  color: var(--white);
+}
+.day-chip.is-today.active .today-pulse-dot {
+  background: var(--white);
+}
+.day-chip.is-today.active .day-chip-date {
+  color: #ffedd5;
+}
+.day-chip.is-past:not(.active) {
+  opacity: 0.72;
+  background: #f3f6f9;
+}
+.day-chip.drag-over-chip {
+  border-color: var(--cerulean) !important;
+  background: #e0f2fe !important;
+  color: var(--ocean) !important;
+  transform: scale(1.06);
+  box-shadow: 0 0 0 3px #7dd3fc75;
+}
+.day-chip-label {
+  font-weight: 750;
+}
+.day-chip-date {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.day-chip-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: #e3edf5;
+  color: var(--ocean);
+  font-size: 10.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.day-strip-arrows {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding-left: 6px;
+  border-left: 1px solid var(--border);
+}
+.day-strip-arrows .icon-btn {
+  width: 28px;
+  height: 28px;
+  background: #f8fbfd;
+  color: var(--ocean);
+}
+
+/* Kanban Viewport: edge fades, floating step buttons, drag edge auto-scroll glow & grab-to-pan */
+.kanban-viewport {
+  position: relative;
+  min-width: 0;
+}
+.kanban-viewport::before,
+.kanban-viewport::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 10px;
+  width: 44px;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+.kanban-viewport::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--canvas) 0%, rgba(239, 246, 249, 0) 100%);
+}
+.kanban-viewport::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--canvas) 0%, rgba(239, 246, 249, 0) 100%);
+}
+.kanban-viewport.has-left-fade::before {
+  opacity: 1;
+}
+.kanban-viewport.has-right-fade::after {
+  opacity: 1;
+}
+
+.kanban-edge-btn {
+  position: absolute;
+  top: 76px;
+  z-index: 8;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border-strong);
+  color: var(--ocean);
+  box-shadow: 0 6px 18px rgba(12, 74, 110, 0.16);
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(4px);
+}
+.kanban-edge-btn:hover {
+  background: var(--white);
+  border-color: var(--cerulean);
+  color: var(--cerulean);
+  transform: scale(1.06);
+}
+.kanban-edge-btn.left {
+  left: 8px;
+}
+.kanban-edge-btn.right {
+  right: 8px;
+}
+
+.kanban-edge-glow {
+  position: absolute;
+  top: 0;
+  bottom: 10px;
+  width: 68px;
+  z-index: 9;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cerulean);
+  opacity: 0.25;
+  transition: opacity .15s ease, background .15s ease;
+  border-radius: 12px;
+}
+.kanban-edge-glow.left {
+  left: 0;
+  background: linear-gradient(90deg, rgba(3, 105, 161, 0.22) 0%, rgba(3, 105, 161, 0) 100%);
+}
+.kanban-edge-glow.right {
+  right: 0;
+  background: linear-gradient(270deg, rgba(3, 105, 161, 0.22) 0%, rgba(3, 105, 161, 0) 100%);
+}
+.kanban-edge-glow.active {
+  opacity: 1;
+}
+.kanban-edge-glow.left.active {
+  background: linear-gradient(90deg, rgba(3, 105, 161, 0.36) 0%, rgba(56, 189, 248, 0) 100%);
+}
+.kanban-edge-glow.right.active {
+  background: linear-gradient(270deg, rgba(3, 105, 161, 0.36) 0%, rgba(56, 189, 248, 0) 100%);
+}
+.kanban-edge-glow.active svg {
+  animation: edge-nudge .65s ease-in-out infinite;
+}
+@keyframes edge-nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+.kanban-edge-glow.left.active svg {
+  animation-name: edge-nudge-left;
+}
+@keyframes edge-nudge-left {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-4px); }
+}
+
+.kanban.kanban-single {
+  grid-template-columns: minmax(0, 560px);
+}
+
+.kanban.kanban-scroll {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(286px, 308px);
+  grid-template-columns: none;
+  overflow-x: auto;
+  padding: 2px 4px 12px;
+  cursor: grab;
+  scrollbar-width: thin;
+  scrollbar-color: #b7cad7 transparent;
+}
+.kanban.kanban-scroll::-webkit-scrollbar {
+  height: 7px;
+}
+.kanban.kanban-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.kanban.kanban-scroll::-webkit-scrollbar-thumb {
+  background: #b7cad7;
+  border-radius: 99px;
+}
+.kanban.kanban-scroll::-webkit-scrollbar-thumb:hover {
+  background: #8ea9bc;
+}
+.kanban.kanban-scroll.is-panning {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* Today & Past Column Styling + Live "Now" Time Line */
+.kanban-column.is-today {
+  border-color: #f0bba6;
+  border-top: 3.5px solid var(--terracotta);
+  background: #f5eff0;
+  background-image: linear-gradient(180deg, #fff8f5 0%, #eef3f7 140px);
+  box-shadow: 0 6px 20px rgba(194, 65, 12, 0.08);
+}
+.kanban-column.is-today.focused-day {
+  border-color: var(--terracotta);
+  box-shadow: 0 0 0 1px rgba(194, 65, 12, 0.2), 0 8px 22px rgba(194, 65, 12, 0.12);
+}
+.kanban-column.is-today .column-title {
+  border-bottom-color: #f3d7cb;
+}
+
+.kanban-column.is-past {
+  background: #eef3f6;
+  border-color: #dde6ec;
+}
+.kanban-column.is-past .column-title h2,
+.kanban-column.is-past .column-footer {
+  color: #64748b;
+}
+
+.column-title h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.today-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--terracotta);
+  color: var(--white) !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.2px;
+  line-height: 1.4;
+}
+.today-badge .today-pulse-dot {
+  width: 5px;
+  height: 5px;
+  background: var(--white);
+}
+
+.past-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: #e2e8f0;
+  color: #64748b !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  line-height: 1.5;
+}
+
+.activity-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.now-time-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0;
+  user-select: none;
+}
+.now-time-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--terracotta);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.18);
+}
+.now-time-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--terracotta);
+  background: #fff3eb;
+  border: 1px solid #f4bda3;
+  border-radius: 99px;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+.now-time-rule {
+  flex: 1;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--terracotta) 0%, rgba(194, 65, 12, 0.15) 100%);
+}
+
+.activity-card.is-past-activity {
+  opacity: 0.78;
+  border-left: 3px solid #cbd5e1;
+}
+.activity-card.is-past-activity:hover {
+  opacity: 1;
+}
+
+/* Compact Embedded Map Day Filter Bar (for > 4 day trips) */
+.map-day-select-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.map-all-days-btn {
+  padding: 6px 10px;
+  border-radius: 99px;
+  border: 1px solid var(--border-strong);
+  background: var(--white);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.map-all-days-btn.selected {
+  background: var(--ocean);
+  border-color: var(--ocean);
+  color: var(--white);
+}
+.map-day-stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.map-day-stepper .icon-btn {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  background: var(--white);
+  color: var(--ocean);
+}
+.map-day-stepper select {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ocean);
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--white);
+}
+.map-tab-today {
+  border-color: #f4bda3 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .today-pulse-dot,
+  .kanban-edge-glow.active svg {
+    animation: none;
+  }
+}
+
+@media print {
+  .day-strip-bar,
+  .kanban-edge-btn,
+  .kanban-edge-glow,
+  .now-time-line {
+    display: none !important;
+  }
+  .kanban.kanban-scroll {
+    display: grid !important;
+    grid-auto-flow: row !important;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+    overflow: visible !important;
+  }
+}

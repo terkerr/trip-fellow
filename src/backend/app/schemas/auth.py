@@ -1,5 +1,4 @@
 import base64
-import re
 import uuid
 from datetime import datetime
 from typing import Any, Literal
@@ -7,7 +6,6 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 MAX_AVATAR_BYTES = 5 * 1024 * 1024  # 5 MB
-_OTP_PATTERN = re.compile(r"^\d{6}$")
 _ALLOWED_DATA_IMAGE_PREFIXES = (
     "data:image/png;base64,",
     "data:image/jpeg;base64,",
@@ -18,13 +16,6 @@ _ALLOWED_DATA_IMAGE_PREFIXES = (
 
 def _normalize_email(value: EmailStr) -> str:
     return str(value).strip().lower()
-
-
-def _validate_otp_code(value: str) -> str:
-    cleaned = value.strip()
-    if not _OTP_PATTERN.match(cleaned):
-        raise ValueError("Verification code must be exactly 6 digits.")
-    return cleaned
 
 
 class RegisterRequest(BaseModel):
@@ -58,64 +49,6 @@ class LoginRequest(BaseModel):
     @classmethod
     def normalize_email(cls, value: EmailStr) -> str:
         return _normalize_email(value)
-
-
-class VerifyOtpRequest(BaseModel):
-    """Payload to verify a 6-digit email activation OTP."""
-
-    email: EmailStr
-    code: str = Field(..., min_length=6, max_length=6)
-
-    @field_validator("email")
-    @classmethod
-    def normalize_email(cls, value: EmailStr) -> str:
-        return _normalize_email(value)
-
-    @field_validator("code")
-    @classmethod
-    def validate_code(cls, value: str) -> str:
-        return _validate_otp_code(value)
-
-
-class ResendOtpRequest(BaseModel):
-    """Payload to re-issue an OTP for email verification or password recovery."""
-
-    email: EmailStr
-    purpose: Literal["verify_email", "reset_password"] = "verify_email"
-
-    @field_validator("email")
-    @classmethod
-    def normalize_email(cls, value: EmailStr) -> str:
-        return _normalize_email(value)
-
-
-class ForgotPasswordRequest(BaseModel):
-    """Payload to initiate password recovery via 6-digit email OTP."""
-
-    email: EmailStr
-
-    @field_validator("email")
-    @classmethod
-    def normalize_email(cls, value: EmailStr) -> str:
-        return _normalize_email(value)
-
-
-class ResetPasswordRequest(BaseModel):
-    """Payload to complete password recovery using a valid 6-digit OTP."""
-
-    email: EmailStr
-    code: str = Field(..., min_length=6, max_length=6)
-    new_password: str = Field(..., min_length=8, max_length=128)
-
-    @field_validator("email")
-    @classmethod
-    def normalize_email(cls, value: EmailStr) -> str:
-        return _normalize_email(value)
-
-    @field_validator("code")
-    @classmethod
-    def validate_code(cls, value: str) -> str:
-        return _validate_otp_code(value)
 
 
 class LogoutRequest(BaseModel):
@@ -213,24 +146,6 @@ class UserResponse(BaseModel):
     auth_provider: str
     is_verified: bool
     created_at: datetime
-
-
-class RegisterResponse(BaseModel):
-    """Response returned when registration creates an unverified account with OTP."""
-
-    user: UserResponse
-    requires_verification: bool = True
-    message: str
-    otp_expires_in_seconds: int
-    dev_otp: str | None = None
-
-
-class OtpActionResponse(BaseModel):
-    """Response for resend-otp and forgot-password endpoints."""
-
-    message: str
-    otp_expires_in_seconds: int
-    dev_otp: str | None = None
 
 
 class AuthSessionResponse(BaseModel):

@@ -5,7 +5,7 @@ function uniqueEmail(prefix: string): string {
   return `${prefix}.${Date.now()}.${Math.floor(Math.random() * 10000)}@tripfellow.vn`
 }
 
-async function registerAndVerifyViaUi(
+async function registerViaUi(
   page: Page,
   {
     fullName = "Lê Trần Quang Huy",
@@ -19,21 +19,16 @@ async function registerAndVerifyViaUi(
   await page.getByPlaceholder("At least 8 characters").fill(password)
   await page.getByRole("button", { name: /Create my account/i }).click()
 
-  const otpEl = page.getByTestId("dev-otp-code")
-  await expect(otpEl).toBeVisible()
-  const otp = (await otpEl.innerText()).trim()
-  await page.getByPlaceholder("000000").fill(otp)
-  await page.getByRole("button", { name: /Verify & activate account/i }).click()
   await expect(page).toHaveURL(/\/dashboard/)
   return { fullName, email, password }
 }
 
 test.describe("UC 2.1 — Register account via Email", () => {
-  test("[E2E-UC2.1-01] Register new user with 6-digit OTP verification and activate dashboard", async ({
+  test("[E2E-UC2.1-01] Register new user and enter dashboard immediately", async ({
     page,
   }) => {
     const email = uniqueEmail("uc21.ok")
-    await registerAndVerifyViaUi(page, {
+    await registerViaUi(page, {
       fullName: "Lê Trần Quang Huy",
       email,
     })
@@ -43,7 +38,7 @@ test.describe("UC 2.1 — Register account via Email", () => {
   test("[E2E-UC2.1-02] Reject duplicate email registration (case-insensitive) with Sign in link", async ({
     page,
   }) => {
-    const { email } = await registerAndVerifyViaUi(page, {
+    const { email } = await registerViaUi(page, {
       email: uniqueEmail("uc21.dup"),
     })
     // Sign out first
@@ -75,48 +70,6 @@ test.describe("UC 2.1 — Register account via Email", () => {
     await expect(page.getByText(/Please enter a valid email address/i)).toBeVisible()
     await expect(page.getByText(/Use at least 8 characters/i)).toBeVisible()
   })
-
-  test("[E2E-UC2.1-04] Reject wrong 6-digit OTP then resend fresh code to complete activation", async ({
-    page,
-  }) => {
-    const email = uniqueEmail("uc21.resend")
-    await page.goto("/register")
-    await page.getByPlaceholder("How should we call you?").fill("OTP Resend User")
-    await page.getByPlaceholder("you@example.com").fill(email)
-    await page.getByPlaceholder("At least 8 characters").fill("Password123!")
-    await page.getByRole("button", { name: /Create my account/i }).click()
-
-    const firstCode = (await page.getByTestId("dev-otp-code").innerText()).trim()
-    const wrongCode = firstCode === "000000" ? "999999" : "000000"
-    await page.getByPlaceholder("000000").fill(wrongCode)
-    await page.getByRole("button", { name: /Verify & activate account/i }).click()
-    await expect(page.getByRole("alert")).toContainText(/Invalid verification code/i)
-
-    await page.getByRole("button", { name: /Resend code/i }).click()
-    await expect(page.getByText(/new 6-digit verification code/i)).toBeVisible()
-    const newCode = (await page.getByTestId("dev-otp-code").innerText()).trim()
-    await page.getByPlaceholder("000000").fill(newCode)
-    await page.getByRole("button", { name: /Verify & activate account/i }).click()
-    await expect(page).toHaveURL(/\/dashboard/)
-  })
-
-  test("[E2E-UC2.1-05] Block login before email OTP verification completes", async ({
-    page,
-  }) => {
-    const email = uniqueEmail("uc21.unverified")
-    await page.goto("/register")
-    await page.getByPlaceholder("How should we call you?").fill("Pending User")
-    await page.getByPlaceholder("you@example.com").fill(email)
-    await page.getByPlaceholder("At least 8 characters").fill("Password123!")
-    await page.getByRole("button", { name: /Create my account/i }).click()
-    await expect(page.getByTestId("dev-otp-code")).toBeVisible()
-
-    await page.goto("/login")
-    await page.getByPlaceholder("you@example.com").fill(email)
-    await page.getByPlaceholder("Enter your password").fill("Password123!")
-    await page.getByRole("button", { name: /Sign in to workspace/i }).click()
-    await expect(page.getByRole("alert")).toContainText(/verify your email/i)
-  })
 })
 
 test.describe("UC 2.2 — Log In", () => {
@@ -124,7 +77,7 @@ test.describe("UC 2.2 — Log In", () => {
     page,
     context,
   }) => {
-    const { email, password } = await registerAndVerifyViaUi(page, {
+    const { email, password } = await registerViaUi(page, {
       email: uniqueEmail("uc22.login"),
     })
     await page.getByRole("button", { name: /Open account menu/i }).click()
@@ -146,7 +99,7 @@ test.describe("UC 2.2 — Log In", () => {
   test("[E2E-UC2.2-02] Reject invalid password without enumeration and clear password input", async ({
     page,
   }) => {
-    const { email } = await registerAndVerifyViaUi(page, {
+    const { email } = await registerViaUi(page, {
       email: uniqueEmail("uc22.badpw"),
     })
     await page.getByRole("button", { name: /Open account menu/i }).click()
@@ -180,152 +133,12 @@ test.describe("UC 2.2 — Log In", () => {
     await expect(page.getByText(/Google Login is not configured/i)).toBeVisible()
   })
 
-  test("[E2E-UC2.2-05] Redirect unauthenticated /dashboard to /login and show Forgot password link", async ({
+  test("[E2E-UC2.2-05] Redirect unauthenticated /dashboard to /login", async ({
     page,
   }) => {
     await page.goto("/dashboard")
     await expect(page).toHaveURL(/\/login/)
-    const forgotLink = page.getByRole("link", { name: /Forgot password\?/i })
-    await expect(forgotLink).toBeVisible()
-    await forgotLink.click()
-    await expect(page).toHaveURL(/\/forgot-password/)
-  })
-})
-
-test.describe("UC 2.3 — Password Recovery System", () => {
-  test("[E2E-UC2.3-01] Complete forgot-password OTP flow and sign in with new password", async ({
-    page,
-  }) => {
-    const { email } = await registerAndVerifyViaUi(page, {
-      email: uniqueEmail("uc23.ok"),
-    })
-    await page.getByRole("button", { name: /Open account menu/i }).click()
-    await page.getByRole("button", { name: /^Sign Out$/i }).click()
-    await page.getByRole("button", { name: /Sign Out Now/i }).click()
-
-    await page.getByRole("link", { name: /Forgot password\?/i }).click()
-    await expect(page).toHaveURL(/\/forgot-password/)
-    await expect(page.getByRole("heading", { name: /Recover your account/i })).toBeVisible()
-    await page.getByPlaceholder("you@example.com").fill(email)
-    await page.getByRole("button", { name: /Send recovery code/i }).click()
-
-    const code = (await page.getByTestId("dev-recovery-otp-code").innerText()).trim()
-    await page.getByPlaceholder("000000").fill(code)
-    await page.getByPlaceholder("At least 8 characters").fill("RecoveredPass99!")
-    await page.getByPlaceholder("Re-enter your new password").fill("RecoveredPass99!")
-    await page.getByRole("button", { name: /Reset password/i }).click()
-
-    await expect(page).toHaveURL(/\/login\?reset=1/)
-    await expect(page.getByText(/Password updated successfully/i)).toBeVisible()
-
-    await page.getByPlaceholder("you@example.com").fill(email)
-    await page.getByPlaceholder("Enter your password").fill("RecoveredPass99!")
-    await page.getByRole("button", { name: /Sign in to workspace/i }).click()
-    await expect(page).toHaveURL(/\/dashboard/)
-  })
-
-  test("[E2E-UC2.3-02] Show generic anti-enumeration response for unknown email", async ({
-    page,
-  }) => {
-    await page.goto("/forgot-password")
-    await page.getByPlaceholder("you@example.com").fill("doesnotexist@tripfellow.vn")
-    await page.getByRole("button", { name: /Send recovery code/i }).click()
-    await expect(page.getByText(/If an account exists for that email/i)).toBeVisible()
-    await expect(page.getByTestId("dev-recovery-otp-code")).toHaveCount(0)
-  })
-
-  test("[E2E-UC2.3-03] Reject wrong recovery OTP and succeed after resending code", async ({
-    page,
-  }) => {
-    const { email } = await registerAndVerifyViaUi(page, {
-      email: uniqueEmail("uc23.retry"),
-    })
-    await page.getByRole("button", { name: /Open account menu/i }).click()
-    await page.getByRole("button", { name: /^Sign Out$/i }).click()
-    await page.getByRole("button", { name: /Sign Out Now/i }).click()
-
-    await page.goto("/forgot-password")
-    await page.getByPlaceholder("you@example.com").fill(email)
-    await page.getByRole("button", { name: /Send recovery code/i }).click()
-    const firstCode = (await page.getByTestId("dev-recovery-otp-code").innerText()).trim()
-    const wrong = firstCode === "111111" ? "222222" : "111111"
-
-    await page.getByPlaceholder("000000").fill(wrong)
-    await page.getByPlaceholder("At least 8 characters").fill("NewPassword88!")
-    await page.getByPlaceholder("Re-enter your new password").fill("NewPassword88!")
-    await page.getByRole("button", { name: /Reset password/i }).click()
-    await expect(page.getByRole("alert")).toContainText(/Invalid verification code/i)
-
-    await page.getByRole("button", { name: /Resend code/i }).click()
-    await expect(page.getByText(/new 6-digit verification code/i)).toBeVisible()
-    const secondCode = (await page.getByTestId("dev-recovery-otp-code").innerText()).trim()
-    await page.getByPlaceholder("000000").fill(secondCode)
-    await page.getByRole("button", { name: /Reset password/i }).click()
-    await expect(page).toHaveURL(/\/login\?reset=1/)
-  })
-
-  test("[E2E-UC2.3-04] Enforce 8-char minimum and matching confirmation on password reset", async ({
-    page,
-  }) => {
-    const { email } = await registerAndVerifyViaUi(page, {
-      email: uniqueEmail("uc23.val"),
-    })
-    await page.getByRole("button", { name: /Open account menu/i }).click()
-    await page.getByRole("button", { name: /^Sign Out$/i }).click()
-    await page.getByRole("button", { name: /Sign Out Now/i }).click()
-
-    await page.goto("/forgot-password")
-    await page.getByPlaceholder("you@example.com").fill(email)
-    await page.getByRole("button", { name: /Send recovery code/i }).click()
-
-    await page.getByPlaceholder("000000").fill("123456")
-    await page.getByPlaceholder("At least 8 characters").fill("short")
-    await page.getByPlaceholder("Re-enter your new password").fill("mismatch")
-    await page.getByRole("button", { name: /Reset password/i }).click()
-
-    await expect(page.getByText(/Use at least 8 characters/i)).toBeVisible()
-    await expect(page.getByText(/New passwords do not match/i)).toBeVisible()
-  })
-
-  test("[E2E-UC2.3-05] Password reset revokes active peer browser session", async ({
-    browser,
-  }) => {
-    const ctxA = await browser.newContext()
-    const ctxB = await browser.newContext()
-    const pageA = await ctxA.newPage()
-    const pageB = await ctxB.newPage()
-
-    const { email, password } = await registerAndVerifyViaUi(pageA, {
-      email: uniqueEmail("uc23.revoke"),
-    })
-
-    // Log in on Browser B as same user
-    await pageB.goto("/login")
-    await pageB.getByPlaceholder("you@example.com").fill(email)
-    await pageB.getByPlaceholder("Enter your password").fill(password)
-    await pageB.getByRole("button", { name: /Sign in to workspace/i }).click()
-    await expect(pageB).toHaveURL(/\/dashboard/)
-
-    // Reset password from Browser A after signing out
-    await pageA.getByRole("button", { name: /Open account menu/i }).click()
-    await pageA.getByRole("button", { name: /^Sign Out$/i }).click()
-    await pageA.getByRole("button", { name: /Sign Out Now/i }).click()
-    await pageA.goto("/forgot-password")
-    await pageA.getByPlaceholder("you@example.com").fill(email)
-    await pageA.getByRole("button", { name: /Send recovery code/i }).click()
-    const code = (await pageA.getByTestId("dev-recovery-otp-code").innerText()).trim()
-    await pageA.getByPlaceholder("000000").fill(code)
-    await pageA.getByPlaceholder("At least 8 characters").fill("ResetRevoke99!")
-    await pageA.getByPlaceholder("Re-enter your new password").fill("ResetRevoke99!")
-    await pageA.getByRole("button", { name: /Reset password/i }).click()
-    await expect(pageA).toHaveURL(/\/login\?reset=1/)
-
-    // Browser B's session must now be revoked (401 -> redirects to /login)
-    await pageB.reload()
-    await expect(pageB).toHaveURL(/\/login/)
-
-    await ctxA.close()
-    await ctxB.close()
+    await expect(page.getByRole("heading", { name: /Welcome to Trip Fellow/i })).toBeVisible()
   })
 })
 
@@ -333,7 +146,7 @@ test.describe("UC 2.7 — View Profile Information", () => {
   test("[E2E-UC2.7-01] Display authenticated user Full Name, Email, and Verified badge", async ({
     page,
   }) => {
-    const { fullName, email } = await registerAndVerifyViaUi(page, {
+    const { fullName, email } = await registerViaUi(page, {
       fullName: "Lê Trần Quang Huy",
       email: uniqueEmail("uc27.view"),
     })
@@ -346,7 +159,7 @@ test.describe("UC 2.7 — View Profile Information", () => {
   test("[E2E-UC2.7-02] Display real member join month and year from created_at", async ({
     page,
   }) => {
-    await registerAndVerifyViaUi(page, { email: uniqueEmail("uc27.date") })
+    await registerViaUi(page, { email: uniqueEmail("uc27.date") })
     await page.goto("/profile")
     const expectedMonthYear = new Intl.DateTimeFormat("en-US", {
       month: "long",
@@ -360,7 +173,7 @@ test.describe("UC 2.7 — View Profile Information", () => {
   test("[E2E-UC2.7-03] Render initials avatar fallback when avatar_url is null", async ({
     page,
   }) => {
-    await registerAndVerifyViaUi(page, {
+    await registerViaUi(page, {
       fullName: "Minh Tuan",
       email: uniqueEmail("uc27.avatar"),
     })
@@ -379,7 +192,7 @@ test.describe("UC 2.7 — View Profile Information", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await registerAndVerifyViaUi(page, { email: uniqueEmail("uc27.mobile") })
+    await registerViaUi(page, { email: uniqueEmail("uc27.mobile") })
     await page.goto("/profile")
     await expect(page.getByRole("heading", { name: /Account & preferences/i })).toBeVisible()
     const overflow = await page.evaluate(
@@ -393,7 +206,7 @@ test.describe("UC 2.8 — Update Profile Information", () => {
   test("[E2E-UC2.8-01] Update Full Name and Bio and persist across page reload", async ({
     page,
   }) => {
-    await registerAndVerifyViaUi(page, {
+    await registerViaUi(page, {
       fullName: "Original Traveler",
       email: uniqueEmail("uc28.update"),
     })
@@ -414,7 +227,7 @@ test.describe("UC 2.8 — Update Profile Information", () => {
   test("[E2E-UC2.8-02] Save travel & notification preferences and persist across reload", async ({
     page,
   }) => {
-    await registerAndVerifyViaUi(page, { email: uniqueEmail("uc28.prefs") })
+    await registerViaUi(page, { email: uniqueEmail("uc28.prefs") })
     await page.goto("/profile")
     await page.getByLabel("Home currency").selectOption("USD")
     await page.getByLabel("Timezone").selectOption("Asia/Tokyo")
@@ -430,7 +243,7 @@ test.describe("UC 2.8 — Update Profile Information", () => {
   test("[E2E-UC2.8-03] Cancel Edit Profile discards unsaved changes", async ({
     page,
   }) => {
-    await registerAndVerifyViaUi(page, {
+    await registerViaUi(page, {
       fullName: "Keep Name",
       email: uniqueEmail("uc28.cancel"),
     })
@@ -444,7 +257,7 @@ test.describe("UC 2.8 — Update Profile Information", () => {
   test("[E2E-UC2.8-04] Change password from Profile and sign in with updated password", async ({
     page,
   }) => {
-    const { email, password } = await registerAndVerifyViaUi(page, {
+    const { email, password } = await registerViaUi(page, {
       email: uniqueEmail("uc28.chpw"),
     })
     await page.goto("/profile")
@@ -469,7 +282,7 @@ test.describe("UC 2.8 — Update Profile Information", () => {
   test("[E2E-UC2.8-05] Reject incorrect current password in Change Password modal", async ({
     page,
   }) => {
-    await registerAndVerifyViaUi(page, { email: uniqueEmail("uc28.badpw") })
+    await registerViaUi(page, { email: uniqueEmail("uc28.badpw") })
     await page.goto("/profile")
     await page.getByRole("button", { name: /^Password$/i }).click()
     await page.locator('input[name="current"]').fill("NotMyPassword!")
@@ -484,7 +297,7 @@ test.describe("UC 2.21 — Log Out", () => {
   test("[E2E-UC2.21-01] Sign out current device via avatar menu and confirmation modal", async ({
     page,
   }) => {
-    await registerAndVerifyViaUi(page, { email: uniqueEmail("uc221.single") })
+    await registerViaUi(page, { email: uniqueEmail("uc221.single") })
     await page.getByRole("button", { name: /Open account menu/i }).click()
     await page.getByRole("button", { name: /^Sign Out$/i }).click()
     await page.getByRole("button", { name: /Sign Out Now/i }).click()
@@ -494,7 +307,7 @@ test.describe("UC 2.21 — Log Out", () => {
   test("[E2E-UC2.21-02] Cancel logout via Stay signed in preserves session", async ({
     page,
   }) => {
-    await registerAndVerifyViaUi(page, { email: uniqueEmail("uc221.cancel") })
+    await registerViaUi(page, { email: uniqueEmail("uc221.cancel") })
     await page.getByRole("button", { name: /Open account menu/i }).click()
     await page.getByRole("button", { name: /^Sign Out$/i }).click()
     await page.getByRole("button", { name: /Stay signed in/i }).click()
@@ -504,7 +317,7 @@ test.describe("UC 2.21 — Log Out", () => {
   test("[E2E-UC2.21-03] Block protected routes and APIs immediately after logout", async ({
     page,
   }) => {
-    await registerAndVerifyViaUi(page, { email: uniqueEmail("uc221.block") })
+    await registerViaUi(page, { email: uniqueEmail("uc221.block") })
     await page.getByRole("button", { name: /Open account menu/i }).click()
     await page.getByRole("button", { name: /^Sign Out$/i }).click()
     await page.getByRole("button", { name: /Sign Out Now/i }).click()
@@ -527,7 +340,7 @@ test.describe("UC 2.21 — Log Out", () => {
     const pageA = await ctxA.newPage()
     const pageB = await ctxB.newPage()
 
-    const { email, password } = await registerAndVerifyViaUi(pageA, {
+    const { email, password } = await registerViaUi(pageA, {
       email: uniqueEmail("uc221.all"),
     })
 
@@ -561,7 +374,7 @@ test.describe("UC 2.21 — Log Out", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await registerAndVerifyViaUi(page, { email: uniqueEmail("uc221.mob") })
+    await registerViaUi(page, { email: uniqueEmail("uc221.mob") })
     await page.getByRole("button", { name: /Open account menu/i }).click()
     await page.getByRole("button", { name: /^Sign Out$/i }).click()
     await page.getByRole("button", { name: /Sign Out Now/i }).click()
@@ -573,7 +386,7 @@ test.describe("UC 2.22 — Delete Account", () => {
   test("[E2E-UC2.22-01] Permanently delete account with password and DELETE confirmation", async ({
     page,
   }) => {
-    const { email, password } = await registerAndVerifyViaUi(page, {
+    const { email, password } = await registerViaUi(page, {
       email: uniqueEmail("uc222.del"),
     })
     await page.goto("/profile")
@@ -597,7 +410,7 @@ test.describe("UC 2.22 — Delete Account", () => {
   test("[E2E-UC2.22-02] Keep Delete submit disabled when phrase is lowercase or checkbox unchecked", async ({
     page,
   }) => {
-    const { password } = await registerAndVerifyViaUi(page, {
+    const { password } = await registerViaUi(page, {
       email: uniqueEmail("uc222.phrase"),
     })
     await page.goto("/profile")
@@ -617,7 +430,7 @@ test.describe("UC 2.22 — Delete Account", () => {
   test("[E2E-UC2.22-03] Reject incorrect password on Delete Account and preserve account", async ({
     page,
   }) => {
-    await registerAndVerifyViaUi(page, { email: uniqueEmail("uc222.badpw") })
+    await registerViaUi(page, { email: uniqueEmail("uc222.badpw") })
     await page.goto("/profile")
     await page.getByRole("button", { name: /Delete account/i }).click()
 
@@ -634,7 +447,7 @@ test.describe("UC 2.22 — Delete Account", () => {
   test("[E2E-UC2.22-04] Cancel Delete Account via Keep my account returns to Profile", async ({
     page,
   }) => {
-    await registerAndVerifyViaUi(page, { email: uniqueEmail("uc222.cancel") })
+    await registerViaUi(page, { email: uniqueEmail("uc222.cancel") })
     await page.goto("/profile")
     await page.getByRole("button", { name: /Delete account/i }).click()
     await page.getByRole("button", { name: /Keep my account/i }).click()
@@ -644,7 +457,7 @@ test.describe("UC 2.22 — Delete Account", () => {
   test("[E2E-UC2.22-05] Delete account cleanly when user owns a solo trip", async ({
     page,
   }) => {
-    const { password } = await registerAndVerifyViaUi(page, {
+    const { password } = await registerViaUi(page, {
       email: uniqueEmail("uc222.solo"),
     })
     // Create a solo trip via API in authenticated context

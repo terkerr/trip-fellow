@@ -18,6 +18,11 @@ NotificationCategory = Literal[
 ]
 
 NotificationEventType = Literal[
+    "JOIN_REQUEST",
+    "JOIN_APPROVED",
+    "JOIN_DECLINED",
+    "CO_LEADER_NOMINATION",
+    "NOMINATION_RESULT",
     "MEMBER_JOINED",
     "MEMBER_LEFT",
     "MEMBER_REMOVED",

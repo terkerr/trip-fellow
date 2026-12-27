@@ -13,7 +13,7 @@ The [SAD v2.0](../analysis-and-design/TripFellow-SAD-v2.0.pdf) §4.8 shows the t
 
 ## 2. Implemented Schema (Actual Tables)
 
-Twelve tables currently exist in PostgreSQL, managed by Alembic revisions `0001_create_users`, `0002_create_schedule_tables`, `0003_seed_locations`, `0004_add_trip_code`, `0005_expenses_and_coords`, and `0006_notifications_and_weather`.
+Thirteen tables currently exist in PostgreSQL, managed by Alembic revisions `0001_create_users`, `0002_create_schedule_tables`, `0003_seed_locations`, `0004_add_trip_code`, `0005_expenses_and_coords`, `0006_notifications_and_weather`, and `0007_trip_roles_and_requests`.
 
 ### Table: `users` (`0001_create_users`)
 
@@ -32,7 +32,7 @@ Defined in `src/backend/app/models/user.py` (`User`).
 
 ### Table: `locations` (`0002_create_schedule_tables` + seeded by `0003_seed_locations`)
 
-Defined in `src/backend/app/models/location.py` (`Location`). Stores the 98 curated Vietnamese places seeded from `src/backend/app/data/*.json` (`DaLat.json`, `HaNoi.json`, `Hue.json`, `NhaTrang.json`, `VungTau.json`) as well as user-defined custom locations.
+Defined in `src/backend/app/models/location.py` (`Location`). Stores the 147 curated Vietnamese places seeded from `src/backend/app/data/*.json` (`DaLat.json`, `HaNoi.json`, `Hue.json`, `NhaTrang.json`, `VungTau.json`) as well as user-defined custom locations.
 
 | Column | Type | Nullable | Default / Constraint | Description |
 | --- | --- | --- | --- | --- |
@@ -53,15 +53,17 @@ Defined in `src/backend/app/models/location.py` (`Location`). Stores the 98 cura
 | `google_maps_url` | `VARCHAR(512)` | `YES` | `NULL` | Google Maps URL |
 | `description` | `TEXT` | `YES` | `NULL` | Place description |
 | `mapbox_place_id` | `VARCHAR(255)` | `YES` | `NULL` | Reserved for Mapbox geocoding integration |
-| `latitude` | `FLOAT` | `YES` | `NULL` | Geographic latitude (populated for all 98 catalog places via `0005_expenses_and_coords` & `seed.py`) |
-| `longitude` | `FLOAT` | `YES` | `NULL` | Geographic longitude (populated for all 98 catalog places via `0005_expenses_and_coords` & `seed.py`) |
+| `latitude` | `FLOAT` | `YES` | `NULL` | Geographic latitude (populated for all 147 catalog places by `seed.py`) |
+| `longitude` | `FLOAT` | `YES` | `NULL` | Geographic longitude (populated for all 147 catalog places by `seed.py`) |
 | `is_catalog` | `BOOLEAN` | `NO` | `False` | `True` for JSON-seeded catalog places |
 | `source_file` | `VARCHAR(100)` | `YES` | `NULL` | Source JSON filename (e.g., `DaLat.json`) |
 | `created_at` | `TIMESTAMPTZ` | `NO` | `now()` (`server_default`) | Creation timestamp |
 
 Constraints & Indexes: `uq_locations_catalog_entry` unique constraint on `(city_slug, name, source_file)`, plus `ix_locations_city_slug_label` composite index.
 
-### Table: `trips` (`0002_create_schedule_tables` + `0004_add_trip_code` + `0006_notifications_and_weather`)
+The current files have 118 direct pairs and 29 estimates. Source-only `coordinate_reference` and `coordinate_hint` support offline seeding. The API computes `coordinates_estimated` from the catalog. The flag is not a database column.
+
+### Table: `trips` (`0002_create_schedule_tables` + `0004_add_trip_code` + `0006_notifications_and_weather` + `0007_trip_roles_and_requests`)
 
 Defined in `src/backend/app/models/trip.py` (`Trip`).
 
@@ -81,6 +83,7 @@ Defined in `src/backend/app/models/trip.py` (`Trip`).
 | `travel_style` | `VARCHAR(100)` | `YES` | `NULL` | Travel style preference |
 | `cover_image` | `VARCHAR(512)` | `YES` | `NULL` | Cover artwork path (`/images/dalat.svg`, etc.) |
 | `invite_token` | `VARCHAR(64)` | `NO` | `Unique` | Shareable workspace invite token |
+| `link_requires_approval` | `BOOLEAN` | `NO` | `TRUE` | Require manager approval for shared link applications |
 | `public_share_token` | `VARCHAR(64)` | `YES` | `Unique`, `NULL` | Optional public share token |
 | `is_public` | `BOOLEAN` | `NO` | `False` | Public visibility flag |
 | `version` | `INTEGER` | `NO` | `1` | Optimistic concurrency version |
@@ -101,7 +104,15 @@ Check constraint: `ck_trips_weather_briefing_hour_range` (`weather_briefing_hour
 
 ### Table: `trip_members` (`0002_create_schedule_tables`)
 
-Defined in `src/backend/app/models/trip.py` (`TripMember`). Composite primary key `(trip_id, user_id)` with `CASCADE` foreign keys to `trips` and `users`, `role` (`"leader"` or `"member"`), and `joined_at`.
+Defined in `src/backend/app/models/trip.py` (`TripMember`). Composite primary key `(trip_id, user_id)` with `CASCADE` foreign keys to `trips` and `users`, `role` (`"leader"`, `"co_leader"` or `"member"`), and `joined_at`.
+
+Revision `0007_trip_roles_and_requests` checks role values and adds a unique partial index on `trip_id` for Leaders. Each nonempty roster keeps one Leader, preferring the creator among existing Leaders, then the earliest join and user ID. Up to two additional legacy Leaders become Co-leaders. Further Leaders become Members. Back up the database before upgrading. A downgrade discards pending requests and maps Co-leaders to Members. It cannot recover the old assignments.
+
+The API locks the trip row with PostgreSQL `FOR NO KEY UPDATE` before reading the roster for membership mutations. This serializes the two-seat Co-leader check while allowing notification inserts to validate their foreign keys. Leaving as Leader requires a successor. A transfer releases the old Leader slot and assigns the next Leader in a single transaction.
+
+### Table: `trip_requests` (`0007_trip_roles_and_requests`)
+
+`TripRequest` stores pending decisions with `request_id` (UUID primary key), `trip_id`, `user_id` (applicant or nominee), `requested_by` (applicant or nominating Co-leader), `kind` (`join` or `promotion`) and `created_at`. The foreign keys cascade on deletion. A unique key on `(trip_id, user_id, kind)` prevents duplicate pending decisions. Approval rechecks current eligibility. Decisions delete the pending row.
 
 ### Table: `activities` (`0002_create_schedule_tables`)
 
@@ -125,20 +136,8 @@ Defined in `src/backend/app/models/activity.py` (`Activity`).
 | `transit_distance_km` | `FLOAT` | `YES` | `NULL` | Reserved for Mapbox routing |
 | `transit_duration_mins` | `INTEGER` | `YES` | `NULL` | Reserved for Mapbox routing |
 | `version` | `INTEGER` | `NO` | `1` | Optimistic concurrency version |
-| `discord_webhook_url` | `VARCHAR(512)` | `YES` | `NULL` | Optional SSRF-validated Discord Incoming Webhook URL (hidden from non-leaders) |
-| `notify_members_trip` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for trip & member events |
-| `notify_schedule` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for itinerary schedule events |
-| `notify_expenses` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for expense & settlement events |
-| `notify_weather` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for weather briefings & alerts |
-| `weather_briefing_hour` | `INTEGER` | `NO` | `20` (`CHECK 0..23`) | Local hour (`0–23`) for daily evening weather briefing |
-| `timezone` | `VARCHAR(64)` | `NO` | `"Asia/Ho_Chi_Minh"` | IANA timezone identifier for trip weather scheduling |
-| `weather_lat` | `FLOAT` | `YES` | `NULL` | Cached destination latitude from Open-Meteo Geocoding |
-| `weather_lng` | `FLOAT` | `YES` | `NULL` | Cached destination longitude from Open-Meteo Geocoding |
-| `weather_location_label` | `VARCHAR(255)` | `YES` | `NULL` | Cached display label for resolved weather location |
 | `created_at` | `TIMESTAMPTZ` | `NO` | `now()` | Creation timestamp |
 | `updated_at` | `TIMESTAMPTZ` | `NO` | `now()` | Last update timestamp |
-
-Check constraint: `ck_trips_weather_briefing_hour_range` (`weather_briefing_hour >= 0 AND weather_briefing_hour <= 23`).
 
 ### Table: `activity_comments` (`0002_create_schedule_tables`)
 
@@ -147,7 +146,7 @@ Defined in `src/backend/app/models/activity.py` (`ActivityComment`). Stores `com
 ### Tables: `trip_invitations`, `expenses`, `expense_splits`, `expense_settlements` (`0005_expenses_and_coords`)
 
 Defined in `src/backend/app/models/trip.py` (`TripInvitation`) and `src/backend/app/models/expense.py` (`Expense`, `ExpenseSplit`, `ExpenseSettlement`):
-- **`trip_invitations`**: `invitation_id` (UUID PK), `trip_id` (`FK -> trips.trip_id`, `CASCADE`), `invited_email` (indexed lowercase email), `invite_token` (unique), `invited_by` (`FK -> users.user_id`), `status` (`"pending" | "accepted"`), `created_at`, `accepted_at`, with unique `(trip_id, invited_email)`. Only accounts whose email has a pending invitation can join a trip via `/join/:token` or in-app acceptance.
+- **`trip_invitations`**: `invitation_id` (UUID PK), `trip_id` (`FK -> trips.trip_id`, `CASCADE`), `invited_email` (indexed lowercase email), `invite_token` (unique), `invited_by` (`FK -> users.user_id`), `status` (`"pending" | "accepted"`), `created_at`, `accepted_at`, with unique `(trip_id, invited_email)`. Only the invited email can accept the personal token. Declining or revoking removes the pending row. A shared link uses the separate trip policy.
 - **`expenses`**: `expense_id` (UUID PK), `trip_id` (`FK -> trips.trip_id`, `CASCADE`), `paid_by` (`FK -> users.user_id`), `created_by` (`FK -> users.user_id`), `description`, `category`, `amount` (`NUMERIC(14,2)` in trip `base_currency`), `currency`, `original_amount`, `split_mode` (`"equal" | "exact" | "percentage"`), `expense_date`, `note`, `created_at`.
 - **`expense_splits`**: Composite PK `(expense_id, user_id)` with `share_amount` (`NUMERIC(14,2)`) storing each participating member's allocated share (summed per user as `my_spent` against `trips.total_budget`).
 - **`expense_settlements`**: `settlement_id` (UUID PK), `trip_id`, `from_user_id`, `to_user_id`, `amount`, `payment_method`, `payment_date`, `reference`, `recorded_by`, `created_at`.

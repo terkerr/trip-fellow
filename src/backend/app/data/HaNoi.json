@@ -441,6 +441,11 @@
     "address": "25 P. Tông Đản, French Quarter, Hoàn Kiếm, Hà Nội 10000, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 21.025222,
+      "longitude": 105.858738,
+      "reference": "https://www.openstreetmap.org/way/37933258"
+    },
     "category": "museum",
     "tags": [
       "museum",
@@ -554,8 +559,9 @@
     "rating": 4.9,
     "review_count": 551,
     "address": "3959+62F, Ba Vì, Hà Nội, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 21.0580625,
+    "longitude": 105.3675469,
+    "coordinate_reference": "Open Location Code 3959+62F",
     "category": "nature",
     "tags": [
       "mountain",
@@ -612,8 +618,9 @@
     "rating": 4.1,
     "review_count": 12577,
     "address": "24 P. Lê Văn Hưu, Cửa Nam, Hà Nội, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 21.01805,
+    "longitude": 105.853884,
+    "coordinate_reference": "https://www.openstreetmap.org/node/4272727197",
     "category": "restaurant",
     "tags": [
       "local_food",
@@ -669,8 +676,9 @@
     "rating": 3.9,
     "review_count": 8719,
     "address": "1 P. Hàng Mành, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 21.03226,
+    "longitude": 105.848219,
+    "coordinate_reference": "https://www.openstreetmap.org/node/4242941489",
     "category": "restaurant",
     "tags": [
       "local_food",
@@ -727,6 +735,11 @@
     "address": "57 P. Nguyễn Hữu Huân, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội 100000, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 21.032741,
+      "longitude": 105.854485,
+      "reference": "https://www.openstreetmap.org/way/1262845731"
+    },
     "category": "restaurant",
     "tags": [
       "local_food",
@@ -784,6 +797,11 @@
     "address": "4 P. Nguyễn Siêu, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 21.036509,
+      "longitude": 105.851478,
+      "reference": "https://www.openstreetmap.org/way/136528937"
+    },
     "category": "restaurant",
     "tags": [
       "local_food",
@@ -839,6 +857,11 @@
     "address": "Đ. Võ Văn Kiệt, Điền Xá, Nội Bài, Hà Nội, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 21.220296,
+      "longitude": 105.783035,
+      "reference": "https://www.openstreetmap.org/node/4921460867"
+    },
     "category": "restaurant",
     "tags": [
       "local_food",
@@ -895,8 +918,9 @@
     "rating": 4.4,
     "review_count": 17705,
     "address": "39 P. Nguyễn Hữu Huân, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 21.033606,
+    "longitude": 105.854622,
+    "coordinate_reference": "https://www.openstreetmap.org/node/4311854914",
     "category": "cafe",
     "tags": [
       "egg_coffee",
@@ -955,8 +979,9 @@
     "rating": 4.6,
     "review_count": 4952,
     "address": "13 Đinh Tiên Hoàng, Hoàn Kiếm, Hà Nội 100000, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 21.031999,
+    "longitude": 105.852386,
+    "coordinate_reference": "https://www.openstreetmap.org/node/4486828192",
     "category": "cafe",
     "tags": [
       "egg_coffee",
@@ -1013,8 +1038,9 @@
     "rating": 4.3,
     "review_count": 3242,
     "address": "11 P. Hàng Gai, Hoàn Kiếm, Hà Nội 10000, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 21.032236,
+    "longitude": 105.851068,
+    "coordinate_reference": "https://www.openstreetmap.org/node/5004266348",
     "category": "cafe",
     "tags": [
       "egg_coffee",
@@ -1075,6 +1101,11 @@
     "address": "8 P. Gia Ngư, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội 08404, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 21.033091,
+      "longitude": 105.853341,
+      "reference": "https://www.openstreetmap.org/node/969250587"
+    },
     "category": "cafe",
     "tags": [
       "egg_coffee",

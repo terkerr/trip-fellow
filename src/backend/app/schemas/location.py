@@ -1,7 +1,9 @@
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
+
+from app.core.seed import catalog_estimates
 
 
 class LocationResponse(BaseModel):
@@ -29,6 +31,12 @@ class LocationResponse(BaseModel):
     longitude: float | None = None
     is_catalog: bool
     created_at: datetime
+
+    @computed_field
+    @property
+    def coordinates_estimated(self) -> bool:
+        """Mark catalog fallback coordinates so pins do not imply surveyed accuracy."""
+        return self.is_catalog and (self.city_slug, self.name) in catalog_estimates()
 
 
 class LocationCreateRequest(BaseModel):

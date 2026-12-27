@@ -1,3 +1,4 @@
+import { DashboardInvitation } from "@/pages/JoinTripPage";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -763,10 +764,13 @@ export function WorkspaceScreen({
 	const { data: myPendingInvites = [] } = useQuery({
 		queryKey: ["my-invitations"],
 		queryFn: tripsApi.listMyInvitations,
+		refetchInterval: 15000,
+		refetchOnWindowFocus: true,
 	});
 	const acceptInviteMutation = useMutation({
 		mutationFn: (token: string) => tripsApi.joinByInvite(token),
 		onSuccess: (joined) => {
+			if (!("trip_id" in joined)) return;
 			queryClient.invalidateQueries({ queryKey: ["my-invitations"] });
 			queryClient.invalidateQueries({ queryKey: ["trips"] });
 			queryClient.setQueryData(["trip", joined.trip_id], joined);
@@ -788,6 +792,7 @@ export function WorkspaceScreen({
 			queryClient.invalidateQueries({ queryKey: ["my-invitations"] });
 			notify("Invitation declined.");
 		},
+		onError: (err) => notify(err.message),
 	});
 
 	const notify = (s: string) => setNotice(s);
@@ -1174,6 +1179,10 @@ export function WorkspaceScreen({
 				</nav>
 				<div className='nav-actions'>
 					<NotificationBell
+						invitations={myPendingInvites}
+						responding={acceptInviteMutation.isPending || declineInviteMutation.isPending}
+						onAccept={(token) => acceptInviteMutation.mutate(token)}
+						onDecline={(id) => declineInviteMutation.mutate(id)}
 						trips={trips}
 						onNavigateToTripNotifications={(code) => {
 							setSubScreen("");
@@ -1346,6 +1355,7 @@ export function WorkspaceScreen({
 										</Button>
 									</div>,
 								)}
+						{screen === "Dashboard" && <DashboardInvitation />}
 						{myPendingInvites.length > 0 && (
 							<section
 								className='surface'
@@ -1354,7 +1364,7 @@ export function WorkspaceScreen({
 									borderLeft: "4px solid var(--ocean)",
 								}}>
 								<div className='section-title'>
-									<h2>
+									<h2 role="status">
 										You have {myPendingInvites.length}{" "}
 										pending trip{" "}
 										{myPendingInvites.length === 1
@@ -3953,10 +3963,7 @@ export function WorkspaceScreen({
 								<div>
 									<strong>{profile.name}</strong>
 									<p>
-										{isLeader
-											? "Trip Leader"
-											: "Trip Member"}{" "}
-										· Verified
+										{profile.email}
 									</p>
 								</div>
 							</div>

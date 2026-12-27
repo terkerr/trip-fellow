@@ -25,9 +25,11 @@ export function diffDaysInclusive(startIso: string, endIso: string): number {
   return Math.max(1, Math.round((end.getTime() - start.getTime()) / msPerDay) + 1)
 }
 
-export function formatMoney(amount: number, currency = "VND"): string {
+export function formatMoney(amount: number | string, currency = "VND"): string {
   const code = (currency || "VND").toUpperCase()
-  const value = Number.isFinite(amount) ? amount : 0
+  // Decimal fields from the API may arrive as strings. Convert only for display.
+  const numeric = Number(amount)
+  const value = Number.isFinite(numeric) ? numeric : 0
   if (code === "VND") {
     return `${new Intl.NumberFormat("vi-VN").format(Math.round(value))} ₫`
   }

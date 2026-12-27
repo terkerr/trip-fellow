@@ -16,6 +16,11 @@ class NotificationCategory(str, Enum):
 class NotificationEventType(str, Enum):
     """Specific domain events emitted by TripFellow."""
 
+    JOIN_REQUEST = "JOIN_REQUEST"
+    JOIN_APPROVED = "JOIN_APPROVED"
+    JOIN_DECLINED = "JOIN_DECLINED"
+    CO_LEADER_NOMINATION = "CO_LEADER_NOMINATION"
+    NOMINATION_RESULT = "NOMINATION_RESULT"
     MEMBER_JOINED = "MEMBER_JOINED"
     MEMBER_LEFT = "MEMBER_LEFT"
     MEMBER_REMOVED = "MEMBER_REMOVED"

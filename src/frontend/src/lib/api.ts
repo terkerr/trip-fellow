@@ -52,6 +52,7 @@ export interface LocationItem {
   description: string | null
   latitude: number | null
   longitude: number | null
+  coordinates_estimated: boolean
   is_catalog: boolean
   created_at: string
 }
@@ -70,12 +71,26 @@ export interface LocationCreatePayload {
   longitude?: number | null
 }
 
+export const roleLabels = { leader: "Leader", co_leader: "Co-leader", member: "Member" } as const
+export type TripRole = keyof typeof roleLabels
+export const canManageTrip = (role?: TripRole) => role === "leader" || role === "co_leader"
+
+export interface TripRequest {
+  request_id: string
+  kind: "join" | "promotion"
+  user_id: string
+  full_name: string
+  email: string
+  requested_by_name: string
+  created_at: string
+}
+
 export interface TripMember {
   user_id: string
   full_name: string
   email: string
   avatar_url: string | null
-  role: "leader" | "member" | string
+  role: TripRole
   joined_at: string
 }
 
@@ -113,6 +128,8 @@ export interface TripInvitePreview {
   duration_days: number
   member_count: number
   leader_name: string
+  requires_approval: boolean
+  request_pending: boolean
   already_member: boolean
   current_role: string | null
 }
@@ -156,13 +173,14 @@ export interface TripSummary {
   base_currency: string
   travel_style: string | null
   cover_image: string | null
-  invite_token: string
+  invite_token: string | null
+  link_requires_approval: boolean | null
   is_public: boolean
   version: number
   created_at: string
   updated_at: string
   status: "Upcoming" | "Past" | string
-  role: "leader" | "member" | string
+  role: TripRole
   member_count: number
   activity_count: number
   estimated_activities_cost: number
@@ -173,6 +191,7 @@ export interface TripSummary {
 
 export interface TripDetail extends TripSummary {
   members: TripMember[]
+  pending_requests: TripRequest[]
   pending_invitations?: TripInvitationItem[]
   activities: ActivityItem[]
 }
@@ -506,7 +525,7 @@ export const tripsApi = {
   previewInvite: (inviteToken: string) =>
     apiFetch<TripInvitePreview>(`/api/v1/trips/invite/${encodeURIComponent(inviteToken)}`),
   joinByInvite: (inviteToken: string) =>
-    apiFetch<TripDetail>(`/api/v1/trips/join/${encodeURIComponent(inviteToken)}`, {
+    apiFetch<TripDetail | {status: "pending"}>(`/api/v1/trips/join/${encodeURIComponent(inviteToken)}`, {
       method: "POST",
     }),
   listMyInvitations: () =>
@@ -530,10 +549,20 @@ export const tripsApi = {
     apiFetch<TripDetail>(`/api/v1/trips/${tripId}/invite/regenerate`, {
       method: "POST",
     }),
-  updateMemberRole: (tripId: string, userId: string, role: "leader" | "member") =>
+  updateLinkPolicy: (tripId: string, requiresApproval: boolean) =>
+    apiFetch<TripDetail>(`/api/v1/trips/${tripId}/invite/policy`, {
+      method: "PATCH",
+      body: JSON.stringify({ requires_approval: requiresApproval }),
+    }),
+  decideRequest: (tripId: string, requestId: string, approve: boolean) =>
+    apiFetch<TripDetail>(`/api/v1/trips/${tripId}/requests/${requestId}/decision`, {
+      method: "POST",
+      body: JSON.stringify({ approve }),
+    }),
+  updateMemberRole: (tripId: string, userId: string, role: TripRole, confirmTransfer = false) =>
     apiFetch<TripDetail>(`/api/v1/trips/${tripId}/members/${userId}/role`, {
       method: "PATCH",
-      body: JSON.stringify({ role }),
+      body: JSON.stringify({ role, confirm_transfer: confirmTransfer }),
     }),
   removeMember: (tripId: string, userId: string) =>
     apiFetch<TripDetail>(`/api/v1/trips/${tripId}/members/${userId}`, {

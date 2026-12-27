@@ -2,7 +2,7 @@
 
 Trip Fellow is a responsive web application for individual and group travel management — combining trip workspaces, daily itinerary planning, shared expense tracking, debt settlement, route mapping, weather alerts, and AI-assisted itinerary generation.
 
-> **Current Milestone**: **Milestone 1 & 2 Complete** — Authentication Foundation (Argon2 + HTTP-only JWT cookies + optional Google OAuth 2.0) and Trip & Interactive Schedule Planner (PostgreSQL 16 + Alembic 0001–0003 with 98 curated Vietnamese locations, day-by-day Kanban board, comments, JSON export/import). See [docs/agents/DEVELOPMENT_STATUS.md](./docs/agents/DEVELOPMENT_STATUS.md) for full implementation status.
+> **Trip collaboration and maps** — PostgreSQL 16 and Alembic through `0007_trip_roles_and_requests`. The workspace supports one Leader, up to two Co-leaders, in-app invitations by email, moderated or open invitation links, shared spending and 147 catalog places. See [development status](docs/agents/DEVELOPMENT_STATUS.md) for verification and limitations.
 
 ## Technology Stack
 

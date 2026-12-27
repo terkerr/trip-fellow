@@ -223,16 +223,19 @@ def update_trip_notification_settings(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripNotificationSettingsUpdateResponse:
-    """Update notification and weather settings for a trip (Trip Leader only)."""
-    trip, _ = get_trip_and_membership(
+    """Update notification and weather settings for a trip (Leader or Co-leader)."""
+    trip, membership = get_trip_and_membership(
         db,
         trip_id,
         current_user,
-        require_leader=True,
+        require_manager=True,
+        lock=True,
     )
 
     fields = payload.model_fields_set
     if "discord_webhook_url" in fields:
+        if membership.role != "leader":
+            raise HTTPException(403, "Only the Leader may change the Discord webhook.")
         trip.discord_webhook_url = payload.discord_webhook_url
     if "notify_members_trip" in fields and payload.notify_members_trip is not None:
         trip.notify_members_trip = payload.notify_members_trip
@@ -268,7 +271,7 @@ def update_trip_notification_settings(
     db.commit()
     db.refresh(trip)
 
-    base = _serialize_trip_settings(trip, is_leader=True)
+    base = _serialize_trip_settings(trip, is_leader=membership.role == "leader")
     return TripNotificationSettingsUpdateResponse(
         **base.model_dump(),
         warning=warning,
@@ -281,13 +284,10 @@ async def test_trip_discord_webhook(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict[str, object]:
-    """Send a sample Discord Embed to verify webhook connectivity (Trip Leader only)."""
-    trip, _ = get_trip_and_membership(
-        db,
-        trip_id,
-        current_user,
-        require_leader=True,
-    )
+    """Only the Leader can test the configured Discord webhook."""
+    trip, membership = get_trip_and_membership(db, trip_id, current_user)
+    if membership.role != "leader":
+        raise HTTPException(403, "Only the Leader may test the Discord webhook.")
     if not trip.discord_webhook_url:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -331,8 +331,8 @@ def send_trip_balance_summary(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict[str, object]:
-    """Compute current trip balances and dispatch a full summary (Trip Leader only)."""
-    get_trip_and_membership(db, trip_id, current_user, require_leader=True)
+    """Compute current trip balances and dispatch a full summary (Leader or Co-leader)."""
+    get_trip_and_membership(db, trip_id, current_user, require_manager=True)
     trip, _ = _load_trip_with_expenses(db, trip_id, current_user)
     overview = _build_overview(trip, current_user)
 
@@ -414,12 +414,12 @@ async def trigger_trip_weather_check(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict[str, object]:
-    """Fetch live Open-Meteo weather and dispatch immediately for demo/testing (Trip Leader only)."""
+    """Fetch live Open-Meteo weather and dispatch immediately for demo/testing (Leader or Co-leader)."""
     trip, _ = get_trip_and_membership(
         db,
         trip_id,
         current_user,
-        require_leader=True,
+        require_manager=True,
     )
     mode = payload.mode if payload is not None else "briefing"
     try:

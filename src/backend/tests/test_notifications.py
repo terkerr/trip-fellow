@@ -182,6 +182,47 @@ def _all_notifications(db_session: Session) -> list[Notification]:
     )
 
 
+def test_co_leader_settings_scope_and_demotion(
+    db_session: Session,
+    mock_discord_http: list[dict],
+) -> None:
+    """Co-leaders can schedule alerts, while only the Leader controls the webhook."""
+    try:
+        ctx = _create_trip_with_members(db_session)
+        leader, co = ctx["leader_client"], ctx["member_client"]
+        path = "/api/v1/trips/" + ctx["trip_code"]
+        role = path + "/members/" + ctx["member"]["user_id"] + "/role"
+        settings = path + "/notification-settings"
+        assert leader.patch(role, json={"role": "co_leader"}).status_code == 200
+        assert leader.patch(settings, json={
+            "discord_webhook_url": VALID_WEBHOOK, "notify_weather": True,
+        }).status_code == 200
+
+        assert co.get(settings).json()["discord_webhook_url"] is None
+        edit = co.patch(settings, json={"weather_briefing_hour": 18})
+        assert edit.status_code == 200
+        assert edit.json()["weather_briefing_hour"] == 18
+        assert edit.json()["discord_webhook_url"] is None
+        for value in (None, VALID_WEBHOOK):
+            denied = co.patch(settings, json={
+                "notify_weather": False, "discord_webhook_url": value,
+            })
+            assert denied.status_code == 403
+        persisted = leader.get(settings).json()
+        assert persisted["discord_webhook_url"] == VALID_WEBHOOK
+        assert persisted["notify_weather"] is True
+        assert co.post(path + "/notifications/test-discord").status_code == 403
+        assert not mock_discord_http
+
+        assert leader.patch(role, json={"role": "member"}).status_code == 200
+        assert co.patch(settings, json={"notify_weather": False}).status_code == 403
+        for action in ("test-discord", "balance-summary", "weather-check"):
+            assert co.post(path + "/notifications/" + action).status_code == 403
+        assert co.get(settings).json()["discord_webhook_url"] is None
+    finally:
+        app.dependency_overrides.clear()
+
+
 def test_rbac_webhook_masking_and_disconnect(
     db_session: Session,
     mock_discord_http: list[dict],
@@ -576,7 +617,7 @@ def test_phase3_hooks_trips_activities_and_ai_single_summary(
         # 1. trips.py hooks: role-change, update, remove, leave (join already occurred above)
         assert leader_c.patch(
             f"/api/v1/trips/{trip_id}/members/{member_id}/role",
-            json={"role": "leader"},
+            json={"role": "co_leader"},
         ).status_code == 200
         assert leader_c.patch(
             f"/api/v1/trips/{trip_id}",

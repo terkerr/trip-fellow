@@ -26,7 +26,7 @@ export function ProtectedRoute() {
       try {
         sessionStorage.setItem(
           PENDING_AUTH_REDIRECT_KEY,
-          `${location.pathname}${location.search}`,
+          location.pathname,
         )
       } catch {
         // Ignore sessionStorage errors in restricted privacy modes

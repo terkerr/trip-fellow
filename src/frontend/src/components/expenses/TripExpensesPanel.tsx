@@ -17,6 +17,7 @@ import {
   ApiError,
   expensesApi,
   notificationsApi,
+  canManageTrip,
   tripsApi,
   type AuthUser,
   type SuggestedTransfer,
@@ -84,6 +85,8 @@ export function TripExpensesPanel({
   } = useQuery({
     queryKey: ["trip", tripRef],
     queryFn: () => tripsApi.get(tripRef),
+    refetchInterval: 15000,
+    refetchOnWindowFocus: true,
     enabled: Boolean(tripRef),
   })
 
@@ -98,9 +101,10 @@ export function TripExpensesPanel({
   })
 
   const { data: notificationSettings } = useQuery({
-    queryKey: ["trip-notification-settings", trip?.trip_id || ""],
+    queryKey: ["trip-notification-settings", trip?.trip_id || "", trip?.role],
     queryFn: () => notificationsApi.getTripSettings(trip!.trip_id),
-    enabled: Boolean(trip?.trip_id && trip.role === "leader"),
+    gcTime: 0,
+    enabled: Boolean(trip?.trip_id && canManageTrip(trip.role)),
   })
 
   const sendBalanceSummaryMutation = useMutation({
@@ -283,6 +287,11 @@ export function TripExpensesPanel({
     )
   }
 
+  const canSettle = (transfer: SuggestedTransfer) =>
+    canManageTrip(trip.role) ||
+    transfer.from_user_id === currentUser?.user_id ||
+    transfer.to_user_id === currentUser?.user_id
+
   const baseCurrency = overview.base_currency
   const mySpent = Number(overview.my_spent || 0)
   const totalBudget = Number(overview.total_budget || 0)
@@ -348,7 +357,7 @@ export function TripExpensesPanel({
           </p>
         </div>
         <div className="heading-actions">
-          {trip.role === "leader" && notificationSettings?.discord_connected && (
+          {canManageTrip(trip.role) && notificationSettings?.discord_connected && (
             <button
               type="button"
               className="btn btn-outline"
@@ -515,7 +524,7 @@ export function TripExpensesPanel({
             <div style={{ display: "grid", gap: "12px", marginTop: "12px" }}>
               {filteredExpenses.map((exp) => {
                 const canDelete =
-                  trip.role === "leader" ||
+                  canManageTrip(trip.role) ||
                   exp.paid_by_user_id === currentUser?.user_id ||
                   exp.created_by_user_id === currentUser?.user_id
                 const includedInThis = Number(exp.my_share) > 0
@@ -697,13 +706,13 @@ export function TripExpensesPanel({
                   <strong className="transfer-amount">
                     {formatMoney(tr.amount, baseCurrency)}
                   </strong>
-                  <button
+                  {canSettle(tr) && <button
                     type="button"
                     className="settle-button"
                     onClick={() => setSettlingTransfer(tr)}
                   >
                     Mark settled
-                  </button>
+                  </button>}
                 </div>
               ))
             )}
@@ -722,7 +731,8 @@ export function TripExpensesPanel({
                         ({st.payment_method} · {st.payment_date})
                       </small>
                     </span>
-                    <button
+                    {(canManageTrip(trip.role) || st.from_user_id === currentUser?.user_id ||
+                      st.to_user_id === currentUser?.user_id || st.recorded_by_user_id === currentUser?.user_id) && <button
                       type="button"
                       disabled={undoSettlementMutation.isPending}
                       onClick={() =>
@@ -730,7 +740,7 @@ export function TripExpensesPanel({
                       }
                     >
                       Undo
-                    </button>
+                    </button>}
                   </div>
                 ))}
               </div>
@@ -955,7 +965,7 @@ export function TripExpensesPanel({
         </ModalDialog>
       )}
 
-      {settlingTransfer && (
+      {settlingTransfer && canSettle(settlingTransfer) && (
         <ModalDialog
           eyebrow="RECORD DEBT REPAYMENT"
           title={`Settle ${formatMoney(settlingTransfer.amount, baseCurrency)}`}

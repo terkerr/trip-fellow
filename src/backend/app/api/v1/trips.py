@@ -14,7 +14,7 @@ from app.core.seed import resolve_city_meta, strip_accents
 from app.models.activity import Activity
 from app.models.expense import Expense
 from app.models.location import Location
-from app.models.trip import Trip, TripInvitation, TripMember, generate_trip_code
+from app.models.trip import Trip, TripInvitation, TripMember, TripRequest, generate_trip_code
 from app.models.user import User
 from app.services.notifications.dispatcher import (
     build_session_factory,
@@ -30,7 +30,11 @@ from app.schemas.activity import ActivityResponse
 from app.schemas.auth import MessageResponse
 from app.schemas.location import LocationResponse
 from app.schemas.trip import (
+    LinkPolicy,
     MyPendingInvitationResponse,
+    PendingJoin,
+    RequestDecision,
+    TripRequestResponse,
     TripCreateRequest,
     TripDetailResponse,
     TripEmailInviteRequest,
@@ -61,13 +65,18 @@ def infer_is_outdoor(category: str | None) -> bool:
     return category.strip().lower() in _OUTDOOR_LABELS
 
 
+MANAGERS = {"leader", "co_leader"}
+MAX_CO_LEADERS = 2
+
+
 def get_trip_and_membership(
     db: Session,
     trip_ref: uuid.UUID | str,
     user: User,
     *,
-    require_leader: bool = False,
+    require_manager: bool = False,
     load_details: bool = False,
+    lock: bool = False,
 ) -> tuple[Trip, TripMember]:
     """Load a trip by UUID or numeric trip_code and verify user membership."""
     parsed_uuid: uuid.UUID | None = None
@@ -84,10 +93,17 @@ def get_trip_and_membership(
     else:
         stmt = select(Trip).where(Trip.trip_code == str(trip_ref).strip())
 
+    if lock:
+        # PostgreSQL FOR NO KEY UPDATE serializes roster changes while allowing
+        # the KEY SHARE lock needed by concurrent notification foreign keys.
+        stmt = stmt.with_for_update(key_share=True).execution_options(populate_existing=True)
+
     if load_details:
         stmt = stmt.options(
             selectinload(Trip.members).selectinload(TripMember.user),
             selectinload(Trip.invitations),
+            selectinload(Trip.requests).selectinload(TripRequest.user),
+            selectinload(Trip.requests).selectinload(TripRequest.requester),
             selectinload(Trip.activities).selectinload(Activity.location),
             selectinload(Trip.activities).selectinload(Activity.comments),
             selectinload(Trip.expenses).selectinload(Expense.splits),
@@ -115,10 +131,10 @@ def get_trip_and_membership(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You do not have access to this trip workspace.",
         )
-    if require_leader and membership.role != "leader":
+    if require_manager and membership.role not in MANAGERS:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only the Trip Leader can modify this trip itinerary.",
+            detail="This action requires a Leader or Co-leader.",
         )
     return trip, membership
 
@@ -196,7 +212,8 @@ def serialize_trip_summary(
         base_currency=trip.base_currency,
         travel_style=trip.travel_style,
         cover_image=trip.cover_image,
-        invite_token=trip.invite_token,
+        invite_token=trip.invite_token if role in MANAGERS else None,
+        link_requires_approval=trip.link_requires_approval if role in MANAGERS else None,
         is_public=trip.is_public,
         version=trip.version,
         created_at=trip.created_at,
@@ -228,12 +245,20 @@ def serialize_trip_detail(
             role=member.role,
             joined_at=member.joined_at,
         )
-        for member in sorted(trip.members, key=lambda m: (m.role != "leader", m.joined_at))
+        for member in sorted(trip.members, key=lambda m: ({"leader": 0, "co_leader": 1}.get(m.role, 2), m.joined_at))
     ]
     pending_invites = [
         TripInvitationResponse.model_validate(inv)
         for inv in (trip.invitations or [])
-        if inv.status == "pending"
+        if role in MANAGERS and inv.status == "pending"
+    ]
+    requests = [
+        TripRequestResponse(
+            request_id=r.request_id, kind=r.kind, user_id=r.user_id,
+            full_name=r.user.full_name, email=r.user.email,
+            requested_by_name=r.requester.full_name, created_at=r.created_at,
+        )
+        for r in trip.requests if role in MANAGERS
     ]
     sorted_activities = sorted(
         trip.activities,
@@ -244,6 +269,7 @@ def serialize_trip_detail(
         **summary.model_dump(),
         members=members,
         pending_invitations=pending_invites,
+        pending_requests=requests,
         activities=activities,
     )
 
@@ -252,75 +278,79 @@ def _resolve_authorized_invitation(
     db: Session,
     invite_token: str,
     current_user: User,
+    *, lock: bool = False,
 ) -> tuple[Trip, TripMember | None, TripInvitation | None]:
-    """Resolve an invite token and strictly verify the caller's email is invited (or already a member)."""
-    cleaned_token = invite_token.strip()
-    user_email = current_user.email.strip().lower()
-
-    specific_inv = db.scalar(
-        select(TripInvitation).where(TripInvitation.invite_token == cleaned_token)
+    """Keep personal tokens email-bound, independently of the shared link policy."""
+    token = invite_token.strip()
+    email = current_user.email.strip().lower()
+    personal = db.scalar(select(TripInvitation).where(TripInvitation.invite_token == token))
+    condition = Trip.trip_id == personal.trip_id if personal else Trip.invite_token == token
+    stmt = select(Trip).where(condition).options(
+        selectinload(Trip.members).selectinload(TripMember.user),
+        selectinload(Trip.invitations), selectinload(Trip.requests),
     )
-    if specific_inv is not None:
-        trip_stmt = (
-            select(Trip)
-            .where(Trip.trip_id == specific_inv.trip_id)
-            .options(
-                selectinload(Trip.members).selectinload(TripMember.user),
-                selectinload(Trip.invitations),
-            )
-        )
-        trip = db.scalar(trip_stmt)
-    else:
-        trip_stmt = (
-            select(Trip)
-            .where(Trip.invite_token == cleaned_token)
-            .options(
-                selectinload(Trip.members).selectinload(TripMember.user),
-                selectinload(Trip.invitations),
-            )
-        )
-        trip = db.scalar(trip_stmt)
-
+    if lock:
+        stmt = stmt.with_for_update(key_share=True).execution_options(populate_existing=True)
+    trip = db.scalar(stmt)
     if not trip:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Invitation link is invalid or has been revoked.",
-        )
+        raise HTTPException(404, "Invitation link is invalid or has been revoked.")
+    if personal:
+        personal = next((i for i in trip.invitations if i.invite_token == token), None)
+        if not personal or personal.invited_email != email:
+            raise HTTPException(403, "This invitation belongs to a different account.")
+    member = next((m for m in trip.members if m.user_id == current_user.user_id), None)
+    if member:
+        return trip, member, None
+    invitation = next((i for i in trip.invitations
+                       if i.invited_email == email and i.status == "pending"), None)
+    if personal and invitation is not personal:
+        raise HTTPException(403, "This personal invitation is no longer active.")
+    return trip, None, invitation
 
-    existing_member = next(
-        (m for m in trip.members if m.user_id == current_user.user_id),
-        None,
-    )
-    if existing_member is not None:
-        return trip, existing_member, None
 
-    # If the token belongs to a specific email invite, reject if another email tries to use it
-    if specific_inv is not None and specific_inv.invited_email.lower() != user_email:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=(
-                f"Account '{current_user.email}' was not invited with this link. "
-                "Sign in with the invited email address or ask the Trip Leader to invite you."
-            ),
-        )
+def _pending(trip: Trip, kind: str, user_id: uuid.UUID) -> TripRequest | None:
+    return next((r for r in trip.requests if r.kind == kind and r.user_id == user_id), None)
 
-    matching_inv = next(
-        (
-            inv
-            for inv in trip.invitations
-            if inv.invited_email.lower() == user_email and inv.status == "pending"
+
+def _admit(db: Session, trip: Trip, user: User) -> None:
+    """Consume any pending invitation and request in the same transaction as admission."""
+    invite = next((i for i in trip.invitations
+                   if i.invited_email == user.email.lower() and i.status == "pending"), None)
+    if invite:
+        invite.status = "accepted"
+        invite.accepted_at = datetime.now(UTC)
+    pending = _pending(trip, "join", user.user_id)
+    if pending:
+        db.delete(pending)
+    db.add(TripMember(trip_id=trip.trip_id, user_id=user.user_id, role="member"))
+    trip.version += 1
+
+
+def _check_seat(trip: Trip) -> None:
+    if sum(m.role == "co_leader" for m in trip.members) >= MAX_CO_LEADERS:
+        raise HTTPException(409, "Both Co-leader positions are filled. Demote a Co-leader first.")
+
+
+def _clear_nominations(db: Session, trip: Trip, user_id: uuid.UUID) -> None:
+    for row in trip.requests:
+        if row.kind == "promotion" and user_id in {row.user_id, row.requested_by}:
+            db.delete(row)
+
+
+def _request_notice(db: Session, tasks: BackgroundTasks, trip: Trip, actor: User,
+                    recipients: list[uuid.UUID], event: NotificationEventType, message: str) -> None:
+    """Notify only the reviewers or applicant, never the shared webhook."""
+    tasks.add_task(
+        dispatch_trip_event,
+        NotificationEvent(
+            trip_id=trip.trip_id, trip_title=trip.title,
+            category=NotificationCategory.MEMBERS_TRIP, event_type=event,
+            title=trip.title, message=message, actor_id=actor.user_id,
+            metadata={"trip_code": trip.trip_code},
         ),
-        None,
+        webhook_url="", category_enabled=False, member_user_ids=recipients,
+        session_factory=build_session_factory(db),
     )
-    if matching_inv is None:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=(
-                f"Account '{current_user.email}' has not been invited to this trip. "
-                "Ask the Trip Leader to invite your email in Travel Buddies first."
-            ),
-        )
-    return trip, None, matching_inv
 
 
 @router.get("/my-invitations", response_model=list[MyPendingInvitationResponse])
@@ -377,8 +407,14 @@ def decline_my_invitation(
     current_user: User = Depends(get_current_user),
 ) -> MessageResponse:
     """Decline and remove a pending trip invitation addressed to the current user."""
+    # Use the same trip-first locking order as acceptance and revocation.
+    trip_id = select(TripInvitation.trip_id).where(
+        TripInvitation.invitation_id == invitation_id,
+        TripInvitation.invited_email == current_user.email.strip().lower(),
+    ).scalar_subquery()
+    db.scalar(select(Trip.trip_id).where(Trip.trip_id == trip_id).with_for_update(key_share=True))
     inv = db.get(TripInvitation, invitation_id)
-    if not inv or inv.invited_email.lower() != current_user.email.strip().lower():
+    if not inv or inv.status != "pending" or inv.invited_email.lower() != current_user.email.strip().lower():
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Invitation not found.",
@@ -394,8 +430,8 @@ def preview_trip_invite(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripInvitePreviewResponse:
-    """Preview trip metadata only if the caller's email has been invited (or is already a member)."""
-    trip, existing_member, _ = _resolve_authorized_invitation(
+    """Preview the link without joining or exposing the member roster."""
+    trip, existing_member, matching_inv = _resolve_authorized_invitation(
         db, invite_token, current_user
     )
     leader_member = next(
@@ -417,35 +453,36 @@ def preview_trip_invite(
         duration_days=(trip.end_date - trip.start_date).days + 1,
         member_count=len(trip.members),
         leader_name=leader_name,
+        requires_approval=trip.link_requires_approval and matching_inv is None and existing_member is None,
+        request_pending=trip.link_requires_approval and _pending(trip, "join", current_user.user_id) is not None and not matching_inv,
         already_member=existing_member is not None,
         current_role=existing_member.role if existing_member else None,
     )
 
 
-@router.post("/join/{invite_token}", response_model=TripDetailResponse)
+@router.post("/join/{invite_token}", response_model=TripDetailResponse | PendingJoin)
 def join_trip_by_invite(
     invite_token: str,
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
-) -> TripDetailResponse:
-    """Accept a trip invitation link strictly for invited email addresses."""
+) -> TripDetailResponse | PendingJoin:
+    """Accept a targeted invitation or apply the shared link admission policy."""
     trip, existing_member, matching_inv = _resolve_authorized_invitation(
-        db, invite_token, current_user
+        db, invite_token, current_user, lock=True
     )
     did_join = existing_member is None
+    if did_join and not matching_inv and trip.link_requires_approval:
+        if not _pending(trip, "join", current_user.user_id):
+            db.add(TripRequest(trip_id=trip.trip_id, user_id=current_user.user_id,
+                               requested_by=current_user.user_id, kind="join"))
+            db.commit()
+            _request_notice(db, background_tasks, trip, current_user,
+                            [m.user_id for m in trip.members if m.role in MANAGERS],
+                            NotificationEventType.JOIN_REQUEST, f"{current_user.full_name} requested to join.")
+        return PendingJoin()
     if did_join:
-        assert matching_inv is not None
-        matching_inv.status = "accepted"
-        matching_inv.accepted_at = datetime.now(UTC)
-        db.add(
-            TripMember(
-                trip_id=trip.trip_id,
-                user_id=current_user.user_id,
-                role="member",
-            )
-        )
-        trip.version += 1
+        _admit(db, trip, current_user)
         db.commit()
 
     joined_trip, membership = get_trip_and_membership(
@@ -503,9 +540,9 @@ def invite_member_by_email(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripDetailResponse:
-    """Authorize a specific email address to join this trip workspace (Trip Leader only)."""
+    """Authorize a specific email address to join this trip workspace (Leader or Co-leader)."""
     trip, membership = get_trip_and_membership(
-        db, trip_id, current_user, require_leader=True, load_details=True
+        db, trip_id, current_user, require_manager=True, lock=True, load_details=True
     )
     target_email = payload.email.strip().lower()
 
@@ -547,6 +584,7 @@ def invite_member_by_email(
         existing_inv.invite_token = new_token
         existing_inv.invited_by = current_user.user_id
         existing_inv.accepted_at = None
+        existing_inv.created_at = datetime.now(UTC)
     else:
         db.add(
             TripInvitation(
@@ -582,15 +620,15 @@ def revoke_email_invitation(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripDetailResponse:
-    """Cancel a pending email invitation so that email can no longer join (Trip Leader only)."""
+    """Cancel a pending email invitation so that email can no longer join (Leader or Co-leader)."""
     trip, membership = get_trip_and_membership(
-        db, trip_id, current_user, require_leader=True, load_details=True
+        db, trip_id, current_user, require_manager=True, lock=True, load_details=True
     )
     target_inv = next(
         (inv for inv in trip.invitations if inv.invitation_id == invitation_id),
         None,
     )
-    if not target_inv:
+    if not target_inv or target_inv.status != "pending":
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Invitation not found in this trip.",
@@ -775,19 +813,83 @@ def get_trip(
     )
 
 
+@router.patch("/{trip_id}/invite/policy", response_model=TripDetailResponse)
+def set_link_policy(
+    trip_id: str, payload: LinkPolicy, db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TripDetailResponse:
+    """Update admission for future link joins without approving outstanding requests."""
+    trip, membership = get_trip_and_membership(
+        db, trip_id, current_user, require_manager=True, lock=True, load_details=True
+    )
+    trip.link_requires_approval = payload.requires_approval
+    trip.version += 1
+    db.commit()
+    return serialize_trip_detail(trip, membership.role, current_user.user_id)
+
+
+@router.post("/{trip_id}/requests/{request_id}/decision", response_model=TripDetailResponse)
+def decide_request(
+    trip_id: str, request_id: uuid.UUID, payload: RequestDecision,
+    background_tasks: BackgroundTasks, db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TripDetailResponse:
+    """Review link applications or Leader-only nominations under the trip lock."""
+    trip, reviewer = get_trip_and_membership(
+        db, trip_id, current_user, require_manager=True, lock=True, load_details=True
+    )
+    row = next((r for r in trip.requests if r.request_id == request_id), None)
+    if not row:
+        raise HTTPException(404, "Request already resolved or no longer available.")
+    user_id, proposer_id = row.user_id, row.requested_by
+    target = next((m for m in trip.members if m.user_id == user_id), None)
+    result = "approved" if payload.approve else "declined"
+    if row.kind == "join":
+        if payload.approve:
+            if target:
+                raise HTTPException(409, "This traveler is already a member.")
+            _admit(db, trip, row.user)
+        else:
+            db.delete(row)
+        event = NotificationEventType.JOIN_APPROVED if payload.approve else NotificationEventType.JOIN_DECLINED
+        recipients = [user_id]
+        message = f"Your request to join {trip.title} was {result}."
+    else:
+        if reviewer.role != "leader":
+            raise HTTPException(403, "Only the Leader may review nominations.")
+        if payload.approve:
+            if not target or target.role != "member" or not any(
+                m.user_id == proposer_id and m.role == "co_leader" for m in trip.members
+            ):
+                raise HTTPException(409, "This nomination is no longer valid.")
+            _check_seat(trip)
+            target.role = "co_leader"
+            trip.version += 1
+        db.delete(row)
+        event = NotificationEventType.NOMINATION_RESULT
+        recipients = [user_id, proposer_id]
+        message = f"The Co-leader nomination for {row.user.full_name} was {result}."
+    db.commit()
+    _request_notice(db, background_tasks, trip, current_user, recipients, event, message)
+    return serialize_trip_detail(trip, reviewer.role, current_user.user_id)
+
+
 @router.post("/{trip_id}/invite/regenerate", response_model=TripDetailResponse)
 def regenerate_invite_token(
     trip_id: str,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripDetailResponse:
-    """Rotate the shareable invitation link so previous links can no longer be used (Trip Leader only)."""
+    """Rotate the shareable invitation link so previous links can no longer be used (Leader or Co-leader)."""
     trip, membership = get_trip_and_membership(
-        db, trip_id, current_user, require_leader=True, load_details=True
+        db, trip_id, current_user, require_manager=True, lock=True, load_details=True
     )
     new_token = secrets.token_urlsafe(16)
     while db.scalar(select(Trip.trip_id).where(Trip.invite_token == new_token)) is not None:
         new_token = secrets.token_urlsafe(16)
+    for row in trip.requests:
+        if row.kind == "join":
+            db.delete(row)
     trip.invite_token = new_token
     trip.version += 1
     db.commit()
@@ -801,7 +903,7 @@ def regenerate_invite_token(
 
 
 def _role_display_label(role: str) -> str:
-    return "Trip Leader" if role == "leader" else "Member"
+    return {"leader": "Leader", "co_leader": "Co-leader", "member": "Member"}[role]
 
 
 def _truncate_preview(text: str | None, limit: int = 80) -> str:
@@ -825,9 +927,9 @@ def update_member_role(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripDetailResponse:
-    """Delegate or revoke Trip Leader editing permissions for a trip collaborator (Trip Leader only)."""
-    trip, _ = get_trip_and_membership(
-        db, trip_id, current_user, require_leader=True, load_details=True
+    """Assign roles, explicitly transfer ownership or propose a nomination."""
+    trip, caller = get_trip_and_membership(
+        db, trip_id, current_user, require_manager=True, lock=True, load_details=True
     )
     target = next(
         (m for m in trip.members if m.user_id == member_user_id),
@@ -839,13 +941,36 @@ def update_member_role(
             detail="Member not found in this trip.",
         )
 
-    if target.role == "leader" and payload.role == "member":
-        leader_count = sum(1 for m in trip.members if m.role == "leader")
-        if leader_count <= 1:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Cannot demote the sole remaining Trip Leader. Promote another member first.",
-            )
+    if caller.user_id == target.user_id or target.role == "leader":
+        raise HTTPException(403, "You cannot change your own role or demote the Leader.")
+    if caller.role == "co_leader":
+        if target.role != "member" or payload.role != "co_leader":
+            raise HTTPException(403, "Co-leaders may only nominate a Member.")
+        _check_seat(trip)
+        if _pending(trip, "promotion", member_user_id):
+            raise HTTPException(409, "A nomination for this member is already pending.")
+        db.add(TripRequest(trip_id=trip.trip_id, user_id=member_user_id,
+                           requested_by=caller.user_id, kind="promotion"))
+        db.commit()
+        _request_notice(
+            db, background_tasks, trip, current_user,
+            [m.user_id for m in trip.members if m.role == "leader"],
+            NotificationEventType.CO_LEADER_NOMINATION,
+            f"{current_user.full_name} nominated {target.user.full_name} for Co-leader.",
+        )
+        return serialize_trip_detail(trip, caller.role, current_user.user_id)
+
+    if payload.role == target.role:
+        return serialize_trip_detail(trip, caller.role, current_user.user_id)
+    if payload.role == "leader":
+        if not payload.confirm_transfer:
+            raise HTTPException(409, "Only one Leader is allowed. Confirm a transfer instead.")
+        # Free the unique Leader slot first, keeping both writes in one transaction.
+        caller.role = "member"
+        db.flush()
+    if payload.role == "co_leader":
+        _check_seat(trip)
+    _clear_nominations(db, trip, member_user_id)
 
     old_role = target.role
     role_changed = old_role != payload.role
@@ -917,9 +1042,9 @@ def remove_trip_member(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripDetailResponse:
-    """Remove a collaborator from a trip workspace (Trip Leader only)."""
+    """Remove a collaborator from a trip workspace (Leader or Co-leader)."""
     trip, membership = get_trip_and_membership(
-        db, trip_id, current_user, require_leader=True, load_details=True
+        db, trip_id, current_user, require_manager=True, lock=True, load_details=True
     )
     if member_user_id == current_user.user_id:
         raise HTTPException(
@@ -936,6 +1061,9 @@ def remove_trip_member(
             detail="Member not found in this trip.",
         )
 
+    if target.role == "leader" or (membership.role == "co_leader" and target.role != "member"):
+        raise HTTPException(403, "You cannot remove a Leader or another Co-leader.")
+    _clear_nominations(db, trip, target.user_id)
     target_name = target.user.full_name if target.user else "A member"
     member_user_ids = [m.user_id for m in trip.members]
     webhook_url = trip.discord_webhook_url
@@ -993,10 +1121,12 @@ def leave_trip(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> MessageResponse:
-    """Leave a trip workspace, requiring leader handoff if caller is the sole leader of a group trip."""
+    """Leaving as Leader requires an atomic succession."""
     trip, membership = get_trip_and_membership(
-        db, trip_id, current_user, load_details=True
+        db, trip_id, current_user, load_details=True, lock=True
     )
+    if payload and payload.new_leader_id is not None and membership.role != "leader":
+        raise HTTPException(403, "Only the Leader may choose a successor.")
     other_members = [m for m in trip.members if m.user_id != current_user.user_id]
     if not other_members:
         raise HTTPException(
@@ -1005,8 +1135,8 @@ def leave_trip(
         )
 
     successor: TripMember | None = None
-    other_leaders = [m for m in other_members if m.role == "leader"]
-    if membership.role == "leader" and not other_leaders:
+    _clear_nominations(db, trip, membership.user_id)
+    if membership.role == "leader":
         new_leader_id = payload.new_leader_id if payload else None
         if not new_leader_id:
             raise HTTPException(
@@ -1022,6 +1152,9 @@ def leave_trip(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Selected successor is not a member of this trip.",
             )
+        membership.role = "member"
+        db.flush()
+        _clear_nominations(db, trip, successor.user_id)
         successor.role = "leader"
 
     successor_name = (
@@ -1080,9 +1213,9 @@ def update_trip(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripDetailResponse:
-    """Update trip details or schedule date range (Trip Leader only)."""
+    """Update trip details or schedule date range (Leader or Co-leader)."""
     trip, membership = get_trip_and_membership(
-        db, trip_id, current_user, require_leader=True, load_details=True
+        db, trip_id, current_user, require_manager=True, lock=True, load_details=True
     )
 
     if payload.version is not None and payload.version != trip.version:
@@ -1262,8 +1395,10 @@ def delete_trip(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> MessageResponse:
-    """Permanently delete a trip workspace and its activities (Trip Leader only)."""
-    trip, _ = get_trip_and_membership(db, trip_id, current_user, require_leader=True)
+    """Permanently delete a trip workspace and its activities (Leader only)."""
+    trip, caller = get_trip_and_membership(db, trip_id, current_user, require_manager=True, lock=True)
+    if caller.role != "leader":
+        raise HTTPException(403, "Only the Leader can delete this trip.")
 
     deleted_trip_id = str(trip.trip_id)
     trip_title = trip.title
@@ -1369,7 +1504,7 @@ def import_trip_json(
 ) -> TripDetailResponse:
     """Import activities from a Trip Fellow JSON export into an existing trip (UC 2.20)."""
     trip, membership = get_trip_and_membership(
-        db, trip_id, current_user, require_leader=True, load_details=True
+        db, trip_id, current_user, require_manager=True, lock=True, load_details=True
     )
 
     duration_days = (trip.end_date - trip.start_date).days + 1

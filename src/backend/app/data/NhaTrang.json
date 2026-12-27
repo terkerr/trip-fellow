@@ -439,6 +439,11 @@
     "address": "Nha Trang, Khánh Hòa, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 12.194763,
+      "longitude": 109.220243,
+      "reference": "https://www.openstreetmap.org/way/471186083"
+    },
     "category": "beach",
     "tags": [
       "beach",
@@ -497,8 +502,9 @@
     "rating": 4.6,
     "review_count": 673,
     "address": "Hòn Tre, Nha Trang, Khánh Hòa, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 12.21961,
+    "longitude": 109.243723,
+    "coordinate_reference": "https://www.openstreetmap.org/way/759974064",
     "category": "entertainment",
     "tags": [
       "zoo",
@@ -611,8 +617,9 @@
     "rating": 4.1,
     "review_count": 6067,
     "address": "16A Lãn Ông, Nha Trang, Khánh Hòa 650000, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 12.25379,
+    "longitude": 109.193761,
+    "coordinate_reference": "https://www.openstreetmap.org/node/4445786291",
     "category": "restaurant",
     "tags": [
       "local_food"
@@ -666,8 +673,9 @@
     "rating": 4.0,
     "review_count": 1605,
     "address": "123 Ngô Gia Tự, Nha Trang, Khánh Hòa 650000, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 12.241104,
+    "longitude": 109.188189,
+    "coordinate_reference": "https://www.openstreetmap.org/node/4316529789",
     "category": "restaurant",
     "tags": [
       "local_food"
@@ -722,6 +730,11 @@
     "address": "Kiot A11 Mai Xuân Thưởng, Bắc Nha Trang, Khánh Hòa 650000, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 12.282543,
+      "longitude": 109.19855,
+      "reference": "https://www.openstreetmap.org/node/4858695240"
+    },
     "category": "restaurant",
     "tags": [
       "local_food"
@@ -776,6 +789,11 @@
     "address": "73 Đường Nguyễn Khuyến, Bắc Nha Trang, Khánh Hòa 651230, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 12.279407,
+      "longitude": 109.193798,
+      "reference": "https://www.openstreetmap.org/node/11773634742"
+    },
     "category": "restaurant",
     "tags": [
       "local_food"
@@ -887,6 +905,11 @@
     "address": "40 Đ. Lê Đại Hành, Nha Trang, Khánh Hòa 650000, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 12.240229,
+      "longitude": 109.188303,
+      "reference": "https://www.openstreetmap.org/way/126341451"
+    },
     "category": "cafe",
     "tags": [
       "cafe",
@@ -945,6 +968,11 @@
     "address": "12 Bạch Đằng, Nha Trang, Khánh Hòa 57000, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 12.239897,
+      "longitude": 109.192821,
+      "reference": "https://www.openstreetmap.org/way/772054283"
+    },
     "category": "cafe",
     "tags": [
       "specialty_coffee",
@@ -1000,6 +1028,11 @@
     "address": "Đường Nguyễn Cơ Thạch, Đường Đệ, Nha Trang, Khánh Hòa 650000, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 12.293966,
+      "longitude": 109.215015,
+      "reference": "https://www.openstreetmap.org/way/162684629"
+    },
     "category": "cafe",
     "tags": [
       "cafe",
@@ -1058,6 +1091,11 @@
     "address": "Chung cư CT4 VCN, 46C Đ. Vũ Lăng, Nam Nha Trang, Khánh Hòa 650000, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 12.237582,
+      "longitude": 109.178168,
+      "reference": "https://www.openstreetmap.org/way/126480400"
+    },
     "category": "cafe",
     "tags": [
       "cafe",

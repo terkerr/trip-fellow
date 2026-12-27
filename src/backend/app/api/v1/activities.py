@@ -114,8 +114,8 @@ def create_activity(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> ActivityResponse:
-    """Create a new scheduled activity on a trip day (Trip Leader only)."""
-    trip, _ = get_trip_and_membership(db, trip_id, current_user, require_leader=True)
+    """Create a new scheduled activity on a trip day (Leader or Co-leader)."""
+    trip, _ = get_trip_and_membership(db, trip_id, current_user, require_manager=True, lock=True)
 
     resolved_date = _resolve_activity_date(
         trip, activity_date=payload.activity_date, day_index=payload.day_index
@@ -227,9 +227,9 @@ def reorder_activities(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[ActivityResponse]:
-    """Reorder or move activities across days atomically (Trip Leader only)."""
+    """Reorder or move activities across days atomically (Leader or Co-leader)."""
     trip, _ = get_trip_and_membership(
-        db, trip_id, current_user, require_leader=True, load_details=True
+        db, trip_id, current_user, require_manager=True, lock=True, load_details=True
     )
 
     activities_by_id = {a.activity_id: a for a in trip.activities}
@@ -317,8 +317,8 @@ def update_activity(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> ActivityResponse:
-    """Update an existing scheduled activity (Trip Leader only)."""
-    trip, _ = get_trip_and_membership(db, trip_id, current_user, require_leader=True)
+    """Update an existing scheduled activity (Leader or Co-leader)."""
+    trip, _ = get_trip_and_membership(db, trip_id, current_user, require_manager=True, lock=True)
     activity = _get_activity_or_404(db, trip.trip_id, activity_id)
 
     if payload.version is not None and payload.version != activity.version:
@@ -464,8 +464,8 @@ def delete_activity(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> MessageResponse:
-    """Remove an activity from the trip schedule (Trip Leader only)."""
-    trip, _ = get_trip_and_membership(db, trip_id, current_user, require_leader=True)
+    """Remove an activity from the trip schedule (Leader or Co-leader)."""
+    trip, _ = get_trip_and_membership(db, trip_id, current_user, require_manager=True, lock=True)
     activity = _get_activity_or_404(db, trip.trip_id, activity_id)
 
     trip_uuid = trip.trip_id

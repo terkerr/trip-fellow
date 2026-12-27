@@ -1,0 +1,15 @@
+{
+  "temp-dir": ".nyc_output",
+  "report-dir": "../../reports/coverage/frontend-system",
+  "reporter": ["text", "json-summary", "json", "html"],
+  "all": false,
+  "exclude": [
+    "src/test/**",
+    "src/**/*.test.*",
+    "src/**/*.spec.*",
+    "src/main.tsx",
+    "src/vite-env.d.ts",
+    "src/components/expenses/**",
+    "e2e/**"
+  ]
+}

@@ -1,0 +1,63 @@
+.crew-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.crew-layout.crew-readonly { grid-template-columns: minmax(0,1fr); }
+.crew-tools, .crew-request { display: grid; gap: 14px; min-width: 0; }
+.crew-layout .surface { min-width: 0; overflow-wrap: anywhere; }
+.crew-request { padding: 16px 0; }
+.crew-request + .crew-request { border-top: 1px solid var(--border); }
+.buddy-row, .crew-actions, .crew-policy {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.buddy-row { border-top: 1px solid var(--border); padding: 16px 0; }
+.buddy-row:first-of-type { margin-top: 12px; }
+.crew-person { flex: 1 1 155px; min-width: 0; }
+.crew-layout small { display: block; font-size: 13px; color: var(--muted); }
+.crew-initials {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--canvas);
+  color: var(--ocean);
+  font-weight: 700;
+}
+.crew-actions select, .crew-request input {
+  background: var(--white);
+  color: var(--navy);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  padding: 10px 12px;
+  max-width: 100%;
+}
+.crew-actions select { width: auto; }
+.crew-request input { width: 100%; margin-top: 6px; }
+.crew-request > svg { justify-self: center; }
+.crew-hint { font-size: 14px; color: var(--muted); margin: 12px 0; line-height: 1.55; }
+.crew-options { display: flex; margin: 15px 0; }
+.crew-options button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1; }
+.crew-policy input { width: 18px; height: 18px; accent-color: var(--ocean); }
+@media (max-width: 940px) {
+  .crew-layout { grid-template-columns: minmax(0, 1fr); }
+  .crew-tools { grid-row: 1; }
+}
+@media (max-width: 560px) {
+  .crew-roster .buddy-row {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: start;
+    gap: 8px 12px;
+  }
+  .buddy-row .crew-initials { grid-row: 1 / span 2; }
+  .buddy-row .pill { justify-self: start; }
+  .buddy-row .crew-actions { grid-column: 1 / -1; }
+  .buddy-row select { flex: 1; min-width: 0; }
+}

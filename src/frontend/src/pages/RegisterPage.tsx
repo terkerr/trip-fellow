@@ -1,9 +1,19 @@
 import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from "lucide-react"
+import {
+  ArrowLeft,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  Mail,
+  RefreshCw,
+  User,
+} from "lucide-react"
 import { useForm } from "react-hook-form"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { z } from "zod"
 
 import { AuthLayout } from "@/components/AuthLayout"
@@ -27,9 +37,17 @@ type RegisterFormValues = z.infer<typeof registerSchema>
 
 export function RegisterPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const queryClient = useQueryClient()
   const setUser = useAuthStore((state) => state.setUser)
   const [showPassword, setShowPassword] = useState(false)
+
+  const initialVerifyEmail = searchParams.get("verify") || ""
+  const [pendingEmail, setPendingEmail] = useState(initialVerifyEmail)
+  const [devOtp, setDevOtp] = useState<string | null>(null)
+  const [otpCode, setOtpCode] = useState("")
+  const [otpClientError, setOtpClientError] = useState("")
+  const [resendNotice, setResendNotice] = useState("")
 
   const {
     register,
@@ -45,6 +63,17 @@ export function RegisterPage() {
 
   const registerMutation = useMutation({
     mutationFn: authApi.register,
+    onSuccess: (res) => {
+      setPendingEmail(res.user.email)
+      setDevOtp(res.dev_otp)
+      setOtpCode("")
+      setOtpClientError("")
+      setResendNotice(res.message)
+    },
+  })
+
+  const verifyOtpMutation = useMutation({
+    mutationFn: authApi.verifyOtp,
     onSuccess: (user) => {
       setUser(user)
       queryClient.setQueryData(["auth", "me"], user)
@@ -52,8 +81,28 @@ export function RegisterPage() {
     },
   })
 
+  const resendOtpMutation = useMutation({
+    mutationFn: authApi.resendOtp,
+    onSuccess: (res) => {
+      setDevOtp(res.dev_otp)
+      setResendNotice(res.message)
+      setOtpClientError("")
+    },
+  })
+
   const onSubmit = (values: RegisterFormValues) => {
     registerMutation.mutate(values)
+  }
+
+  const handleVerifySubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const cleaned = otpCode.trim()
+    if (!/^\d{6}$/.test(cleaned)) {
+      setOtpClientError("Please enter the 6-digit numeric verification code.")
+      return
+    }
+    setOtpClientError("")
+    verifyOtpMutation.mutate({ email: pendingEmail, code: cleaned })
   }
 
   const serverError =
@@ -63,9 +112,150 @@ export function RegisterPage() {
         ? "Unable to create account right now. Please try again."
         : ""
 
+  const otpServerError =
+    verifyOtpMutation.error instanceof ApiError
+      ? verifyOtpMutation.error.message
+      : verifyOtpMutation.error
+        ? "Unable to verify code right now. Please try again."
+        : resendOtpMutation.error instanceof ApiError
+          ? resendOtpMutation.error.message
+          : ""
+
   const isDuplicateEmail =
     registerMutation.error instanceof ApiError &&
     registerMutation.error.status === 409
+
+  if (pendingEmail) {
+    return (
+      <AuthLayout
+        mode="register"
+        title="Verify your email"
+        description={`Enter the 6-digit verification code sent to ${pendingEmail}.`}
+      >
+        {resendNotice && (
+          <div
+            className="info-banner"
+            role="status"
+            style={{ marginBottom: "12px", textAlign: "left" }}
+          >
+            {resendNotice}
+          </div>
+        )}
+
+        {devOtp && (
+          <div
+            className="info-banner"
+            role="status"
+            data-testid="dev-otp-banner"
+            style={{
+              marginBottom: "14px",
+              textAlign: "left",
+              borderColor: "var(--cobalt)",
+            }}
+          >
+            <strong>Local Dev OTP:</strong>{" "}
+            <code data-testid="dev-otp-code" style={{ fontWeight: 700, fontSize: "15px" }}>
+              {devOtp}
+            </code>{" "}
+            <small>(shown because SMTP is not configured)</small>
+          </div>
+        )}
+
+        <form className="auth-form" onSubmit={handleVerifySubmit} noValidate>
+          <label>
+            6-digit verification code
+            <span className="auth-input">
+              <KeyRound size={16} />
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                placeholder="000000"
+                value={otpCode}
+                onChange={(e) =>
+                  setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                }
+              />
+            </span>
+            {otpClientError && (
+              <span className="field-error" style={{ display: "block" }}>
+                {otpClientError}
+              </span>
+            )}
+          </label>
+
+          {otpServerError && (
+            <div className="auth-error" role="alert">
+              {otpServerError}
+            </div>
+          )}
+
+          <button
+            className="auth-primary"
+            type="submit"
+            disabled={verifyOtpMutation.isPending}
+          >
+            {verifyOtpMutation.isPending ? (
+              "Verifying code..."
+            ) : (
+              <>
+                Verify &amp; activate account <ArrowRight size={15} />
+              </>
+            )}
+          </button>
+
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginTop: "6px",
+              gap: "8px",
+            }}
+          >
+            <button
+              type="button"
+              className="text-button"
+              disabled={resendOtpMutation.isPending}
+              onClick={() =>
+                resendOtpMutation.mutate({
+                  email: pendingEmail,
+                  purpose: "verify_email",
+                })
+              }
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+              }}
+            >
+              <RefreshCw size={14} />
+              {resendOtpMutation.isPending ? "Sending..." : "Resend code"}
+            </button>
+
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => {
+                setPendingEmail("")
+                setDevOtp(null)
+                setOtpCode("")
+                setOtpClientError("")
+              }}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "4px",
+              }}
+            >
+              <ArrowLeft size={14} /> Use another email
+            </button>
+          </div>
+        </form>
+      </AuthLayout>
+    )
+  }
 
   return (
     <AuthLayout

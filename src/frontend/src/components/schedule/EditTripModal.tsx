@@ -2,16 +2,25 @@ import { useState } from "react"
 import { useMutation } from "@tanstack/react-query"
 
 import { ModalDialog } from "@/components/schedule/ModalDialog"
-import { ApiError, tripsApi, type TripDetail } from "@/lib/api"
+import {
+  ApiError,
+  tripsApi,
+  type TripDetail,
+  type TripUpdatePayload,
+} from "@/lib/api"
 
 interface EditTripModalProps {
   trip: TripDetail
+  draftMode?: boolean
+  onDraftSave?: (payload: TripUpdatePayload) => void
   onClose: () => void
   onUpdated: (trip: TripDetail) => void
 }
 
 export function EditTripModal({
   trip,
+  draftMode = false,
+  onDraftSave,
   onClose,
   onUpdated,
 }: EditTripModalProps) {
@@ -64,6 +73,20 @@ export function EditTripModal({
         onSubmit={(e) => {
           e.preventDefault()
           if (dateInvalid) return
+          if (draftMode && onDraftSave) {
+            onDraftSave({
+              title: title.trim(),
+              destination: destination.trim(),
+              start_date: startDate,
+              end_date: endDate,
+              total_budget: Math.max(0, Number(totalBudget) || 0),
+              base_currency: baseCurrency,
+              travel_style: travelStyle,
+              description: description.trim() || null,
+              version: trip.version,
+            })
+            return
+          }
           updateMutation.mutate()
         }}
       >
@@ -157,6 +180,14 @@ export function EditTripModal({
           </p>
         )}
 
+        {draftMode && (
+          <p className="ai-inline-note">
+            Changes are staged in your local draft. Click{" "}
+            <strong>Save Changes</strong> on the planner board to persist to the
+            database.
+          </p>
+        )}
+
         <div className="modal-actions">
           <button type="button" className="btn btn-outline" onClick={onClose}>
             Cancel
@@ -166,7 +197,11 @@ export function EditTripModal({
             className="btn btn-primary"
             disabled={updateMutation.isPending || dateInvalid}
           >
-            {updateMutation.isPending ? "Saving…" : "Save Trip Changes"}
+            {updateMutation.isPending
+              ? "Saving…"
+              : draftMode
+                ? "Apply to Draft"
+                : "Save Trip Changes"}
           </button>
         </div>
       </form>

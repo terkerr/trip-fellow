@@ -25,11 +25,15 @@ class Settings(BaseSettings):
     )
 
     APP_NAME: str = "Trip Fellow API"
+    APP_ENV: str = "development"
     DATABASE_URL: str = "postgresql+psycopg://tripfellow:tripfellow@db:5432/tripfellow"
 
     SECRET_KEY: str = "dev-secret-key-change-in-production-min-32-chars"
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
+
+    OTP_EXPIRE_MINUTES: int = 10
+    OTP_MAX_ATTEMPTS: int = 5
 
     COOKIE_NAME: str = "tripfellow_session"
     COOKIE_SECURE: bool = False
@@ -46,6 +50,13 @@ class Settings(BaseSettings):
     GOOGLE_CLIENT_ID: str | None = None
     GOOGLE_CLIENT_SECRET: str | None = None
     GOOGLE_REDIRECT_URI: str | None = None
+
+    SMTP_HOST: str | None = None
+    SMTP_PORT: int = 587
+    SMTP_USER: str | None = None
+    SMTP_PASSWORD: str | None = None
+    SMTP_FROM: str = "no-reply@tripfellow.local"
+    SMTP_USE_TLS: bool = True
 
     GEMINI_API_KEY: str | None = None
     GEMINI_MODEL: str = "gemini-flash-lite-latest"
@@ -68,6 +79,16 @@ class Settings(BaseSettings):
             and self.GOOGLE_REDIRECT_URI
             and self.GOOGLE_REDIRECT_URI.strip()
         )
+
+    @property
+    def smtp_enabled(self) -> bool:
+        """Return True when an SMTP host is configured for live email delivery."""
+        return bool(self.SMTP_HOST and self.SMTP_HOST.strip())
+
+    @property
+    def expose_dev_otp(self) -> bool:
+        """Return True in local/dev/test mode when SMTP is unconfigured."""
+        return (not self.smtp_enabled) and self.APP_ENV.strip().lower() != "production"
 
 
 settings = Settings()

@@ -65,7 +65,15 @@ def _register_user(client: TestClient, email: str, full_name: str) -> dict:
         },
     )
     assert res.status_code == 201, res.text
-    return res.json()
+    payload = res.json()
+    if payload.get("requires_verification") and payload.get("dev_otp"):
+        verify = client.post(
+            "/api/v1/auth/verify-otp",
+            json={"email": email, "code": payload["dev_otp"]},
+        )
+        assert verify.status_code == 200, verify.text
+        return verify.json()
+    return payload
 
 
 def test_targeted_invite_and_moderated_link_enforce_rbac(

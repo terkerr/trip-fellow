@@ -25,6 +25,7 @@ import {
   canManageTrip,
   expensesApi,
   notificationsApi,
+  canManageTrip,
   tripsApi,
   type AuthUser,
   type ExpenseCreatePayload,

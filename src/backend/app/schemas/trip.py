@@ -131,7 +131,38 @@ class TripMemberResponse(BaseModel):
 class TripMemberRoleUpdateRequest(BaseModel):
     """Update a trip collaborator's workspace role."""
 
-    role: Literal["leader", "member"]
+    role: Literal["leader", "co_leader", "member"]
+    confirm_transfer: bool = False
+
+
+class LinkPolicy(BaseModel):
+    """Whether a shared link creates a request or immediately admits a user."""
+
+    requires_approval: bool
+
+
+class PendingJoin(BaseModel):
+    """Acknowledgement without disclosing the member-only trip response."""
+
+    status: Literal["pending"] = "pending"
+
+
+class RequestDecision(BaseModel):
+    """Decision made by a manager for a single pending request."""
+
+    approve: bool
+
+
+class TripRequestResponse(BaseModel):
+    """Manager view of a pending request."""
+
+    request_id: uuid.UUID
+    kind: Literal["join", "promotion"]
+    user_id: uuid.UUID
+    full_name: str
+    email: str
+    requested_by_name: str
+    created_at: datetime
 
 
 class TripLeaveRequest(BaseModel):
@@ -193,6 +224,8 @@ class TripInvitePreviewResponse(BaseModel):
     duration_days: int
     member_count: int
     leader_name: str
+    requires_approval: bool
+    request_pending: bool
     already_member: bool
     current_role: str | None = None
 
@@ -216,7 +249,8 @@ class TripSummaryResponse(BaseModel):
     base_currency: str
     travel_style: str | None = None
     cover_image: str | None = None
-    invite_token: str
+    invite_token: str | None = None
+    link_requires_approval: bool | None = None
     is_public: bool
     version: int
     created_at: datetime
@@ -235,6 +269,7 @@ class TripDetailResponse(TripSummaryResponse):
     """Full trip workspace payload including members, pending invites, and ordered itinerary."""
 
     members: list[TripMemberResponse]
+    pending_requests: list[TripRequestResponse] = Field(default_factory=list)
     pending_invitations: list[TripInvitationResponse] = Field(default_factory=list)
     activities: list[ActivityResponse]
 

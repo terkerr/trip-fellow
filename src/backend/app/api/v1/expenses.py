@@ -7,24 +7,35 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_current_user
-from app.api.v1.trips import get_trip_and_membership
+from app.api.v1.trips import MANAGERS, get_trip_and_membership
 from app.core.database import get_db
-from app.expenses.money import SplitTotalMismatch, allocate_expense
+from app.expenses.money import (
+    ExchangeRateUnavailable,
+    SplitTotalMismatch,
+    allocate_expense,
+    convert_expense,
+    currency_decimal_places,
+    quantize_amount,
+    resolve_exchange_rate,
+    to_exact_minor,
+)
 from app.expenses.settlements import (
     ExpenseAllocation,
+    MemberBalance,
     SettlementConfirmation,
     Transfer,
+    _authorize_settlement,
     calculate_balances,
     optimal_transfers,
 )
 from app.models.expense import Expense, ExpenseSettlement, ExpenseSplit
 from app.models.trip import Trip, TripMember
 from app.models.user import User
-from app.schemas.auth import MessageResponse
 from app.schemas.expense import (
     ExpenseCreateRequest,
     ExpenseResponse,
     ExpenseSplitResponse,
+    ExpenseUpdateRequest,
     MemberExpenseBalanceResponse,
     SettlementCreateRequest,
     SettlementResponse,
@@ -44,20 +55,8 @@ from app.services.notifications.types import (
 
 router = APIRouter(prefix="/trips/{trip_id}/expenses", tags=["Expenses"])
 
-_ZERO_DECIMAL_CURRENCIES = {"VND", "JPY", "KRW"}
-
-# Fallback conversion rates relative to USD for convenience when logging multi-currency items
-_USD_RATES: dict[str, Decimal] = {
-    "USD": Decimal("1"),
-    "VND": Decimal("0.000040"),
-    "EUR": Decimal("1.08"),
-    "GBP": Decimal("1.27"),
-    "JPY": Decimal("0.00659"),
-}
-
-
 def _currency_decimals(currency: str) -> int:
-    return 0 if currency.upper() in _ZERO_DECIMAL_CURRENCIES else 2
+    return currency_decimal_places(currency)
 
 
 def format_money(amount: Decimal, currency: str) -> str:
@@ -117,45 +116,53 @@ def _from_minor(minor: int, decimal_places: int) -> Decimal:
     return (Decimal(minor) / scale).quantize(Decimal("0.01"))
 
 
-def _convert_to_base_currency(
+def _convert_expense_amount(
     original_amount: Decimal,
     original_currency: str,
     base_currency: str,
     explicit_rate: Decimal | None,
-) -> Decimal:
-    orig_code = original_currency.upper()
-    base_code = base_currency.upper()
+) -> tuple[Decimal, Decimal, int, int]:
+    """Validate and convert an expense amount into the trip's base currency.
+
+    Returns (stored_base_amount, stored_original_amount, converted_minor, base_decimal_places).
+    """
+    orig_code = original_currency.strip().upper()
+    base_code = base_currency.strip().upper()
+    orig_dec = _currency_decimals(orig_code)
     base_dec = _currency_decimals(base_code)
-    quant = Decimal("1") if base_dec == 0 else Decimal("0.01")
+    same_currency = orig_code == base_code
 
-    if orig_code == base_code:
-        return original_amount.quantize(quant, rounding=ROUND_HALF_UP)
-
-    if explicit_rate is not None:
-        rate = explicit_rate
-    elif orig_code in _USD_RATES and base_code in _USD_RATES:
-        rate = _USD_RATES[orig_code] / _USD_RATES[base_code]
-    else:
+    try:
+        rate = resolve_exchange_rate(orig_code, base_code, explicit_rate)
+        conversion = convert_expense(
+            Decimal(original_amount),
+            same_currency=same_currency,
+            original_decimal_places=orig_dec,
+            base_decimal_places=base_dec,
+            exchange_rate=rate,
+        )
+    except (ExchangeRateUnavailable, ValueError) as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"Exchange rate required to convert {orig_code} to {base_code}.",
-        )
+            detail=str(exc),
+        ) from exc
 
-    converted = (original_amount * rate).quantize(quant, rounding=ROUND_HALF_UP)
-    if converted <= 0:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Converted expense amount must be greater than zero.",
-        )
-    return converted
+    stored_amount = _from_minor(conversion.converted_minor, base_dec)
+    stored_orig_amount = quantize_amount(conversion.original_amount, orig_dec).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+    return stored_amount, stored_orig_amount, conversion.converted_minor, base_dec
 
 
 def _load_trip_with_expenses(
     db: Session,
     trip_ref: str,
     current_user: User,
+    *,
+    lock: bool = False,
 ) -> tuple[Trip, TripMember]:
-    trip, membership = get_trip_and_membership(db, trip_ref, current_user)
+    """Serialize expense writes with role changes and member removals."""
+    trip, membership = get_trip_and_membership(db, trip_ref, current_user, lock=lock)
     stmt = (
         select(Trip)
         .where(Trip.trip_id == trip.trip_id)
@@ -212,9 +219,18 @@ def _serialize_expense(expense: Expense, current_user_id: uuid.UUID) -> ExpenseR
     )
 
 
-def _build_overview(trip: Trip, current_user: User) -> TripExpensesOverviewResponse:
-    # Always compute ledger balances at cent precision (2 decimal places) so historical
-    # entries and repayments stay exact across any currency.
+def _compute_trip_ledger(
+    trip: Trip,
+    current_user_id: uuid.UUID,
+) -> tuple[
+    dict[uuid.UUID, tuple[str, str]],
+    list[Expense],
+    Decimal,
+    Decimal,
+    list[SettlementResponse],
+    dict[uuid.UUID, MemberBalance],
+]:
+    """Compute cent-precision ledger balances and user directory (including former members)."""
     ledger_decimals = 2
     users_by_id: dict[uuid.UUID, tuple[str, str]] = {}
     for m in trip.members:
@@ -238,7 +254,7 @@ def _build_overview(trip: Trip, current_user: User) -> TripExpensesOverviewRespo
         for sp in exp.splits:
             if sp.user:
                 users_by_id.setdefault(sp.user_id, (sp.user.full_name, sp.user.email))
-            if sp.user_id == current_user.user_id:
+            if sp.user_id == current_user_id:
                 my_spent += Decimal(sp.share_amount)
             shares_minor[sp.user_id] = _to_minor(Decimal(sp.share_amount), ledger_decimals)
 
@@ -302,6 +318,26 @@ def _build_overview(trip: Trip, current_user: User) -> TripExpensesOverviewRespo
 
     member_ids = [m.user_id for m in trip.members]
     raw_balances = calculate_balances(member_ids, allocations, confirmations)
+    return (
+        users_by_id,
+        ordered_expenses,
+        total_spent,
+        my_spent,
+        settlement_items,
+        raw_balances,
+    )
+
+
+def _build_overview(trip: Trip, current_user: User) -> TripExpensesOverviewResponse:
+    ledger_decimals = 2
+    (
+        users_by_id,
+        ordered_expenses,
+        total_spent,
+        my_spent,
+        settlement_items,
+        raw_balances,
+    ) = _compute_trip_ledger(trip, current_user.user_id)
     raw_transfers = optimal_transfers(raw_balances)
 
     active_order = {
@@ -376,7 +412,7 @@ def create_trip_expense(
     current_user: User = Depends(get_current_user),
 ) -> TripExpensesOverviewResponse:
     """Record a shared expense (defaulting to equal split across selected trip members)."""
-    trip, _ = _load_trip_with_expenses(db, trip_id, current_user)
+    trip, _ = _load_trip_with_expenses(db, trip_id, current_user, lock=True)
     member_ids = {m.user_id for m in trip.members}
     member_names = {
         m.user_id: (m.user.full_name if m.user else "Traveler")
@@ -391,18 +427,12 @@ def create_trip_expense(
         )
 
     orig_currency = (payload.currency or trip.base_currency).upper()
-    converted_amount = _convert_to_base_currency(
+    stored_amount, stored_orig_amount, total_minor, base_dec = _convert_expense_amount(
         payload.amount,
         orig_currency,
         trip.base_currency,
         payload.exchange_rate,
     )
-
-    base_dec = _currency_decimals(trip.base_currency)
-    # If a zero-decimal currency receives fractional input, preserve 2-decimal precision
-    if base_dec == 0 and converted_amount != converted_amount.to_integral_value():
-        base_dec = 2
-    total_minor = _to_minor(converted_amount, base_dec)
 
     if payload.split_mode == "equal":
         participant_ids = (
@@ -448,8 +478,6 @@ def create_trip_expense(
             detail=str(exc),
         ) from exc
 
-    stored_amount = _from_minor(total_minor, base_dec)
-    stored_orig_amount = Decimal(payload.amount).quantize(Decimal("0.01"))
     expense_date_val = payload.expense_date or date.today()
 
     expense = Expense(
@@ -537,16 +565,17 @@ def create_trip_expense(
     return _build_overview(refreshed, current_user)
 
 
-@router.delete("/{expense_id}", response_model=TripExpensesOverviewResponse)
-def delete_trip_expense(
+@router.patch("/{expense_id}", response_model=TripExpensesOverviewResponse)
+def update_trip_expense(
     trip_id: str,
     expense_id: uuid.UUID,
+    payload: ExpenseUpdateRequest,
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripExpensesOverviewResponse:
-    """Remove a recorded expense (allowed for Trip Leader, payer, or expense creator)."""
-    trip, membership = _load_trip_with_expenses(db, trip_id, current_user)
+    """Update a recorded expense (allowed for managers, the payer, or the creator)."""
+    trip, membership = _load_trip_with_expenses(db, trip_id, current_user, lock=True)
     target = next((e for e in trip.expenses if e.expense_id == expense_id), None)
     if not target:
         raise HTTPException(
@@ -555,12 +584,316 @@ def delete_trip_expense(
         )
 
     if (
-        membership.role != "leader"
+        membership.role not in MANAGERS
         and current_user.user_id not in {target.paid_by, target.created_by}
     ):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only the Trip Leader or the member who logged/paid this expense can delete it.",
+            detail="Only a Leader, Co-leader or the member who logged/paid this expense can edit it.",
+        )
+
+    fields = payload.model_fields_set
+    member_ids = {m.user_id for m in trip.members}
+    member_names = {
+        m.user_id: (m.user.full_name if m.user else "Traveler")
+        for m in trip.members
+    }
+    if target.payer:
+        member_names.setdefault(target.paid_by, target.payer.full_name)
+
+    existing_split_map = {sp.user_id: Decimal(sp.share_amount) for sp in target.splits}
+    existing_participant_ids = list(existing_split_map.keys())
+
+    if "paid_by_user_id" in fields and payload.paid_by_user_id is not None:
+        if (
+            payload.paid_by_user_id != target.paid_by
+            and payload.paid_by_user_id not in member_ids
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Selected payer does not belong to this trip.",
+            )
+        new_payer_id = payload.paid_by_user_id
+    else:
+        new_payer_id = target.paid_by
+
+    new_description = (
+        payload.description
+        if ("description" in fields and payload.description is not None)
+        else target.description
+    )
+    new_category = (
+        payload.category
+        if ("category" in fields and payload.category is not None)
+        else target.category
+    )
+    new_expense_date = (
+        payload.expense_date
+        if ("expense_date" in fields and payload.expense_date is not None)
+        else target.expense_date
+    )
+    new_note = payload.note if "note" in fields else target.note
+    new_currency = (
+        payload.currency.upper()
+        if ("currency" in fields and payload.currency is not None)
+        else target.currency.upper()
+    )
+    new_split_mode = (
+        payload.split_mode
+        if ("split_mode" in fields and payload.split_mode is not None)
+        else target.split_mode
+    )
+
+    orig_amount_input = (
+        payload.amount
+        if ("amount" in fields and payload.amount is not None)
+        else Decimal(target.original_amount)
+    )
+    base_dec = _currency_decimals(trip.base_currency)
+    same_financial_inputs = (
+        new_currency == target.currency.upper()
+        and orig_amount_input == Decimal(target.original_amount)
+        and payload.exchange_rate is None
+    )
+    if same_financial_inputs:
+        stored_amount = Decimal(target.amount)
+        stored_orig_amount = Decimal(target.original_amount)
+        total_minor = _to_minor(stored_amount, base_dec)
+    else:
+        stored_amount, stored_orig_amount, total_minor, base_dec = (
+            _convert_expense_amount(
+                orig_amount_input,
+                new_currency,
+                trip.base_currency,
+                payload.exchange_rate,
+            )
+        )
+
+    needs_reallocate = bool(
+        fields
+        & {
+            "amount",
+            "currency",
+            "exchange_rate",
+            "split_mode",
+            "participant_user_ids",
+            "custom_splits",
+        }
+    )
+    if needs_reallocate:
+        allowed_participants = member_ids | set(existing_participant_ids)
+        if new_split_mode == "equal":
+            if (
+                "participant_user_ids" in fields
+                and payload.participant_user_ids is not None
+            ):
+                participant_ids = list(dict.fromkeys(payload.participant_user_ids))
+                if not participant_ids:
+                    raise HTTPException(
+                        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                        detail="Select at least one trip member to split this expense.",
+                    )
+            else:
+                participant_ids = existing_participant_ids or [
+                    m.user_id for m in trip.members
+                ]
+            newly_added = set(participant_ids) - set(existing_participant_ids)
+            if not newly_added <= member_ids:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail="All split participants must be members of this trip.",
+                )
+            shares_input: dict[uuid.UUID, Decimal | None] = {
+                uid: None for uid in participant_ids
+            }
+        else:
+            if "custom_splits" in fields and payload.custom_splits is not None:
+                if not payload.custom_splits:
+                    raise HTTPException(
+                        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                        detail="Provide custom_splits for exact or percentage split modes.",
+                    )
+                shares_input = {
+                    item.user_id: item.value for item in payload.custom_splits
+                }
+            elif (
+                new_split_mode == "exact"
+                and target.split_mode == "exact"
+                and stored_amount == Decimal(target.amount)
+            ):
+                shares_input = dict(existing_split_map)
+            else:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail="Provide custom_splits when updating amount or switching to exact/percentage split mode.",
+                )
+            newly_added = set(shares_input.keys()) - set(existing_participant_ids)
+            if not newly_added <= member_ids:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail="All split participants must be members of this trip.",
+                )
+
+        try:
+            allocated_minor = allocate_expense(
+                total_minor,
+                base_decimal_places=base_dec,
+                member_ids=allowed_participants,
+                mode=new_split_mode,
+                shares=shares_input,
+            )
+        except (ValueError, SplitTotalMismatch) as exc:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=str(exc),
+            ) from exc
+
+        new_split_map = {
+            uid: _from_minor(share_minor, base_dec)
+            for uid, share_minor in allocated_minor.items()
+        }
+    else:
+        new_split_map = dict(existing_split_map)
+
+    changed_fields: list[str] = []
+    if new_description != target.description:
+        changed_fields.append("description")
+    if new_category != target.category:
+        changed_fields.append("category")
+    if new_payer_id != target.paid_by:
+        changed_fields.append("payer")
+    if new_expense_date != target.expense_date:
+        changed_fields.append("date")
+    if new_note != target.note:
+        changed_fields.append("note")
+    if (
+        stored_amount != Decimal(target.amount)
+        or new_currency != target.currency.upper()
+        or stored_orig_amount != Decimal(target.original_amount)
+    ):
+        changed_fields.append("amount")
+    if new_split_mode != target.split_mode or new_split_map != existing_split_map:
+        changed_fields.append("splits")
+
+    if not changed_fields:
+        return _build_overview(trip, current_user)
+
+    target.description = new_description
+    target.category = new_category
+    target.paid_by = new_payer_id
+    target.amount = stored_amount
+    target.currency = new_currency
+    target.original_amount = stored_orig_amount
+    target.split_mode = new_split_mode
+    target.expense_date = new_expense_date
+    target.note = new_note
+
+    if new_split_map != existing_split_map:
+        target.splits.clear()
+        db.flush()
+        for uid, share_amount in new_split_map.items():
+            db.add(
+                ExpenseSplit(
+                    expense_id=target.expense_id,
+                    user_id=uid,
+                    share_amount=share_amount,
+                )
+            )
+
+    trip_uuid = trip.trip_id
+    trip_title = trip.title
+    base_currency = trip.base_currency
+    webhook_url = trip.discord_webhook_url
+    category_enabled = is_category_enabled(trip, NotificationCategory.EXPENSES)
+    member_user_ids = [m.user_id for m in trip.members]
+    payer_name = member_names.get(new_payer_id, "Traveler")
+    participant_count = len(new_split_map)
+    expense_id_str = str(target.expense_id)
+
+    trip.version += 1
+    db.commit()
+    db.expire_all()
+
+    amount_text = format_money(stored_amount, base_currency)
+    conversion_suffix = (
+        f" (converted from {format_money(stored_orig_amount, new_currency)})"
+        if new_currency != base_currency.upper()
+        else ""
+    )
+    participant_noun = "member" if participant_count == 1 else "members"
+    background_tasks.add_task(
+        dispatch_trip_event,
+        NotificationEvent(
+            trip_id=trip_uuid,
+            trip_title=trip_title,
+            category=NotificationCategory.EXPENSES,
+            event_type=NotificationEventType.EXPENSE_UPDATED,
+            title="Expense Updated",
+            message=(
+                f"{current_user.full_name} updated \"{new_description}\" "
+                f"({amount_text}{conversion_suffix}, paid by {payer_name}, "
+                f"split among {participant_count} {participant_noun})."
+            ),
+            actor_id=current_user.user_id,
+            metadata={
+                "expense_id": expense_id_str,
+                "changed_fields": changed_fields,
+                "discord_fields": [
+                    {
+                        "name": "Amount",
+                        "value": f"{amount_text}{conversion_suffix}",
+                        "inline": True,
+                    },
+                    {"name": "Paid By", "value": payer_name, "inline": True},
+                    {
+                        "name": "Split",
+                        "value": f"{participant_count} {participant_noun} ({new_split_mode})",
+                        "inline": True,
+                    },
+                    {"name": "Category", "value": new_category, "inline": True},
+                    {"name": "Date", "value": str(new_expense_date), "inline": True},
+                    {
+                        "name": "Updated Fields",
+                        "value": ", ".join(changed_fields),
+                        "inline": True,
+                    },
+                ],
+            },
+        ),
+        webhook_url=webhook_url,
+        category_enabled=category_enabled,
+        member_user_ids=member_user_ids,
+        session_factory=build_session_factory(db),
+    )
+
+    refreshed, _ = _load_trip_with_expenses(db, str(trip_uuid), current_user)
+    return _build_overview(refreshed, current_user)
+
+
+@router.delete("/{expense_id}", response_model=TripExpensesOverviewResponse)
+def delete_trip_expense(
+    trip_id: str,
+    expense_id: uuid.UUID,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TripExpensesOverviewResponse:
+    """Remove a recorded expense (allowed for managers, the payer or the expense creator)."""
+    trip, membership = _load_trip_with_expenses(db, trip_id, current_user, lock=True)
+    target = next((e for e in trip.expenses if e.expense_id == expense_id), None)
+    if not target:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Expense not found in this trip.",
+        )
+
+    if (
+        membership.role not in MANAGERS
+        and current_user.user_id not in {target.paid_by, target.created_by}
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only a Leader, Co-leader or the member who logged/paid this expense can delete it.",
         )
 
     trip_uuid = trip.trip_id
@@ -627,40 +960,86 @@ def record_trip_settlement(
     current_user: User = Depends(get_current_user),
 ) -> TripExpensesOverviewResponse:
     """Record a debt settlement payment between two trip members."""
-    trip, membership = _load_trip_with_expenses(db, trip_id, current_user)
-    member_ids = {m.user_id for m in trip.members}
-    member_names = {
-        m.user_id: (m.user.full_name if m.user else "Traveler")
-        for m in trip.members
-    }
+    trip, _membership = _load_trip_with_expenses(db, trip_id, current_user, lock=True)
+    member_roles = {m.user_id: m.role for m in trip.members}
+    users_by_id, _, _, _, _, raw_balances = _compute_trip_ledger(
+        trip, current_user.user_id
+    )
+    ledger_member_ids = set(raw_balances.keys())
 
     if payload.from_user_id == payload.to_user_id:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="Debtor and creditor must be two different members.",
         )
-    if payload.from_user_id not in member_ids or payload.to_user_id not in member_ids:
+    if (
+        payload.from_user_id not in ledger_member_ids
+        or payload.to_user_id not in ledger_member_ids
+    ):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="Both payment parties must belong to this trip.",
         )
-    if (
-        membership.role != "leader"
-        and current_user.user_id not in {payload.from_user_id, payload.to_user_id}
-    ):
+
+    base_dec = _currency_decimals(trip.base_currency)
+    try:
+        amount_base_minor = to_exact_minor(Decimal(payload.amount), base_dec)
+    except ValueError as exc:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only the debtor, creditor, or Trip Leader can record this payment.",
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
+    if amount_base_minor <= 0:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Settlement amount must be greater than zero.",
         )
 
-    payment_amount = Decimal(payload.amount).quantize(Decimal("0.01"))
+    payment_amount = _from_minor(amount_base_minor, base_dec)
+    amount_ledger_minor = _to_minor(payment_amount, 2)
+
+    try:
+        _authorize_settlement(
+            Transfer(
+                debtor_id=payload.from_user_id,
+                creditor_id=payload.to_user_id,
+                amount_minor=amount_ledger_minor,
+            ),
+            current_user.user_id,
+            member_roles,
+        )
+    except PermissionError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(exc),
+        ) from exc
+
+    debtor_net = raw_balances[payload.from_user_id].net_minor
+    creditor_net = raw_balances[payload.to_user_id].net_minor
+    if debtor_net >= 0:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Selected payer has no outstanding debt to settle.",
+        )
+    if creditor_net <= 0:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Selected recipient is not currently owed money.",
+        )
+    max_settle_minor = min(-debtor_net, creditor_net)
+    if amount_ledger_minor > max_settle_minor:
+        max_amt = _from_minor(max_settle_minor, 2)
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                f"Settlement amount exceeds the outstanding balance "
+                f"({format_money(max_amt, trip.base_currency)})."
+            ),
+        )
+
     payment_method = payload.payment_method.strip()
     payment_date = payload.payment_date or date.today()
-    reference = (
-        payload.reference.strip()
-        if payload.reference and payload.reference.strip()
-        else None
-    )
+    reference = payload.reference
 
     trip_uuid = trip.trip_id
     trip_title = trip.title
@@ -668,8 +1047,8 @@ def record_trip_settlement(
     webhook_url = trip.discord_webhook_url
     category_enabled = is_category_enabled(trip, NotificationCategory.EXPENSES)
     member_user_ids = [m.user_id for m in trip.members]
-    debtor_name = member_names.get(payload.from_user_id, "Traveler")
-    creditor_name = member_names.get(payload.to_user_id, "Traveler")
+    debtor_name = users_by_id.get(payload.from_user_id, ("Traveler", ""))[0]
+    creditor_name = users_by_id.get(payload.to_user_id, ("Traveler", ""))[0]
 
     settlement = ExpenseSettlement(
         trip_id=trip_uuid,
@@ -756,7 +1135,8 @@ def undo_trip_settlement(
     current_user: User = Depends(get_current_user),
 ) -> TripExpensesOverviewResponse:
     """Undo a previously recorded settlement entry."""
-    trip, membership = _load_trip_with_expenses(db, trip_id, current_user)
+    trip, _membership = _load_trip_with_expenses(db, trip_id, current_user, lock=True)
+    member_roles = {m.user_id: m.role for m in trip.members}
     member_names = {
         m.user_id: (m.user.full_name if m.user else "Traveler")
         for m in trip.members
@@ -770,15 +1150,22 @@ def undo_trip_settlement(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Settlement record not found.",
         )
-    if (
-        membership.role != "leader"
-        and current_user.user_id
-        not in {target.from_user_id, target.to_user_id, target.recorded_by}
-    ):
+    try:
+        _authorize_settlement(
+            Transfer(
+                debtor_id=target.from_user_id,
+                creditor_id=target.to_user_id,
+                amount_minor=_to_minor(Decimal(target.amount), 2),
+            ),
+            current_user.user_id,
+            member_roles,
+            recorded_by=target.recorded_by,
+        )
+    except PermissionError as exc:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not authorized to undo this settlement.",
-        )
+            detail=str(exc),
+        ) from exc
 
     trip_uuid = trip.trip_id
     trip_title = trip.title

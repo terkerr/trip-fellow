@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     )
 
     APP_NAME: str = "Trip Fellow API"
+    APP_ENV: str = "development"
     DATABASE_URL: str = "postgresql+psycopg://tripfellow:tripfellow@db:5432/tripfellow"
 
     SECRET_KEY: str = "dev-secret-key-change-in-production-min-32-chars"

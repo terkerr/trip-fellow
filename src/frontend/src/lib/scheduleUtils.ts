@@ -25,9 +25,11 @@ export function diffDaysInclusive(startIso: string, endIso: string): number {
   return Math.max(1, Math.round((end.getTime() - start.getTime()) / msPerDay) + 1)
 }
 
-export function formatMoney(amount: number, currency = "VND"): string {
+export function formatMoney(amount: number | string, currency = "VND"): string {
   const code = (currency || "VND").toUpperCase()
-  const value = Number.isFinite(amount) ? amount : 0
+  // Decimal fields from the API may arrive as strings. Convert only for display.
+  const numeric = Number(amount)
+  const value = Number.isFinite(numeric) ? numeric : 0
   if (code === "VND") {
     return `${new Intl.NumberFormat("vi-VN").format(Math.round(value))} ₫`
   }
@@ -35,7 +37,7 @@ export function formatMoney(amount: number, currency = "VND"): string {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: code,
-      maximumFractionDigits: code === "JPY" ? 0 : 2,
+      maximumFractionDigits: code === "JPY" || code === "KRW" ? 0 : 2,
     }).format(value)
   } catch {
     return `${value.toLocaleString()} ${code}`
@@ -74,6 +76,83 @@ export function formatDayHeader(
     }).format(dt),
     weekday: new Intl.DateTimeFormat("en-US", { weekday: "long" }).format(dt),
   }
+}
+
+export type DayTemporalStatus = "past" | "today" | "future"
+
+export function getDayTemporalStatus(
+  dayIsoDate: string,
+  todayIso: string = toIsoDate(new Date()),
+): DayTemporalStatus {
+  if (dayIsoDate < todayIso) return "past"
+  if (dayIsoDate > todayIso) return "future"
+  return "today"
+}
+
+export function getTripTodayIndex(
+  startIso: string,
+  endIso: string,
+  todayIso: string = toIsoDate(new Date()),
+): number | null {
+  if (!startIso || !endIso || todayIso < startIso || todayIso > endIso) {
+    return null
+  }
+  const idx = diffDaysInclusive(startIso, todayIso) - 1
+  const totalDays = diffDaysInclusive(startIso, endIso)
+  return idx >= 0 && idx < totalDays ? idx : null
+}
+
+export function parseTimeToMinutes(hhmm: string): number | null {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(hhmm.trim())
+  if (!match) return null
+  return Number(match[1]) * 60 + Number(match[2])
+}
+
+export function formatMinutesToTime(totalMinutes: number): string {
+  const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.floor(totalMinutes)))
+  const hours = String(Math.floor(clamped / 60)).padStart(2, "0")
+  const mins = String(clamped % 60).padStart(2, "0")
+  return `${hours}:${mins}`
+}
+
+export function computeNowLineIndex(
+  activities: ReadonlyArray<{ start_time: string }>,
+  nowMinutes: number,
+): number {
+  for (let i = 0; i < activities.length; i++) {
+    const startMins = parseTimeToMinutes(activities[i].start_time)
+    if (startMins !== null && startMins > nowMinutes) {
+      return i
+    }
+  }
+  return activities.length
+}
+
+export function computeEdgeAutoScrollVelocity(
+  pointerX: number,
+  rectLeft: number,
+  rectRight: number,
+  edgeThreshold = 88,
+  maxSpeed = 18,
+): number {
+  const width = rectRight - rectLeft
+  if (width <= 0 || edgeThreshold <= 0 || maxSpeed <= 0) return 0
+  const effectiveThreshold = Math.min(edgeThreshold, width / 3)
+  if (effectiveThreshold <= 0) return 0
+
+  if (pointerX < rectLeft + effectiveThreshold) {
+    const distanceIntoEdge = rectLeft + effectiveThreshold - pointerX
+    const ratio = Math.min(1, Math.max(0, distanceIntoEdge / effectiveThreshold))
+    return -maxSpeed * (0.25 + 0.75 * ratio * ratio)
+  }
+
+  if (pointerX > rectRight - effectiveThreshold) {
+    const distanceIntoEdge = pointerX - (rectRight - effectiveThreshold)
+    const ratio = Math.min(1, Math.max(0, distanceIntoEdge / effectiveThreshold))
+    return maxSpeed * (0.25 + 0.75 * ratio * ratio)
+  }
+
+  return 0
 }
 
 export function getCategoryTagClass(category: string): string {

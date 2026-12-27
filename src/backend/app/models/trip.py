@@ -12,6 +12,8 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Integer,
+    Index,
+    text,
     Numeric,
     String,
     Text,
@@ -92,6 +94,9 @@ class Trip(Base):
         unique=True,
         nullable=False,
         default=lambda: secrets.token_urlsafe(16),
+    )
+    link_requires_approval: Mapped[bool] = mapped_column(
+        Boolean, default=True, server_default=true(), nullable=False
     )
     public_share_token: Mapped[str | None] = mapped_column(
         String(64),
@@ -186,6 +191,9 @@ class Trip(Base):
         cascade="all, delete-orphan",
         order_by="ExpenseSettlement.created_at.desc()",
     )
+    requests: Mapped[list["TripRequest"]] = relationship(
+        cascade="all, delete-orphan", order_by="TripRequest.created_at"
+    )
     invitations: Mapped[list["TripInvitation"]] = relationship(
         "TripInvitation",
         back_populates="trip",
@@ -204,6 +212,11 @@ class TripMember(Base):
     """Association between users and trip workspaces with role-based permissions."""
 
     __tablename__ = "trip_members"
+    __table_args__ = (
+        CheckConstraint("role IN ('leader','co_leader','member')", name="ck_trip_member_role"),
+        Index("uq_trip_leader", "trip_id", unique=True,
+              postgresql_where=text("role = 'leader'"), sqlite_where=text("role = 'leader'")),
+    )
 
     trip_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
@@ -282,3 +295,21 @@ class TripInvitation(Base):
 
     trip: Mapped["Trip"] = relationship("Trip", back_populates="invitations")
     inviter: Mapped["User"] = relationship("User", foreign_keys=[invited_by])
+
+
+class TripRequest(Base):
+    """A pending link request or nomination. Decisions consume the row."""
+
+    __tablename__ = "trip_requests"
+    __table_args__ = (
+        UniqueConstraint("trip_id", "user_id", "kind", name="uq_trip_request"),
+        CheckConstraint("kind IN ('join','promotion')", name="ck_trip_request_kind"),
+    )
+    request_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    trip_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("trips.trip_id", ondelete="CASCADE"))
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.user_id", ondelete="CASCADE"))
+    requested_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.user_id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(String(16))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    user: Mapped["User"] = relationship(foreign_keys=[user_id])
+    requester: Mapped["User"] = relationship(foreign_keys=[requested_by])

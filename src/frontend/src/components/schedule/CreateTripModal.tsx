@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { useMutation, useQuery } from "@tanstack/react-query"
-import { MapPin, Plus, Search, Star, Trash2 } from "lucide-react"
+import { Clock, MapPin, Plus, Search, Sparkles, Star, Trash2 } from "lucide-react"
 
 import { ModalDialog } from "@/components/schedule/ModalDialog"
 import {
@@ -31,14 +31,16 @@ interface DraftPick extends InitialActivityPayload {
 
 interface CreateTripModalProps {
   destinations: DestinationSummary[]
+  onBack?: () => void
   onClose: () => void
-  onCreated: (trip: TripDetail) => void
+  onCreated: (trip: TripDetail, openAi?: boolean) => void
 }
 
 const DEFAULT_TIME_SLOTS = ["08:30", "11:00", "14:00", "16:30", "19:00"]
 
 export function CreateTripModal({
   destinations,
+  onBack,
   onClose,
   onCreated,
 }: CreateTripModalProps) {
@@ -54,6 +56,7 @@ export function CreateTripModal({
   const [baseCurrency, setBaseCurrency] = useState("VND")
   const [travelStyle, setTravelStyle] = useState("Slow & local")
   const [description, setDescription] = useState("")
+  const [openAiAfterCreate, setOpenAiAfterCreate] = useState(false)
 
   // Place catalog filtering state
   const [catalogCity, setCatalogCity] = useState<string>(
@@ -91,7 +94,7 @@ export function CreateTripModal({
   const createMutation = useMutation({
     mutationFn: tripsApi.create,
     onSuccess: (created) => {
-      onCreated(created)
+      onCreated(created, openAiAfterCreate)
     },
   })
 
@@ -195,9 +198,39 @@ export function CreateTripModal({
       title="Plan a new trip & schedule."
       eyebrow="TRIP FELLOW · SCHEDULE STUDIO"
       titleId="create-trip-title"
+      onBack={onBack}
+      backLabel="Back to creation options"
+      backDisabled={createMutation.isPending}
       onClose={onClose}
     >
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className="modal-relative">
+        {createMutation.isPending && (
+          <div
+            className="ai-create-overlay"
+            role="status"
+            aria-live="polite"
+            data-testid="create-trip-ai-overlay"
+          >
+            <div className="ai-orb" aria-hidden="true">
+              <span className="ai-orb-ring" />
+              <span className="ai-orb-ring ring-two" />
+              <Sparkles size={26} className="ai-orb-icon" />
+            </div>
+            <h3>
+              {openAiAfterCreate
+                ? "Creating trip & launching AI Studio…"
+                : "Building your trip workspace…"}
+            </h3>
+            <p>
+              {openAiAfterCreate
+                ? `Setting up "${title.trim() || destination.trim()}" and preparing smart itinerary suggestions.`
+                : `Setting up your ${durationDays}-day itinerary board for ${destination.trim()}.`}
+            </p>
+            <div className="ai-progress-track" aria-hidden="true">
+              <div className="ai-progress-fill" />
+            </div>
+          </div>
+        )}
         <div className="modal-columns studio-columns">
           <div className="modal-pane">
             <div className="segments">
@@ -336,6 +369,20 @@ export function CreateTripModal({
               />
             </label>
 
+            <label
+              className={`checkbox-label ai-launch-card ${openAiAfterCreate ? "active" : ""}`}
+            >
+              <input
+                type="checkbox"
+                checked={openAiAfterCreate}
+                onChange={(e) => setOpenAiAfterCreate(e.target.checked)}
+              />
+              <Sparkles size={15} aria-hidden="true" />
+              <span>
+                Open AI Itinerary Studio immediately after creating this trip
+              </span>
+            </label>
+
             {errorMessage && (
               <p className="field-error" role="alert">
                 {errorMessage}
@@ -459,13 +506,19 @@ export function CreateTripModal({
                                   : ""}
                               </span>
                             )}
-                            <span>{place.address}</span>
                           </div>
-                          {place.opening_hours?.[0] && (
-                            <small className="catalog-hours">
-                              {place.opening_hours[0]}
-                            </small>
-                          )}
+                          <div className="catalog-highlights">
+                            <div className="place-info-chip address">
+                              <MapPin size={14} aria-hidden="true" />
+                              <span>{place.address}</span>
+                            </div>
+                            {place.opening_hours?.[0] && (
+                              <div className="place-info-chip hours">
+                                <Clock size={14} aria-hidden="true" />
+                                <span>{place.opening_hours[0]}</span>
+                              </div>
+                            )}
+                          </div>
                           <div className="catalog-card-actions">
                             <button
                               type="button"

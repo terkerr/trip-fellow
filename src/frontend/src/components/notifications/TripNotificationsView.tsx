@@ -26,6 +26,7 @@ import {
 import {
   ApiError,
   notificationsApi,
+  canManageTrip,
   tripsApi,
   type NotificationFeedResponse,
   type NotificationItem,
@@ -150,7 +151,7 @@ export function TripNotificationsView({
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [loadMoreError, setLoadMoreError] = useState("")
 
-  // Leader form state
+  // Notification preferences and the Leader-only webhook field
   const [webhookInput, setWebhookInput] = useState("")
   const [initialWebhookUrl, setInitialWebhookUrl] = useState("")
   const [inviteUrlInput, setInviteUrlInput] = useState("")
@@ -172,24 +173,38 @@ export function TripNotificationsView({
   } = useQuery({
     queryKey: ["trip", tripRef],
     queryFn: () => tripsApi.get(tripRef),
+    refetchInterval: 15000,
+    refetchOnWindowFocus: true,
     enabled: Boolean(tripRef),
   })
 
   const tripId = trip?.trip_id || ""
   const isLeader = trip?.role === "leader"
+  const canEdit = canManageTrip(trip?.role)
 
   const {
     data: settings,
     isLoading: isLoadingSettings,
     error: settingsError,
   } = useQuery({
-    queryKey: ["trip-notification-settings", tripId],
+    queryKey: ["trip-notification-settings", tripId, trip?.role],
     queryFn: () => notificationsApi.getTripSettings(tripId),
-    enabled: Boolean(tripId),
+    gcTime: 0,
+    enabled: Boolean(tripId) && !tripError,
   })
 
+  // Do not carry a revealed webhook or a draft across roles or workspaces.
+  useEffect(() => {
+    setShowWebhookUrl(false)
+    setWebhookInput("")
+    setInitialWebhookUrl("")
+    setInviteUrlInput("")
+    setInitialInviteUrl("")
+    setDuplicateWarning(null)
+  }, [tripId, trip?.role])
+
   const syncFormFromSettings = (s: TripNotificationSettings) => {
-    const serverWebhook = s.discord_webhook_url || ""
+    const serverWebhook = isLeader ? s.discord_webhook_url || "" : ""
     const serverInvite = s.discord_invite_url || ""
     setWebhookInput(serverWebhook)
     setInitialWebhookUrl(serverWebhook)
@@ -228,7 +243,7 @@ export function TripNotificationsView({
         limit: PAGE_SIZE,
         offset: 0,
       }),
-    enabled: Boolean(tripId),
+    enabled: Boolean(tripId) && !tripError,
   })
 
   const displayedItems = useMemo(
@@ -253,7 +268,7 @@ export function TripNotificationsView({
     queryClient.invalidateQueries({ queryKey: ["notifications", "global"] })
     queryClient.invalidateQueries({ queryKey: ["trip-notifications", tripId] })
     queryClient.invalidateQueries({
-      queryKey: ["trip-notification-settings", tripId],
+      queryKey: ["trip-notification-settings", tripId, trip?.role],
     })
   }
 
@@ -263,7 +278,7 @@ export function TripNotificationsView({
     onSuccess: (updated, sentPayload) => {
       const { warning, ...cleanSettings } = updated
       queryClient.setQueryData(
-        ["trip-notification-settings", tripId],
+        ["trip-notification-settings", tripId, trip?.role],
         cleanSettings,
       )
       syncFormFromSettings(cleanSettings)
@@ -388,12 +403,12 @@ export function TripNotificationsView({
     }
     // Only include discord_webhook_url if the user actually modified the input
     const trimmedInput = webhookInput.trim()
-    if (trimmedInput !== initialWebhookUrl.trim()) {
+    if (isLeader && trimmedInput !== initialWebhookUrl.trim()) {
       payload.discord_webhook_url = trimmedInput === "" ? null : trimmedInput
     }
-    // Only include discord_invite_url if the user actually modified the input
+    // Only include discord_invite_url if the Leader actually modified the input
     const trimmedInvite = inviteUrlInput.trim()
-    if (trimmedInvite !== initialInviteUrl.trim()) {
+    if (isLeader && trimmedInvite !== initialInviteUrl.trim()) {
       payload.discord_invite_url = trimmedInvite === "" ? null : trimmedInvite
     }
     updateSettingsMutation.mutate(payload)
@@ -497,8 +512,8 @@ export function TripNotificationsView({
           <h1>Notifications &amp; alerts.</h1>
           <p>
             {trip.title} ·{" "}
-            {isLeader
-              ? "Configure Discord alerts, weather briefings, and manual triggers."
+            {canEdit
+              ? "Manage alerts, weather briefings, and manual checks."
               : "Review trip alerts and current notification status."}
           </p>
         </div>
@@ -515,9 +530,9 @@ export function TripNotificationsView({
       <div className="notif-layout">
         {/* Panel 1: Settings (Leader editable vs Member read-only) */}
         <section className="surface">
-          {isLeader ? (
+          {canEdit ? (
             <div className="notif-panel-stack">
-              <div className="notif-section-block">
+              {isLeader && <div className="notif-section-block">
                 <div className="notif-section-head">
                   <h3>
                     <Webhook size={15} /> Discord Integration
@@ -609,7 +624,6 @@ export function TripNotificationsView({
                     </button>
                   )}
                 </div>
-
                 <div className="notif-invite-field">
                   <label>
                     Discord Server Invite Link (Optional)
@@ -639,7 +653,30 @@ export function TripNotificationsView({
                     )}
                   </div>
                 </div>
-              </div>
+              </div>}
+
+              {!isLeader && settings.discord_invite_url && (
+                <div className="notif-section-block">
+                  <div className="notif-member-invite-box" style={{ marginTop: 0 }}>
+                    <div className="notif-member-invite-copy">
+                      <strong>Trip Discord Server</strong>
+                      <small className="muted">
+                        Join the group’s server to follow live trip updates and
+                        weather alerts.
+                      </small>
+                    </div>
+                    <a
+                      href={settings.discord_invite_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-primary notif-join-discord-btn"
+                    >
+                      Join Discord Server
+                      <ExternalLink size={14} />
+                    </a>
+                  </div>
+                </div>
+              )}
 
               <div className="notif-section-block">
                 <div className="notif-section-head">
@@ -728,7 +765,7 @@ export function TripNotificationsView({
                     <Save size={14} />
                     {updateSettingsMutation.isPending
                       ? "Saving…"
-                      : webhookChanged || inviteChanged
+                      : isLeader && (webhookChanged || inviteChanged)
                         ? "Save Settings & Discord"
                         : "Save Settings"}
                   </button>
@@ -802,8 +839,8 @@ export function TripNotificationsView({
                 <span className="pill pill-neutral">Read-only</span>
               </div>
               <p className="muted">
-                Only the trip leader can manage the Discord webhook, category
-                toggles, and weather schedule.
+                The Leader manages the Discord webhook. The Leader and Co-leaders
+                can choose notification categories and set the weather schedule.
               </p>
 
               <div className="notif-member-kv">

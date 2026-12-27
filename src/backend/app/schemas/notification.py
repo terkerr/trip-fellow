@@ -22,6 +22,11 @@ NotificationCategory = Literal[
 ]
 
 NotificationEventType = Literal[
+    "JOIN_REQUEST",
+    "JOIN_APPROVED",
+    "JOIN_DECLINED",
+    "CO_LEADER_NOMINATION",
+    "NOMINATION_RESULT",
     "MEMBER_JOINED",
     "MEMBER_LEFT",
     "MEMBER_REMOVED",
@@ -188,7 +193,7 @@ class TripNotificationSettingsResponse(BaseModel):
 
 
 class TripNotificationSettingsUpdateRequest(BaseModel):
-    """Partial update payload for trip notification and weather settings (leader only)."""
+    """Partial update payload for trip notification and weather settings."""
 
     discord_webhook_url: str | None = None
     discord_invite_url: str | None = None

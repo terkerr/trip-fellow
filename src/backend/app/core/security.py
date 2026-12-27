@@ -1,3 +1,4 @@
+import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -8,6 +9,11 @@ from argon2.exceptions import InvalidHashError, VerifyMismatchError
 from app.core.config import settings
 
 _password_hasher = PasswordHasher()
+
+
+def as_utc(dt: datetime) -> datetime:
+    """Normalize naive datetimes (e.g. from SQLite) to UTC-aware datetimes."""
+    return dt if dt.tzinfo is not None else dt.replace(tzinfo=UTC)
 
 
 def hash_password(password: str) -> str:
@@ -25,12 +31,17 @@ def verify_password(plain_password: str, password_hash: str | None) -> bool:
         return False
 
 
-def create_access_token(subject: str, extra_claims: dict[str, Any] | None = None) -> str:
-    """Create a signed JWT access token for session cookies."""
+def create_access_token(
+    subject: str,
+    jti: str | None = None,
+    extra_claims: dict[str, Any] | None = None,
+) -> str:
+    """Create a signed JWT access token embedding subject and session jti."""
     now = datetime.now(UTC)
     expire = now + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     payload: dict[str, Any] = {
         "sub": subject,
+        "jti": jti or str(uuid.uuid4()),
         "iat": now,
         "exp": expire,
     }

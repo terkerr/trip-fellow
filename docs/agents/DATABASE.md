@@ -3,7 +3,7 @@
 ## 1. Current Database Engine & Setup
 
 - **Engine**: PostgreSQL 16 (`postgres:16-alpine` in `src/compose.yaml`)
-- **ORM**: SQLAlchemy 2 (`src/backend/app/core/database.py`)
+- **ORM**: SQLAlchemy 2 (`src/backend/app/core/database.py`, with automatic SQLite compatibility for isolated local pytest runs)
 - **Driver**: Psycopg 3 (`psycopg[binary]`)
 - **Migrations**: Alembic (`src/backend/alembic/`)
 
@@ -13,227 +13,89 @@ The [SAD v2.0](../analysis-and-design/TripFellow-SAD-v2.0.pdf) §4.8 shows the t
 
 ## 2. Implemented Schema (Actual Tables)
 
-Twelve tables currently exist in PostgreSQL, managed by Alembic revisions `0001_create_users`, `0002_create_schedule_tables`, `0003_seed_locations`, `0004_add_trip_code`, `0005_expenses_and_coords`, `0006_notifications_and_weather`, and `0007_add_discord_invite_url`.
+Fifteen tables currently exist in PostgreSQL, managed by the linear Alembic revision chain:
+`0001_create_users` → `0002_create_schedule_tables` → `0003_seed_locations` → `0004_add_trip_code` → `0005_expenses_and_coords` → `0006_notifications_and_weather` → `0007_trip_roles_and_requests` → `0008_auth_otp_sessions_profile` → **`0009_add_discord_invite_url`** *(current `alembic head`)*.
 
-### Table: `users` (`0001_create_users`)
+### Table: `users` (`0001_create_users`, extended by `0008_auth_otp_sessions_profile`)
 
 Defined in `src/backend/app/models/user.py` (`User`).
 
 | Column | Type | Nullable | Default / Constraint | Description |
 | --- | --- | --- | --- | --- |
 | `user_id` | `UUID` (`postgresql.UUID(as_uuid=True)`) | `NO` | `Primary Key` (`uuid.uuid4`) | Unique user identifier |
-| `email` | `VARCHAR(255)` | `NO` | `Unique`, `Indexed` (`ix_users_email`) | Normalized lowercase email address |
-| `password_hash` | `VARCHAR(255)` | `YES` | `NULL` | Argon2 password hash (`NULL` for OAuth-only accounts) |
+| `email` | `VARCHAR(255)` | `NO` | `Unique`, `Indexed` (`ix_users_email`) | Normalized lowercase email address (anonymized on deletion) |
+| `password_hash` | `VARCHAR(255)` | `YES` | `NULL` | Argon2 password hash (`NULL` for OAuth-only or deleted accounts) |
 | `full_name` | `VARCHAR(255)` | `NO` | — | User's display name |
-| `avatar_url` | `VARCHAR(512)` | `YES` | `NULL` | Optional profile avatar URL (e.g., from Google OAuth) |
+| `avatar_url` | `TEXT` | `YES` | `NULL` | Optional profile avatar URL or data URI (`0008` widened from `VARCHAR(512)` to `TEXT`) |
+| `bio` | `VARCHAR(500)` | `YES` | `NULL` | Optional user bio (`0008`) |
+| `travel_preferences` | `JSON` | `YES` | `NULL` | Preferred home currency, timezone, and travel defaults (`0008`) |
+| `notification_preferences` | `JSON` | `YES` | `NULL` | Flags: `trip_updates`, `weather_alerts`, `email_inspiration` (`0008`) |
 | `auth_provider` | `VARCHAR(50)` | `NO` | `"local"` | Authentication provider (`"local"` or `"google"`) |
-| `is_verified` | `BOOLEAN` | `NO` | `True` | Verification flag (defaults to `True` until OTP is implemented) |
+| `is_verified` | `BOOLEAN` | `NO` | `False` | Account verification flag (set `True` immediately on local registration and Google OAuth) |
+| `deleted_at` | `TIMESTAMPTZ` | `YES` | `NULL` | Soft-deletion timestamp when account PII is anonymized (`UC 2.22`, `0008`) |
 | `created_at` | `TIMESTAMPTZ` | `NO` | `now()` (`server_default`) | Account creation timestamp |
 
-### Table: `locations` (`0002_create_schedule_tables` + seeded by `0003_seed_locations`)
+### Table: `auth_sessions` (`0008_auth_otp_sessions_profile`)
 
-Defined in `src/backend/app/models/location.py` (`Location`). Stores the 98 curated Vietnamese places seeded from `src/backend/app/data/*.json` (`DaLat.json`, `HaNoi.json`, `Hue.json`, `NhaTrang.json`, `VungTau.json`) as well as user-defined custom locations.
-
-| Column | Type | Nullable | Default / Constraint | Description |
-| --- | --- | --- | --- | --- |
-| `location_id` | `UUID` | `NO` | `Primary Key` (`uuid.uuid4`) | Unique location identifier |
-| `city` | `VARCHAR(100)` | `NO` | `Indexed` | Display city name (`Đà Lạt`, `Hà Nội`, `Huế`, `Nha Trang`, `Vũng Tàu`) |
-| `city_slug` | `VARCHAR(64)` | `NO` | `Indexed` | Normalized slug (`dalat`, `hanoi`, `hue`, `nhatrang`, `vungtau`, `custom`) |
-| `label` | `VARCHAR(100)` | `NO` | `Indexed` | Place category (`địa điểm tham quan`, `quán ăn`, `cafe`, `công viên giải trí`, `khu nghỉ dưỡng`, `địa điểm mua sắm`) |
-| `name` | `VARCHAR(255)` | `NO` | — | Place name |
-| `rating` | `FLOAT` | `YES` | `NULL` | Average rating |
-| `review_count` | `INTEGER` | `YES` | `NULL` | Review count |
-| `address` | `VARCHAR(512)` | `NO` | — | Street address |
-| `opening_hours` | `JSONB` (JSON) | `YES` | `NULL` | List of opening-hour strings |
-| `phone_number` | `VARCHAR(64)` | `YES` | `NULL` | Contact phone number |
-| `website` | `VARCHAR(512)` | `YES` | `NULL` | Official website or social URL |
-| `menu_url` | `VARCHAR(512)` | `YES` | `NULL` | Menu link (when provided in JSON data) |
-| `booking_url` | `VARCHAR(512)` | `YES` | `NULL` | Booking link (when provided in JSON data) |
-| `booking_time` | `JSONB` (JSON) | `YES` | `NULL` | Booking hours list (when provided in JSON data) |
-| `google_maps_url` | `VARCHAR(512)` | `YES` | `NULL` | Google Maps URL |
-| `description` | `TEXT` | `YES` | `NULL` | Place description |
-| `mapbox_place_id` | `VARCHAR(255)` | `YES` | `NULL` | Reserved for Mapbox geocoding integration |
-| `latitude` | `FLOAT` | `YES` | `NULL` | Geographic latitude (populated for all 98 catalog places via `0005_expenses_and_coords` & `seed.py`) |
-| `longitude` | `FLOAT` | `YES` | `NULL` | Geographic longitude (populated for all 98 catalog places via `0005_expenses_and_coords` & `seed.py`) |
-| `is_catalog` | `BOOLEAN` | `NO` | `False` | `True` for JSON-seeded catalog places |
-| `source_file` | `VARCHAR(100)` | `YES` | `NULL` | Source JSON filename (e.g., `DaLat.json`) |
-| `created_at` | `TIMESTAMPTZ` | `NO` | `now()` (`server_default`) | Creation timestamp |
-
-Constraints & Indexes: `uq_locations_catalog_entry` unique constraint on `(city_slug, name, source_file)`, plus `ix_locations_city_slug_label` composite index.
-
-### Table: `trips` (`0002_create_schedule_tables` + `0004_add_trip_code` + `0006_notifications_and_weather` + `0007_add_discord_invite_url`)
-
-Defined in `src/backend/app/models/trip.py` (`Trip`).
+Defined in `src/backend/app/models/auth.py` (`AuthSession`). Tracks server-side JWT sessions (`jti`) for instant revocation on logout (`current` vs `all`, `UC 2.21`), password change, and account deletion (`UC 2.22`). *(Note: `0008_auth_otp_sessions_profile` also created the legacy `otp_tokens` table, which is no longer used by the application.)*
 
 | Column | Type | Nullable | Default / Constraint | Description |
 | --- | --- | --- | --- | --- |
-| `trip_id` | `UUID` | `NO` | `Primary Key` (`uuid.uuid4`) | Unique internal trip identifier |
-| `trip_code` | `VARCHAR(12)` | `NO` | `Unique`, `Indexed` (`ix_trips_trip_code`) | Random 8-digit numeric code for `/trip/{trip_code}` URLs and future member invites |
-| `created_by` | `UUID` | `NO` | `FK -> users.user_id` (`CASCADE`), `Indexed` | Creator user ID |
-| `title` | `VARCHAR(255)` | `NO` | — | Trip title |
-| `destination` | `VARCHAR(255)` | `NO` | — | Destination display string |
-| `destination_slug` | `VARCHAR(64)` | `YES` | `Indexed` | Matched catalog slug if destination matches a seeded city |
-| `description` | `TEXT` | `YES` | `NULL` | Optional trip notes |
-| `start_date` | `DATE` | `NO` | — | Inclusive start date |
-| `end_date` | `DATE` | `NO` | — | Inclusive end date |
-| `total_budget` | `NUMERIC(14,2)` | `NO` | `0.00` | Target trip budget |
-| `base_currency` | `VARCHAR(10)` | `NO` | `"VND"` | Base currency code (`VND`, `USD`, `EUR`, `JPY`, `GBP`) |
-| `travel_style` | `VARCHAR(100)` | `YES` | `NULL` | Travel style preference |
-| `cover_image` | `VARCHAR(512)` | `YES` | `NULL` | Cover artwork path (`/images/dalat.svg`, etc.) |
-| `invite_token` | `VARCHAR(64)` | `NO` | `Unique` | Shareable workspace invite token |
-| `public_share_token` | `VARCHAR(64)` | `YES` | `Unique`, `NULL` | Optional public share token |
-| `is_public` | `BOOLEAN` | `NO` | `False` | Public visibility flag |
-| `version` | `INTEGER` | `NO` | `1` | Optimistic concurrency version |
-| `discord_webhook_url` | `VARCHAR(512)` | `YES` | `NULL` | Optional SSRF-validated Discord Incoming Webhook URL (hidden from non-leaders) |
-| `discord_invite_url` | `VARCHAR(255)` | `YES` | `NULL` | Optional validated Discord server invite link (`discord.gg` / `discord.com/invite`, editable by leader, visible to all trip members) |
-| `notify_members_trip` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for trip & member events |
-| `notify_schedule` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for itinerary schedule events |
-| `notify_expenses` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for expense & settlement events |
-| `notify_weather` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for weather briefings & alerts |
-| `weather_briefing_hour` | `INTEGER` | `NO` | `20` (`CHECK 0..23`) | Local hour (`0–23`) for daily evening weather briefing |
-| `timezone` | `VARCHAR(64)` | `NO` | `"Asia/Ho_Chi_Minh"` | IANA timezone identifier for trip weather scheduling |
-| `weather_lat` | `FLOAT` | `YES` | `NULL` | Cached destination latitude from Open-Meteo Geocoding |
-| `weather_lng` | `FLOAT` | `YES` | `NULL` | Cached destination longitude from Open-Meteo Geocoding |
-| `weather_location_label` | `VARCHAR(255)` | `YES` | `NULL` | Cached display label for resolved weather location |
-| `created_at` | `TIMESTAMPTZ` | `NO` | `now()` | Creation timestamp |
-| `updated_at` | `TIMESTAMPTZ` | `NO` | `now()` | Last update timestamp |
+| `session_id` | `UUID` | `NO` | `Primary Key` | Matches JWT `jti` claim |
+| `user_id` | `UUID` | `NO` | `FK -> users.user_id` (`CASCADE`), `Indexed` | Session owner |
+| `user_agent` | `VARCHAR(512)` | `YES` | `NULL` | Client User-Agent captured at login |
+| `created_at` | `TIMESTAMPTZ` | `NO` | `now()` | Login timestamp |
+| `expires_at` | `TIMESTAMPTZ` | `NO` | — | Session expiration timestamp |
+| `revoked_at` | `TIMESTAMPTZ` | `YES` | `NULL` | Non-null when revoked (checked on every `get_current_user` call) |
 
-Check constraint: `ck_trips_weather_briefing_hour_range` (`weather_briefing_hour >= 0 AND weather_briefing_hour <= 23`).
+### Table: `locations` (`0002_create_schedule_tables` + seeded by `0003_seed_locations` & `0005_expenses_and_coords`)
 
-### Table: `trip_members` (`0002_create_schedule_tables`)
+Defined in `src/backend/app/models/location.py` (`Location`). Stores the 147 curated Vietnamese places seeded from `src/backend/app/data/*.json` (`DaLat.json`, `HaNoi.json`, `Hue.json`, `NhaTrang.json`, `VungTau.json`) plus custom locations. Includes `latitude`/`longitude` coordinates (118 direct pairs, 29 address-anchored estimates marked by computed `coordinates_estimated`).
 
-Defined in `src/backend/app/models/trip.py` (`TripMember`). Composite primary key `(trip_id, user_id)` with `CASCADE` foreign keys to `trips` and `users`, `role` (`"leader"` or `"member"`), and `joined_at`.
+### Table: `trips` (`0002_create_schedule_tables` + `0004_add_trip_code` + `0006_notifications_and_weather` + `0007_trip_roles_and_requests` + `0009_add_discord_invite_url`)
 
-### Table: `activities` (`0002_create_schedule_tables`)
+Defined in `src/backend/app/models/trip.py` (`Trip`). Contains trip metadata, unique 8-digit `trip_code`, `invite_token`, `link_requires_approval`, optimistic `version`, and notification/weather columns (`discord_webhook_url`, `discord_invite_url` (`VARCHAR(255)`, nullable, editable by Leader only and visible to all trip members), `notify_members_trip`, `notify_schedule`, `notify_expenses`, `notify_weather`, `weather_briefing_hour` with `0..23` check constraint, `timezone`, `weather_lat`, `weather_lng`, `weather_location_label`).
 
-Defined in `src/backend/app/models/activity.py` (`Activity`).
+### Table: `trip_members` (`0002_create_schedule_tables` + `0007_trip_roles_and_requests`)
 
-| Column | Type | Nullable | Default / Constraint | Description |
-| --- | --- | --- | --- | --- |
-| `activity_id` | `UUID` | `NO` | `Primary Key` (`uuid.uuid4`) | Unique activity identifier |
-| `trip_id` | `UUID` | `NO` | `FK -> trips.trip_id` (`CASCADE`), `Indexed` | Owning trip ID |
-| `location_id` | `UUID` | `YES` | `FK -> locations.location_id` (`SET NULL`), `Indexed` | Linked catalog or custom location |
-| `title` | `VARCHAR(255)` | `NO` | — | Activity title |
-| `description` | `TEXT` | `YES` | `NULL` | Activity notes/description |
-| `category` | `VARCHAR(100)` | `NO` | `"địa điểm tham quan"` | Activity category / place label |
-| `location_name` | `VARCHAR(255)` | `YES` | `NULL` | Location display label |
-| `activity_date` | `DATE` | `NO` | `Indexed` | Scheduled calendar date |
-| `start_time` | `VARCHAR(10)` | `NO` | — | Start time (`HH:MM`) |
-| `end_time` | `VARCHAR(10)` | `YES` | `NULL` | Optional end time (`HH:MM`) |
-| `order_index` | `INTEGER` | `NO` | `0` | Intra-day sort sequence |
-| `estimated_cost` | `NUMERIC(14,2)` | `NO` | `0.00` | Estimated cost in trip's `base_currency` |
-| `is_outdoor` | `BOOLEAN` | `NO` | `False` | Outdoor indicator |
-| `transit_distance_km` | `FLOAT` | `YES` | `NULL` | Reserved for Mapbox routing |
-| `transit_duration_mins` | `INTEGER` | `YES` | `NULL` | Reserved for Mapbox routing |
-| `version` | `INTEGER` | `NO` | `1` | Optimistic concurrency version |
-| `discord_webhook_url` | `VARCHAR(512)` | `YES` | `NULL` | Optional SSRF-validated Discord Incoming Webhook URL (hidden from non-leaders) |
-| `notify_members_trip` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for trip & member events |
-| `notify_schedule` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for itinerary schedule events |
-| `notify_expenses` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for expense & settlement events |
-| `notify_weather` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for weather briefings & alerts |
-| `weather_briefing_hour` | `INTEGER` | `NO` | `20` (`CHECK 0..23`) | Local hour (`0–23`) for daily evening weather briefing |
-| `timezone` | `VARCHAR(64)` | `NO` | `"Asia/Ho_Chi_Minh"` | IANA timezone identifier for trip weather scheduling |
-| `weather_lat` | `FLOAT` | `YES` | `NULL` | Cached destination latitude from Open-Meteo Geocoding |
-| `weather_lng` | `FLOAT` | `YES` | `NULL` | Cached destination longitude from Open-Meteo Geocoding |
-| `weather_location_label` | `VARCHAR(255)` | `YES` | `NULL` | Cached display label for resolved weather location |
-| `created_at` | `TIMESTAMPTZ` | `NO` | `now()` | Creation timestamp |
-| `updated_at` | `TIMESTAMPTZ` | `NO` | `now()` | Last update timestamp |
+Defined in `src/backend/app/models/trip.py` (`TripMember`). Composite PK `(trip_id, user_id)`, `role` (`"leader"`, `"co_leader"`, or `"member"`), unique partial index guaranteeing one Leader per trip, and up to two Co-leaders serialized via row locks.
 
-Check constraint: `ck_trips_weather_briefing_hour_range` (`weather_briefing_hour >= 0 AND weather_briefing_hour <= 23`).
+### Table: `trip_requests` (`0007_trip_roles_and_requests`)
 
-### Table: `activity_comments` (`0002_create_schedule_tables`)
+Defined in `src/backend/app/models/trip.py` (`TripRequest`). Stores pending `join` and `promotion` requests with unique `(trip_id, user_id, kind)`.
 
-Defined in `src/backend/app/models/activity.py` (`ActivityComment`). Stores `comment_id` (PK), `activity_id` (`FK -> activities.activity_id`, `CASCADE`), `user_id` (`FK -> users.user_id`, `CASCADE`), `content`, and `created_at`.
+### Table: `activities` & `activity_comments` (`0002_create_schedule_tables`)
+
+Defined in `src/backend/app/models/activity.py` (`Activity`, `ActivityComment`). Stores day-by-day scheduled stops with optimistic `version`, optional `location_id`, `transit_distance_km` / `transit_duration_mins`, and discussion comments.
 
 ### Tables: `trip_invitations`, `expenses`, `expense_splits`, `expense_settlements` (`0005_expenses_and_coords`)
 
-Defined in `src/backend/app/models/trip.py` (`TripInvitation`) and `src/backend/app/models/expense.py` (`Expense`, `ExpenseSplit`, `ExpenseSettlement`):
-- **`trip_invitations`**: `invitation_id` (UUID PK), `trip_id` (`FK -> trips.trip_id`, `CASCADE`), `invited_email` (indexed lowercase email), `invite_token` (unique), `invited_by` (`FK -> users.user_id`), `status` (`"pending" | "accepted"`), `created_at`, `accepted_at`, with unique `(trip_id, invited_email)`. Only accounts whose email has a pending invitation can join a trip via `/join/:token` or in-app acceptance.
-- **`expenses`**: `expense_id` (UUID PK), `trip_id` (`FK -> trips.trip_id`, `CASCADE`), `paid_by` (`FK -> users.user_id`), `created_by` (`FK -> users.user_id`), `description`, `category`, `amount` (`NUMERIC(14,2)` in trip `base_currency`), `currency`, `original_amount`, `split_mode` (`"equal" | "exact" | "percentage"`), `expense_date`, `note`, `created_at`.
-- **`expense_splits`**: Composite PK `(expense_id, user_id)` with `share_amount` (`NUMERIC(14,2)`) storing each participating member's allocated share (summed per user as `my_spent` against `trips.total_budget`).
-- **`expense_settlements`**: `settlement_id` (UUID PK), `trip_id`, `from_user_id`, `to_user_id`, `amount`, `payment_method`, `payment_date`, `reference`, `recorded_by`, `created_at`.
+Defined in `src/backend/app/models/trip.py` (`TripInvitation`) and `src/backend/app/models/expense.py` (`Expense`, `ExpenseSplit`, `ExpenseSettlement`).
 
 ### Tables: `notifications`, `weather_alert_states` (`0006_notifications_and_weather`)
 
-Defined in `src/backend/app/models/notification.py` (`Notification`, `WeatherAlertState`).
-
-#### `notifications`
-
-| Column | Type | Nullable | Default / Constraint | Description |
-| --- | --- | --- | --- | --- |
-| `notification_id` | `UUID` (`postgresql.UUID(as_uuid=True)`) | `NO` | `Primary Key` (`uuid.uuid4`) | Unique notification identifier |
-| `user_id` | `UUID` | `NO` | `FK -> users.user_id` (`CASCADE`), `Indexed` (`ix_notifications_user_id`) | Recipient user ID |
-| `trip_id` | `UUID` | `YES` | `FK -> trips.trip_id` (`SET NULL`), `Indexed` (`ix_notifications_trip_id`) | Associated trip ID (preserved as `NULL` after trip deletion) |
-| `actor_id` | `UUID` | `YES` | `FK -> users.user_id` (`SET NULL`) | User who triggered the event (`NULL` for system weather events) |
-| `category` | `VARCHAR(32)` | `NO` | — | Category (`members_trip`, `schedule`, `expenses`, `weather`) |
-| `event_type` | `VARCHAR(64)` | `NO` | — | Specific event type (e.g., `ACTIVITY_CREATED`, `SETTLEMENT_RECORDED`, `WEATHER_ALERT`) |
-| `title` | `VARCHAR(255)` | `NO` | — | Short English notification headline |
-| `message` | `TEXT` | `NO` | — | Detailed English notification body |
-| `metadata_json` | `JSONB` (JSON) | `YES` | `NULL` | Structured event metadata (balances, weather details, counts) |
-| `is_read` | `BOOLEAN` | `NO` | `FALSE` (`server_default`), `Indexed` (`ix_notifications_is_read`) | Unread/read state for bell badge and feeds |
-| `created_at` | `TIMESTAMPTZ` | `NO` | `now()` (`server_default`) | UTC creation timestamp |
-
-#### `weather_alert_states`
-
-| Column | Type | Nullable | Default / Constraint | Description |
-| --- | --- | --- | --- | --- |
-| `state_id` | `UUID` (`postgresql.UUID(as_uuid=True)`) | `NO` | `Primary Key` (`uuid.uuid4`) | Unique weather state identifier |
-| `trip_id` | `UUID` | `NO` | `FK -> trips.trip_id` (`CASCADE`), `Unique`, `Indexed` (`ix_weather_alert_states_trip_id`) | One state row per trip |
-| `last_briefing_for_date` | `DATE` | `YES` | `NULL` | Target date of last sent evening briefing (idempotency guard) |
-| `last_alert_code` | `INTEGER` | `YES` | `NULL` | Worst WMO code of last sent severe weather alert |
-| `last_alerted_at` | `TIMESTAMPTZ` | `YES` | `NULL` | UTC timestamp of last sent severe alert (3h cooldown guard) |
-| `last_checked_at` | `TIMESTAMPTZ` | `YES` | `NULL` | UTC timestamp of last successful Open-Meteo check |
+Defined in `src/backend/app/models/notification.py` (`Notification`, `WeatherAlertState`). Stores persistent In-App notifications (`trip_id ON DELETE SET NULL`) and per-trip Open-Meteo briefing/alert cooldown state.
 
 ---
 
-## 3. Planned Tables (Not Yet Implemented)
+## 3. Migration & Seeding Workflow (Alembic)
 
-The remaining entities in the target design include `otp_tokens` and `ai_prompt_logs`. (`notifications` and `weather_alert_states` are implemented in `0006_notifications_and_weather`, and `expenses`, `expense_splits`, and `expense_settlements` are implemented in `0005_expenses_and_coords`.)
-
-### Planned Expense Sharing schema
-
-| Target table | Purpose |
-| --- | --- |
-| `expenses` | Trip, payer, category, original amount and currency, applied FX rate, converted amount, date, split mode, receipt reference, and version. |
-| `expense_splits` | One allocation per expense and participant. |
-| `expense_categories` | Category names and metadata, including category archive state. |
-| `debt_settlements` | Trip-scoped transfer identity and settlement state. |
-| `settlement_events` | Confirmation and reversal history with actor, timestamp, payment details, and the referenced event for reversals. |
-
-These are target entities from SAD v2.0 §§4.3 and 4.8. Expense ORM models and migrations are pending. Before writing the migration, resolve the following design decisions with the team.
-
-- **Category ownership and history.** The SAD shows categories associated with a user. The PA4 tests expect uniqueness and a maximum of 20 custom categories per trip, plus color metadata. Agree on scope, case-insensitive uniqueness, and preservation of historical references when categories are archived.
-- **Monetary precision and denomination.** Agree on supported currency scales and FX precision. Preserve the original amount and applied rate. The trip API currently allows edits to `trips.base_currency`, so decide how to handle an existing ledger before permitting writes in a different denomination.
-- **Participants and audit history.** Expense and split writes need one transaction. Keep participant attribution when a membership ends. Define stable transfer IDs and transaction or version checks for duplicate confirmations and reversals. Reversals should append an audit event.
-- **Optional fields.** The PA4 tests mention an optional activity link, which the SAD expense entity does not define. The SAD identifies the payer but has no separate creator field. Agree on either field before adding it to the contract.
-
----
-
-## 4. Migration & Seeding Workflow (Alembic)
-
-1. Edit or add SQLAlchemy models in `src/backend/app/models/` and export them in `src/backend/app/models/__init__.py` so `alembic/env.py` detects them via `Base.metadata`.
-2. Generate a new migration inside the running backend container:
+1. Check current heads before creating any migration:
+   ```bash
+   cd src/backend && alembic heads
+   ```
+2. Edit or add SQLAlchemy models in `src/backend/app/models/` and export them in `src/backend/app/models/__init__.py`.
+3. Generate and apply a new migration:
    ```bash
    docker compose -f src/compose.yaml exec backend alembic revision --autogenerate -m "describe_change"
-   ```
-3. Review the generated file in `src/backend/alembic/versions/` and apply it:
-   ```bash
    docker compose -f src/compose.yaml exec backend alembic upgrade head
    ```
-4. Catalog JSON data lives in `src/backend/app/data/` (`DaLat.json`, `HaNoi.json`, `Hue.json`, `NhaTrang.json`, `VungTau.json`) and is seeded automatically by migration `0003_seed_locations_from_json.py` as well as idempotently synced via `python -m app.core.seed` in `src/backend/entrypoint.sh`.
+4. Catalog JSON data lives in `src/backend/app/data/` and is idempotently synced via `python -m app.core.seed` in `src/backend/entrypoint.sh`.
 
 ---
 
-## 5. Initialization & Backup
+## 4. Initialization & Backup
 
-- **Automatic Initialization**: `src/backend/entrypoint.sh` waits for PostgreSQL (`depends_on: db: condition: service_healthy` in `src/compose.yaml`), runs `alembic upgrade head`, and runs `python -m app.core.seed` before starting Uvicorn.
-- **Persistent Storage**: Data is stored in the Docker named volume `postgres_data`.
-- **Backup**:
-  ```bash
-  docker compose -f src/compose.yaml exec -T db pg_dump -U tripfellow tripfellow > backup.sql
-  ```
-- **Restore**:
-  ```bash
-  # Linux / macOS
-  cat backup.sql | docker compose -f src/compose.yaml exec -T db psql -U tripfellow -d tripfellow
-  ```
+- **Automatic Initialization**: `src/backend/entrypoint.sh` waits for PostgreSQL, runs `alembic upgrade head`, and runs `python -m app.core.seed` before starting Uvicorn.
+- **Backup**: `docker compose -f src/compose.yaml exec -T db pg_dump -U tripfellow tripfellow > backup.sql`
+- **Restore**: `cat backup.sql | docker compose -f src/compose.yaml exec -T db psql -U tripfellow -d tripfellow`

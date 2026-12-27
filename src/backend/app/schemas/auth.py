@@ -1,7 +1,21 @@
+import base64
 import uuid
 from datetime import datetime
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+
+MAX_AVATAR_BYTES = 5 * 1024 * 1024  # 5 MB
+_ALLOWED_DATA_IMAGE_PREFIXES = (
+    "data:image/png;base64,",
+    "data:image/jpeg;base64,",
+    "data:image/jpg;base64,",
+    "data:image/webp;base64,",
+)
+
+
+def _normalize_email(value: EmailStr) -> str:
+    return str(value).strip().lower()
 
 
 class RegisterRequest(BaseModel):
@@ -22,7 +36,7 @@ class RegisterRequest(BaseModel):
     @field_validator("email")
     @classmethod
     def normalize_email(cls, value: EmailStr) -> str:
-        return str(value).strip().lower()
+        return _normalize_email(value)
 
 
 class LoginRequest(BaseModel):
@@ -34,7 +48,87 @@ class LoginRequest(BaseModel):
     @field_validator("email")
     @classmethod
     def normalize_email(cls, value: EmailStr) -> str:
-        return str(value).strip().lower()
+        return _normalize_email(value)
+
+
+class LogoutRequest(BaseModel):
+    """Payload specifying whether logout applies to the current or all sessions."""
+
+    scope: Literal["current", "all"] = "current"
+
+
+class UserUpdateRequest(BaseModel):
+    """Payload for PATCH /api/v1/auth/me profile and preference updates."""
+
+    full_name: str | None = Field(default=None, min_length=1, max_length=255)
+    avatar_url: str | None = None
+    bio: str | None = Field(default=None, max_length=500)
+    travel_preferences: dict[str, Any] | None = None
+    notification_preferences: dict[str, Any] | None = None
+
+    @field_validator("full_name")
+    @classmethod
+    def strip_optional_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("Full name cannot be empty.")
+        return stripped
+
+    @field_validator("bio")
+    @classmethod
+    def strip_optional_bio(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return value.strip()
+
+    @field_validator("avatar_url")
+    @classmethod
+    def validate_avatar_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            return None
+        if cleaned.startswith(("http://", "https://", "/images/")):
+            if len(cleaned) > 2048:
+                raise ValueError("Avatar URL is too long.")
+            return cleaned
+        if cleaned.startswith("data:"):
+            lower = cleaned.lower()
+            if not lower.startswith(_ALLOWED_DATA_IMAGE_PREFIXES):
+                raise ValueError("Avatar must be a PNG, JPEG, or WebP image.")
+            b64_part = cleaned.split(",", 1)[1]
+            try:
+                decoded = base64.b64decode(b64_part, validate=True)
+            except Exception as exc:
+                raise ValueError("Invalid avatar image encoding.") from exc
+            if len(decoded) > MAX_AVATAR_BYTES:
+                raise ValueError("Avatar image must be 5 MB or smaller.")
+            return cleaned
+        raise ValueError("Avatar must be a valid image URL or PNG/JPEG/WebP data URI.")
+
+
+class ChangePasswordRequest(BaseModel):
+    """Payload for changing an authenticated user's password."""
+
+    current_password: str = Field(..., min_length=1, max_length=128)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+
+class DeleteAccountRequest(BaseModel):
+    """Payload requiring password re-authentication and explicit DELETE phrase."""
+
+    password: str = Field(..., min_length=1, max_length=128)
+    confirmation: str = Field(..., min_length=1, max_length=32)
+
+    @field_validator("confirmation")
+    @classmethod
+    def validate_confirmation_phrase(cls, value: str) -> str:
+        if value.strip() != "DELETE":
+            raise ValueError('Type "DELETE" in uppercase to confirm account deletion.')
+        return value.strip()
 
 
 class UserResponse(BaseModel):
@@ -43,12 +137,27 @@ class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     user_id: uuid.UUID
-    email: EmailStr
+    email: str
     full_name: str
     avatar_url: str | None = None
+    bio: str | None = None
+    travel_preferences: dict[str, Any] | None = None
+    notification_preferences: dict[str, Any] | None = None
     auth_provider: str
     is_verified: bool
     created_at: datetime
+
+
+class AuthSessionResponse(BaseModel):
+    """Active session metadata displayed in the sign-out / security modal."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    session_id: uuid.UUID
+    user_agent: str | None = None
+    created_at: datetime
+    expires_at: datetime
+    is_current: bool = False
 
 
 class AuthProvidersResponse(BaseModel):
@@ -57,6 +166,13 @@ class AuthProvidersResponse(BaseModel):
     email: bool = True
     google: bool
     google_message: str | None = None
+
+
+class DeletionGuardResponse(BaseModel):
+    """Summary of active multi-member trips blocking account deletion."""
+
+    can_delete: bool
+    blocking_trips: list[dict[str, str]]
 
 
 class MessageResponse(BaseModel):

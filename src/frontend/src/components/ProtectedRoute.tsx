@@ -4,7 +4,7 @@ import { useAuthStore } from "@/stores/authStore"
 export const PENDING_AUTH_REDIRECT_KEY = "tripfellow_redirect_after_auth"
 
 export function ProtectedRoute() {
-  const { user, isInitialized } = useAuthStore()
+  const { user, isInitialized, loginRedirect } = useAuthStore()
   const location = useLocation()
 
   if (!isInitialized) {
@@ -26,13 +26,13 @@ export function ProtectedRoute() {
       try {
         sessionStorage.setItem(
           PENDING_AUTH_REDIRECT_KEY,
-          `${location.pathname}${location.search}`,
+          location.pathname,
         )
       } catch {
         // Ignore sessionStorage errors in restricted privacy modes
       }
     }
-    return <Navigate to="/login" replace />
+    return <Navigate to={loginRedirect || "/login"} replace />
   }
 
   return <Outlet />

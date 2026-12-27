@@ -1,13 +1,12 @@
 import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArrowRight, Eye, EyeOff, Info, Lock, Mail } from "lucide-react"
+import { ArrowRight, CheckCircle2, Eye, EyeOff, Info, Lock, Mail } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { z } from "zod"
 
 import { AuthLayout } from "@/components/AuthLayout"
-import { PENDING_AUTH_REDIRECT_KEY } from "@/components/ProtectedRoute"
 import { ApiError, authApi } from "@/lib/api"
 import { useAuthStore } from "@/stores/authStore"
 
@@ -26,6 +25,8 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
 
   const oauthErrorParam = searchParams.get("error")
+  const deletedSuccess = searchParams.get("deleted") === "1"
+
   const initialOauthError =
     oauthErrorParam === "google_oauth_failed"
       ? "Google sign-in failed or was cancelled. Please try again."
@@ -54,17 +55,7 @@ export function LoginPage() {
     onSuccess: (user) => {
       setUser(user)
       queryClient.setQueryData(["auth", "me"], user)
-      let nextPath = "/dashboard"
-      try {
-        const stored = sessionStorage.getItem(PENDING_AUTH_REDIRECT_KEY)
-        if (stored) {
-          nextPath = stored
-          sessionStorage.removeItem(PENDING_AUTH_REDIRECT_KEY)
-        }
-      } catch {
-        // Ignore sessionStorage errors
-      }
-      navigate(nextPath, { replace: true })
+      navigate("/dashboard", { replace: true })
     },
     onError: () => {
       setValue("password", "")
@@ -100,6 +91,23 @@ export function LoginPage() {
       title="Welcome to Trip Fellow"
       description="Sign in to return to your trips, people, and plans."
     >
+      {deletedSuccess && (
+        <div
+          className="info-banner"
+          role="status"
+          style={{
+            marginBottom: "14px",
+            textAlign: "left",
+            display: "flex",
+            gap: "8px",
+            alignItems: "center",
+          }}
+        >
+          <CheckCircle2 size={16} />
+          <span>Your account has been permanently deleted.</span>
+        </div>
+      )}
+
       <button
         className="google-button"
         type="button"
@@ -160,7 +168,7 @@ export function LoginPage() {
         </label>
 
         <label>
-          <span className="label-row">Password</span>
+          Password
           <span className="auth-input">
             <Lock size={16} />
             <input

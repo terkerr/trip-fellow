@@ -133,8 +133,9 @@
     "rating": 4.4,
     "review_count": 5558,
     "address": "WCFV+5HC Đồi Robin, Xuân Hương - Đà Lạt, Lâm Đồng 66116, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 11.9229375,
+    "longitude": 108.4438906,
+    "coordinate_reference": "Open Location Code WCFV+5HC",
     "category": "attraction",
     "tags": [
       "cable_car",
@@ -316,6 +317,11 @@
     "address": "Dinh I, hẻm 01 Trần Quang Diệu, Xuân Hương - Đà Lạt, Lâm Đồng 66122, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 11.94216,
+      "longitude": 108.46677,
+      "reference": "https://www.openstreetmap.org/node/11899734217"
+    },
     "category": "attraction",
     "tags": [
       "palace",
@@ -436,8 +442,9 @@
     "rating": 4.5,
     "review_count": 4289,
     "address": "Đèo, Tiểu khu 158, Cam Ly - Đà Lạt, Lâm Đồng, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 11.926564,
+    "longitude": 108.37153,
+    "coordinate_reference": "https://www.openstreetmap.org/node/13059586149",
     "category": "nature",
     "tags": [
       "nature",
@@ -622,6 +629,11 @@
     "address": "Hẻm 202 Phan Đình Phùng, Xuân Hương - Đà Lạt, Lâm Đồng, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 11.948812,
+      "longitude": 108.435848,
+      "reference": "https://www.openstreetmap.org/node/11786344683"
+    },
     "category": "restaurant",
     "tags": [
       "local_food",
@@ -680,6 +692,11 @@
     "address": "44 Đường Tăng Bạt Hổ, Xuân Hương - Đà Lạt, Lâm Đồng, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 11.944097,
+      "longitude": 108.435052,
+      "reference": "https://www.openstreetmap.org/way/99660934"
+    },
     "category": "restaurant",
     "tags": [
       "local_food"
@@ -736,6 +753,11 @@
     "address": "94 Xô Viết Nghệ Tĩnh, Lâm Viên - Đà Lạt, Lâm Đồng, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 11.96562,
+      "longitude": 108.433383,
+      "reference": "https://www.openstreetmap.org/node/13125055601"
+    },
     "category": "restaurant",
     "tags": [
       "local_food"
@@ -790,6 +812,11 @@
     "address": "2b Đường Chu Văn An, Xuân Hương - Đà Lạt, Lâm Đồng, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 11.937472,
+      "longitude": 108.442924,
+      "reference": "https://www.openstreetmap.org/way/99661114"
+    },
     "category": "restaurant",
     "tags": [
       "hotpot",
@@ -849,6 +876,11 @@
     "address": "Vạn Thành, Làng Hoa, Cam Ly - Đà Lạt, Lâm Đồng, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 11.947577,
+      "longitude": 108.408453,
+      "reference": "https://www.openstreetmap.org/node/6548795185"
+    },
     "category": "restaurant",
     "tags": [
       "local_food",
@@ -903,6 +935,11 @@
     "address": "Hẻm 31 Sào Nam, Xuân Trường - Đà Lạt, Lâm Đồng 66100, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 11.941535,
+      "longitude": 108.484479,
+      "reference": "https://www.openstreetmap.org/way/542725663"
+    },
     "category": "cafe",
     "tags": [
       "cafe",
@@ -967,6 +1004,11 @@
     "address": "49 Khe Sanh, Xuân Hương - Đà Lạt, Lâm Đồng, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 11.931551,
+      "longitude": 108.459151,
+      "reference": "https://www.openstreetmap.org/way/99660980"
+    },
     "category": "cafe",
     "tags": [
       "cafe",
@@ -1024,8 +1066,9 @@
     "rating": 4.6,
     "review_count": 2109,
     "address": "116 Đ. Hùng Vương, Xuân Trường - Đà Lạt, Lâm Đồng 66000, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 11.938275,
+    "longitude": 108.482295,
+    "coordinate_reference": "https://www.openstreetmap.org/node/11921050670",
     "category": "cafe",
     "tags": [
       "cafe",
@@ -1085,6 +1128,11 @@
     "address": "6A Trần Hưng Đạo, Xuân Hương - Đà Lạt, Lâm Đồng 670000, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 11.935722,
+      "longitude": 108.441546,
+      "reference": "https://www.openstreetmap.org/node/5470270058"
+    },
     "category": "cafe",
     "tags": [
       "cafe",
@@ -1138,8 +1186,9 @@
     "rating": 4.9,
     "review_count": 3411,
     "address": "9 Đường Triệu Việt Vương, Xuân Hương - Đà Lạt, Lâm Đồng, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 11.930786,
+    "longitude": 108.428426,
+    "coordinate_reference": "https://www.openstreetmap.org/node/11899834395",
     "category": "cafe",
     "tags": [
       "cafe",
@@ -1680,8 +1729,9 @@
     "rating": null,
     "review_count": null,
     "address": "57 Phan Bội Châu, Phường 1, Đà Lạt, Lâm Đồng, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 11.944611,
+    "longitude": 108.43756,
+    "coordinate_reference": "https://www.openstreetmap.org/node/4589456390",
     "category": "nightlife",
     "tags": [
       "bar",
@@ -1738,8 +1788,9 @@
     "rating": null,
     "review_count": null,
     "address": "62 Phan Đình Phùng, Phường 1, Đà Lạt, Lâm Đồng, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 11.94469,
+    "longitude": 108.434161,
+    "coordinate_reference": "https://www.openstreetmap.org/node/4104326693",
     "category": "vegetarian_restaurant",
     "tags": [
       "vegetarian",

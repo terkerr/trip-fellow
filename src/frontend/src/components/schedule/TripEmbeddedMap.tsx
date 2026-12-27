@@ -1,7 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { ExternalLink, LocateFixed, MapPin, Minus, Plus } from "lucide-react"
+import {
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  LocateFixed,
+  MapPin,
+  Minus,
+  Plus,
+} from "lucide-react"
 
 import type { ActivityItem, TripDetail } from "@/lib/api"
+import {
+  formatDayHeader,
+  getTripTodayIndex,
+  toIsoDate,
+} from "@/lib/scheduleUtils"
 
 interface TripEmbeddedMapProps {
   trip: TripDetail
@@ -196,6 +209,22 @@ export function TripEmbeddedMap({
     0,
   )
 
+  const todayDayIndex = useMemo(
+    () => getTripTodayIndex(trip.start_date, trip.end_date, toIsoDate(new Date())),
+    [trip.start_date, trip.end_date],
+  )
+
+  const handleStepDay = (delta: -1 | 1) => {
+    if (selectedDay === "all") {
+      onSelectDay(delta > 0 ? 0 : trip.duration_days - 1)
+      return
+    }
+    const next = selectedDay + delta
+    if (next >= 0 && next < trip.duration_days) {
+      onSelectDay(next)
+    }
+  }
+
   const [viewport, setViewport] = useState(() =>
     computeBestViewport(
       plottedStops,
@@ -303,34 +332,95 @@ export function TripEmbeddedMap({
 
   return (
     <div style={{ display: "grid", gap: "10px" }}>
-      <div
-        className="filter-tabs"
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "6px",
-        }}
-        role="tablist"
-        aria-label="Filter map pins by trip day"
-      >
-        <button
-          type="button"
-          className={selectedDay === "all" ? "selected" : ""}
-          onClick={() => onSelectDay("all")}
+      {trip.duration_days <= 4 ? (
+        <div
+          className="filter-tabs"
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "6px",
+          }}
+          role="tablist"
+          aria-label="Filter map pins by trip day"
         >
-          All Days ({totalPinCount})
-        </button>
-        {Array.from({ length: trip.duration_days }, (_, d) => (
           <button
             type="button"
-            key={d}
-            className={selectedDay === d ? "selected" : ""}
-            onClick={() => onSelectDay(d)}
+            className={selectedDay === "all" ? "selected" : ""}
+            onClick={() => onSelectDay("all")}
           >
-            Day {d + 1} ({perDayPinCounts[d] || 0})
+            All Days ({totalPinCount})
           </button>
-        ))}
-      </div>
+          {Array.from({ length: trip.duration_days }, (_, d) => (
+            <button
+              type="button"
+              key={d}
+              className={`${selectedDay === d ? "selected" : ""} ${
+                todayDayIndex === d ? "map-tab-today" : ""
+              }`}
+              onClick={() => onSelectDay(d)}
+            >
+              {todayDayIndex === d && (
+                <span className="today-dot-inline" aria-hidden="true" />
+              )}
+              Day {d + 1} ({perDayPinCounts[d] || 0})
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div
+          className="map-day-select-bar"
+          data-testid="map-compact-day-bar"
+          aria-label="Filter map pins by trip day"
+        >
+          <button
+            type="button"
+            className={`map-all-days-btn ${selectedDay === "all" ? "selected" : ""}`}
+            onClick={() => onSelectDay("all")}
+          >
+            All ({totalPinCount})
+          </button>
+          <div className="map-day-stepper">
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Previous map day"
+              disabled={selectedDay === 0}
+              onClick={() => handleStepDay(-1)}
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <select
+              aria-label="Select trip day on map"
+              value={selectedDay === "all" ? "all" : String(selectedDay)}
+              onChange={(e) => {
+                const val = e.target.value
+                onSelectDay(val === "all" ? "all" : Number(val))
+              }}
+            >
+              <option value="all">All Days ({totalPinCount} pins)</option>
+              {Array.from({ length: trip.duration_days }, (_, d) => {
+                const info = formatDayHeader(trip.start_date, d)
+                const pins = perDayPinCounts[d] || 0
+                return (
+                  <option key={d} value={String(d)}>
+                    Day {d + 1} · {info.shortDate}
+                    {todayDayIndex === d ? " (Today)" : ""} ({pins})
+                  </option>
+                )
+              })}
+            </select>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Next map day"
+              disabled={selectedDay === trip.duration_days - 1}
+              onClick={() => handleStepDay(1)}
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
+        </div>
+      )}
 
       <div
         ref={containerRef}
@@ -457,7 +547,7 @@ export function TripEmbeddedMap({
                 transition: "transform 0.15s ease",
               }}
             >
-              {pin.label}
+              {pin.activity.location?.coordinates_estimated ? "≈ " : ""}{pin.label}
             </button>
           )
         })}
@@ -601,7 +691,10 @@ export function TripEmbeddedMap({
               {activePin.activity.title}
             </strong>
             <div style={{ fontSize: "12px", color: "var(--muted)" }}>
-              Lat {activePin.lat.toFixed(5)}, Lon {activePin.lon.toFixed(5)}
+              {activePin.activity.location?.coordinates_estimated
+                ? "Estimated location · Check the address before traveling"
+                : <>Lat {activePin.lat.toFixed(5)}, Lon {activePin.lon.toFixed(5)}</>}
+              <div>{activePin.activity.location?.address}</div>
             </div>
           </div>
           <a

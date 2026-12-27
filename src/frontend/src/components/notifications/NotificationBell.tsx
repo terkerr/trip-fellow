@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom"
 import { useEffect, useRef, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Bell, CheckCheck } from "lucide-react"
@@ -6,6 +7,7 @@ import {
   notificationsApi,
   type NotificationItem,
   type TripSummary,
+  type MyPendingInvitation,
 } from "@/lib/api"
 import "./notifications.css"
 
@@ -43,16 +45,22 @@ export function formatRelativeTime(iso: string): string {
 }
 
 interface NotificationBellProps {
+  invitations: MyPendingInvitation[]
+  responding: boolean
+  onAccept: (token: string) => void
+  onDecline: (id: string) => void
   trips: TripSummary[]
   onNavigateToTripNotifications: (tripCode: string) => void
   onNotify: (message: string) => void
 }
 
 export function NotificationBell({
+  invitations, responding, onAccept, onDecline,
   trips,
   onNavigateToTripNotifications,
   onNotify,
 }: NotificationBellProps) {
+  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -115,13 +123,22 @@ export function NotificationBell({
     },
   })
 
-  const unreadCount = feed?.unread_count ?? 0
+  const unreadCount = (feed?.unread_count ?? 0) + invitations.length
   const items = feed?.items ?? []
   const badgeLabel = unreadCount > 99 ? "99+" : String(unreadCount)
 
   const handleItemClick = (item: NotificationItem) => {
     if (!item.is_read) {
       markReadMutation.mutate(item.notification_id)
+    }
+    if (["JOIN_REQUEST", "JOIN_APPROVED", "JOIN_DECLINED", "CO_LEADER_NOMINATION", "NOMINATION_RESULT"].includes(item.event_type)) {
+      setOpen(false)
+      queryClient.invalidateQueries({ queryKey: ["trips"] })
+      queryClient.invalidateQueries({ queryKey: ["trip"] })
+      const code = item.metadata_json?.trip_code
+      navigate(item.event_type === "JOIN_DECLINED" || !item.trip_id || typeof code !== "string"
+        ? "/dashboard" : "/trip/" + code + "/buddies")
+      return
     }
     const matchedTrip = item.trip_id
       ? trips.find((t) => t.trip_id === item.trip_id)
@@ -180,7 +197,7 @@ export function NotificationBell({
               <button
                 type="button"
                 className="text-button"
-                disabled={unreadCount === 0 || markAllReadMutation.isPending}
+                disabled={!feed?.unread_count || markAllReadMutation.isPending}
                 onClick={() => markAllReadMutation.mutate()}
               >
                 <CheckCheck size={14} />
@@ -189,6 +206,18 @@ export function NotificationBell({
             </div>
 
             <div className="notif-dropdown-list">
+              {invitations.map(inv => (
+                <div key={inv.invitation_id} style={{ padding: 16, borderBottom: "1px solid var(--border)" }}>
+                  <strong>{inv.title}</strong>
+                  <p className="muted">{inv.inviter_name} invited you to {inv.destination}.</p>
+                  <div className="heading-actions" style={{marginTop: 10}}>
+                    <button className="btn btn-outline" type="button" disabled={responding}
+                      onClick={() => onDecline(inv.invitation_id)}>Decline</button>
+                    <button className="btn btn-primary" type="button" disabled={responding}
+                      onClick={() => { setOpen(false); onAccept(inv.invite_token) }}>Accept</button>
+                  </div>
+                </div>
+              ))}
               {isLoading ? (
                 <div className="notif-dropdown-empty">
                   <p className="muted">Loading notifications…</p>
@@ -198,7 +227,7 @@ export function NotificationBell({
                   <strong>Unable to load notifications</strong>
                   <p className="muted">Please try again in a moment.</p>
                 </div>
-              ) : items.length === 0 ? (
+              ) : items.length === 0 && invitations.length > 0 ? null : items.length === 0 ? (
                 <div className="notif-dropdown-empty">
                   <Bell size={22} />
                   <strong>You are all caught up</strong>

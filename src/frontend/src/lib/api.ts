@@ -3,6 +3,9 @@ export interface AuthUser {
   email: string
   full_name: string
   avatar_url: string | null
+  bio: string | null
+  travel_preferences: Record<string, unknown> | null
+  notification_preferences: Record<string, unknown> | null
   auth_provider: string
   is_verified: boolean
   created_at: string
@@ -23,6 +26,45 @@ export interface RegisterPayload {
   full_name: string
   email: string
   password: string
+}
+
+export interface LogoutPayload {
+  scope?: "current" | "all"
+}
+
+export interface UserUpdatePayload {
+  full_name?: string
+  avatar_url?: string | null
+  bio?: string | null
+  travel_preferences?: Record<string, unknown> | null
+  notification_preferences?: Record<string, unknown> | null
+}
+
+export interface ChangePasswordPayload {
+  current_password: string
+  new_password: string
+}
+
+export interface DeleteAccountPayload {
+  password: string
+  confirmation: string
+}
+
+export interface AuthSessionItem {
+  session_id: string
+  user_agent: string | null
+  created_at: string
+  expires_at: string
+  is_current: boolean
+}
+
+export interface DeletionGuardStatus {
+  can_delete: boolean
+  blocking_trips: Array<{
+    trip_id: string
+    trip_code: string
+    title: string
+  }>
 }
 
 export interface DestinationSummary {
@@ -52,6 +94,7 @@ export interface LocationItem {
   description: string | null
   latitude: number | null
   longitude: number | null
+  coordinates_estimated: boolean
   is_catalog: boolean
   created_at: string
 }
@@ -70,12 +113,26 @@ export interface LocationCreatePayload {
   longitude?: number | null
 }
 
+export const roleLabels = { leader: "Leader", co_leader: "Co-leader", member: "Member" } as const
+export type TripRole = keyof typeof roleLabels
+export const canManageTrip = (role?: TripRole) => role === "leader" || role === "co_leader"
+
+export interface TripRequest {
+  request_id: string
+  kind: "join" | "promotion"
+  user_id: string
+  full_name: string
+  email: string
+  requested_by_name: string
+  created_at: string
+}
+
 export interface TripMember {
   user_id: string
   full_name: string
   email: string
   avatar_url: string | null
-  role: "leader" | "member" | string
+  role: TripRole
   joined_at: string
 }
 
@@ -113,6 +170,8 @@ export interface TripInvitePreview {
   duration_days: number
   member_count: number
   leader_name: string
+  requires_approval: boolean
+  request_pending: boolean
   already_member: boolean
   current_role: string | null
 }
@@ -156,13 +215,14 @@ export interface TripSummary {
   base_currency: string
   travel_style: string | null
   cover_image: string | null
-  invite_token: string
+  invite_token: string | null
+  link_requires_approval: boolean | null
   is_public: boolean
   version: number
   created_at: string
   updated_at: string
   status: "Upcoming" | "Past" | string
-  role: "leader" | "member" | string
+  role: TripRole
   member_count: number
   activity_count: number
   estimated_activities_cost: number
@@ -173,6 +233,7 @@ export interface TripSummary {
 
 export interface TripDetail extends TripSummary {
   members: TripMember[]
+  pending_requests: TripRequest[]
   pending_invitations?: TripInvitationItem[]
   activities: ActivityItem[]
 }
@@ -372,6 +433,20 @@ export interface ExpenseCreatePayload {
   note?: string | null
 }
 
+export interface ExpenseUpdatePayload {
+  description?: string
+  amount?: number
+  currency?: string
+  exchange_rate?: number
+  category?: string
+  paid_by_user_id?: string
+  participant_user_ids?: string[]
+  split_mode?: "equal" | "exact" | "percentage"
+  custom_splits?: Array<{ user_id: string; value: number }>
+  expense_date?: string
+  note?: string | null
+}
+
 export interface SettlementCreatePayload {
   from_user_id: string
   to_user_id: string
@@ -434,9 +509,28 @@ export const authApi = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
-  logout: () =>
+  logout: (payload?: LogoutPayload) =>
     apiFetch<{ message: string }>("/api/v1/auth/logout", {
       method: "POST",
+      body: JSON.stringify({ scope: payload?.scope ?? "current" }),
+    }),
+  getSessions: () => apiFetch<AuthSessionItem[]>("/api/v1/auth/sessions"),
+  updateMe: (payload: UserUpdatePayload) =>
+    apiFetch<AuthUser>("/api/v1/auth/me", {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  changePassword: (payload: ChangePasswordPayload) =>
+    apiFetch<{ message: string }>("/api/v1/auth/change-password", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getDeletionCheck: () =>
+    apiFetch<DeletionGuardStatus>("/api/v1/auth/me/deletion-check"),
+  deleteMe: (payload: DeleteAccountPayload) =>
+    apiFetch<{ message: string }>("/api/v1/auth/me", {
+      method: "DELETE",
+      body: JSON.stringify(payload),
     }),
   getGoogleLoginUrl: () => `${API_BASE}/api/v1/auth/google/login`,
 }
@@ -506,7 +600,7 @@ export const tripsApi = {
   previewInvite: (inviteToken: string) =>
     apiFetch<TripInvitePreview>(`/api/v1/trips/invite/${encodeURIComponent(inviteToken)}`),
   joinByInvite: (inviteToken: string) =>
-    apiFetch<TripDetail>(`/api/v1/trips/join/${encodeURIComponent(inviteToken)}`, {
+    apiFetch<TripDetail | {status: "pending"}>(`/api/v1/trips/join/${encodeURIComponent(inviteToken)}`, {
       method: "POST",
     }),
   listMyInvitations: () =>
@@ -530,10 +624,20 @@ export const tripsApi = {
     apiFetch<TripDetail>(`/api/v1/trips/${tripId}/invite/regenerate`, {
       method: "POST",
     }),
-  updateMemberRole: (tripId: string, userId: string, role: "leader" | "member") =>
+  updateLinkPolicy: (tripId: string, requiresApproval: boolean) =>
+    apiFetch<TripDetail>(`/api/v1/trips/${tripId}/invite/policy`, {
+      method: "PATCH",
+      body: JSON.stringify({ requires_approval: requiresApproval }),
+    }),
+  decideRequest: (tripId: string, requestId: string, approve: boolean) =>
+    apiFetch<TripDetail>(`/api/v1/trips/${tripId}/requests/${requestId}/decision`, {
+      method: "POST",
+      body: JSON.stringify({ approve }),
+    }),
+  updateMemberRole: (tripId: string, userId: string, role: TripRole, confirmTransfer = false) =>
     apiFetch<TripDetail>(`/api/v1/trips/${tripId}/members/${userId}/role`, {
       method: "PATCH",
-      body: JSON.stringify({ role }),
+      body: JSON.stringify({ role, confirm_transfer: confirmTransfer }),
     }),
   removeMember: (tripId: string, userId: string) =>
     apiFetch<TripDetail>(`/api/v1/trips/${tripId}/members/${userId}`, {
@@ -768,35 +872,98 @@ export const aiApi = {
     }),
 }
 
+function toFiniteNumber(value: number | string | null | undefined): number {
+  const num = Number(value ?? 0)
+  return Number.isFinite(num) ? num : 0
+}
+
+function normalizeExpensesOverview(raw: TripExpensesOverview): TripExpensesOverview {
+  return {
+    ...raw,
+    total_budget: toFiniteNumber(raw.total_budget),
+    total_spent: toFiniteNumber(raw.total_spent),
+    my_spent: toFiniteNumber(raw.my_spent),
+    expenses: (raw.expenses || []).map((exp) => ({
+      ...exp,
+      amount: toFiniteNumber(exp.amount),
+      original_amount: toFiniteNumber(exp.original_amount),
+      my_share: toFiniteNumber(exp.my_share),
+      splits: (exp.splits || []).map((sp) => ({
+        ...sp,
+        share_amount: toFiniteNumber(sp.share_amount),
+      })),
+    })),
+    balances: (raw.balances || []).map((b) => ({
+      ...b,
+      paid: toFiniteNumber(b.paid),
+      share: toFiniteNumber(b.share),
+      repayments_net: toFiniteNumber(b.repayments_net),
+      net: toFiniteNumber(b.net),
+    })),
+    suggested_transfers: (raw.suggested_transfers || []).map((tr) => ({
+      ...tr,
+      amount: toFiniteNumber(tr.amount),
+    })),
+    settlements: (raw.settlements || []).map((st) => ({
+      ...st,
+      amount: toFiniteNumber(st.amount),
+    })),
+  }
+}
+
 export const expensesApi = {
-  getOverview: (tripId: string) =>
-    apiFetch<TripExpensesOverview>(`/api/v1/trips/${tripId}/expenses`),
-  create: (tripId: string, payload: ExpenseCreatePayload) =>
-    apiFetch<TripExpensesOverview>(`/api/v1/trips/${tripId}/expenses`, {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-  delete: (tripId: string, expenseId: string) =>
-    apiFetch<TripExpensesOverview>(
-      `/api/v1/trips/${tripId}/expenses/${expenseId}`,
-      {
-        method: "DELETE",
-      },
+  getOverview: async (tripId: string) =>
+    normalizeExpensesOverview(
+      await apiFetch<TripExpensesOverview>(`/api/v1/trips/${tripId}/expenses`),
     ),
-  recordSettlement: (tripId: string, payload: SettlementCreatePayload) =>
-    apiFetch<TripExpensesOverview>(
-      `/api/v1/trips/${tripId}/expenses/settlements`,
-      {
+  create: async (tripId: string, payload: ExpenseCreatePayload) =>
+    normalizeExpensesOverview(
+      await apiFetch<TripExpensesOverview>(`/api/v1/trips/${tripId}/expenses`, {
         method: "POST",
         body: JSON.stringify(payload),
-      },
+      }),
     ),
-  undoSettlement: (tripId: string, settlementId: string) =>
-    apiFetch<TripExpensesOverview>(
-      `/api/v1/trips/${tripId}/expenses/settlements/${settlementId}`,
-      {
-        method: "DELETE",
-      },
+  update: async (
+    tripId: string,
+    expenseId: string,
+    payload: ExpenseUpdatePayload,
+  ) =>
+    normalizeExpensesOverview(
+      await apiFetch<TripExpensesOverview>(
+        `/api/v1/trips/${tripId}/expenses/${expenseId}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify(payload),
+        },
+      ),
+    ),
+  delete: async (tripId: string, expenseId: string) =>
+    normalizeExpensesOverview(
+      await apiFetch<TripExpensesOverview>(
+        `/api/v1/trips/${tripId}/expenses/${expenseId}`,
+        {
+          method: "DELETE",
+        },
+      ),
+    ),
+  recordSettlement: async (tripId: string, payload: SettlementCreatePayload) =>
+    normalizeExpensesOverview(
+      await apiFetch<TripExpensesOverview>(
+        `/api/v1/trips/${tripId}/expenses/settlements`,
+        {
+          method: "POST",
+          body: JSON.stringify(payload),
+        },
+      ),
+    ),
+  undoSettlement: async (tripId: string, settlementId: string) =>
+    normalizeExpensesOverview(
+      await apiFetch<TripExpensesOverview>(
+        `/api/v1/trips/${tripId}/expenses/settlements/${settlementId}`,
+        {
+          method: "DELETE",
+        },
+      ),
     ),
 }
 

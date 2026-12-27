@@ -7,7 +7,7 @@
 - **Driver**: Psycopg 3 (`psycopg[binary]`)
 - **Migrations**: Alembic (`src/backend/alembic/`)
 
-The [SAD v2.0](../analysis-and-design/TripFellow-SAD-v2.0.pdf) §4.8 shows the target PostgreSQL design. The applied schema is defined by the SQLAlchemy models and Alembic revisions in the repository.
+The [SAD v3.0](../analysis-and-design/TripFellow-SAD-v3.0.pdf) §4.8 documents the implemented PostgreSQL design. The applied schema is defined by the SQLAlchemy models and Alembic revisions in the repository (14 active ORM tables plus 1 legacy unused `otp_tokens` table retained for migration continuity).
 
 ---
 
@@ -32,12 +32,12 @@ Defined in `src/backend/app/models/user.py` (`User`).
 | `notification_preferences` | `JSON` | `YES` | `NULL` | Flags: `trip_updates`, `weather_alerts`, `email_inspiration` (`0008`) |
 | `auth_provider` | `VARCHAR(50)` | `NO` | `"local"` | Authentication provider (`"local"` or `"google"`) |
 | `is_verified` | `BOOLEAN` | `NO` | `False` | Account verification flag (set `True` immediately on local registration and Google OAuth) |
-| `deleted_at` | `TIMESTAMPTZ` | `YES` | `NULL` | Soft-deletion timestamp when account PII is anonymized (`UC 2.22`, `0008`) |
+| `deleted_at` | `TIMESTAMPTZ` | `YES` | `NULL` | Soft-deletion timestamp when account PII is anonymized (`UC 2.21`, `0008`) |
 | `created_at` | `TIMESTAMPTZ` | `NO` | `now()` (`server_default`) | Account creation timestamp |
 
 ### Table: `auth_sessions` (`0008_auth_otp_sessions_profile`)
 
-Defined in `src/backend/app/models/auth.py` (`AuthSession`). Tracks server-side JWT sessions (`jti`) for instant revocation on logout (`current` vs `all`, `UC 2.21`), password change, and account deletion (`UC 2.22`). *(Note: `0008_auth_otp_sessions_profile` also created the legacy `otp_tokens` table, which is no longer used by the application.)*
+Defined in `src/backend/app/models/auth.py` (`AuthSession`). Tracks server-side JWT sessions (`jti`) for instant revocation on logout (`current` vs `all`, `UC 2.20`), password change (`UC 2.3`), and account deletion (`UC 2.21`). *(Note: `0008_auth_otp_sessions_profile` also created the legacy `otp_tokens` table, which is no longer used by the application.)*
 
 | Column | Type | Nullable | Default / Constraint | Description |
 | --- | --- | --- | --- | --- |

@@ -588,4 +588,51 @@ describe("Schedule Modals (CreateTripModal, ActivityModal, EditTripModal)", () =
     await user.click(screen.getByRole("button", { name: /Add to Schedule/i }))
     await waitFor(() => expect(onSaved).toHaveBeenCalled())
   })
+
+  it("[normal] imports valid exported JSON via ImportTripModal, previews days, validates date range, and rejects bad JSON", async () => {
+    const user = userEvent.setup()
+    const onCreated = vi.fn()
+    vi.mocked(tripsApi.createFromImport).mockResolvedValueOnce({
+      ...sampleTrip,
+      title: "Imported Da Lat",
+    })
+    wrap(<ImportTripModal onBack={vi.fn()} onClose={vi.fn()} onCreated={onCreated} />)
+
+    const fileInput = screen.getByTestId("import-trip-file-input")
+    // Invalid JSON rejected cleanly
+    const badFile = new File(["{not json"], "bad.json", { type: "application/json" })
+    fireEvent.change(fileInput, { target: { files: [badFile] } })
+    expect(await screen.findByRole("alert")).toBeInTheDocument()
+
+    // Valid exported JSON loaded & previewed
+    const goodPayload = JSON.stringify({
+      version: 1,
+      trip: {
+        title: "Exported Source",
+        destination: "Đà Lạt",
+        start_date: "2027-05-01",
+        end_date: "2027-05-02",
+        total_budget: 2000000,
+        base_currency: "VND",
+      },
+      activities: [
+        { day_index: 0, start_time: "08:00", end_time: "09:30", title: "Coffee", category: "cafe", location_name: "Downtown Cafe", estimated_cost: 50000 },
+        { day_index: 1, start_time: "11:00", end_time: "12:30", title: "Lunch", category: "dining", estimated_cost: 120000 },
+      ],
+    })
+    const goodFile = new File([goodPayload], "dalat.json", { type: "application/json" })
+    fireEvent.change(fileInput, { target: { files: [goodFile] } })
+    expect(await screen.findByText(/Loaded: dalat\.json/i)).toBeInTheDocument()
+
+    const nameInput = screen.getByLabelText(/Trip name/i)
+    await user.clear(nameInput)
+    await user.type(nameInput, "Imported Da Lat")
+    fireEvent.change(screen.getByLabelText(/Start date/i), { target: { value: "2027-06-01" } })
+    fireEvent.change(screen.getByLabelText(/End date/i), { target: { value: "2027-06-01" } })
+    expect(await screen.findByRole("alert")).toHaveTextContent(/at least 2 days/i)
+    fireEvent.change(screen.getByLabelText(/End date/i), { target: { value: "2027-06-02" } })
+    await user.click(screen.getByRole("button", { name: /Create Trip \(2 Stops\)/i }))
+    await waitFor(() => expect(tripsApi.createFromImport).toHaveBeenCalled())
+    expect(onCreated).toHaveBeenCalled()
+  })
 })

@@ -514,7 +514,7 @@ test.describe("UC 2.15 - Generate AI Itinerary", () => {
       })
     })
     await page.goto("/ai-planner")
-    await expect(page.getByRole("heading", { name: /AI Planner Debug Console/i })).toBeVisible()
+    await expect(page.getByRole("heading", { name: /AI Planner Sandbox/i })).toBeVisible()
     await page.locator("textarea").first().fill("3 days in Hue visiting historic temples with family")
     const selects = page.locator("select")
     await selects.nth(0).selectOption("Huế")
@@ -524,13 +524,24 @@ test.describe("UC 2.15 - Generate AI Itinerary", () => {
     await page.locator('input[type="number"]').first().fill("3")
     await page.locator('input[type="number"]').nth(1).fill("5000000")
     await page.locator('input[type="checkbox"]').first().check()
+    await page.getByRole("button", { name: /^Advanced$/i }).click()
+    const advModal = page.getByRole("dialog")
+    await advModal.getByRole("button", { name: /^Indoor$/i }).click()
+    await advModal.getByRole("button", { name: /Quiet/i }).click()
+    await advModal.getByRole("radio", { name: /Relaxed/i }).check()
+    await advModal.getByRole("checkbox").first().check()
+    await advModal.getByRole("button", { name: /Save Preferences/i }).click()
     await page.getByRole("button", { name: /Step 1: Analyze/i }).click()
     await expect(page.getByText(/Filtered locations \(1 \/ 30\)/i)).toBeVisible()
     await page.getByRole("button", { name: /Show raw JSON/i }).first().click()
+    await page.getByRole("button", { name: /Show summary/i }).first().click()
     await page.getByRole("button", { name: /Step 2: Generate Itinerary Preview/i }).click()
     await expect(page.getByText("Hue Debug Preview")).toBeVisible()
-    await page.getByRole("button", { name: /Generate Another/i }).click()
+    await page.getByRole("button", { name: /Another variation/i }).click()
     await expect(page.getByText("Hue Debug Preview")).toBeVisible()
+    await page.getByRole("button", { name: /Show raw JSON/i }).last().click()
+    await expect(page.locator("pre.ai-json-pre")).toBeVisible()
+    await page.getByRole("button", { name: /Show preview/i }).click()
   })
 
   test("[E2E-UC2.15-05] Enforce prompt length BVA (422) and graceful 503 notice when Gemini key is absent", async ({
@@ -753,7 +764,7 @@ test.describe("UC 2.25 - Configure Discord Webhook and Trip Notification Setting
     await expect(page.getByText(/Discord not connected/i)).toBeVisible()
     await page.getByPlaceholder(/https:\/\/discord\.com\/api\/webhooks/i).fill(VALID_WEBHOOK)
     await page.getByRole("button", { name: /Show webhook URL|Hide webhook URL/i }).click()
-    await page.getByRole("button", { name: /Save Settings & Webhook/i }).click()
+    await page.getByRole("button", { name: /Save Settings & Discord/i }).click()
     await expect(page.getByText(/Discord connected/i)).toBeVisible()
     await page.getByRole("button", { name: /Test Discord/i }).click()
     await page.getByRole("button", { name: /Send Balance Summary/i }).click()
@@ -813,6 +824,7 @@ test.describe("UC 2.25 - Configure Discord Webhook and Trip Notification Setting
     await page.goto(`/trip/${trip.trip_code}/notifications`)
     await expect(page.getByText(/Discord connected/i)).toBeVisible()
     await page.getByRole("button", { name: /^Disconnect$/i }).click()
+    await page.getByRole("dialog", { name: /Disconnect Discord webhook/i }).getByRole("button", { name: /^Disconnect$/i }).click()
     await expect(page.getByText(/Discord not connected/i)).toBeVisible()
 
     const balRes = await page.request.post(
@@ -869,6 +881,52 @@ test.describe("UC 2.25 - Configure Discord Webhook and Trip Notification Setting
     await mem.page.goto(`/trip/${trip.trip_code}/notifications`)
     await expect(mem.page.getByText(/Read-only/i)).toBeVisible()
     await expect(mem.page.getByText("Connected", { exact: true })).toBeVisible()
+    await mem.ctx.close()
+  })
+
+  test("[E2E-UC2.25-06] Open Discord Setup Guide modal, save invite link, reject invalid URL, and show Join button to members", async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    await registerApiUser(page.request, "uc225.invl", "Invite Link Leader")
+    const trip = await createTrip(page.request, { title: "Discord Invite Link Trip" })
+    const mem = await createAuthedContext(browser, baseURL, "uc225.invm", "Invite Link Member")
+    await addMember(page.request, mem.page.request, trip)
+
+    // Reject invalid non-Discord invite link via API
+    const badInv = await page.request.patch(
+      `/api/v1/trips/${trip.trip_id}/notification-settings`,
+      { data: { discord_invite_url: "https://evil.example.com/invite/abc" } },
+    )
+    expect(badInv.status()).toBe(422)
+
+    await page.goto(`/trip/${trip.trip_code}/notifications`)
+    // Open Setup Guide and close via button, then reopen and close via Escape
+    await page.getByRole("button", { name: /Setup Guide/i }).click()
+    await expect(page.getByRole("heading", { name: /How to Set Up Discord Alerts/i })).toBeVisible()
+    await page.getByRole("button", { name: /^Got it$/i }).click()
+    await expect(page.getByRole("heading", { name: /How to Set Up Discord Alerts/i })).toBeHidden()
+
+    await page.getByRole("button", { name: /Setup Guide/i }).click()
+    await page.keyboard.press("Escape")
+    await expect(page.getByRole("heading", { name: /How to Set Up Discord Alerts/i })).toBeHidden()
+
+    // Save valid Discord server invite link
+    const inviteInput = page.getByPlaceholder("https://discord.gg/your-invite")
+    await inviteInput.fill("https://discord.gg/tripfellow-e2e")
+    await page.getByRole("button", { name: /Save Settings/i }).click()
+    await expect(page.getByRole("link", { name: /Open Invite/i })).toHaveAttribute(
+      "href",
+      "https://discord.gg/tripfellow-e2e",
+    )
+
+    // Regular member sees Join Discord Server button
+    await mem.page.goto(`/trip/${trip.trip_code}/notifications`)
+    await expect(mem.page.getByRole("link", { name: /Join Discord Server/i })).toHaveAttribute(
+      "href",
+      "https://discord.gg/tripfellow-e2e",
+    )
     await mem.ctx.close()
   })
 })

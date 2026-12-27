@@ -50,6 +50,17 @@
       "requires_mocks": false
     },
     {
+      "id": "backend-expenses-api",
+      "name": "Shared Expenses REST API CRUD, Update Alerts, FX & Settlements",
+      "use_cases": ["UC 2.4", "UC 2.6", "UC 2.11", "UC 2.23"],
+      "source_files": [
+        "app/api/v1/expenses.py",
+        "app/schemas/expense.py"
+      ],
+      "test_file": "tests/test_expenses_api.py",
+      "requires_mocks": false
+    },
+    {
       "id": "backend-expenses-domain",
       "name": "Expense Category Validation, FX Conversion & Debt Settlement Domain",
       "use_cases": ["UC 2.4", "UC 2.6", "UC 2.11", "UC 2.23"],
@@ -151,11 +162,12 @@
     },
     {
       "id": "frontend-schedule-modals",
-      "name": "CreateTrip, Activity, EditTrip & Dialog Modals",
-      "use_cases": ["UC 2.9", "UC 2.10"],
+      "name": "CreateTrip, ImportTrip, Activity, EditTrip & Dialog Modals",
+      "use_cases": ["UC 2.9", "UC 2.10", "UC 2.19"],
       "source_files": [
         "src/components/schedule/CreateTripChoiceModal.tsx",
         "src/components/schedule/CreateTripModal.tsx",
+        "src/components/schedule/ImportTripModal.tsx",
         "src/components/schedule/ActivityModal.tsx",
         "src/components/schedule/EditTripModal.tsx",
         "src/components/schedule/ModalDialog.tsx"
@@ -169,9 +181,30 @@
       "use_cases": ["UC 2.10", "UC 2.12", "UC 2.17", "UC 2.18", "UC 2.19"],
       "source_files": [
         "src/components/schedule/PlannerView.tsx",
-        "src/components/schedule/TripEmbeddedMap.tsx"
+        "src/components/schedule/TripEmbeddedMap.tsx",
+        "src/lib/routeMetrics.ts"
       ],
       "test_file": "src/components/schedule/__tests__/PlannerView.test.tsx",
+      "requires_mocks": true
+    },
+    {
+      "id": "frontend-route-metrics",
+      "name": "OSRM Road Routing, Haversine Fallback & Google Maps URL Utilities",
+      "use_cases": ["UC 2.12"],
+      "source_files": [
+        "src/lib/routeMetrics.ts"
+      ],
+      "test_file": "src/lib/__tests__/routeMetrics.test.ts",
+      "requires_mocks": true
+    },
+    {
+      "id": "frontend-embedded-map",
+      "name": "Interactive Embedded Map OSRM Polyline & Route Metrics UI",
+      "use_cases": ["UC 2.12"],
+      "source_files": [
+        "src/components/schedule/TripEmbeddedMap.tsx"
+      ],
+      "test_file": "src/components/schedule/__tests__/TripEmbeddedMap.test.tsx",
       "requires_mocks": true
     },
     {
@@ -187,11 +220,12 @@
     },
     {
       "id": "frontend-notifications-weather",
-      "name": "Notification Bell, Trip Notification Feed, Discord & Weather Settings",
+      "name": "Notification Bell, Trip Notification Feed, Discord Setup Guide & Weather Settings",
       "use_cases": ["UC 2.13", "UC 2.14", "UC 2.25"],
       "source_files": [
         "src/components/notifications/NotificationBell.tsx",
-        "src/components/notifications/TripNotificationsView.tsx"
+        "src/components/notifications/TripNotificationsView.tsx",
+        "src/components/notifications/DiscordSetupGuideModal.tsx"
       ],
       "test_file": "src/components/notifications/__tests__/Notifications.test.tsx",
       "requires_mocks": true

@@ -345,7 +345,7 @@ describe("AI Itinerary Components & CreateTripChoiceModal (UC 2.9, UC 2.15, UC 2
     vi.spyOn(aiApi, "analyzeTrip").mockRejectedValue(new ApiError("Gemini rate limit exceeded", 429))
 
     renderWithQuery(<AiPlannerView />)
-    expect(await screen.findByText(/Gemini API Key is not configured/i)).toBeInTheDocument()
+    expect(await screen.findByText(/AI trip planner is not configured yet/i)).toBeInTheDocument()
 
     await user.click(screen.getByRole("button", { name: /Step 1: Analyze/i }))
     expect(await screen.findByRole("alert")).toHaveTextContent("Gemini rate limit exceeded")

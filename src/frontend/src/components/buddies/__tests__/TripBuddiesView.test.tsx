@@ -172,12 +172,12 @@ describe("TripBuddiesView & JoinTripPage (UC 2.5, UC 2.22, UC 2.24)", () => {
     )
 
     // Switch to By link tab, toggle policy, copy link, regenerate link
-    await user.click(screen.getByRole("button", { name: /By link/i }))
+    await user.click(screen.getByRole("tab", { name: /By link/i }))
     await user.click(screen.getByLabelText(/Require approval to join/i))
     await waitFor(() => expect(tripsApi.updateLinkPolicy).toHaveBeenCalledWith("trip-1", true))
 
     await user.click(screen.getByRole("button", { name: /Copy link/i }))
-    expect(onNotify).toHaveBeenCalledWith("Link copied.")
+    expect(onNotify).toHaveBeenCalledWith("Invitation link copied.")
 
     await user.click(screen.getByRole("button", { name: /New link/i }))
     await user.click(screen.getByRole("button", { name: /^Confirm$/i }))

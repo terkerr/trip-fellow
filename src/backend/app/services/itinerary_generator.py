@@ -70,6 +70,8 @@ def _build_itinerary_prompt(
                 else 60
             ),
             "price_level": c.price_level,
+            "lat": round(c.latitude, 4) if c.latitude is not None else None,
+            "lng": round(c.longitude, 4) if c.longitude is not None else None,
             "match_type": c.match_type,
             "description": (c.description or "")[:140],
         }
@@ -117,7 +119,8 @@ CRITICAL RULES:
 7. If no suitable real restaurant exists in the list, set "location_id": null and "generic_title": "Breakfast" | "Lunch" | "Dinner" instead of inventing a fake venue name.
 8. Respect opening_hours logically and use soft preferences to prioritize choices (without dropping great overall options).
 9. Pacing guideline ({pace}): {pace_guide}
-10. Return ONLY valid JSON with no markdown code fences.{variation_note}
+10. GEOGRAPHIC OPTIMIZATION: Use `lat` and `lng` coordinates to group nearby places on the same day and order consecutive stops to minimize backtracking and travel time. Choose meals (especially lunch and dinner) close to that day's sightseeing cluster when possible. (If coordinates are null, rely on the venue description/context.)
+11. Return ONLY valid JSON with no markdown code fences.{variation_note}
 
 Parsed requirements:
 {json.dumps(parsed.model_dump(), ensure_ascii=False)}

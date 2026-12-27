@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { ApiError, authApi, locationsApi, notificationsApi, tripsApi } from "@/lib/api"
 import { DashboardPage } from "@/pages/DashboardPage"
+import { calculateSettlement } from "@/WorkspaceScreen"
 import { useAuthStore } from "@/stores/authStore"
 
 vi.mock("@/lib/api", async (importOriginal) => {
@@ -67,6 +68,10 @@ function renderProfileRoute(initialPath = "/profile") {
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/trip" element={<DashboardPage />} />
           <Route path="/trip/:tripCode" element={<DashboardPage />} />
+          <Route path="/trip/:tripCode/expenses" element={<DashboardPage />} />
+          <Route path="/trip/:tripCode/buddies" element={<DashboardPage />} />
+          <Route path="/trip/:tripCode/notifications" element={<DashboardPage />} />
+          <Route path="/ai-planner" element={<DashboardPage />} />
           <Route path="/profile" element={<DashboardPage />} />
         </Routes>
       </MemoryRouter>
@@ -344,5 +349,163 @@ describe("Profile, Change Password, Logout Scope & Delete Account Flows", () => 
     await user.upload(fileInput, bigFile)
     expect(await screen.findByRole("alert")).toHaveTextContent(/5 MB or smaller/i)
     await user.click(screen.getByRole("button", { name: /^Cancel$/i }))
+  })
+
+  it("[normal] calculates settlements and renders Dashboard invitations, Create Trip modals, pagination, and workspace tabs", async () => {
+    const user = userEvent.setup()
+
+    // Direct unit check on calculateSettlement exported from WorkspaceScreen
+    const settled = calculateSettlement(
+      [
+        {
+          id: 1,
+          name: "Hotel",
+          category: "Lodging",
+          date: "2026-12-24",
+          amount: 200,
+          currency: "USD",
+          payer: "Alex Morgan",
+          shares: [50, 50, 50, 50],
+          note: "",
+          receipt: "",
+        },
+        {
+          id: 2,
+          name: "Dinner",
+          category: "Food",
+          date: "2026-12-24",
+          amount: 100,
+          currency: "USD",
+          payer: "Jamie Lin",
+          shares: [25, 25, 25, 25],
+          note: "",
+          receipt: "",
+        },
+      ] as unknown as Parameters<typeof calculateSettlement>[0],
+      [{ id: 1, from: "Jamie Lin", to: "Alex Morgan", amount: 25, date: "2026-12-24", method: "Cash", reference: "", receipt: "" }],
+    )
+    expect(settled.error).toBe(false)
+    expect(settled.transfers.length).toBeGreaterThan(0)
+    const invalidSettled = calculateSettlement([
+      {
+        id: 3,
+        name: "Bad",
+        category: "Food",
+        date: "2026-12-24",
+        amount: -10,
+        currency: "USD",
+        payer: "Unknown",
+        shares: [10],
+        note: "",
+        receipt: "",
+      },
+    ] as unknown as Parameters<typeof calculateSettlement>[0])
+    expect(invalidSettled.error).toBe(true)
+
+    // 6 trips -> triggers My Trips pagination (2 pages) + Dashboard KPIs + pending invite
+    const sixTrips = Array.from({ length: 6 }, (_, idx) => ({
+      trip_id: `t-${idx + 1}`,
+      trip_code: `1000000${idx + 1}`,
+      title: `Trip ${idx + 1}`,
+      destination: idx % 2 === 0 ? "Đà Lạt" : "Huế",
+      destination_slug: idx % 2 === 0 ? "dalat" : "hue",
+      start_date: idx === 0 ? "2020-01-01" : "2027-06-01",
+      end_date: idx === 0 ? "2020-01-03" : "2027-06-04",
+      duration_days: 3,
+      total_budget: 2000000,
+      base_currency: "VND",
+      cover_image: "/images/dalat.svg",
+      role: "leader" as const,
+      member_count: 2,
+      activity_count: 3,
+      my_spent: 500000,
+      created_at: "2026-12-01T00:00:00Z",
+    }))
+    vi.mocked(tripsApi.list).mockResolvedValue(sixTrips as unknown as Awaited<ReturnType<typeof tripsApi.list>>)
+    vi.mocked(tripsApi.listMyInvitations).mockResolvedValue([
+      {
+        invitation_id: "inv-dash-1",
+        trip_id: "t-ext",
+        trip_code: "99998888",
+        title: "Nha Trang Beach",
+        destination: "Nha Trang",
+        start_date: "2027-07-01",
+        end_date: "2027-07-03",
+        duration_days: 3,
+        inviter_name: "Alice",
+        invite_token: "tok-nt",
+        created_at: "2026-12-20T00:00:00Z",
+      },
+    ])
+    vi.spyOn(tripsApi, "declineMyInvitation").mockResolvedValue({ message: "Declined" })
+
+    const rDash = renderProfileRoute("/dashboard")
+    expect(await screen.findByText(/Nha Trang Beach/i)).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: /^Decline$/i }))
+    await waitFor(() => expect(tripsApi.declineMyInvitation).toHaveBeenCalledWith("inv-dash-1"))
+    rDash.unmount()
+
+    // My Trips: open Create Trip choice modal -> AI -> Back -> Manual -> Cancel, plus pagination & open trip
+    const rTrips = renderProfileRoute("/trip")
+    expect(await screen.findByText("Trip 1")).toBeInTheDocument()
+    await user.click(screen.getAllByRole("button", { name: /Create Trip/i })[0])
+    expect(await screen.findByText(/Create with AI/i)).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: /Create with AI/i }))
+    expect(await screen.findByText(/Create trip with AI/i)).toBeInTheDocument()
+    await user.click(screen.getByLabelText(/Back to creation options/i))
+    await user.click(screen.getByRole("button", { name: /Create Manually/i }))
+    expect(await screen.findByText(/Plan a new trip/i)).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: /Cancel/i }))
+
+    await user.click(screen.getByRole("button", { name: /Next/i }))
+    expect(await screen.findByText("Trip 6")).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: /Previous/i }))
+    await user.click(screen.getByRole("button", { name: /^Trip 1$/i }))
+    rTrips.unmount()
+
+    // AI Planner route
+    const rAi = renderProfileRoute("/ai-planner")
+    expect(await screen.findByText(/AI Planner Debug Console/i)).toBeInTheDocument()
+    rAi.unmount()
+
+    // Trip-scoped tabs: Expenses, Buddies, Notifications
+    const sampleTripDetail = {
+      trip_id: "t-1",
+      trip_code: "10000001",
+      title: "Trip 1",
+      destination: "Đà Lạt",
+      destination_slug: "dalat",
+      description: "Notes",
+      start_date: "2027-06-01",
+      end_date: "2027-06-03",
+      total_budget: 2000000,
+      base_currency: "VND",
+      travel_style: "balanced",
+      cover_image: "/images/dalat.svg",
+      invite_token: "tok-1",
+      link_requires_approval: false,
+      version: 1,
+      role: "leader" as const,
+      my_spent: 0,
+      created_at: "2026-12-01T00:00:00Z",
+      updated_at: "2026-12-01T00:00:00Z",
+      members: [
+        { user_id: baseUser.user_id, full_name: baseUser.full_name, email: baseUser.email, role: "leader" as const, joined_at: "2026-12-01T00:00:00Z" },
+      ],
+      activities: [],
+    }
+    vi.mocked(tripsApi.get).mockResolvedValue(sampleTripDetail as unknown as Awaited<ReturnType<typeof tripsApi.get>>)
+
+    const rExp = renderProfileRoute("/trip/10000001/expenses")
+    expect(await screen.findByRole("tab", { name: /^Expenses$/i })).toBeInTheDocument()
+    rExp.unmount()
+
+    const rBud = renderProfileRoute("/trip/10000001/buddies")
+    expect(await screen.findByRole("heading", { name: "Travelers" })).toBeInTheDocument()
+    rBud.unmount()
+
+    const rNotif = renderProfileRoute("/trip/10000001/notifications")
+    expect(await screen.findByRole("tab", { name: /^Notifications$/i })).toBeInTheDocument()
+    rNotif.unmount()
   })
 })

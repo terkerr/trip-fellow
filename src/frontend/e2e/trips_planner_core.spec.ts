@@ -66,10 +66,11 @@ test.describe("UC 2.9 — Create Workspace & Trip", () => {
     page,
   }) => {
     await authenticateFreshUser(page, "uc29.catalog")
-    await page.goto("/dashboard")
+    await page.goto("/trip")
     await expect(page.getByRole("button", { name: /^Create Trip$/i })).toBeVisible()
 
     await page.getByRole("button", { name: /^Create Trip$/i }).click()
+    await page.getByRole("button", { name: /Create Manually/i }).click()
     await expect(page.getByRole("heading", { name: /Plan a new trip/i })).toBeVisible()
 
     // Pick Đà Lạt city preset, set custom title & budget, add 2 catalog stops
@@ -102,6 +103,7 @@ test.describe("UC 2.9 — Create Workspace & Trip", () => {
     await authenticateFreshUser(page, "uc29.manual")
     await page.goto("/trip")
     await page.getByRole("button", { name: /^Create Trip$/i }).click()
+    await page.getByRole("button", { name: /Create Manually/i }).click()
 
     await page.getByRole("button", { name: /Empty Schedule/i }).click()
     await expect(page.getByText(/MANUAL BOARD PREVIEW/i)).toBeVisible()
@@ -128,7 +130,7 @@ test.describe("UC 2.9 — Create Workspace & Trip", () => {
     await expect(tripCardTitle).toBeVisible()
   })
 
-  test("[E2E-UC2.9-03] Search and filter 98 seeded catalog places by city, category, and keyword", async ({
+  test("[E2E-UC2.9-03] Search and filter 147 seeded catalog places by city, category, and keyword", async ({
     page,
   }) => {
     await authenticateFreshUser(page, "uc29.search")
@@ -142,10 +144,11 @@ test.describe("UC 2.9 — Create Workspace & Trip", () => {
       (sum: number, d: { total_places: number }) => sum + d.total_places,
       0,
     )
-    expect(totalPlaces).toBe(98)
+    expect(totalPlaces).toBe(147)
 
-    await page.goto("/dashboard")
+    await page.goto("/trip")
     await page.getByRole("button", { name: /^Create Trip$/i }).click()
+    await page.getByRole("button", { name: /Create Manually/i }).click()
     await page.getByLabel("Filter catalog city").selectOption("hanoi")
     await page.getByLabel("Search catalog places").fill("Hồ")
     await expect(page.locator(".catalog-card").first()).toBeVisible()
@@ -159,8 +162,9 @@ test.describe("UC 2.9 — Create Workspace & Trip", () => {
     page,
   }) => {
     await authenticateFreshUser(page, "uc29.dates")
-    await page.goto("/dashboard")
+    await page.goto("/trip")
     await page.getByRole("button", { name: /^Create Trip$/i }).click()
+    await page.getByRole("button", { name: /Create Manually/i }).click()
 
     await page.getByLabel(/Start date/i).fill("2027-06-10")
     await page.getByLabel(/End date/i).fill("2027-06-05")
@@ -358,8 +362,20 @@ test.describe("UC 2.10 — Manage Interactive Planner", () => {
 
     // Confirm persisted across reload
     await page.reload()
-    const day2After = await page.locator(".kanban-column").nth(1).locator("article h3").allInnerTexts()
-    expect(day2After).toContain("First Stop")
+    await expect(async () => {
+      const day2After = await page.locator(".kanban-column").nth(1).locator("article h3").allInnerTexts()
+      expect(day2After).toContain("First Stop")
+    }).toPass()
+
+    // Test day strip chips, discard staged change, and expanded route view
+    await page.getByTestId("day-strip-chip-1").click()
+    await page.getByLabel(/Move First Stop to day/i).selectOption("0")
+    await expect(page.getByTestId("unsaved-changes-bar")).toBeVisible()
+    await page.getByRole("button", { name: /^Discard$/i }).click()
+    await expect(page.getByTestId("unsaved-changes-bar")).toBeHidden()
+    await page.getByRole("button", { name: /Embedded Map & Day Stops/i }).click()
+    await expect(page.getByTestId("expanded-route-view")).toBeVisible()
+    await page.getByRole("button", { name: /Day-by-Day Board/i }).click()
   })
 
   test("[E2E-UC2.10-04] Validate end_time <= start_time in UI plus 409 version lock & 403 RBAC via API", async ({
@@ -390,13 +406,47 @@ test.describe("UC 2.10 — Manage Interactive Planner", () => {
     })
     expect(staleUpdate.status()).toBe(409)
 
-    // Non-member 403 RBAC check
+    // Non-member 403 RBAC check (API + UI restricted view)
     const { ctx, page: otherPage } = await createSeparateUserContext(browser, baseURL, "uc210.other")
     const forbidden = await otherPage.request.post(`/api/v1/trips/${trip.trip_id}/activities`, {
       data: { title: "Intruder Stop", day_index: 0, start_time: "10:00" },
     })
     expect(forbidden.status()).toBe(403)
+    await otherPage.goto(`/trip/${trip.trip_code}`)
+    await expect(otherPage.getByText(/Access restricted/i)).toBeVisible()
     await ctx.close()
+
+    // Ongoing trip (today in range) displays Today badge & Jump to Today button + Past trip on Dashboard
+    const ongoing = await createTripViaApi(page.request, {
+      title: "Ongoing Today Trip",
+      start_date: isoDaysFromNow(-1),
+      end_date: isoDaysFromNow(1),
+      base_currency: "USD",
+      initial_activities: [
+        { title: "Yesterday Walk", category: "cafe", day_index: 0, start_time: "09:00" },
+        { title: "Today Lunch", category: "quán ăn", day_index: 1, start_time: "12:00" },
+      ],
+    })
+    await createTripViaApi(page.request, {
+      title: "Completed Past Trip",
+      start_date: isoDaysFromNow(-10),
+      end_date: isoDaysFromNow(-8),
+      base_currency: "JPY",
+      initial_activities: [],
+    })
+    await page.goto("/dashboard")
+    await expect(page.getByText("Ongoing Today Trip").first()).toBeVisible()
+    await page.goto(`/trip/${ongoing.trip_code}`)
+    await expect(page.getByTestId("trip-in-progress-pill")).toBeVisible()
+    await page.getByTestId("jump-to-today-btn").click()
+
+    // Test Export PDF / Print button with stubbed window.print
+    await page.evaluate(() => {
+      window.print = () => {}
+    })
+    await page.getByRole("button", { name: /Export \/ Import/i }).click()
+    await page.getByRole("button", { name: /Export PDF \/ Print/i }).click()
+    await page.keyboard.press("Escape")
   })
 
   test("[E2E-UC2.10-05] Delete single activity and delete entire trip workspace", async ({
@@ -423,7 +473,7 @@ test.describe("UC 2.10 — Manage Interactive Planner", () => {
     await page.getByRole("button", { name: /^Delete$/i }).click()
     await page.getByRole("button", { name: /Confirm Delete/i }).click()
     await expect(page).toHaveURL(/\/trip$/)
-    await expect(page.getByText("Disposable Trip")).toBeHidden()
+    await expect(page.getByRole("button", { name: /^Disposable Trip$/ })).toHaveCount(0)
   })
 })
 
@@ -509,6 +559,15 @@ test.describe("UC 2.17 — Collaborate via In-App Commenting", () => {
     expect((await page.request.post(url, { data: { content: "A" } })).status()).toBe(201)
     expect((await page.request.post(url, { data: { content: "x".repeat(2000) } })).status()).toBe(201)
     expect((await page.request.post(url, { data: { content: "x".repeat(2001) } })).status()).toBe(422)
+    const missAct = await page.request.patch(
+      `/api/v1/trips/${trip.trip_id}/activities/00000000-0000-0000-0000-000000000099`,
+      { data: { title: "Missing" } },
+    )
+    expect(missAct.status()).toBe(404)
+    const delMissAct = await page.request.delete(
+      `/api/v1/trips/${trip.trip_id}/activities/00000000-0000-0000-0000-000000000099`,
+    )
+    expect(delMissAct.status()).toBe(404)
   })
 
   test("[E2E-UC2.17-05] Block non-member comment access (403) and nonexistent activity (404)", async ({
@@ -540,8 +599,8 @@ test.describe("UC 2.17 — Collaborate via In-App Commenting", () => {
   })
 })
 
-test.describe("UC 2.19 — Export Trip", () => {
-  test("[E2E-UC2.19-01] Export populated trip as valid schema-v1 JSON via Export modal", async ({
+test.describe("UC 2.18 - Export Trip", () => {
+  test("[E2E-UC2.18-01] Export populated trip as valid schema-v1 JSON via Export modal", async ({
     page,
   }) => {
     await authenticateFreshUser(page, "uc219.json")
@@ -569,7 +628,7 @@ test.describe("UC 2.19 — Export Trip", () => {
     expect(exported.activities[0].title).toBe("Morning Coffee")
   })
 
-  test("[E2E-UC2.19-02] Trigger Export PDF / Print view from Export modal", async ({
+  test("[E2E-UC2.18-02] Trigger Export PDF / Print view from Export modal", async ({
     page,
   }) => {
     await authenticateFreshUser(page, "uc219.pdf")
@@ -597,7 +656,7 @@ test.describe("UC 2.19 — Export Trip", () => {
     expect(printCalled).toBe(true)
   })
 
-  test("[E2E-UC2.19-03] Show empty-itinerary warning banner when exporting 0-activity trip", async ({
+  test("[E2E-UC2.18-03] Show empty-itinerary warning banner when exporting 0-activity trip", async ({
     page,
   }) => {
     await authenticateFreshUser(page, "uc219.empty")
@@ -613,7 +672,7 @@ test.describe("UC 2.19 — Export Trip", () => {
     await expect(page.getByText(/0 scheduled activities/i).first()).toBeVisible()
   })
 
-  test("[E2E-UC2.19-04] Preserve Vietnamese UTF-8 diacritics, costs, and metadata in exported JSON", async ({
+  test("[E2E-UC2.18-04] Preserve Vietnamese UTF-8 diacritics, costs, and metadata in exported JSON", async ({
     page,
   }) => {
     await authenticateFreshUser(page, "uc219.utf8")
@@ -643,7 +702,7 @@ test.describe("UC 2.19 — Export Trip", () => {
     expect(Number(body.activities[0].estimated_cost)).toBe(200000)
   })
 
-  test("[E2E-UC2.19-05] Reject unauthorized non-member export (403) and export custom destination cleanly", async ({
+  test("[E2E-UC2.18-05] Reject unauthorized non-member export (403) and export custom destination cleanly", async ({
     page,
     browser,
     baseURL,
@@ -665,8 +724,8 @@ test.describe("UC 2.19 — Export Trip", () => {
   })
 })
 
-test.describe("UC 2.20 — Import Trip from JSON File", () => {
-  test("[E2E-UC2.20-01] Upload valid Trip Fellow JSON, inspect preview, and confirm import", async ({
+test.describe("UC 2.19 - Import Trip from JSON File", () => {
+  test("[E2E-UC2.19-01] Upload valid Trip Fellow JSON, inspect preview, and confirm import", async ({
     page,
   }) => {
     await authenticateFreshUser(page, "uc220.ok")
@@ -697,7 +756,7 @@ test.describe("UC 2.20 — Import Trip from JSON File", () => {
     await expect(page.getByText(/2 activities/i)).toBeVisible()
   })
 
-  test("[E2E-UC2.20-02] Support Append mode vs Replace mode when importing into populated trip", async ({
+  test("[E2E-UC2.19-02] Support Append mode vs Replace mode when importing into populated trip", async ({
     page,
   }) => {
     await authenticateFreshUser(page, "uc220.modes")
@@ -745,7 +804,7 @@ test.describe("UC 2.20 — Import Trip from JSON File", () => {
     await expect(page.getByRole("heading", { name: "Existing Stop" })).toBeHidden()
   })
 
-  test("[E2E-UC2.20-03] Reject malformed JSON syntax upload without mutating DB", async ({
+  test("[E2E-UC2.19-03] Reject malformed JSON syntax upload without mutating DB", async ({
     page,
   }) => {
     await authenticateFreshUser(page, "uc220.corrupt")
@@ -770,7 +829,7 @@ test.describe("UC 2.20 — Import Trip from JSON File", () => {
     await expect(page.getByRole("heading", { name: "Safe Activity" }).first()).toBeVisible()
   })
 
-  test("[E2E-UC2.20-04] Reject JSON missing activities array or containing out-of-bounds day_index", async ({
+  test("[E2E-UC2.19-04] Reject JSON missing activities array or containing out-of-bounds day_index", async ({
     page,
   }) => {
     await authenticateFreshUser(page, "uc220.schema")
@@ -799,7 +858,7 @@ test.describe("UC 2.20 — Import Trip from JSON File", () => {
     await expect(page.getByText(/Import preview:/i)).toBeHidden()
   })
 
-  test("[E2E-UC2.20-05] Enforce unsupported schema version (422) and non-member RBAC (403) via API", async ({
+  test("[E2E-UC2.19-05] Enforce unsupported schema version (422) and non-member RBAC (403) via API", async ({
     page,
     browser,
     baseURL,

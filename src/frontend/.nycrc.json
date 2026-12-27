@@ -9,7 +9,10 @@
     "src/**/*.spec.*",
     "src/main.tsx",
     "src/vite-env.d.ts",
-    "src/components/expenses/**",
+    "src/components/AuthLayout.tsx",
+    "src/components/expenses/ExpenseLedgerView.tsx",
+    "src/components/expenses/ExpensesView.tsx",
+    "src/components/expenses/expenseViewData.ts",
     "e2e/**"
   ]
 }

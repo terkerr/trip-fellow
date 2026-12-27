@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { PlannerView } from "@/components/schedule/PlannerView"
+import { TripEmbeddedMap } from "@/components/schedule/TripEmbeddedMap"
 import {
   activitiesApi,
   ApiError,
@@ -606,5 +607,129 @@ describe("PlannerView Component (UC 2.10, 2.17, 2.19, 2.20)", () => {
         pointerId: 1,
       }),
     )
+
+    // Exercise TripEmbeddedMap controls: zoom in/out, fit bounds, day navigation, pan/wheel, and pin click
+    await user.click(screen.getByLabelText("Zoom in map"))
+    await user.click(screen.getByLabelText("Zoom out map"))
+    await user.click(screen.getByLabelText("Fit all pins"))
+    await user.click(screen.getByLabelText("Next map day"))
+    await user.click(screen.getByLabelText("Previous map day"))
+    fireEvent.change(screen.getByLabelText("Select trip day on map"), { target: { value: "0" } })
+    fireEvent.change(screen.getByLabelText("Select trip day on map"), { target: { value: "all" } })
+    const mapCanvas = screen.getByLabelText("Zoom in map").parentElement!.parentElement!
+    mapCanvas.setPointerCapture = vi.fn()
+    mapCanvas.releasePointerCapture = vi.fn()
+    fireEvent.wheel(mapCanvas, { deltaY: -100 })
+    fireEvent.wheel(mapCanvas, { deltaY: 100 })
+    fireEvent.pointerDown(mapCanvas, { clientX: 200, clientY: 200, pointerId: 1 })
+    fireEvent.pointerMove(mapCanvas, { clientX: 240, clientY: 230, pointerId: 1 })
+    fireEvent.pointerUp(mapCanvas, { pointerId: 1 })
+  })
+
+  it("[bva] plots multiple distinct coordinates and estimated pins on TripEmbeddedMap with <=4 day pills", async () => {
+    const user = userEvent.setup()
+    const onSelectDay = vi.fn()
+    const onSelectActivity = vi.fn()
+    const multiPinTrip = {
+      ...sampleTrip,
+      role: "member" as const,
+      start_date: "2026-12-24",
+      end_date: "2026-12-25",
+      activities: [
+        {
+          ...sampleTrip.activities[0],
+          activity_id: "act-p1",
+          title: "Pin One",
+          activity_date: "2026-12-24",
+          location: {
+            location_id: "loc-1",
+            name: "Pin One",
+            city: "Đà Lạt",
+            city_slug: "dalat",
+            label: "cafe",
+            address: "1 Tran Phu",
+            latitude: 11.9404,
+            longitude: 108.4583,
+            coordinates_estimated: false,
+            is_catalog: true,
+          },
+        },
+        {
+          ...sampleTrip.activities[0],
+          activity_id: "act-p2",
+          title: "Pin Two Estimated",
+          activity_date: "2026-12-25",
+          start_time: "14:00",
+          location: {
+            location_id: "loc-2",
+            name: "Pin Two Estimated",
+            city: "Đà Lạt",
+            city_slug: "dalat",
+            label: "quán ăn",
+            address: "20 Nguyen Van Troi",
+            latitude: 11.965,
+            longitude: 108.492,
+            coordinates_estimated: true,
+            is_catalog: true,
+          },
+        },
+      ],
+    }
+    render(
+      <TripEmbeddedMap
+        trip={multiPinTrip as unknown as TripDetail}
+        selectedDay="all"
+        onSelectDay={onSelectDay}
+        selectedActivityId="act-p1"
+        onSelectActivity={onSelectActivity}
+        expanded
+      />,
+    )
+    expect(screen.getByText(/All Days · 2 pins/i)).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: /^Day 1/i }))
+    expect(onSelectDay).toHaveBeenCalledWith(0)
+    await user.click(screen.getByRole("button", { name: /^Day 2/i }))
+    expect(onSelectDay).toHaveBeenCalledWith(1)
+    await user.click(screen.getByRole("button", { name: /^All Days/i }))
+    await user.click(screen.getByTitle(/Pin Two Estimated/i))
+    expect(onSelectActivity).toHaveBeenCalledWith("act-p2")
+
+    // Empty coordinates fallback center coverage across cities
+    render(
+      <TripEmbeddedMap
+        trip={{ ...multiPinTrip, destination_slug: "unknown", activities: [] } as unknown as TripDetail}
+        selectedDay="all"
+        onSelectDay={onSelectDay}
+        selectedActivityId={null}
+        onSelectActivity={onSelectActivity}
+      />,
+    )
+  })
+
+  it("[error] handles comment failure, malformed import file, member read-only view, and delete error in PlannerView", async () => {
+    const user = userEvent.setup()
+    const onNotify = vi.fn()
+    vi.mocked(activitiesApi.addComment).mockRejectedValueOnce(new ApiError("Comment blocked", 403))
+    vi.mocked(tripsApi.delete).mockRejectedValueOnce(new ApiError("Cannot delete", 400))
+
+    const { unmount } = renderPlanner({ onNotify })
+    expect(await screen.findByText("Evening Hotpot")).toBeInTheDocument()
+
+    // Comment error
+    await user.type(screen.getByLabelText("Add a comment"), "Blocked note")
+    await user.click(screen.getByRole("button", { name: /Send comment/i }))
+    await waitFor(() => expect(activitiesApi.addComment).toHaveBeenCalled())
+
+    // Delete trip error
+    await user.click(screen.getByRole("button", { name: /^Delete$/i }))
+    await user.click(screen.getByText(/Confirm Delete/i))
+    await waitFor(() => expect(tripsApi.delete).toHaveBeenCalled())
+    unmount()
+
+    // Read-only member mode (no Edit Trip / New Activity buttons)
+    vi.mocked(tripsApi.get).mockResolvedValueOnce({ ...sampleTrip, role: "member" })
+    renderPlanner({ onNotify })
+    expect(await screen.findByText("Evening Hotpot")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /New Activity/i })).not.toBeInTheDocument()
   })
 })

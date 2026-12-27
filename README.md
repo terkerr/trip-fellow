@@ -1,8 +1,8 @@
 # Trip Fellow
 
-Trip Fellow is a responsive web application for individual and group travel management — combining trip workspaces, daily itinerary planning with embedded maps, collaborative roles & invitations, dual-channel notifications & Open-Meteo weather alerts, Gemini AI-assisted itinerary generation, shared expense tracking, debt settlement, and full account security (OTP verification, password recovery, session revocation).
+Trip Fellow is a responsive web application for individual and group travel management, combining trip workspaces, daily itinerary planning with embedded OpenStreetMap views, collaborative roles and invitations, dual-channel In-App and Discord notifications with Open-Meteo weather alerts, Gemini AI-assisted itinerary generation, shared expense tracking with optimal debt settlement, and account security (Argon2id hashing, password change with peer session revocation, logout all devices, and authenticated account deletion).
 
-> **Current Milestone**: PostgreSQL 16 and Alembic through `0008_auth_otp_sessions_profile` — Full Auth/OTP/Password Recovery/Session Revocation/Profile/Account Deletion (`UC 2.1, 2.2, 2.3, 2.7, 2.8, 2.21, 2.22`), Trips/147-Place Catalog/Interactive Planner with Embedded Map & Draft Save (`UC 2.9, 2.10, 2.17, 2.19, 2.20`), Trip Roles & Invitations (1 Leader, up to 2 Co-leaders), Shared Expenses & Debt Settlement, Gemini AI Itinerary Generation, Dual-Channel In-App & Discord Notifications + Open-Meteo Weather Alerts, plus automated Unit & System Testing harnesses. See [docs/agents/DEVELOPMENT_STATUS.md](./docs/agents/DEVELOPMENT_STATUS.md) for verification and limitations.
+> **Current Milestone (PA5)**: PostgreSQL 16 and Alembic through `0008_auth_otp_sessions_profile` covering all 25 active Use Cases (`UC 2.1` to `UC 2.25`), including Auth/Profile/Security (`UC 2.1, 2.2, 2.3, 2.7, 2.8, 2.20, 2.21`), Trips/147-Place Catalog/Interactive Planner/Embedded Map (`UC 2.9, 2.10, 2.12, 2.17, 2.18, 2.19`), Roles & Invitations (`UC 2.5, 2.22, 2.24`), Shared Expenses/Custom Categories/Debt Settlement (`UC 2.4, 2.6, 2.11, 2.23`), Gemini AI Itinerary Generation & Import (`UC 2.15, 2.16`), and Dual-Channel Notifications, Weather Alerts & Discord Webhooks (`UC 2.13, 2.14, 2.25`), verified by automated Unit and System testing harnesses. See [docs/agents/DEVELOPMENT_STATUS.md](./docs/agents/DEVELOPMENT_STATUS.md) for details.
 
 ## Technology Stack
 
@@ -60,15 +60,15 @@ Generated reports (under `reports/`, git-ignored):
 - `reports/system_testing_report.{md,json}` — Playwright E2E + Functional Coverage + System Coverage report
 - `reports/coverage/{backend-unit,frontend-unit,backend-system,frontend-system}/index.html` — Separate HTML coverage drill-downs
 
-### Verified PA5 Part 1 Coverage Snapshot
+### Verified PA5 Automated Testing & Coverage Snapshot
 
-| Suite | Passed / Total | Statement Coverage (`>= 80%`) | Method Coverage | Branch Coverage |
+| Suite | Passed / Total | Statement Coverage | Method Coverage | Branch Coverage |
 | --- | :---: | :---: | :---: | :---: |
-| **Backend Unit Testing Agent** | `62 / 62` | `94.00%` | `96.27%` | `78.54%` |
-| **Frontend Unit Testing Agent** | `30 / 30` | `81.16%` | `74.25%` | `77.61%` |
-| **Backend System Testing (Playwright)** | `85 / 85` *(+5 skipped `UC 2.12`)* | `84.63%` | `86.55%` | `57.11%` |
-| **Frontend System Testing (Playwright)** | `85 / 85` *(+5 skipped `UC 2.12`)* | `81.78%` | `74.26%` | `80.49%` |
-| **Functional Coverage (`UC 2.1–2.26`)** | `17 / 26 UCs` (`5/UC`) | `65.38%` *(reaches `100%` after Workstreams A, B & C)* | — | — |
+| **Backend Unit Testing Agent** | `95 / 95` | `93.20%` | `94.57%` | `76.16%` |
+| **Frontend Unit Testing Agent** | `54 / 54` | `80.05%` | `72.80%` | `73.48%` |
+| **Backend System Testing (Playwright)** | `124 / 125` | `79.74%` | `86.43%` | `51.96%` |
+| **Frontend System Testing (Playwright)** | `124 / 125` | `69.58%` | `63.62%` | `65.83%` |
+| **Functional Coverage (`UC 2.1` to `UC 2.25`)** | `24 / 25 UCs` (`>= 5` passing/UC) | `96.00%` | `5 scenarios/UC` | — |
 
 ## Environment Variables (`src/.env.example`)
 

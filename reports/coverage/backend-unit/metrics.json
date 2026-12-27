@@ -1,0 +1,852 @@
+{
+  "statements": {
+    "covered": 4016,
+    "total": 4309,
+    "pct": 93.2
+  },
+  "methods": {
+    "covered": 209,
+    "total": 221,
+    "pct": 94.57
+  },
+  "branches": {
+    "covered": 853,
+    "total": 1120,
+    "pct": 76.16
+  },
+  "files": {
+    "app/api/deps.py": {
+      "statements": {
+        "covered": 29,
+        "total": 30,
+        "pct": 96.67
+      },
+      "methods": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 7,
+        "total": 8,
+        "pct": 87.5
+      }
+    },
+    "app/api/v1/activities.py": {
+      "statements": {
+        "covered": 180,
+        "total": 211,
+        "pct": 85.31
+      },
+      "methods": {
+        "covered": 9,
+        "total": 10,
+        "pct": 90.0,
+        "uncovered": [
+          "list_activities"
+        ]
+      },
+      "branches": {
+        "covered": 43,
+        "total": 76,
+        "pct": 56.58
+      }
+    },
+    "app/api/v1/ai.py": {
+      "statements": {
+        "covered": 98,
+        "total": 108,
+        "pct": 90.74
+      },
+      "methods": {
+        "covered": 5,
+        "total": 5,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 10,
+        "total": 14,
+        "pct": 71.43
+      }
+    },
+    "app/api/v1/auth.py": {
+      "statements": {
+        "covered": 198,
+        "total": 211,
+        "pct": 93.84
+      },
+      "methods": {
+        "covered": 16,
+        "total": 16,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 50,
+        "total": 66,
+        "pct": 75.76
+      }
+    },
+    "app/api/v1/expenses.py": {
+      "statements": {
+        "covered": 247,
+        "total": 275,
+        "pct": 89.82
+      },
+      "methods": {
+        "covered": 15,
+        "total": 15,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 43,
+        "total": 74,
+        "pct": 58.11
+      }
+    },
+    "app/api/v1/locations.py": {
+      "statements": {
+        "covered": 58,
+        "total": 63,
+        "pct": 92.06
+      },
+      "methods": {
+        "covered": 3,
+        "total": 4,
+        "pct": 75.0,
+        "uncovered": [
+          "get_location"
+        ]
+      },
+      "branches": {
+        "covered": 14,
+        "total": 20,
+        "pct": 70.0
+      }
+    },
+    "app/api/v1/notifications.py": {
+      "statements": {
+        "covered": 134,
+        "total": 138,
+        "pct": 97.1
+      },
+      "methods": {
+        "covered": 10,
+        "total": 10,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 37,
+        "total": 42,
+        "pct": 88.1
+      }
+    },
+    "app/api/v1/trips.py": {
+      "statements": {
+        "covered": 508,
+        "total": 565,
+        "pct": 89.91
+      },
+      "methods": {
+        "covered": 32,
+        "total": 33,
+        "pct": 96.97,
+        "uncovered": [
+          "revoke_email_invitation"
+        ]
+      },
+      "branches": {
+        "covered": 166,
+        "total": 212,
+        "pct": 78.3
+      }
+    },
+    "app/core/config.py": {
+      "statements": {
+        "covered": 30,
+        "total": 30,
+        "pct": 100.0
+      },
+      "methods": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0
+      }
+    },
+    "app/core/database.py": {
+      "statements": {
+        "covered": 12,
+        "total": 16,
+        "pct": 75.0
+      },
+      "methods": {
+        "covered": 0,
+        "total": 1,
+        "pct": 0.0,
+        "uncovered": [
+          "get_db"
+        ]
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0
+      }
+    },
+    "app/core/security.py": {
+      "statements": {
+        "covered": 31,
+        "total": 31,
+        "pct": 100.0
+      },
+      "methods": {
+        "covered": 5,
+        "total": 5,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 4,
+        "total": 4,
+        "pct": 100.0
+      }
+    },
+    "app/core/seed.py": {
+      "statements": {
+        "covered": 133,
+        "total": 146,
+        "pct": 91.1
+      },
+      "methods": {
+        "covered": 11,
+        "total": 12,
+        "pct": 91.67,
+        "uncovered": [
+          "main"
+        ]
+      },
+      "branches": {
+        "covered": 53,
+        "total": 60,
+        "pct": 88.33
+      }
+    },
+    "app/expenses/money.py": {
+      "statements": {
+        "covered": 76,
+        "total": 81,
+        "pct": 93.83
+      },
+      "methods": {
+        "covered": 5,
+        "total": 5,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 31,
+        "total": 36,
+        "pct": 86.11
+      }
+    },
+    "app/expenses/settlements.py": {
+      "statements": {
+        "covered": 135,
+        "total": 138,
+        "pct": 97.83
+      },
+      "methods": {
+        "covered": 8,
+        "total": 8,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 45,
+        "total": 48,
+        "pct": 93.75
+      }
+    },
+    "app/expenses/validation.py": {
+      "statements": {
+        "covered": 25,
+        "total": 26,
+        "pct": 96.15
+      },
+      "methods": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 15,
+        "total": 16,
+        "pct": 93.75
+      }
+    },
+    "app/main.py": {
+      "statements": {
+        "covered": 32,
+        "total": 35,
+        "pct": 91.43
+      },
+      "methods": {
+        "covered": 1,
+        "total": 2,
+        "pct": 50.0,
+        "uncovered": [
+          "health_check"
+        ]
+      },
+      "branches": {
+        "covered": 2,
+        "total": 4,
+        "pct": 50.0
+      }
+    },
+    "app/models/activity.py": {
+      "statements": {
+        "covered": 40,
+        "total": 40,
+        "pct": 100.0
+      },
+      "methods": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0
+      }
+    },
+    "app/models/auth.py": {
+      "statements": {
+        "covered": 14,
+        "total": 14,
+        "pct": 100.0
+      },
+      "methods": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0
+      }
+    },
+    "app/models/expense.py": {
+      "statements": {
+        "covered": 50,
+        "total": 50,
+        "pct": 100.0
+      },
+      "methods": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0
+      }
+    },
+    "app/models/location.py": {
+      "statements": {
+        "covered": 32,
+        "total": 32,
+        "pct": 100.0
+      },
+      "methods": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0
+      }
+    },
+    "app/models/notification.py": {
+      "statements": {
+        "covered": 32,
+        "total": 32,
+        "pct": 100.0
+      },
+      "methods": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0
+      }
+    },
+    "app/models/trip.py": {
+      "statements": {
+        "covered": 85,
+        "total": 85,
+        "pct": 100.0
+      },
+      "methods": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0
+      }
+    },
+    "app/models/user.py": {
+      "statements": {
+        "covered": 21,
+        "total": 21,
+        "pct": 100.0
+      },
+      "methods": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0
+      }
+    },
+    "app/schemas/activity.py": {
+      "statements": {
+        "covered": 103,
+        "total": 110,
+        "pct": 93.64
+      },
+      "methods": {
+        "covered": 5,
+        "total": 5,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 7,
+        "total": 14,
+        "pct": 50.0
+      }
+    },
+    "app/schemas/ai.py": {
+      "statements": {
+        "covered": 139,
+        "total": 139,
+        "pct": 100.0
+      },
+      "methods": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0
+      }
+    },
+    "app/schemas/auth.py": {
+      "statements": {
+        "covered": 110,
+        "total": 119,
+        "pct": 92.44
+      },
+      "methods": {
+        "covered": 8,
+        "total": 8,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 17,
+        "total": 24,
+        "pct": 70.83
+      }
+    },
+    "app/schemas/expense.py": {
+      "statements": {
+        "covered": 101,
+        "total": 109,
+        "pct": 92.66
+      },
+      "methods": {
+        "covered": 1,
+        "total": 3,
+        "pct": 33.33,
+        "uncovered": [
+          "ExpenseCreateRequest.normalize_currency",
+          "ExpenseCreateRequest.strip_note"
+        ]
+      },
+      "branches": {
+        "covered": 1,
+        "total": 6,
+        "pct": 16.67
+      }
+    },
+    "app/schemas/location.py": {
+      "statements": {
+        "covered": 54,
+        "total": 55,
+        "pct": 98.18
+      },
+      "methods": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 1,
+        "total": 2,
+        "pct": 50.0
+      }
+    },
+    "app/schemas/notification.py": {
+      "statements": {
+        "covered": 90,
+        "total": 96,
+        "pct": 93.75
+      },
+      "methods": {
+        "covered": 4,
+        "total": 4,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 20,
+        "total": 24,
+        "pct": 83.33
+      }
+    },
+    "app/schemas/trip.py": {
+      "statements": {
+        "covered": 200,
+        "total": 210,
+        "pct": 95.24
+      },
+      "methods": {
+        "covered": 8,
+        "total": 9,
+        "pct": 88.89,
+        "uncovered": [
+          "TripUpdateRequest.normalize_currency"
+        ]
+      },
+      "branches": {
+        "covered": 13,
+        "total": 22,
+        "pct": 59.09
+      }
+    },
+    "app/services/gemini_client.py": {
+      "statements": {
+        "covered": 55,
+        "total": 59,
+        "pct": 93.22
+      },
+      "methods": {
+        "covered": 3,
+        "total": 4,
+        "pct": 75.0,
+        "uncovered": [
+          "_call_model"
+        ]
+      },
+      "branches": {
+        "covered": 19,
+        "total": 20,
+        "pct": 95.0
+      }
+    },
+    "app/services/itinerary_generator.py": {
+      "statements": {
+        "covered": 152,
+        "total": 163,
+        "pct": 93.25
+      },
+      "methods": {
+        "covered": 8,
+        "total": 8,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 37,
+        "total": 48,
+        "pct": 77.08
+      }
+    },
+    "app/services/location_filter.py": {
+      "statements": {
+        "covered": 156,
+        "total": 165,
+        "pct": 94.55
+      },
+      "methods": {
+        "covered": 7,
+        "total": 7,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 69,
+        "total": 78,
+        "pct": 88.46
+      }
+    },
+    "app/services/notifications/__init__.py": {
+      "statements": {
+        "covered": 6,
+        "total": 6,
+        "pct": 100.0
+      },
+      "methods": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0
+      }
+    },
+    "app/services/notifications/discord_channel.py": {
+      "statements": {
+        "covered": 36,
+        "total": 45,
+        "pct": 80.0
+      },
+      "methods": {
+        "covered": 3,
+        "total": 3,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 5,
+        "total": 8,
+        "pct": 62.5
+      }
+    },
+    "app/services/notifications/dispatcher.py": {
+      "statements": {
+        "covered": 54,
+        "total": 58,
+        "pct": 93.1
+      },
+      "methods": {
+        "covered": 3,
+        "total": 3,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 13,
+        "total": 18,
+        "pct": 72.22
+      }
+    },
+    "app/services/notifications/formatters.py": {
+      "statements": {
+        "covered": 43,
+        "total": 46,
+        "pct": 93.48
+      },
+      "methods": {
+        "covered": 3,
+        "total": 3,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 16,
+        "total": 20,
+        "pct": 80.0
+      }
+    },
+    "app/services/notifications/in_app_channel.py": {
+      "statements": {
+        "covered": 22,
+        "total": 29,
+        "pct": 75.86
+      },
+      "methods": {
+        "covered": 1,
+        "total": 2,
+        "pct": 50.0,
+        "uncovered": [
+          "InAppChannel.send"
+        ]
+      },
+      "branches": {
+        "covered": 7,
+        "total": 10,
+        "pct": 70.0
+      }
+    },
+    "app/services/notifications/types.py": {
+      "statements": {
+        "covered": 54,
+        "total": 55,
+        "pct": 98.18
+      },
+      "methods": {
+        "covered": 2,
+        "total": 3,
+        "pct": 66.67,
+        "uncovered": [
+          "NotificationChannel.send"
+        ]
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0
+      }
+    },
+    "app/services/trip_analyzer.py": {
+      "statements": {
+        "covered": 55,
+        "total": 55,
+        "pct": 100.0
+      },
+      "methods": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 20,
+        "total": 30,
+        "pct": 66.67
+      }
+    },
+    "app/services/weather/__init__.py": {
+      "statements": {
+        "covered": 5,
+        "total": 5,
+        "pct": 100.0
+      },
+      "methods": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100.0
+      }
+    },
+    "app/services/weather/open_meteo.py": {
+      "statements": {
+        "covered": 85,
+        "total": 90,
+        "pct": 94.44
+      },
+      "methods": {
+        "covered": 4,
+        "total": 4,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 11,
+        "total": 16,
+        "pct": 68.75
+      }
+    },
+    "app/services/weather/scheduler.py": {
+      "statements": {
+        "covered": 23,
+        "total": 25,
+        "pct": 92.0
+      },
+      "methods": {
+        "covered": 3,
+        "total": 3,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 2,
+        "total": 4,
+        "pct": 50.0
+      }
+    },
+    "app/services/weather/weather_service.py": {
+      "statements": {
+        "covered": 245,
+        "total": 264,
+        "pct": 92.8
+      },
+      "methods": {
+        "covered": 13,
+        "total": 13,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 57,
+        "total": 78,
+        "pct": 73.08
+      }
+    },
+    "app/services/weather/wmo_codes.py": {
+      "statements": {
+        "covered": 28,
+        "total": 28,
+        "pct": 100.0
+      },
+      "methods": {
+        "covered": 3,
+        "total": 3,
+        "pct": 100.0,
+        "uncovered": []
+      },
+      "branches": {
+        "covered": 18,
+        "total": 18,
+        "pct": 100.0
+      }
+    }
+  }
+}

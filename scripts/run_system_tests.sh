@@ -58,10 +58,14 @@ cleanup() {
 }
 trap cleanup EXIT
 
-echo "=== [1/5] Preparing isolated database & seeding 98 locations ==="
+echo "=== [1/5] Preparing isolated database & seeding 147 locations ==="
 (
   cd "$BACKEND_DIR"
-  DATABASE_URL="$TEST_DB_URL" PYTHONPATH="$BACKEND_DIR" "$PYTHON_BIN" -c "
+  DATABASE_URL="$TEST_DB_URL" COVERAGE_FILE="$COV_DATA_FILE" PYTHONPATH="$BACKEND_DIR" \
+  "$PYTHON_BIN" -c "
+import os, coverage
+cov = coverage.Coverage(data_file=os.environ['COVERAGE_FILE'], branch=True, source=['app'])
+cov.start()
 from app.core.database import Base, engine, SessionLocal
 import app.models  # noqa: F401
 from app.core.seed import seed_locations
@@ -69,6 +73,8 @@ Base.metadata.create_all(bind=engine)
 with SessionLocal() as db:
     res = seed_locations(db)
     print('Seeded locations:', res)
+cov.stop()
+cov.save()
 "
 )
 
@@ -76,11 +82,12 @@ echo "=== [2/5] Starting FastAPI under coverage.py on port ${BACKEND_PORT} ==="
 (
   cd "$BACKEND_DIR"
   APP_ENV="test" \
+  ENABLE_SCHEDULER="false" \
   DATABASE_URL="$TEST_DB_URL" \
   FRONTEND_URL="http://127.0.0.1:${FRONTEND_PORT}" \
   COVERAGE_FILE="$COV_DATA_FILE" \
   PYTHONPATH="$BACKEND_DIR" \
-  "$PYTHON_BIN" -m coverage run --branch --source=app -m uvicorn app.main:app \
+  "$PYTHON_BIN" -m coverage run --append --branch --source=app -m uvicorn app.main:app \
     --host 127.0.0.1 --port "$BACKEND_PORT" --log-level warning
 ) >"${REPORTS_DIR}/e2e_backend.log" 2>&1 &
 BACKEND_PID=$!
@@ -156,8 +163,7 @@ if [[ -f "$COV_DATA_FILE" ]]; then
   "$PYTHON_BIN" "${REPO_ROOT}/scripts/testing_agents/py_coverage_metrics.py" \
     "${BACKEND_COV_DIR}/coverage.json" \
     --backend-root "$BACKEND_DIR" \
-    --output "${BACKEND_COV_DIR}/metrics.json" \
-    --exclude-prefix "app/expenses/"
+    --output "${BACKEND_COV_DIR}/metrics.json"
 else
   echo "WARNING: Backend system coverage file not found at $COV_DATA_FILE"
 fi

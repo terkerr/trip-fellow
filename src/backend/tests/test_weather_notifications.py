@@ -156,6 +156,7 @@ def mock_discord_delivery(monkeypatch: pytest.MonkeyPatch) -> list[dict]:
     return sent
 
 
+@pytest.mark.normal
 def test_three_tier_coordinate_resolution_and_caching(
     db_session: Session,
     monkeypatch: pytest.MonkeyPatch,
@@ -235,6 +236,7 @@ def test_three_tier_coordinate_resolution_and_caching(
         app.dependency_overrides.clear()
 
 
+@pytest.mark.bva
 def test_evening_briefing_timezone_idempotency_end_date_cutoff_and_toggle(
     db_session: Session,
     monkeypatch: pytest.MonkeyPatch,
@@ -323,6 +325,7 @@ def test_evening_briefing_timezone_idempotency_end_date_cutoff_and_toggle(
         app.dependency_overrides.clear()
 
 
+@pytest.mark.bva
 def test_severe_alert_thresholds_quiet_hours_and_cooldown(
     db_session: Session,
     monkeypatch: pytest.MonkeyPatch,
@@ -431,6 +434,7 @@ def test_severe_alert_thresholds_quiet_hours_and_cooldown(
         app.dependency_overrides.clear()
 
 
+@pytest.mark.error
 def test_manual_weather_check_does_not_mutate_scheduler_state_and_handles_errors(
     db_session: Session,
     monkeypatch: pytest.MonkeyPatch,

@@ -218,6 +218,7 @@ def main() -> int:
     env = os.environ.copy()
     env["COVERAGE_FILE"] = str(cov_data_file)
     env["PYTHONPATH"] = str(BACKEND_DIR)
+    env["ENABLE_SCHEDULER"] = "false"
 
     if cov_data_file.exists():
         cov_data_file.unlink()

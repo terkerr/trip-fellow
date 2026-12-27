@@ -74,8 +74,9 @@
     "rating": 4.7,
     "review_count": 3497,
     "address": "1810 Thùy Vân, Vũng Tàu, Bà Rịa - Vũng Tàu, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.345336,
+    "longitude": 107.097349,
+    "coordinate_reference": "https://www.openstreetmap.org/way/1576620834",
     "category": "attraction",
     "tags": [
       "iconic",
@@ -198,8 +199,9 @@
     "rating": 4.0,
     "review_count": 442,
     "address": "G45W+FV5, Unnamed Road, Long Hương, Hồ Chí Minh, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.5086375,
+    "longitude": 107.1472344,
+    "coordinate_reference": "Open Location Code G45W+FV5",
     "category": "nature",
     "tags": [
       "lake",
@@ -624,8 +626,9 @@
     "rating": 4.0,
     "review_count": 1092,
     "address": "125B Trần Phú, Vũng Tàu, Hồ Chí Minh 790000, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.386761,
+    "longitude": 107.063135,
+    "coordinate_reference": "https://www.openstreetmap.org/way/696074464",
     "category": "restaurant",
     "tags": [
       "seafood",
@@ -684,6 +687,11 @@
     "address": "Cầu Chà Và, Long Sơn, Hồ Chí Minh, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 10.44895,
+      "longitude": 107.122166,
+      "reference": "https://www.openstreetmap.org/node/6959910470"
+    },
     "category": "restaurant",
     "tags": [
       "seafood",
@@ -739,8 +747,9 @@
     "rating": 4.3,
     "review_count": 10336,
     "address": "03 Trần Phú, Vũng Tàu, Hồ Chí Minh, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.359376,
+    "longitude": 107.060137,
+    "coordinate_reference": "https://www.openstreetmap.org/node/2267874378",
     "category": "restaurant",
     "tags": [
       "seafood",
@@ -798,8 +807,9 @@
     "rating": 4.7,
     "review_count": 125,
     "address": "342 Trần Phú, Vũng Tàu, Hồ Chí Minh, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.386548,
+    "longitude": 107.062057,
+    "coordinate_reference": "https://www.openstreetmap.org/node/5611412132",
     "category": "restaurant",
     "tags": [
       "seafood",
@@ -853,8 +863,9 @@
     "rating": 3.3,
     "review_count": 1752,
     "address": "14 Nguyễn Trường Tộ, Vũng Tàu, Hồ Chí Minh, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.34011,
+    "longitude": 107.078856,
+    "coordinate_reference": "https://www.openstreetmap.org/way/259528282",
     "category": "restaurant",
     "tags": [
       "local_food"
@@ -909,8 +920,9 @@
     "rating": 4.5,
     "review_count": 907,
     "address": "2 Hẻm 2 Hải Đăng, Vũng Tàu, Hồ Chí Minh 79000, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.336977,
+    "longitude": 107.072308,
+    "coordinate_reference": "https://www.openstreetmap.org/node/5215704422",
     "category": "cafe",
     "tags": [
       "cafe",
@@ -971,6 +983,11 @@
     "address": "2 Hải Đăng, Vũng Tàu, Hồ Chí Minh, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 10.33543,
+      "longitude": 107.074454,
+      "reference": "https://www.openstreetmap.org/way/1408726731"
+    },
     "category": "cafe",
     "tags": [
       "cafe",
@@ -1027,8 +1044,9 @@
     "rating": 4.1,
     "review_count": 2209,
     "address": "9328+99H, Vũng Tàu, Bà Rịa - Vũng Tàu 78214, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.3509375,
+    "longitude": 107.0659844,
+    "coordinate_reference": "Open Location Code 9328+99H",
     "category": "cafe",
     "tags": [
       "cafe",
@@ -1087,6 +1105,11 @@
     "address": "15 Vi Ba, Vũng Tàu, Hồ Chí Minh, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 10.36174,
+      "longitude": 107.073916,
+      "reference": "https://www.openstreetmap.org/way/220821614"
+    },
     "category": "cafe",
     "tags": [
       "cafe",
@@ -1145,6 +1168,11 @@
     "address": "City, 66 Hạ Long, Vũng Tàu, Hồ Chí Minh 70000, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 10.330518,
+      "longitude": 107.076352,
+      "reference": "https://www.openstreetmap.org/way/205312995"
+    },
     "category": "cafe",
     "tags": [
       "cafe",
@@ -1727,6 +1755,11 @@
     "address": "Sau khách sạn Imperial, Phường Thắng Tam, Vũng Tàu, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 10.34398,
+      "longitude": 107.0949,
+      "reference": "https://www.openstreetmap.org/node/2339056930"
+    },
     "category": "nightlife",
     "tags": [
       "night_market",

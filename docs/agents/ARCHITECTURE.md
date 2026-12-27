@@ -64,10 +64,10 @@ flowchart LR
   - **TanStack Query**: Manages `/auth/providers`, `/auth/me`, `/locations/destinations`, `/locations`, `/trips`, `/trips/{id}`, `/trips/{id}/expenses`, activity comments, and mutations.
   - **React Hook Form + Zod**: Client-side validation on `LoginPage.tsx` and `RegisterPage.tsx`.
 - **UI Layer**:
-  - `AuthLayout.tsx` + `index.css` preserve the Figma *Nordic Cobalt & Sunlit Amber* authentication shell, with pending `/join/:inviteToken` redirect preservation across login and registration.
+  - `AuthLayout.tsx` + `index.css` preserve the Figma *Nordic Cobalt & Sunlit Amber* authentication shell, with pending `/join/:inviteToken` links. A signed-out visitor reaches the Dashboard after login or registration. The tab retains the invitation path in session storage until its Dashboard preview mounts. The visitor can dismiss, request access or join. An already signed-in visitor sees the same preview at the link. Session credentials stay in HTTP-only cookies.
   - `WorkspaceScreen.tsx` renders real database-backed `My Trips` and `Overview` screens (displaying live per-user `my_spent / total_budget` progress), opens `CreateTripModal.tsx`, and mounts:
     - `PlannerView.tsx` + `TripEmbeddedMap.tsx` (dynamic multi-day Kanban board, interactive Web-Mercator OpenStreetMap embedded map plotting `latitude`/`longitude` pins by `All Days` or `Day 1, 2, 3...`, `ActivityModal.tsx`, `EditTripModal.tsx`, persisted activity comments, and JSON export/import).
-    - `TripExpensesPanel.tsx` (PostgreSQL-backed shared expenses with default equal split across selected buddies, personal trip budget tracking, optimal debt settlements, and leader-only **"Send Balance Summary to Discord"** shortcut).
+    - `TripExpensesPanel.tsx` (PostgreSQL-backed shared expenses with default equal split across selected buddies, personal trip budget tracking, optimal debt settlements, and Leader and Co-leader **"Send Balance Summary to Discord"** shortcut).
     - `TripBuddiesView.tsx` + `JoinTripPage.tsx` (`/join/:inviteToken` invitation links, QR code sharing, invite rotation, server-enforced `403` non-member guard, Leader role delegation, and leave/handoff flow).
     - `TripNotificationsView.tsx` + `NotificationBell.tsx` (`components/notifications/`): global header bell with 20s polling; dedicated 4th trip tab showing category-filterable In-App feed, **Leader** Discord webhook/toggle/weather settings + manual demo controls (`Test Discord`, `Send Balance Summary`, `Check Weather Now`) + Open-Meteo attribution vs **Member** read-only connection status card.
     - `AiCreateTripModal.tsx`, `AiPlannerView.tsx`, and `AdvancedPreferencesModal.tsx` (`components/ai/`): AI-assisted itinerary generation and confirmation flow.
@@ -82,7 +82,9 @@ flowchart LR
   - Loads env vars via `pydantic-settings`.
   - `google_oauth_enabled` returns `True` only when `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI` are all non-empty.
 - **Seed Data Loader (`core/seed.py` & `app/data/*.json`)**:
-  - Loads and normalizes the 5 destination JSON files (`DaLat.json`, `HaNoi.json`, `Hue.json`, `NhaTrang.json`, `VungTau.json` — 98 curated places) into the `locations` table idempotently.
+  - Loads and normalizes the 5 destination JSON files (`DaLat.json`, `HaNoi.json`, `Hue.json`, `NhaTrang.json`, `VungTau.json` — 147 curated places) into the `locations` table idempotently.
+  - Prefer complete, valid JSON coordinate pairs. Then check Google Maps URL point coordinates, query coordinates and lastly the viewport center. Only unresolved items are hashed. The current 29 unresolved items all carry `coordinate_hint` anchors near the address. The deterministic displacement is up to 12 m per axis from that anchor. A city fallback is available for future entries without an anchor.
+  - `LocationResponse.coordinates_estimated` is derived from a cached set of unresolved catalog keys. The map marks estimated pins. Restart the API and re-run the seed after changing a source file. Address and POI references come from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the ODbL or from Plus Codes in the source addresses.
   - Provides `resolve_city_meta` and accent-folding `strip_accents` helpers for destination matching and search.
 - **Security (`core/security.py`) & Auth Dependency (`api/deps.py`)**:
   - `hash_password` / `verify_password` using `argon2.PasswordHasher`, `PyJWT` (`HS256`, default 7-day expiry).
@@ -98,12 +100,16 @@ flowchart LR
     - `GET ""` — lists authenticated user's trips (`status`, `q` filters).
     - `POST ""` — creates a trip workspace, assigns creator as `"leader"` in `trip_members`, and persists optional `initial_activities` linked to `locations`.
     - `GET /{trip_id}` — loads trip details, members, and ordered itinerary activities.
-    - `PATCH /{trip_id}` — updates trip details/dates (leader only, optimistic `version` check, date bounds validation).
+    - `PATCH /{trip_id}` — updates trip details/dates (Leader or Co-leader, optimistic `version` check, date bounds validation).
     - `DELETE /{trip_id}` — deletes trip (leader only).
     - `GET /{trip_id}/export` & `POST /{trip_id}/import` — exports and imports trip itinerary JSON.
     - `GET /invite/{invite_token}`, `POST /join/{invite_token}`, `POST /{trip_id}/invite/regenerate`, `PATCH /{trip_id}/members/{member_user_id}/role`, `DELETE /{trip_id}/members/{member_user_id}`, `POST /{trip_id}/leave` — shareable buddy invitations, RBAC role delegation, member removal, and leadership handoff.
+    - `POST /{trip_id}/invitations`, `DELETE /{trip_id}/invitations/{invitation_id}`, `GET /my-invitations` and `POST /my-invitations/{invitation_id}/decline` support targeted invitations. The bell and Dashboard share the pending list and refresh it every 15 seconds. Acceptance uses the personal token with the matching signed-in email. No SMTP service is required.
+    - `PATCH /{trip_id}/invite/policy` sets `requires_approval` for the shared link. Approval is on by default. An applicant receives `{"status":"pending"}` without trip access. Targeted email invitations are preapproved. Rotating the shared link cancels pending link applications and preserves personal invitations.
+    - `POST /{trip_id}/requests/{request_id}/decision` takes `{"approve":true}` or `{"approve":false}`. Either manager can decide a join request. Only the Leader can decide a Co-leader nomination. Reviewer and applicant alerts are in-app only. The server checks the current role on each operation. Open trip views refresh roles on window focus and every 15 seconds. Notification settings are keyed by role and discarded when unused.
+    - A Co-leader selecting another Member for promotion creates a nomination. The Leader can appoint or demote directly. Leadership transfer needs explicit `confirm_transfer` and makes the old Leader a Member. Only the Leader can remove a Co-leader, transfer leadership or delete a trip. Members can comment, log expenses and see trip totals. Responses hide link secrets, invitations and requests from Members. Only the Leader may designate a successor on exit. A non-Leader submitting a successor receives HTTP 403 and stays in the trip.
   - **`activities.py`** (`/api/v1/trips/{trip_id}/activities`):
-    - `GET ""`, `POST ""`, `POST /reorder`, `PATCH /{activity_id}`, `DELETE /{activity_id}` (leader-protected itinerary mutations, optimistic `version` check on updates, cross-day drag/drop reordering).
+    - `GET ""`, `POST ""`, `POST /reorder`, `PATCH /{activity_id}`, `DELETE /{activity_id}` (Leader or Co-leader itinerary mutations, optimistic `version` check on updates, cross-day drag/drop reordering).
     - `GET /{activity_id}/comments`, `POST /{activity_id}/comments` (trip member/leader comments).
   - **`expenses.py`** (`/api/v1/trips/{trip_id}/expenses`):
     - `GET ""`, `POST ""`, `DELETE /{expense_id}` (shared expenses defaulting to equal split across selected trip members, updating each member's `my_spent` against `total_budget`; emits `EXPENSE_CREATED` / `EXPENSE_DELETED`).
@@ -116,10 +122,10 @@ flowchart LR
     - `POST /notifications/read-all` — mark all unread notifications for the current user as read.
     - `GET /trips/{trip_id}/notifications` — trip-scoped notification feed with optional `category` filter.
     - `GET /trips/{trip_id}/notification-settings` — returns trip settings (`discord_webhook_url` masked to `null` for non-leaders; `discord_connected` exposed to all members).
-    - `PATCH /trips/{trip_id}/notification-settings` — leader-only update of webhook URL (SSRF-validated), category toggles, `weather_briefing_hour`, and IANA `timezone`; emits non-leaking generic `warning` if another active trip shares the same webhook URL.
-    - `POST /trips/{trip_id}/notifications/test-discord` — leader-only sample Discord Embed check (`400` if unconfigured, `502` on delivery error).
-    - `POST /trips/{trip_id}/notifications/balance-summary` — leader-only Option A full net balance & suggested transfers broadcast (`category_enabled=True`).
-    - `POST /trips/{trip_id}/notifications/weather-check` — leader-only immediate Open-Meteo check (`mode`: `"briefing"` | `"alert"`, bypasses mute toggle, does not mutate scheduler state).
+    - `PATCH /trips/{trip_id}/notification-settings` — Leader-only webhook changes (SSRF-validated). Only the Leader can view, replace, disconnect or test the webhook. Both managers can update category toggles, `weather_briefing_hour`, and IANA `timezone`; emits non-leaking generic `warning` if another active trip shares the same webhook URL.
+    - `POST /trips/{trip_id}/notifications/test-discord` — Leader-only sample Discord Embed check (`400` if unconfigured, `502` on delivery error).
+    - `POST /trips/{trip_id}/notifications/balance-summary` — Leader or Co-leader Option A full net balance & suggested transfers broadcast (`category_enabled=True`).
+    - `POST /trips/{trip_id}/notifications/weather-check` — Leader or Co-leader immediate Open-Meteo check (`mode`: `"briefing"` | `"alert"`, bypasses mute toggle, does not mutate scheduler state).
 - **Backend Services (`app/services/`)**:
   - **AI Planner**: `gemini_client.py`, `trip_analyzer.py`, `location_filter.py`, `itinerary_generator.py`.
   - **Notifications (`app/services/notifications/`)**:
@@ -152,7 +158,7 @@ React Router opens the authenticated workspace at `/trip/:tripCode/expenses`. `W
 | `app/expenses/validation.py` | Validates expense details against supplied members and categories. Validates required category fields, duplicate names, and the PA4 test's 20-category limit against the supplied active set. |
 | `app/expenses/settlements.py` | Computes balances from allocations and active repayments, produces a minimum-count transfer plan, and prepares confirmation and compensating reversal events. Validates the actor and current proposal against supplied trip data. |
 
-The rule functions accept input data and return calculations or proposed events. FastAPI registers the auth, ai, location, trip, activity, expense, and notification routers. The PostgreSQL-backed expense routes (`app/api/v1/expenses.py`) and `TripExpensesPanel.tsx` are implemented and integrated, including the leader-only "Send Balance Summary to Discord" shortcut.
+The rule functions accept input data and return calculations or proposed events. FastAPI registers the auth, ai, location, trip, activity, expense, and notification routers. The PostgreSQL-backed expense routes (`app/api/v1/expenses.py`) and `TripExpensesPanel.tsx` are implemented and integrated, including the Leader and Co-leader "Send Balance Summary to Discord" shortcut.
 
 ### Integration path
 

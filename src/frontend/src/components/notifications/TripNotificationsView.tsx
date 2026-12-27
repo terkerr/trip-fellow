@@ -23,6 +23,7 @@ import {
 import {
   ApiError,
   notificationsApi,
+  canManageTrip,
   tripsApi,
   type NotificationFeedResponse,
   type NotificationItem,
@@ -147,7 +148,7 @@ export function TripNotificationsView({
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [loadMoreError, setLoadMoreError] = useState("")
 
-  // Leader form state
+  // Notification preferences and the Leader-only webhook field
   const [webhookInput, setWebhookInput] = useState("")
   const [initialWebhookUrl, setInitialWebhookUrl] = useState("")
   const [showWebhookUrl, setShowWebhookUrl] = useState(false)
@@ -166,24 +167,36 @@ export function TripNotificationsView({
   } = useQuery({
     queryKey: ["trip", tripRef],
     queryFn: () => tripsApi.get(tripRef),
+    refetchInterval: 15000,
+    refetchOnWindowFocus: true,
     enabled: Boolean(tripRef),
   })
 
   const tripId = trip?.trip_id || ""
   const isLeader = trip?.role === "leader"
+  const canEdit = canManageTrip(trip?.role)
 
   const {
     data: settings,
     isLoading: isLoadingSettings,
     error: settingsError,
   } = useQuery({
-    queryKey: ["trip-notification-settings", tripId],
+    queryKey: ["trip-notification-settings", tripId, trip?.role],
     queryFn: () => notificationsApi.getTripSettings(tripId),
-    enabled: Boolean(tripId),
+    gcTime: 0,
+    enabled: Boolean(tripId) && !tripError,
   })
 
+  // Do not carry a revealed webhook or a draft across roles or workspaces.
+  useEffect(() => {
+    setShowWebhookUrl(false)
+    setWebhookInput("")
+    setInitialWebhookUrl("")
+    setDuplicateWarning(null)
+  }, [tripId, trip?.role])
+
   const syncFormFromSettings = (s: TripNotificationSettings) => {
-    const serverWebhook = s.discord_webhook_url || ""
+    const serverWebhook = isLeader ? s.discord_webhook_url || "" : ""
     setWebhookInput(serverWebhook)
     setInitialWebhookUrl(serverWebhook)
     setNotifyMembersTrip(Boolean(s.notify_members_trip))
@@ -219,7 +232,7 @@ export function TripNotificationsView({
         limit: PAGE_SIZE,
         offset: 0,
       }),
-    enabled: Boolean(tripId),
+    enabled: Boolean(tripId) && !tripError,
   })
 
   const displayedItems = useMemo(
@@ -244,7 +257,7 @@ export function TripNotificationsView({
     queryClient.invalidateQueries({ queryKey: ["notifications", "global"] })
     queryClient.invalidateQueries({ queryKey: ["trip-notifications", tripId] })
     queryClient.invalidateQueries({
-      queryKey: ["trip-notification-settings", tripId],
+      queryKey: ["trip-notification-settings", tripId, trip?.role],
     })
   }
 
@@ -254,7 +267,7 @@ export function TripNotificationsView({
     onSuccess: (updated, sentPayload) => {
       const { warning, ...cleanSettings } = updated
       queryClient.setQueryData(
-        ["trip-notification-settings", tripId],
+        ["trip-notification-settings", tripId, trip?.role],
         cleanSettings,
       )
       syncFormFromSettings(cleanSettings)
@@ -379,7 +392,7 @@ export function TripNotificationsView({
     }
     // Only include discord_webhook_url if the user actually modified the input
     const trimmedInput = webhookInput.trim()
-    if (trimmedInput !== initialWebhookUrl.trim()) {
+    if (isLeader && trimmedInput !== initialWebhookUrl.trim()) {
       payload.discord_webhook_url = trimmedInput === "" ? null : trimmedInput
     }
     updateSettingsMutation.mutate(payload)
@@ -482,8 +495,8 @@ export function TripNotificationsView({
           <h1>Notifications &amp; alerts.</h1>
           <p>
             {trip.title} ·{" "}
-            {isLeader
-              ? "Configure Discord alerts, weather briefings, and manual triggers."
+            {canEdit
+              ? "Manage alerts, weather briefings, and manual checks."
               : "Review trip alerts and current notification status."}
           </p>
         </div>
@@ -500,9 +513,9 @@ export function TripNotificationsView({
       <div className="notif-layout">
         {/* Panel 1: Settings (Leader editable vs Member read-only) */}
         <section className="surface">
-          {isLeader ? (
+          {canEdit ? (
             <div className="notif-panel-stack">
-              <div className="notif-section-block">
+              {isLeader && <div className="notif-section-block">
                 <div className="notif-section-head">
                   <h3>
                     <Webhook size={15} /> Discord Webhook
@@ -584,7 +597,7 @@ export function TripNotificationsView({
                     </button>
                   )}
                 </div>
-              </div>
+              </div>}
 
               <div className="notif-section-block">
                 <div className="notif-section-head">
@@ -747,8 +760,8 @@ export function TripNotificationsView({
                 <span className="pill pill-neutral">Read-only</span>
               </div>
               <p className="muted">
-                Only the trip leader can manage the Discord webhook, category
-                toggles, and weather schedule.
+                The Leader manages the Discord webhook. The Leader and Co-leaders
+                can choose notification categories and set the weather schedule.
               </p>
 
               <div className="notif-member-kv">

@@ -457,7 +457,7 @@ export function TripEmbeddedMap({
                 transition: "transform 0.15s ease",
               }}
             >
-              {pin.label}
+              {pin.activity.location?.coordinates_estimated ? "≈ " : ""}{pin.label}
             </button>
           )
         })}
@@ -601,7 +601,10 @@ export function TripEmbeddedMap({
               {activePin.activity.title}
             </strong>
             <div style={{ fontSize: "12px", color: "var(--muted)" }}>
-              Lat {activePin.lat.toFixed(5)}, Lon {activePin.lon.toFixed(5)}
+              {activePin.activity.location?.coordinates_estimated
+                ? "Estimated location · Check the address before traveling"
+                : <>Lat {activePin.lat.toFixed(5)}, Lon {activePin.lon.toFixed(5)}</>}
+              <div>{activePin.activity.location?.address}</div>
             </div>
           </div>
           <a

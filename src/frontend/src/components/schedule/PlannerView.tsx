@@ -23,6 +23,8 @@ import {
 import {
   activitiesApi,
   ApiError,
+  canManageTrip,
+  roleLabels,
   tripsApi,
   type ActivityItem,
   type DestinationSummary,
@@ -99,6 +101,8 @@ export function PlannerView({
   } = useQuery({
     queryKey: ["trip", tripId],
     queryFn: () => tripsApi.get(tripId),
+    refetchInterval: 15000,
+    refetchOnWindowFocus: true,
   })
 
   useEffect(() => {
@@ -245,14 +249,14 @@ export function PlannerView({
     )
   }
 
-  const isLeader = trip.role === "leader"
+  const canEdit = canManageTrip(trip.role)
 
   const moveActivity = (
     activityId: string,
     targetDayIndex: number,
     targetPosition?: number,
   ) => {
-    if (!isLeader) return
+    if (!canEdit) return
     const current = trip.activities
     const moving = current.find((a) => a.activity_id === activityId)
     if (!moving) return
@@ -369,14 +373,15 @@ export function PlannerView({
               {formatMoney(trip.total_budget, trip.base_currency)}
             </strong>{" "}
             ·{" "}
-            <span className={`pill ${isLeader ? "pill-blue" : "pill-amber"}`}>
-              {isLeader ? "Trip Leader" : "Trip Member (View & Comment)"}
+            <span className="pill pill-green">Trip total · {formatMoney(trip.total_spent, trip.base_currency)}</span>{" "}
+            <span className={`pill ${canEdit ? "pill-blue" : "pill-amber"}`}>
+              {roleLabels[trip.role]}
             </span>
           </p>
         </div>
 
         <div className="heading-actions">
-          {isLeader && (
+          {canEdit && (
             <>
               <button
                 type="button"
@@ -385,13 +390,13 @@ export function PlannerView({
               >
                 <Edit3 size={14} /> Edit Trip
               </button>
-              <button
+              {trip.role === "leader" && <button
                 type="button"
                 className="btn btn-danger-outline"
                 onClick={() => setShowDeleteConfirm(true)}
               >
                 <Trash2 size={14} /> Delete
-              </button>
+              </button>}
             </>
           )}
           <button
@@ -399,9 +404,9 @@ export function PlannerView({
             className="btn btn-outline"
             onClick={() => setShowExportModal(true)}
           >
-            <Download size={14} /> Export / Import
+            <Download size={14} /> {canEdit ? "Export / Import" : "Export"}
           </button>
-          {isLeader && (
+          {canEdit && (
             <button
               type="button"
               className="btn btn-primary"
@@ -508,7 +513,7 @@ export function PlannerView({
                           ? "selected-card"
                           : ""
                       }`}
-                      draggable={isLeader}
+                      draggable={canEdit}
                       onDragStart={() => setDraggedId(act.activity_id)}
                       onDragEnd={() => setDraggedId(null)}
                       onDragOver={(e) => e.preventDefault()}
@@ -539,7 +544,7 @@ export function PlannerView({
                         >
                           {act.category}
                         </span>
-                        {isLeader && (
+                        {canEdit && (
                           <button
                             type="button"
                             className="delete-activity"
@@ -584,7 +589,7 @@ export function PlannerView({
                             : "Free / Flexible"}
                         </span>
                         <div className="activity-card-controls">
-                          {isLeader && (
+                          {canEdit && (
                             <>
                               <button
                                 type="button"
@@ -636,7 +641,7 @@ export function PlannerView({
                         </div>
                       </div>
 
-                      {isLeader && trip.duration_days > 1 && (
+                      {canEdit && trip.duration_days > 1 && (
                         <select
                           aria-label={`Move ${act.title} to day`}
                           className="move-day"
@@ -656,7 +661,7 @@ export function PlannerView({
                     </article>
                   ))}
 
-                  {isLeader && (
+                  {canEdit && (
                     <button
                       type="button"
                       className="dropzone"
@@ -706,7 +711,7 @@ export function PlannerView({
                     DAY {selectedActivity.day_index + 1} ·{" "}
                     {selectedActivity.start_time}
                   </span>
-                  {isLeader && (
+                  {canEdit && (
                     <button
                       type="button"
                       className="text-button"
@@ -901,7 +906,7 @@ export function PlannerView({
                 </strong>
                 <small>
                   {act.location?.address || act.location_name || trip.destination}
-                  {act.location?.latitude != null &&
+                  {act.location?.coordinates_estimated ? " (estimated location)" : act.location?.latitude != null &&
                   act.location?.longitude != null
                     ? ` (${act.location.latitude.toFixed(4)}, ${act.location.longitude.toFixed(4)})`
                     : ""}
@@ -912,7 +917,7 @@ export function PlannerView({
         </section>
       )}
 
-      {activityModalDay !== null && (
+      {canEdit && activityModalDay !== null && (
         <ActivityModal
           trip={trip}
           destinations={destinations}
@@ -939,7 +944,7 @@ export function PlannerView({
         />
       )}
 
-      {showEditTrip && (
+      {canEdit && showEditTrip && (
         <EditTripModal
           trip={trip}
           onClose={() => setShowEditTrip(false)}
@@ -1103,7 +1108,7 @@ export function PlannerView({
                 >
                   <Download size={14} /> Export JSON
                 </button>
-                {isLeader && (
+                {canEdit && (
                   <button
                     type="button"
                     className="btn btn-primary"
@@ -1148,7 +1153,7 @@ export function PlannerView({
         </ModalDialog>
       )}
 
-      {showDeleteConfirm && (
+      {trip.role === "leader" && showDeleteConfirm && (
         <ModalDialog
           title={`Delete "${trip.title}"?`}
           eyebrow="DELETE TRIP WORKSPACE"

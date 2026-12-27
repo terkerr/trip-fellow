@@ -694,6 +694,11 @@
     "address": "Kiệt 33 Nguyễn Công Trứ, tổ 14, Thuận Hóa, Huế, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 16.472014,
+      "longitude": 107.59709,
+      "reference": "https://www.openstreetmap.org/way/39418112"
+    },
     "category": "restaurant",
     "tags": [
       "local_food",
@@ -750,6 +755,11 @@
     "address": "1 Nguyễn Bỉnh Khiêm, Phú Xuân, Huế, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 16.482395,
+      "longitude": 107.588565,
+      "reference": "https://www.openstreetmap.org/way/39418641"
+    },
     "category": "restaurant",
     "tags": [
       "local_food"
@@ -864,6 +874,11 @@
     "address": "205 Điện Biên Phủ, Thuận Hóa, Huế, Việt Nam",
     "latitude": null,
     "longitude": null,
+    "coordinate_hint": {
+      "latitude": 16.447481,
+      "longitude": 107.581656,
+      "reference": "https://www.openstreetmap.org/node/13264530345"
+    },
     "category": "restaurant",
     "tags": [
       "royal_cuisine",
@@ -975,8 +990,9 @@
     "rating": 4.5,
     "review_count": 1264,
     "address": "86 Đinh Tiên Hoàng, Phú Xuân, Huế, Việt Nam",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 16.473312,
+    "longitude": 107.581563,
+    "coordinate_reference": "https://www.openstreetmap.org/node/11893036369",
     "category": "cafe",
     "tags": [
       "cafe",

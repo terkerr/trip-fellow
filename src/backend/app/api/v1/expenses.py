@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_current_user
-from app.api.v1.trips import get_trip_and_membership
+from app.api.v1.trips import MANAGERS, get_trip_and_membership
 from app.core.database import get_db
 from app.expenses.money import SplitTotalMismatch, allocate_expense
 from app.expenses.settlements import (
@@ -154,8 +154,11 @@ def _load_trip_with_expenses(
     db: Session,
     trip_ref: str,
     current_user: User,
+    *,
+    lock: bool = False,
 ) -> tuple[Trip, TripMember]:
-    trip, membership = get_trip_and_membership(db, trip_ref, current_user)
+    """Serialize expense writes with role changes and member removals."""
+    trip, membership = get_trip_and_membership(db, trip_ref, current_user, lock=lock)
     stmt = (
         select(Trip)
         .where(Trip.trip_id == trip.trip_id)
@@ -376,7 +379,7 @@ def create_trip_expense(
     current_user: User = Depends(get_current_user),
 ) -> TripExpensesOverviewResponse:
     """Record a shared expense (defaulting to equal split across selected trip members)."""
-    trip, _ = _load_trip_with_expenses(db, trip_id, current_user)
+    trip, _ = _load_trip_with_expenses(db, trip_id, current_user, lock=True)
     member_ids = {m.user_id for m in trip.members}
     member_names = {
         m.user_id: (m.user.full_name if m.user else "Traveler")
@@ -545,8 +548,8 @@ def delete_trip_expense(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripExpensesOverviewResponse:
-    """Remove a recorded expense (allowed for Trip Leader, payer, or expense creator)."""
-    trip, membership = _load_trip_with_expenses(db, trip_id, current_user)
+    """Remove a recorded expense (allowed for managers, the payer or the expense creator)."""
+    trip, membership = _load_trip_with_expenses(db, trip_id, current_user, lock=True)
     target = next((e for e in trip.expenses if e.expense_id == expense_id), None)
     if not target:
         raise HTTPException(
@@ -555,12 +558,12 @@ def delete_trip_expense(
         )
 
     if (
-        membership.role != "leader"
+        membership.role not in MANAGERS
         and current_user.user_id not in {target.paid_by, target.created_by}
     ):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only the Trip Leader or the member who logged/paid this expense can delete it.",
+            detail="Only a Leader, Co-leader or the member who logged/paid this expense can delete it.",
         )
 
     trip_uuid = trip.trip_id
@@ -627,7 +630,7 @@ def record_trip_settlement(
     current_user: User = Depends(get_current_user),
 ) -> TripExpensesOverviewResponse:
     """Record a debt settlement payment between two trip members."""
-    trip, membership = _load_trip_with_expenses(db, trip_id, current_user)
+    trip, membership = _load_trip_with_expenses(db, trip_id, current_user, lock=True)
     member_ids = {m.user_id for m in trip.members}
     member_names = {
         m.user_id: (m.user.full_name if m.user else "Traveler")
@@ -645,12 +648,12 @@ def record_trip_settlement(
             detail="Both payment parties must belong to this trip.",
         )
     if (
-        membership.role != "leader"
+        membership.role not in MANAGERS
         and current_user.user_id not in {payload.from_user_id, payload.to_user_id}
     ):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only the debtor, creditor, or Trip Leader can record this payment.",
+            detail="Only the debtor, creditor, Leader or Co-leader can record this payment.",
         )
 
     payment_amount = Decimal(payload.amount).quantize(Decimal("0.01"))
@@ -756,7 +759,7 @@ def undo_trip_settlement(
     current_user: User = Depends(get_current_user),
 ) -> TripExpensesOverviewResponse:
     """Undo a previously recorded settlement entry."""
-    trip, membership = _load_trip_with_expenses(db, trip_id, current_user)
+    trip, membership = _load_trip_with_expenses(db, trip_id, current_user, lock=True)
     member_names = {
         m.user_id: (m.user.full_name if m.user else "Traveler")
         for m in trip.members
@@ -771,7 +774,7 @@ def undo_trip_settlement(
             detail="Settlement record not found.",
         )
     if (
-        membership.role != "leader"
+        membership.role not in MANAGERS
         and current_user.user_id
         not in {target.from_user_id, target.to_user_id, target.recorded_by}
     ):

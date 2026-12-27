@@ -3,7 +3,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   AlertTriangle,
   Bell,
+  BookOpen,
   CloudRain,
+  ExternalLink,
   Eye,
   EyeOff,
   Lock,
@@ -16,6 +18,7 @@ import {
   X,
 } from "lucide-react"
 
+import { DiscordSetupGuideModal } from "@/components/notifications/DiscordSetupGuideModal"
 import {
   getCategoryMeta,
   formatRelativeTime,
@@ -151,7 +154,10 @@ export function TripNotificationsView({
   // Notification preferences and the Leader-only webhook field
   const [webhookInput, setWebhookInput] = useState("")
   const [initialWebhookUrl, setInitialWebhookUrl] = useState("")
+  const [inviteUrlInput, setInviteUrlInput] = useState("")
+  const [initialInviteUrl, setInitialInviteUrl] = useState("")
   const [showWebhookUrl, setShowWebhookUrl] = useState(false)
+  const [isGuideOpen, setIsGuideOpen] = useState(false)
   const [notifyMembersTrip, setNotifyMembersTrip] = useState(true)
   const [notifySchedule, setNotifySchedule] = useState(true)
   const [notifyExpenses, setNotifyExpenses] = useState(true)
@@ -192,13 +198,18 @@ export function TripNotificationsView({
     setShowWebhookUrl(false)
     setWebhookInput("")
     setInitialWebhookUrl("")
+    setInviteUrlInput("")
+    setInitialInviteUrl("")
     setDuplicateWarning(null)
   }, [tripId, trip?.role])
 
   const syncFormFromSettings = (s: TripNotificationSettings) => {
     const serverWebhook = isLeader ? s.discord_webhook_url || "" : ""
+    const serverInvite = s.discord_invite_url || ""
     setWebhookInput(serverWebhook)
     setInitialWebhookUrl(serverWebhook)
+    setInviteUrlInput(serverInvite)
+    setInitialInviteUrl(serverInvite)
     setNotifyMembersTrip(Boolean(s.notify_members_trip))
     setNotifySchedule(Boolean(s.notify_schedule))
     setNotifyExpenses(Boolean(s.notify_expenses))
@@ -395,6 +406,11 @@ export function TripNotificationsView({
     if (isLeader && trimmedInput !== initialWebhookUrl.trim()) {
       payload.discord_webhook_url = trimmedInput === "" ? null : trimmedInput
     }
+    // Only include discord_invite_url if the Leader actually modified the input
+    const trimmedInvite = inviteUrlInput.trim()
+    if (isLeader && trimmedInvite !== initialInviteUrl.trim()) {
+      payload.discord_invite_url = trimmedInvite === "" ? null : trimmedInvite
+    }
     updateSettingsMutation.mutate(payload)
   }
 
@@ -484,6 +500,7 @@ export function TripNotificationsView({
   }
 
   const webhookChanged = webhookInput.trim() !== initialWebhookUrl.trim()
+  const inviteChanged = inviteUrlInput.trim() !== initialInviteUrl.trim()
   const anyWeatherPending = weatherCheckMutation.isPending
   const activeWeatherMode = weatherCheckMutation.variables
 
@@ -518,9 +535,19 @@ export function TripNotificationsView({
               {isLeader && <div className="notif-section-block">
                 <div className="notif-section-head">
                   <h3>
-                    <Webhook size={15} /> Discord Webhook
+                    <Webhook size={15} /> Discord Integration
                   </h3>
-                  <span className="pill pill-blue">Leader only</span>
+                  <div className="notif-section-head-actions">
+                    <button
+                      type="button"
+                      className="notif-guide-btn"
+                      onClick={() => setIsGuideOpen(true)}
+                    >
+                      <BookOpen size={13} />
+                      Setup Guide
+                    </button>
+                    <span className="pill pill-blue">Leader only</span>
+                  </div>
                 </div>
                 <p className="muted">
                   Send real-time color-coded embeds to your group’s Discord
@@ -597,7 +624,59 @@ export function TripNotificationsView({
                     </button>
                   )}
                 </div>
+                <div className="notif-invite-field">
+                  <label>
+                    Discord Server Invite Link (Optional)
+                    <input
+                      type="url"
+                      value={inviteUrlInput}
+                      onChange={(e) => setInviteUrlInput(e.target.value)}
+                      placeholder="https://discord.gg/your-invite"
+                      autoComplete="off"
+                    />
+                  </label>
+                  <div className="notif-invite-meta-row">
+                    <small className="muted">
+                      Visible to all trip members so they can join your Discord
+                      server. Clear and save to remove.
+                    </small>
+                    {settings.discord_invite_url && (
+                      <a
+                        href={settings.discord_invite_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="notif-invite-open-link"
+                      >
+                        Open Invite
+                        <ExternalLink size={12} />
+                      </a>
+                    )}
+                  </div>
+                </div>
               </div>}
+
+              {!isLeader && settings.discord_invite_url && (
+                <div className="notif-section-block">
+                  <div className="notif-member-invite-box" style={{ marginTop: 0 }}>
+                    <div className="notif-member-invite-copy">
+                      <strong>Trip Discord Server</strong>
+                      <small className="muted">
+                        Join the group’s server to follow live trip updates and
+                        weather alerts.
+                      </small>
+                    </div>
+                    <a
+                      href={settings.discord_invite_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-primary notif-join-discord-btn"
+                    >
+                      Join Discord Server
+                      <ExternalLink size={14} />
+                    </a>
+                  </div>
+                </div>
+              )}
 
               <div className="notif-section-block">
                 <div className="notif-section-head">
@@ -686,8 +765,8 @@ export function TripNotificationsView({
                     <Save size={14} />
                     {updateSettingsMutation.isPending
                       ? "Saving…"
-                      : webhookChanged
-                        ? "Save Settings & Webhook"
+                      : isLeader && (webhookChanged || inviteChanged)
+                        ? "Save Settings & Discord"
                         : "Save Settings"}
                   </button>
                 </div>
@@ -783,6 +862,34 @@ export function TripNotificationsView({
                     <span>Forecast location</span>
                     <strong>{settings.weather_location_label}</strong>
                   </div>
+                )}
+              </div>
+
+              <div className="notif-member-invite-box">
+                {settings.discord_invite_url ? (
+                  <>
+                    <div className="notif-member-invite-copy">
+                      <strong>Trip Discord Server</strong>
+                      <small className="muted">
+                        Join the group’s server to follow live trip updates and
+                        weather alerts.
+                      </small>
+                    </div>
+                    <a
+                      href={settings.discord_invite_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-primary notif-join-discord-btn"
+                    >
+                      Join Discord Server
+                      <ExternalLink size={14} />
+                    </a>
+                  </>
+                ) : (
+                  <p className="notif-member-invite-hint">
+                    The Trip Leader hasn’t shared a Discord server invite link
+                    yet.
+                  </p>
                 )}
               </div>
 
@@ -962,6 +1069,11 @@ export function TripNotificationsView({
           )}
         </section>
       </div>
+
+      <DiscordSetupGuideModal
+        isOpen={isGuideOpen}
+        onClose={() => setIsGuideOpen(false)}
+      />
     </>
   )
 }

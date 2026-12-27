@@ -9,6 +9,10 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 ALLOWED_DISCORD_WEBHOOK_HOSTS = frozenset({"discord.com", "discordapp.com"})
 _DISCORD_WEBHOOK_PATH_RE = re.compile(r"^/api/webhooks/\d+/[A-Za-z0-9._-]+/?$")
+ALLOWED_DISCORD_INVITE_SHORT_HOST = "discord.gg"
+ALLOWED_DISCORD_INVITE_FULL_HOSTS = frozenset({"discord.com", "discordapp.com"})
+_DISCORD_INVITE_SHORT_PATH_RE = re.compile(r"^/[A-Za-z0-9-]+/?$")
+_DISCORD_INVITE_FULL_PATH_RE = re.compile(r"^/invite/[A-Za-z0-9-]+/?$")
 
 NotificationCategory = Literal[
     "members_trip",
@@ -80,6 +84,54 @@ def validate_discord_webhook_url(value: str | None) -> str | None:
     return cleaned.rstrip("/")
 
 
+def validate_discord_invite_url(value: str | None) -> str | None:
+    """Validate and normalize a Discord server invite URL.
+
+    Empty or whitespace-only values are normalized to None to clear the invite link.
+    """
+    if value is None:
+        return None
+    cleaned = value.strip()
+    if not cleaned:
+        return None
+    if len(cleaned) > 255:
+        raise ValueError("Discord invite URL must be at most 255 characters.")
+    if any(ch.isspace() or ord(ch) < 32 for ch in cleaned):
+        raise ValueError(
+            "Discord invite URL must not contain whitespace or control characters."
+        )
+
+    parsed = urlsplit(cleaned)
+    if parsed.scheme != "https":
+        raise ValueError("Discord invite URL must use HTTPS.")
+    if parsed.username is not None or parsed.password is not None:
+        raise ValueError("Discord invite URL must not include credentials.")
+    if parsed.port is not None:
+        raise ValueError("Discord invite URL must not specify a custom port.")
+    if parsed.query or parsed.fragment:
+        raise ValueError(
+            "Discord invite URL must not include query parameters or fragments."
+        )
+
+    host = (parsed.hostname or "").lower()
+    if host == ALLOWED_DISCORD_INVITE_SHORT_HOST:
+        if not _DISCORD_INVITE_SHORT_PATH_RE.match(parsed.path):
+            raise ValueError(
+                "Discord invite URL must match https://discord.gg/<code>."
+            )
+    elif host in ALLOWED_DISCORD_INVITE_FULL_HOSTS:
+        if not _DISCORD_INVITE_FULL_PATH_RE.match(parsed.path):
+            raise ValueError(
+                "Discord invite URL must match https://discord.com/invite/<code>."
+            )
+    else:
+        raise ValueError(
+            "Discord invite URL host must be discord.gg, discord.com, or discordapp.com."
+        )
+
+    return cleaned.rstrip("/")
+
+
 def validate_timezone_name(value: str) -> str:
     """Validate an IANA timezone identifier using the standard library ZoneInfo."""
     cleaned = value.strip()
@@ -124,11 +176,13 @@ class TripNotificationSettingsResponse(BaseModel):
     """Per-trip notification and weather settings.
 
     `discord_webhook_url` is only populated when the requester has role `"leader"`.
+    `discord_invite_url` is visible to all trip members so they can join the server.
     """
 
     trip_id: uuid.UUID
     discord_connected: bool
     discord_webhook_url: str | None = None
+    discord_invite_url: str | None = None
     notify_members_trip: bool
     notify_schedule: bool
     notify_expenses: bool
@@ -139,9 +193,10 @@ class TripNotificationSettingsResponse(BaseModel):
 
 
 class TripNotificationSettingsUpdateRequest(BaseModel):
-    """Partial update payload for trip notification and weather settings (leader only)."""
+    """Partial update payload for trip notification and weather settings."""
 
     discord_webhook_url: str | None = None
+    discord_invite_url: str | None = None
     notify_members_trip: bool | None = None
     notify_schedule: bool | None = None
     notify_expenses: bool | None = None
@@ -153,6 +208,11 @@ class TripNotificationSettingsUpdateRequest(BaseModel):
     @classmethod
     def check_webhook_url(cls, value: str | None) -> str | None:
         return validate_discord_webhook_url(value)
+
+    @field_validator("discord_invite_url")
+    @classmethod
+    def check_invite_url(cls, value: str | None) -> str | None:
+        return validate_discord_invite_url(value)
 
     @field_validator("timezone")
     @classmethod

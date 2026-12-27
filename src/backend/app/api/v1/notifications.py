@@ -53,6 +53,7 @@ def _serialize_trip_settings(
         trip_id=trip.trip_id,
         discord_connected=bool(trip.discord_webhook_url),
         discord_webhook_url=trip.discord_webhook_url if is_leader else None,
+        discord_invite_url=trip.discord_invite_url,
         notify_members_trip=bool(trip.notify_members_trip),
         notify_schedule=bool(trip.notify_schedule),
         notify_expenses=bool(trip.notify_expenses),
@@ -237,6 +238,13 @@ def update_trip_notification_settings(
         if membership.role != "leader":
             raise HTTPException(403, "Only the Leader may change the Discord webhook.")
         trip.discord_webhook_url = payload.discord_webhook_url
+    if "discord_invite_url" in fields:
+        if membership.role != "leader":
+            raise HTTPException(
+                403,
+                "Only the Leader may change the Discord invite link.",
+            )
+        trip.discord_invite_url = payload.discord_invite_url
     if "notify_members_trip" in fields and payload.notify_members_trip is not None:
         trip.notify_members_trip = payload.notify_members_trip
     if "notify_schedule" in fields and payload.notify_schedule is not None:

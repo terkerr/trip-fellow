@@ -125,8 +125,38 @@ def calculate_balances(
     }
 
 
-def optimal_transfers(balances: Mapping[UUID, MemberBalance]) -> list[Transfer]:
-    """Find a minimum-count settlement consisting of debtor-to-creditor transfers."""
+MANAGERS: frozenset[str] = frozenset({"leader", "co_leader"})
+EXACT_SOLVER_MAX_UNSETTLED = 12
+
+
+def _greedy_transfers(remaining: dict[UUID, int]) -> list[Transfer]:
+    """Deterministically settle balances for large trips by matching largest debtor & creditor."""
+    balances = dict(remaining)
+    result: list[Transfer] = []
+    while balances:
+        debtor = min(balances, key=lambda member_id: (balances[member_id], member_id))
+        creditor = min(balances, key=lambda member_id: (-balances[member_id], member_id))
+        amount = min(-balances[debtor], balances[creditor])
+        result.append(Transfer(debtor, creditor, amount))
+        balances[debtor] += amount
+        balances[creditor] -= amount
+        if not balances[debtor]:
+            del balances[debtor]
+        if not balances[creditor]:
+            del balances[creditor]
+    return result
+
+
+def optimal_transfers(
+    balances: Mapping[UUID, MemberBalance],
+    *,
+    exact_threshold: int = EXACT_SOLVER_MAX_UNSETTLED,
+) -> list[Transfer]:
+    """Find a minimum-count settlement consisting of debtor-to-creditor transfers.
+
+    Falls back to deterministic greedy matching when more than `exact_threshold`
+    members have non-zero balances to avoid exponential DFS blowup on large trips.
+    """
     remaining = {
         member_id: balance.net_minor
         for member_id, balance in balances.items()
@@ -135,6 +165,8 @@ def optimal_transfers(balances: Mapping[UUID, MemberBalance]) -> list[Transfer]:
     state = tuple(sorted(remaining.values()))
     if sum(state) != 0:
         raise InvalidLedger("Outstanding balances do not sum to zero.")
+    if len(remaining) > exact_threshold:
+        return _greedy_transfers(remaining)
 
     @cache
     def minimum_count(state: tuple[int, ...]) -> int:
@@ -197,14 +229,22 @@ def _after_payment(state: tuple[int, ...], credit: int) -> tuple[int, ...]:
 
 
 def _authorize_settlement(
-    transfer: Transfer, actor_id: UUID, member_roles: Mapping[UUID, str]
+    transfer: Transfer,
+    actor_id: UUID,
+    member_roles: Mapping[UUID, str],
+    *,
+    recorded_by: UUID | None = None,
 ) -> None:
-    """Require current membership and either leadership or a payment party."""
+    """Require current membership and either manager role, payment party, or recorder."""
     role = member_roles.get(actor_id)
     if role is None or (
-        role != "leader" and actor_id not in (transfer.debtor_id, transfer.creditor_id)
+        role not in MANAGERS
+        and actor_id not in (transfer.debtor_id, transfer.creditor_id)
+        and (recorded_by is None or actor_id != recorded_by)
     ):
-        raise PermissionError("Only the debtor, creditor, or trip leader can act on this payment.")
+        raise PermissionError(
+            "Only the debtor, creditor, Leader, or Co-leader can act on this payment."
+        )
 
 
 def confirm_transfer(
@@ -216,10 +256,12 @@ def confirm_transfer(
     payment_method: str,
     payment_date: date,
     reference: str | None = None,
+    ledger_member_ids: Collection[UUID] | None = None,
 ) -> SettlementConfirmation:
     """Validate a current transfer and prepare its confirmation audit event."""
     _authorize_settlement(transfer, actor_id, member_roles)
-    if transfer.debtor_id not in member_roles or transfer.creditor_id not in member_roles:
+    allowed_parties = member_roles if ledger_member_ids is None else ledger_member_ids
+    if transfer.debtor_id not in allowed_parties or transfer.creditor_id not in allowed_parties:
         raise SettlementConflict("Both payment parties must belong to the trip.")
     if transfer not in pending_transfers:
         raise SettlementConflict("This transfer is no longer pending.")
@@ -249,7 +291,12 @@ def reverse_settlement(
     member_roles: Mapping[UUID, str],
 ) -> SettlementReversal:
     """Prepare a single compensating event for a confirmed payment."""
-    _authorize_settlement(confirmation.transfer, actor_id, member_roles)
+    _authorize_settlement(
+        confirmation.transfer,
+        actor_id,
+        member_roles,
+        recorded_by=confirmation.actor_id,
+    )
     if confirmation.event_id in reversed_event_ids:
         raise SettlementConflict("This payment has already been reversed.")
     return SettlementReversal(uuid4(), confirmation.event_id, actor_id, datetime.now(UTC))

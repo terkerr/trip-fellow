@@ -108,6 +108,10 @@ class Trip(Base):
         String(512),
         nullable=True,
     )
+    discord_invite_url: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
+    )
     notify_members_trip: Mapped[bool] = mapped_column(
         Boolean,
         nullable=False,

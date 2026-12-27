@@ -1,9 +1,8 @@
 # Trip Fellow — Development Status
 
-**Current Milestone**: Merged Auth/OTP/Sessions/Profile/Account Lifecycle + Interactive Draft Planner (`0008_auth_otp_sessions_profile`) with Trip Roles, Invitations, Embedded Map, Shared Expenses, Gemini AI Itinerary & Dual-Channel Notifications/Open-Meteo Weather (`0005`–`0007`)
+**Current Milestone**: Merged Auth/OTP/Sessions/Profile/Account Lifecycle + Interactive Draft Planner (`0008_auth_otp_sessions_profile`), Trip Roles, Invitations, Embedded Map, Shared Expenses, Gemini AI Itinerary & Dual-Channel Notifications/Open-Meteo Weather + Discord Setup Guide & Server Invite Link (`0005`–`0009`)
 
-**Current Alembic Head**: `0008_auth_otp_sessions_profile`
-
+**Current Alembic Head**: `0009_add_discord_invite_url`
 **Last Updated**: 2026-12-27
 
 ---
@@ -23,20 +22,20 @@
   - Day-by-day Kanban board with FLIP drag-and-drop animations, manual Save/Discard draft bar (`unsaved-changes-bar` + leave-confirmation modal), Leader/Co-leader RBAC, activity comments, PDF print, and JSON export/import (Append/Replace).
 - **Trip Buddies, Shareable & Email Invitations & Role Delegation (`0007_trip_roles_and_requests`, `TripBuddiesView.tsx`, `JoinTripPage.tsx`)**
   - Enforces 1 Leader and up to 2 Co-leaders, leadership transfer, member removal, email invitations (bell + Dashboard), moderated/open share links with QR code, and join/promotion approval workflows.
-- **Shared Expenses & Personal Budget Sync (`0005_expenses_and_coords`, `expenses.py`, `TripExpensesPanel.tsx`)**
-  - PostgreSQL-backed `expenses`, `expense_splits`, and `expense_settlements`, live `my_spent / total_budget` progress, optimal settlements, and Discord balance summary shortcut.
+- **Shared Expenses & Personal Budget Sync (`0005_expenses_and_coords`, `expenses.py`, `app/expenses/`, `TripExpensesPanel.tsx`)**
+  - PostgreSQL-backed `expenses`, `expense_splits`, and `expense_settlements` with full Add/Edit (`PATCH /api/v1/trips/{trip_id}/expenses/{expense_id}` emitting `EXPENSE_UPDATED` only on real changes) and Delete flows, `Equal | Exact | Percentage` split modes, multi-currency FX conversion (`VND`, `USD`, `EUR`, `GBP`, `JPY`, `KRW`, `SGD`, `THB`, `AUD` + custom rate override), live `my_spent / total_budget` progress, optimal settlements (exact DFS `<= 12` unsettled members with greedy fallback `> 12`), former-member debt settlement, `409 Conflict` overpayment/duplicate guards, destructive confirmation modals, search/payer/category/sort filtering, formula-safe CSV export, and Discord balance summary shortcut.
 - **Gemini AI Itinerary Generation (`app/api/v1/ai.py`, `components/ai/*`)**
   - Trip requirement analysis, catalog filtering, itinerary preview, and single-notification trip creation (`POST /api/v1/ai/confirm-trip`).
-- **Dual-Channel Notifications & Open-Meteo Weather Alerts (`0006_notifications_and_weather`, `notifications.py`, `NotificationBell.tsx`, `TripNotificationsView.tsx`)**
-  - Persistent In-App notifications, optional SSRF-validated per-trip Discord Incoming Webhooks, Open-Meteo Forecast & Geocoding alerts via `APScheduler` (`ENABLE_SCHEDULER`), evening briefings, severe alert cooldowns, and manual trigger endpoints.
+- **Dual-Channel Notifications, Open-Meteo Weather Alerts & Discord Setup Guide/Invite Link (`0006_notifications_and_weather`, `0009_add_discord_invite_url`, `notifications.py`, `NotificationBell.tsx`, `TripNotificationsView.tsx`, `DiscordSetupGuideModal.tsx`)**
+  - Persistent In-App notifications, optional SSRF-validated per-trip Discord Incoming Webhooks, optional validated Discord server invite link (`discord_invite_url`, editable by Trip Leader only, visible to all trip members as a one-click **"Join Discord Server"** button), accessible English Setup Guide modal (`DiscordSetupGuideModal.tsx`), Open-Meteo Forecast & Geocoding alerts via `APScheduler` (`ENABLE_SCHEDULER`), evening briefings, severe alert cooldowns, and manual trigger endpoints.
 - **Automated Testing & Coverage Infrastructure (`scripts/testing_agents/`, `scripts/run_unit_tests.sh`, `scripts/run_system_tests.sh`)**
-  - Backend pytest & coverage agent (`test_auth_unit.py`, `test_schedule_api.py`, `test_expenses.py`, `test_buddies_expenses_map.py`, `test_catalog_coordinates.py`, `test_notifications.py`, `test_weather_notifications.py`) and Frontend Vitest + Playwright harness.
+  - Backend pytest & coverage agent (`test_auth_unit.py`, `test_schedule_api.py`, `test_expenses.py`, `test_expenses_api.py`, `test_buddies_expenses_map.py`, `test_catalog_coordinates.py`, `test_notifications.py`, `test_weather_notifications.py`) and Frontend Vitest + Playwright harness.
 
 ---
 
 ## 2. Known Limitations & Remaining Follow-ups
 
 - **Map accuracy**: The 29 estimated catalog pins use a deterministic offset near their address reference and have not been field-surveyed.
-- **Expense Ledger UI**: `ExpenseLedgerView` category filter and filtered CSV export remain to be integrated with the persisted `TripExpensesPanel` ledger, along with persisted custom categories and live FX/receipt storage.
+- **Expense Ledger Enhancements**: Persisted custom expense categories and receipt attachment storage remain pending.
 - **Route Metrics (`UC 2.12`)**: Live Mapbox routing metrics remain pending.
 - **UI Primitives**: `shadcn/ui` and Radix UI are in the target stack but not yet installed in `src/frontend/package.json`.

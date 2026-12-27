@@ -14,7 +14,7 @@ The [SAD v2.0](../analysis-and-design/TripFellow-SAD-v2.0.pdf) §4.8 shows the t
 ## 2. Implemented Schema (Actual Tables)
 
 Fifteen tables currently exist in PostgreSQL, managed by the linear Alembic revision chain:
-`0001_create_users` → `0002_create_schedule_tables` → `0003_seed_locations` → `0004_add_trip_code` → `0005_expenses_and_coords` → `0006_notifications_and_weather` → `0007_trip_roles_and_requests` → **`0008_auth_otp_sessions_profile`** *(current `alembic head`)*.
+`0001_create_users` → `0002_create_schedule_tables` → `0003_seed_locations` → `0004_add_trip_code` → `0005_expenses_and_coords` → `0006_notifications_and_weather` → `0007_trip_roles_and_requests` → `0008_auth_otp_sessions_profile` → **`0009_add_discord_invite_url`** *(current `alembic head`)*.
 
 ### Table: `users` (`0001_create_users`, extended by `0008_auth_otp_sessions_profile`)
 
@@ -52,9 +52,9 @@ Defined in `src/backend/app/models/auth.py` (`AuthSession`). Tracks server-side 
 
 Defined in `src/backend/app/models/location.py` (`Location`). Stores the 147 curated Vietnamese places seeded from `src/backend/app/data/*.json` (`DaLat.json`, `HaNoi.json`, `Hue.json`, `NhaTrang.json`, `VungTau.json`) plus custom locations. Includes `latitude`/`longitude` coordinates (118 direct pairs, 29 address-anchored estimates marked by computed `coordinates_estimated`).
 
-### Table: `trips` (`0002_create_schedule_tables` + `0004_add_trip_code` + `0006_notifications_and_weather` + `0007_trip_roles_and_requests`)
+### Table: `trips` (`0002_create_schedule_tables` + `0004_add_trip_code` + `0006_notifications_and_weather` + `0007_trip_roles_and_requests` + `0009_add_discord_invite_url`)
 
-Defined in `src/backend/app/models/trip.py` (`Trip`). Contains trip metadata, unique 8-digit `trip_code`, `invite_token`, `link_requires_approval`, optimistic `version`, and notification/weather columns (`discord_webhook_url`, `notify_members_trip`, `notify_schedule`, `notify_expenses`, `notify_weather`, `weather_briefing_hour` with `0..23` check constraint, `timezone`, `weather_lat`, `weather_lng`, `weather_location_label`).
+Defined in `src/backend/app/models/trip.py` (`Trip`). Contains trip metadata, unique 8-digit `trip_code`, `invite_token`, `link_requires_approval`, optimistic `version`, and notification/weather columns (`discord_webhook_url`, `discord_invite_url` (`VARCHAR(255)`, nullable, editable by Leader only and visible to all trip members), `notify_members_trip`, `notify_schedule`, `notify_expenses`, `notify_weather`, `weather_briefing_hour` with `0..23` check constraint, `timezone`, `weather_lat`, `weather_lng`, `weather_location_label`).
 
 ### Table: `trip_members` (`0002_create_schedule_tables` + `0007_trip_roles_and_requests`)
 

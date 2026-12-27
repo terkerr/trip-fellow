@@ -433,6 +433,20 @@ export interface ExpenseCreatePayload {
   note?: string | null
 }
 
+export interface ExpenseUpdatePayload {
+  description?: string
+  amount?: number
+  currency?: string
+  exchange_rate?: number
+  category?: string
+  paid_by_user_id?: string
+  participant_user_ids?: string[]
+  split_mode?: "equal" | "exact" | "percentage"
+  custom_splits?: Array<{ user_id: string; value: number }>
+  expense_date?: string
+  note?: string | null
+}
+
 export interface SettlementCreatePayload {
   from_user_id: string
   to_user_id: string
@@ -858,35 +872,98 @@ export const aiApi = {
     }),
 }
 
+function toFiniteNumber(value: number | string | null | undefined): number {
+  const num = Number(value ?? 0)
+  return Number.isFinite(num) ? num : 0
+}
+
+function normalizeExpensesOverview(raw: TripExpensesOverview): TripExpensesOverview {
+  return {
+    ...raw,
+    total_budget: toFiniteNumber(raw.total_budget),
+    total_spent: toFiniteNumber(raw.total_spent),
+    my_spent: toFiniteNumber(raw.my_spent),
+    expenses: (raw.expenses || []).map((exp) => ({
+      ...exp,
+      amount: toFiniteNumber(exp.amount),
+      original_amount: toFiniteNumber(exp.original_amount),
+      my_share: toFiniteNumber(exp.my_share),
+      splits: (exp.splits || []).map((sp) => ({
+        ...sp,
+        share_amount: toFiniteNumber(sp.share_amount),
+      })),
+    })),
+    balances: (raw.balances || []).map((b) => ({
+      ...b,
+      paid: toFiniteNumber(b.paid),
+      share: toFiniteNumber(b.share),
+      repayments_net: toFiniteNumber(b.repayments_net),
+      net: toFiniteNumber(b.net),
+    })),
+    suggested_transfers: (raw.suggested_transfers || []).map((tr) => ({
+      ...tr,
+      amount: toFiniteNumber(tr.amount),
+    })),
+    settlements: (raw.settlements || []).map((st) => ({
+      ...st,
+      amount: toFiniteNumber(st.amount),
+    })),
+  }
+}
+
 export const expensesApi = {
-  getOverview: (tripId: string) =>
-    apiFetch<TripExpensesOverview>(`/api/v1/trips/${tripId}/expenses`),
-  create: (tripId: string, payload: ExpenseCreatePayload) =>
-    apiFetch<TripExpensesOverview>(`/api/v1/trips/${tripId}/expenses`, {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-  delete: (tripId: string, expenseId: string) =>
-    apiFetch<TripExpensesOverview>(
-      `/api/v1/trips/${tripId}/expenses/${expenseId}`,
-      {
-        method: "DELETE",
-      },
+  getOverview: async (tripId: string) =>
+    normalizeExpensesOverview(
+      await apiFetch<TripExpensesOverview>(`/api/v1/trips/${tripId}/expenses`),
     ),
-  recordSettlement: (tripId: string, payload: SettlementCreatePayload) =>
-    apiFetch<TripExpensesOverview>(
-      `/api/v1/trips/${tripId}/expenses/settlements`,
-      {
+  create: async (tripId: string, payload: ExpenseCreatePayload) =>
+    normalizeExpensesOverview(
+      await apiFetch<TripExpensesOverview>(`/api/v1/trips/${tripId}/expenses`, {
         method: "POST",
         body: JSON.stringify(payload),
-      },
+      }),
     ),
-  undoSettlement: (tripId: string, settlementId: string) =>
-    apiFetch<TripExpensesOverview>(
-      `/api/v1/trips/${tripId}/expenses/settlements/${settlementId}`,
-      {
-        method: "DELETE",
-      },
+  update: async (
+    tripId: string,
+    expenseId: string,
+    payload: ExpenseUpdatePayload,
+  ) =>
+    normalizeExpensesOverview(
+      await apiFetch<TripExpensesOverview>(
+        `/api/v1/trips/${tripId}/expenses/${expenseId}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify(payload),
+        },
+      ),
+    ),
+  delete: async (tripId: string, expenseId: string) =>
+    normalizeExpensesOverview(
+      await apiFetch<TripExpensesOverview>(
+        `/api/v1/trips/${tripId}/expenses/${expenseId}`,
+        {
+          method: "DELETE",
+        },
+      ),
+    ),
+  recordSettlement: async (tripId: string, payload: SettlementCreatePayload) =>
+    normalizeExpensesOverview(
+      await apiFetch<TripExpensesOverview>(
+        `/api/v1/trips/${tripId}/expenses/settlements`,
+        {
+          method: "POST",
+          body: JSON.stringify(payload),
+        },
+      ),
+    ),
+  undoSettlement: async (tripId: string, settlementId: string) =>
+    normalizeExpensesOverview(
+      await apiFetch<TripExpensesOverview>(
+        `/api/v1/trips/${tripId}/expenses/settlements/${settlementId}`,
+        {
+          method: "DELETE",
+        },
+      ),
     ),
 }
 
@@ -926,6 +1003,7 @@ export interface TripNotificationSettings {
   trip_id: string
   discord_connected: boolean
   discord_webhook_url: string | null
+  discord_invite_url: string | null
   notify_members_trip: boolean
   notify_schedule: boolean
   notify_expenses: boolean
@@ -937,6 +1015,7 @@ export interface TripNotificationSettings {
 
 export interface TripNotificationSettingsUpdatePayload {
   discord_webhook_url?: string | null
+  discord_invite_url?: string | null
   notify_members_trip?: boolean
   notify_schedule?: boolean
   notify_expenses?: boolean

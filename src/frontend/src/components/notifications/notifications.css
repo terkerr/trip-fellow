@@ -437,6 +437,295 @@
   overflow-x: auto;
 }
 
+/* Discord Setup Guide button & Server Invite Link UI */
+.notif-section-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.notif-guide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: #f4f9fc;
+  color: var(--ocean);
+  font-size: 11px;
+  font-weight: 650;
+  transition: background 0.16s, border-color 0.16s, color 0.16s;
+}
+
+.notif-guide-btn:hover {
+  background: #e6f4fc;
+  border-color: var(--cerulean);
+  color: var(--navy);
+}
+
+.notif-invite-field {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed #dde7ef;
+}
+
+.notif-invite-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.notif-invite-open-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--cerulean);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.notif-invite-open-link:hover {
+  color: var(--ocean);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.notif-member-invite-box {
+  margin-top: 14px;
+  padding: 13px 14px;
+  border: 1px solid #d4e8f7;
+  border-radius: 11px;
+  background: #f4fafe;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notif-member-invite-copy strong {
+  display: block;
+  font-size: 12px;
+  color: var(--navy);
+  margin-bottom: 2px;
+}
+
+.notif-member-invite-copy small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.notif-join-discord-btn {
+  width: 100%;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.notif-member-invite-hint {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Accessible Discord Setup Guide Modal */
+.notif-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(12, 35, 58, 0.56);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.notif-modal-dialog {
+  width: 100%;
+  max-width: 580px;
+  max-height: calc(100vh - 40px);
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  color: var(--navy);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 24px 64px rgba(12, 35, 58, 0.28);
+  overflow: hidden;
+}
+
+.notif-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  background: #f8fbfd;
+}
+
+.notif-modal-title-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.notif-modal-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: #e6f4fc;
+  color: var(--ocean);
+  border: 1px solid #c5e3f6;
+}
+
+.notif-modal-header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 750;
+  color: var(--navy);
+  line-height: 1.3;
+}
+
+.notif-modal-header p {
+  margin: 3px 0 0;
+  font-size: 12px;
+}
+
+.notif-modal-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.notif-guide-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f2f9fe;
+  border: 1px solid #cde5f7;
+  color: var(--ocean);
+}
+
+.notif-guide-intro svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.notif-guide-intro strong {
+  display: block;
+  font-size: 12px;
+  color: var(--navy);
+  margin-bottom: 3px;
+}
+
+.notif-guide-intro p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.notif-guide-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notif-guide-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 13px;
+  border: 1px solid #e6edf3;
+  border-radius: 10px;
+  background: #fcfdff;
+}
+
+.notif-guide-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: var(--ocean);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+.notif-guide-steps strong {
+  display: block;
+  font-size: 12px;
+  color: var(--navy);
+  margin-bottom: 3px;
+}
+
+.notif-guide-steps p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.notif-guide-steps code {
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: #edf4f9;
+  color: var(--ocean);
+}
+
+.notif-guide-security {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+.notif-guide-security svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.notif-guide-security p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #14532d;
+}
+
+.notif-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 13px 20px;
+  border-top: 1px solid var(--border);
+  background: #f8fbfd;
+}
+
 @media (max-width: 1080px) {
   .notif-layout {
     grid-template-columns: 1fr;
@@ -455,5 +744,16 @@
 
   .notif-feed-card {
     padding: 12px 13px;
+  }
+
+  .notif-modal-backdrop {
+    padding: 12px;
+  }
+
+  .notif-modal-header,
+  .notif-modal-body,
+  .notif-modal-footer {
+    padding-left: 14px;
+    padding-right: 14px;
   }
 }

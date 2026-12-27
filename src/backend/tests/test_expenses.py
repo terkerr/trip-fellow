@@ -13,6 +13,9 @@ from app.expenses.money import (
     SplitTotalMismatch,
     allocate_expense,
     convert_expense,
+    currency_decimal_places,
+    resolve_exchange_rate,
+    to_exact_minor,
 )
 from app.expenses.settlements import (
     ExpenseAllocation,
@@ -339,3 +342,84 @@ def test_settlement_updates_only_the_selected_transfer_and_validates_payment_det
             Transfer(B, A, 99), pending_transfers=pending, actor_id=A, member_roles=ROLES,
             payment_method="Cash", payment_date=PAYMENT_DATE,
         )
+
+
+@pytest.mark.normal
+def test_co_leader_and_recorder_settlement_authorization() -> None:
+    co_leader_id = UUID(int=100)
+    roles = {A: "member", B: "member", C: "member", D: "leader", co_leader_id: "co_leader"}
+    transfer = Transfer(B, A, 100)
+
+    confirmation = confirm_transfer(
+        transfer,
+        pending_transfers=[transfer],
+        actor_id=co_leader_id,
+        member_roles=roles,
+        payment_method="Bank Transfer",
+        payment_date=PAYMENT_DATE,
+    )
+    assert confirmation.actor_id == co_leader_id
+
+    # Co-leader can also reverse a settlement.
+    reversal = reverse_settlement(
+        confirmation,
+        reversed_event_ids=[],
+        actor_id=co_leader_id,
+        member_roles=roles,
+    )
+    assert reversal.actor_id == co_leader_id
+
+    # Even if later demoted to member, the original recorder can reverse their own entry.
+    demoted_roles = {**roles, co_leader_id: "member"}
+    reversal_by_recorder = reverse_settlement(
+        confirmation,
+        reversed_event_ids=[],
+        actor_id=co_leader_id,
+        member_roles=demoted_roles,
+    )
+    assert reversal_by_recorder.actor_id == co_leader_id
+
+
+@pytest.mark.bva
+def test_optimal_transfers_greedy_fallback_for_more_than_12_unsettled_members() -> None:
+    # 14 unsettled members (> exact_threshold=12) must settle cleanly and rapidly via greedy fallback.
+    debtors = [UUID(int=200 + i) for i in range(7)]
+    creditors = [UUID(int=300 + i) for i in range(7)]
+    balances: dict[UUID, MemberBalance] = {}
+    for idx, uid in enumerate(debtors, start=1):
+        balances[uid] = MemberBalance(paid_minor=0, share_minor=idx * 100)
+    for idx, uid in enumerate(creditors, start=1):
+        balances[uid] = MemberBalance(paid_minor=idx * 100, share_minor=0)
+
+    transfers = optimal_transfers(balances)
+    assert len(transfers) > 0
+    assert len(transfers) <= len(balances) - 1
+
+    net = {uid: bal.net_minor for uid, bal in balances.items()}
+    for tr in transfers:
+        assert tr.amount_minor > 0
+        assert tr.debtor_id != tr.creditor_id
+        net[tr.debtor_id] += tr.amount_minor
+        net[tr.creditor_id] -= tr.amount_minor
+    assert all(val == 0 for val in net.values())
+
+
+@pytest.mark.normal
+@pytest.mark.error
+def test_currency_precision_and_travel_fx_rates() -> None:
+    assert currency_decimal_places("VND") == 0
+    assert currency_decimal_places("jpy") == 0
+    assert currency_decimal_places("KRW") == 0
+    assert currency_decimal_places("USD") == 2
+    assert currency_decimal_places("SGD") == 2
+
+    for code in ("KRW", "SGD", "THB", "AUD", "USD", "VND", "EUR", "GBP", "JPY"):
+        rate = resolve_exchange_rate(code, "VND")
+        assert rate > 0
+
+    with pytest.raises(ExchangeRateUnavailable):
+        resolve_exchange_rate("MYR", "VND")
+
+    assert to_exact_minor(Decimal("100000.00"), 0) == 100000
+    with pytest.raises(ValueError, match="exceeds currency precision"):
+        to_exact_minor(Decimal("100000.5"), 0)

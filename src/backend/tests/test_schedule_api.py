@@ -387,10 +387,11 @@ def test_alembic_migration_chain_is_linear_and_valid() -> None:
     script = ScriptDirectory.from_config(alembic_cfg)
 
     heads = script.get_heads()
-    assert heads == ["0008_auth_otp_sessions_profile"]
+    assert heads == ["0009_add_discord_invite_url"]
 
     revisions = [rev.revision for rev in script.walk_revisions()]
     assert revisions == [
+        "0009_add_discord_invite_url",
         "0008_auth_otp_sessions_profile",
         "0007_trip_roles_and_requests",
         "0006_notifications_and_weather",

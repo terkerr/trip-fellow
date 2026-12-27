@@ -2,12 +2,27 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from decimal import Decimal, localcontext
+from decimal import Decimal, ROUND_HALF_UP, localcontext
 from fractions import Fraction
 from typing import Literal
 from uuid import UUID
 
 SplitMode = Literal["equal", "exact", "percentage"]
+
+ZERO_DECIMAL_CURRENCIES: frozenset[str] = frozenset({"VND", "JPY", "KRW"})
+
+# Fallback conversion rates relative to USD for convenience when logging multi-currency items
+USD_RATES: dict[str, Decimal] = {
+    "USD": Decimal("1"),
+    "VND": Decimal("0.000040"),
+    "EUR": Decimal("1.08"),
+    "GBP": Decimal("1.27"),
+    "JPY": Decimal("0.00659"),
+    "KRW": Decimal("0.00073"),
+    "SGD": Decimal("0.74"),
+    "THB": Decimal("0.029"),
+    "AUD": Decimal("0.65"),
+}
 
 
 class ExchangeRateUnavailable(ValueError):
@@ -21,6 +36,43 @@ class SplitTotalMismatch(ValueError):
         self.remaining = remaining
         self.unit = unit
         super().__init__(f"Remaining allocation: {remaining:f} {unit}.")
+
+
+def currency_decimal_places(currency: str) -> int:
+    """Return the minor-unit precision for a currency code (0 for VND/JPY/KRW, else 2)."""
+    return 0 if currency.strip().upper() in ZERO_DECIMAL_CURRENCIES else 2
+
+
+def quantize_amount(amount: Decimal, decimal_places: int) -> Decimal:
+    """Round an amount half-up to the requested decimal places."""
+    quant = Decimal("1") if decimal_places == 0 else Decimal(f"1e-{decimal_places}")
+    return Decimal(amount).quantize(quant, rounding=ROUND_HALF_UP)
+
+
+def resolve_exchange_rate(
+    original_currency: str,
+    base_currency: str,
+    explicit_rate: Decimal | None = None,
+) -> Decimal:
+    """Resolve an exchange rate from original_currency to base_currency."""
+    orig_code = original_currency.strip().upper()
+    base_code = base_currency.strip().upper()
+    if orig_code == base_code:
+        return Decimal("1")
+    if explicit_rate is not None:
+        if not explicit_rate.is_finite() or explicit_rate <= 0:
+            raise ExchangeRateUnavailable("Exchange rate must be a positive finite number.")
+        return explicit_rate
+    if orig_code in USD_RATES and base_code in USD_RATES:
+        return USD_RATES[orig_code] / USD_RATES[base_code]
+    raise ExchangeRateUnavailable(
+        f"Exchange rate required to convert {orig_code} to {base_code}."
+    )
+
+
+def to_exact_minor(amount: Decimal, decimal_places: int) -> int:
+    """Convert an exact non-negative Decimal into integer minor units at the given scale."""
+    return _minor_units(amount, decimal_places)
 
 
 @dataclass(frozen=True)

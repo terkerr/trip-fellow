@@ -37,7 +37,7 @@ export function formatMoney(amount: number | string, currency = "VND"): string {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: code,
-      maximumFractionDigits: code === "JPY" ? 0 : 2,
+      maximumFractionDigits: code === "JPY" || code === "KRW" ? 0 : 2,
     }).format(value)
   } catch {
     return `${value.toLocaleString()} ${code}`

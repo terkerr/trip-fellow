@@ -16,5 +16,4 @@ src/frontend/playwright-report/
 src/frontend/test-results/
 cypress/
 cypress.config.ts
-changes_note.md
-plan_1.md
+plans/

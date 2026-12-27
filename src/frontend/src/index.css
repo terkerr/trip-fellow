@@ -176,7 +176,21 @@ footer, footer > button { font-size: 12.5px; }
 .activity-place-meta small { font-size: 12px; }
 .activity-card-bottom, .activity-card-bottom button { font-size: 12.5px; }
 .rain-label { font-size: 12px; }
-.move-day { font-size: 12.5px; max-width: 145px; }
+.move-day {
+  font-size: 12.5px;
+  font-weight: 600;
+  max-width: 160px;
+  padding: 6px 10px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--white);
+  color: var(--navy);
+  cursor: pointer;
+}
+.move-day:hover {
+  border-color: var(--cerulean);
+  background: var(--ice);
+}
 .dropzone { font-size: 13px; }
 .column-footer { font-size: 12px; }
 .route-drawer .safeguard strong { font-size: 13px; }
@@ -2536,23 +2550,28 @@ input[type="file"]::file-selector-button:hover {
 }
 
 .activity-card-controls button {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--white);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 4px;
+  cursor: pointer;
 }
 
 .activity-card-controls button:hover:not(:disabled) {
   background: var(--ice);
+  border-color: var(--cerulean);
   color: var(--cerulean);
 }
 
 .activity-card-controls button:last-child {
   width: auto;
-  padding: 0 6px;
+  min-width: 36px;
+  padding: 0 8px;
 }
 
 .activity-notes-label {

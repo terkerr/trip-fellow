@@ -149,6 +149,7 @@ export function TripEmbeddedMap({
     width: expanded ? 760 : 320,
     height: expanded ? 430 : 250,
   })
+  const [isDraggingMap, setIsDraggingMap] = useState(false)
   const fallbackCenter = useMemo<[number, number]>(() => {
     if (
       trip.destination_slug &&
@@ -382,20 +383,17 @@ export function TripEmbeddedMap({
     null
 
   return (
-    <div style={{ display: "grid", gap: "10px" }}>
+    <div className="trip-map-wrap">
       {trip.duration_days <= 4 ? (
         <div
-          className="filter-tabs"
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "6px",
-          }}
+          className="filter-tabs trip-map-tabs"
           role="tablist"
           aria-label="Filter map pins by trip day"
         >
           <button
             type="button"
+            role="tab"
+            aria-selected={selectedDay === "all"}
             className={selectedDay === "all" ? "selected" : ""}
             onClick={() => onSelectDay("all")}
           >
@@ -404,6 +402,8 @@ export function TripEmbeddedMap({
           {Array.from({ length: trip.duration_days }, (_, d) => (
             <button
               type="button"
+              role="tab"
+              aria-selected={selectedDay === d}
               key={d}
               className={`${selectedDay === d ? "selected" : ""} ${
                 todayDayIndex === d ? "map-tab-today" : ""
@@ -425,6 +425,7 @@ export function TripEmbeddedMap({
         >
           <button
             type="button"
+            aria-pressed={selectedDay === "all"}
             className={`map-all-days-btn ${selectedDay === "all" ? "selected" : ""}`}
             onClick={() => onSelectDay("all")}
           >
@@ -438,7 +439,7 @@ export function TripEmbeddedMap({
               disabled={selectedDay === 0}
               onClick={() => handleStepDay(-1)}
             >
-              <ChevronLeft size={14} />
+              <ChevronLeft size={14} aria-hidden="true" />
             </button>
             <select
               aria-label="Select trip day on map"
@@ -448,7 +449,9 @@ export function TripEmbeddedMap({
                 onSelectDay(val === "all" ? "all" : Number(val))
               }}
             >
-              <option value="all">All Days ({totalPinCount} pins)</option>
+              <option value="all">
+                All Days ({totalPinCount} {totalPinCount === 1 ? "pin" : "pins"})
+              </option>
               {Array.from({ length: trip.duration_days }, (_, d) => {
                 const info = formatDayHeader(trip.start_date, d)
                 const pins = perDayPinCounts[d] || 0
@@ -467,7 +470,7 @@ export function TripEmbeddedMap({
               disabled={selectedDay === trip.duration_days - 1}
               onClick={() => handleStepDay(1)}
             >
-              <ChevronRight size={14} />
+              <ChevronRight size={14} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -475,21 +478,13 @@ export function TripEmbeddedMap({
 
       <div
         ref={containerRef}
-        style={{
-          position: "relative",
-          width: "100%",
-          height: expanded ? "430px" : "250px",
-          borderRadius: "14px",
-          overflow: "hidden",
-          border: "1px solid var(--border)",
-          background: "#dceaf7",
-          cursor: "grab",
-          userSelect: "none",
-          touchAction: "none",
-        }}
+        className={`trip-map-canvas ${expanded ? "is-expanded" : ""} ${
+          isDraggingMap ? "is-dragging" : ""
+        }`}
         onPointerDown={(e) => {
           if ((e.target as HTMLElement).closest("button, a")) return
           e.currentTarget.setPointerCapture(e.pointerId)
+          setIsDraggingMap(true)
           dragStateRef.current = {
             startX: e.clientX,
             startY: e.clientY,
@@ -512,9 +507,11 @@ export function TripEmbeddedMap({
         }}
         onPointerUp={() => {
           dragStateRef.current = null
+          setIsDraggingMap(false)
         }}
         onPointerCancel={() => {
           dragStateRef.current = null
+          setIsDraggingMap(false)
         }}
       >
         {tiles.map((tile) => (
@@ -523,13 +520,12 @@ export function TripEmbeddedMap({
             src={tile.url}
             alt=""
             draggable={false}
+            className="trip-map-tile"
             style={{
-              position: "absolute",
               left: `${tile.left}px`,
               top: `${tile.top}px`,
               width: `${TILE_SIZE}px`,
               height: `${TILE_SIZE}px`,
-              pointerEvents: "none",
             }}
           />
         ))}
@@ -553,18 +549,15 @@ export function TripEmbeddedMap({
             <svg
               width={size.width}
               height={size.height}
-              style={{
-                position: "absolute",
-                inset: 0,
-                pointerEvents: "none",
-              }}
+              className="trip-map-route"
+              aria-hidden="true"
             >
               <polyline
                 data-testid={
                   roadPoints ? "map-osrm-road-polyline" : "map-estimate-polyline"
                 }
                 fill="none"
-                stroke="#0f5fa6"
+                stroke="var(--cerulean)"
                 strokeWidth={roadPoints ? "3.5" : "3"}
                 strokeDasharray={roadPoints ? undefined : "6 5"}
                 strokeLinecap="round"
@@ -588,6 +581,8 @@ export function TripEmbeddedMap({
             <button
               key={pin.activity.activity_id}
               type="button"
+              aria-pressed={isSelected}
+              aria-label={`Day ${pin.activity.day_index + 1}, stop ${pin.label}: ${pin.activity.title}`}
               title={`Day ${pin.activity.day_index + 1} · ${pin.activity.start_time} · ${pin.activity.title} (${pin.lat.toFixed(4)}, ${pin.lon.toFixed(4)})`}
               onClick={() => {
                 onSelectActivity(pin.activity.activity_id)
@@ -597,174 +592,82 @@ export function TripEmbeddedMap({
                   lon: pin.lon,
                 }))
               }}
+              className={`trip-map-pin ${isSelected ? "is-selected" : ""} ${
+                selectedDay === "all" ? "is-wide" : ""
+              }`}
               style={{
-                position: "absolute",
                 left: `${pin.px}px`,
                 top: `${pin.py}px`,
-                transform: `translate(-50%, -50%) scale(${isSelected ? 1.15 : 1})`,
-                minWidth: selectedDay === "all" ? "38px" : "30px",
-                height: "30px",
-                padding: "0 7px",
-                borderRadius: "999px",
-                border: "2.5px solid #ffffff",
-                background: isSelected ? "#c84b31" : pin.dayColor,
-                color: "#ffffff",
-                fontWeight: 700,
-                fontSize: "12px",
-                boxShadow: "0 4px 12px rgba(15, 35, 66, 0.35)",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-                zIndex: isSelected ? 4 : 3,
-                transition: "transform 0.15s ease",
+                background: isSelected ? "var(--terracotta)" : pin.dayColor,
               }}
             >
-              {pin.activity.location?.coordinates_estimated ? "≈ " : ""}{pin.label}
+              {pin.activity.location?.coordinates_estimated ? "≈ " : ""}
+              {pin.label}
             </button>
           )
         })}
 
-        <div
-          style={{
-            position: "absolute",
-            top: "10px",
-            right: "10px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "5px",
-            zIndex: 5,
-          }}
-        >
+        <div className="trip-map-controls">
           <button
             type="button"
+            className="trip-map-ctrl-btn"
             aria-label="Zoom in map"
+            disabled={viewport.zoom >= MAX_ZOOM}
             onClick={() =>
               setViewport((prev) => ({
                 ...prev,
                 zoom: Math.min(MAX_ZOOM, prev.zoom + 1),
               }))
             }
-            style={{
-              width: "30px",
-              height: "30px",
-              borderRadius: "8px",
-              border: "1px solid var(--border)",
-              background: "rgba(255,255,255,0.95)",
-              display: "grid",
-              placeItems: "center",
-              cursor: "pointer",
-            }}
           >
-            <Plus size={14} />
+            <Plus size={14} aria-hidden="true" />
           </button>
           <button
             type="button"
+            className="trip-map-ctrl-btn"
             aria-label="Zoom out map"
+            disabled={viewport.zoom <= MIN_ZOOM}
             onClick={() =>
               setViewport((prev) => ({
                 ...prev,
                 zoom: Math.max(MIN_ZOOM, prev.zoom - 1),
               }))
             }
-            style={{
-              width: "30px",
-              height: "30px",
-              borderRadius: "8px",
-              border: "1px solid var(--border)",
-              background: "rgba(255,255,255,0.95)",
-              display: "grid",
-              placeItems: "center",
-              cursor: "pointer",
-            }}
           >
-            <Minus size={14} />
+            <Minus size={14} aria-hidden="true" />
           </button>
           <button
             type="button"
+            className="trip-map-ctrl-btn"
             aria-label="Fit all pins"
             title="Fit pins in view"
             onClick={handleFitBounds}
-            style={{
-              width: "30px",
-              height: "30px",
-              borderRadius: "8px",
-              border: "1px solid var(--border)",
-              background: "rgba(255,255,255,0.95)",
-              display: "grid",
-              placeItems: "center",
-              cursor: "pointer",
-            }}
           >
-            <LocateFixed size={14} />
+            <LocateFixed size={14} aria-hidden="true" />
           </button>
         </div>
 
-        <div
-          style={{
-            position: "absolute",
-            left: "10px",
-            top: "10px",
-            background: "rgba(15, 35, 66, 0.85)",
-            color: "#fff",
-            padding: "4px 10px",
-            borderRadius: "999px",
-            fontSize: "12px",
-            fontWeight: 600,
-            zIndex: 5,
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "5px",
-          }}
-        >
-          <MapPin size={12} />
+        <div className="trip-map-badge">
+          <MapPin size={12} aria-hidden="true" />
           {selectedDay === "all"
-            ? `All Days · ${plottedStops.length} pins`
-            : `Day ${selectedDay + 1} · ${plottedStops.length} pins`}
+            ? `All Days · ${plottedStops.length} ${plottedStops.length === 1 ? "pin" : "pins"}`
+            : `Day ${selectedDay + 1} · ${plottedStops.length} ${plottedStops.length === 1 ? "pin" : "pins"}`}
         </div>
 
-        <div
-          style={{
-            position: "absolute",
-            right: "8px",
-            bottom: "4px",
-            background: "rgba(255,255,255,0.85)",
-            padding: "1px 6px",
-            borderRadius: "4px",
-            fontSize: "10px",
-            color: "#334155",
-            zIndex: 5,
-          }}
-        >
-          © OpenStreetMap
-        </div>
+        <div className="trip-map-attribution">© OpenStreetMap</div>
       </div>
 
       {routeMetrics.legCount >= 1 && (
         <div
           data-testid="map-route-metrics-bar"
-          style={{
-            border: "1px solid var(--border)",
-            borderRadius: "10px",
-            padding: "8px 12px",
-            background: "var(--canvas)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "10px",
-            flexWrap: "wrap",
-          }}
+          className="trip-map-metrics-bar"
         >
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              flexWrap: "wrap",
-              fontSize: "12.5px",
-            }}
-          >
-            <Route size={14} style={{ color: "var(--ocean)" }} />
+          <div className="trip-map-metrics-summary">
+            <Route
+              size={14}
+              className="trip-map-metrics-icon"
+              aria-hidden="true"
+            />
             <strong>{formatDistanceKm(routeMetrics.totalDistanceKm)}</strong>
             <span className="muted">·</span>
             <span className="muted">
@@ -774,10 +677,9 @@ export function TripEmbeddedMap({
             <span className="muted">{routeMetrics.stopCount} stops</span>
             <span
               data-testid="map-route-source-badge"
-              className={
+              className={`trip-map-metrics-badge ${
                 routeMetrics.source === "osrm" ? "pill pill-blue" : "pill pill-neutral"
-              }
-              style={{ fontSize: "11px", padding: "1px 7px" }}
+              }`}
             >
               {routeMetrics.source === "osrm" ? "OSM Road" : "Est."}
             </span>
@@ -788,17 +690,10 @@ export function TripEmbeddedMap({
               target="_blank"
               rel="noopener noreferrer"
               data-testid="map-open-google-route"
-              className="btn btn-outline"
-              style={{
-                fontSize: "12px",
-                padding: "5px 10px",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "5px",
-              }}
+              className="btn btn-outline trip-map-metrics-link"
             >
-              <Navigation size={12} /> Open Route in Google Maps{" "}
-              <ExternalLink size={11} />
+              <Navigation size={12} aria-hidden="true" /> Open Route in Google
+              Maps <ExternalLink size={11} aria-hidden="true" />
             </a>
           )}
         </div>
@@ -811,21 +706,9 @@ export function TripEmbeddedMap({
         const incomingLeg =
           activeIdx > 0 ? routeMetrics.legs[activeIdx - 1] : null
         return (
-        <div
-          style={{
-            border: "1px solid var(--border)",
-            borderRadius: "12px",
-            padding: "10px 12px",
-            background: "var(--surface)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "10px",
-            flexWrap: "wrap",
-          }}
-        >
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: "12px", color: "var(--muted)" }}>
+        <div className="trip-map-pin-card">
+          <div className="trip-map-pin-info">
+            <div className="trip-map-pin-meta">
               Pin <strong>{activePin.label}</strong> · Day{" "}
               {activePin.activity.day_index + 1} ·{" "}
               {activePin.activity.start_time}
@@ -839,14 +722,20 @@ export function TripEmbeddedMap({
                 </>
               )}
             </div>
-            <strong style={{ fontSize: "14px" }}>
+            <strong className="trip-map-pin-title">
               {activePin.activity.title}
             </strong>
-            <div style={{ fontSize: "12px", color: "var(--muted)" }}>
-              {activePin.activity.location?.coordinates_estimated
-                ? "Estimated location · Check the address before traveling"
-                : <>Lat {activePin.lat.toFixed(5)}, Lon {activePin.lon.toFixed(5)}</>}
-              <div>{activePin.activity.location?.address}</div>
+            <div className="trip-map-pin-coords">
+              {activePin.activity.location?.coordinates_estimated ? (
+                "Estimated location · Check the address before traveling"
+              ) : (
+                <>
+                  Lat {activePin.lat.toFixed(5)}, Lon {activePin.lon.toFixed(5)}
+                </>
+              )}
+              {activePin.activity.location?.address && (
+                <div>{activePin.activity.location.address}</div>
+              )}
             </div>
           </div>
           <a
@@ -855,16 +744,15 @@ export function TripEmbeddedMap({
               `https://www.google.com/maps?q=${activePin.lat},${activePin.lon}`
             }
             target="_blank"
-            rel="noreferrer"
-            className="btn btn-outline"
-            style={{ fontSize: "12px", padding: "6px 10px" }}
+            rel="noopener noreferrer"
+            className="btn btn-outline trip-map-gmaps-btn"
           >
-            Google Maps <ExternalLink size={12} />
+            Google Maps <ExternalLink size={12} aria-hidden="true" />
           </a>
         </div>
         )
       })() : (
-        <p className="muted" style={{ margin: 0, fontSize: "13px" }}>
+        <p className="muted trip-map-empty">
           {filteredActivities.length === 0
             ? `No stops scheduled for ${selectedDay === "all" ? "this trip" : `Day ${selectedDay + 1}`} yet.`
             : "Scheduled activities have no linked coordinates yet. Pick a place from the catalog to plot it on the map."}
@@ -872,10 +760,11 @@ export function TripEmbeddedMap({
       )}
 
       {unpinnedActivities.length > 0 && (
-        <small className="muted">
+        <small className="muted trip-map-unpinned">
           {unpinnedActivities.length} text-only{" "}
           {unpinnedActivities.length === 1 ? "activity has" : "activities have"}{" "}
-          no catalog coordinates ({unpinnedActivities.map((a) => a.title).join(", ")}).
+          no catalog coordinates (
+          {unpinnedActivities.map((a) => a.title).join(", ")}).
         </small>
       )}
     </div>

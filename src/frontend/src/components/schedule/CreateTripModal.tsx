@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { useMutation, useQuery } from "@tanstack/react-query"
-import { Clock, MapPin, Plus, Search, Sparkles, Star, Trash2 } from "lucide-react"
+import { Clock, Loader2, MapPin, Plus, Search, Sparkles, Star, Trash2 } from "lucide-react"
 
 import { ModalDialog } from "@/components/schedule/ModalDialog"
 import {
@@ -67,12 +67,18 @@ export function CreateTripModal({
   const [selectedPicks, setSelectedPicks] = useState<DraftPick[]>([])
   const [targetDayForAdd, setTargetDayForAdd] = useState(0)
 
-  const durationDays = useMemo(() => {
+  const rawDurationDays = useMemo(() => {
     if (!startDate || !endDate || endDate < startDate) return 1
-    return Math.min(30, diffDaysInclusive(startDate, endDate))
+    return diffDaysInclusive(startDate, endDate)
   }, [startDate, endDate])
+  const durationDays = Math.min(30, rawDurationDays)
 
-  const { data: catalogPlaces = [], isLoading: isLoadingCatalog } = useQuery({
+  const {
+    data: catalogPlaces = [],
+    isLoading: isLoadingCatalog,
+    isError: isErrorCatalog,
+    refetch: refetchCatalog,
+  } = useQuery({
     queryKey: ["locations", "catalog", catalogCity, catalogLabel, catalogSearch],
     queryFn: () =>
       locationsApi.list({
@@ -103,7 +109,7 @@ export function CreateTripModal({
     setCatalogCity(dest.city_slug)
     setCatalogLabel("all")
     if (!title.trim()) {
-      setTitle(`Khám phá ${dest.city}`)
+      setTitle(`Explore ${dest.city}`)
     }
   }
 
@@ -147,7 +153,7 @@ export function CreateTripModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (endDate < startDate) return
+    if (dateInvalid || durationInvalid) return
     const cleanedActivities: InitialActivityPayload[] =
       createMode === "catalog"
         ? selectedPicks
@@ -165,7 +171,7 @@ export function CreateTripModal({
         : []
 
     createMutation.mutate({
-      title: title.trim() || `Chuyến đi ${destination.trim()}`,
+      title: title.trim() || `Trip to ${destination.trim()}`,
       destination: destination.trim(),
       description: description.trim() || null,
       start_date: startDate,
@@ -178,7 +184,7 @@ export function CreateTripModal({
   }
 
   const dateInvalid = Boolean(startDate && endDate && endDate < startDate)
-  const durationInvalid = durationDays > 30
+  const durationInvalid = !dateInvalid && rawDurationDays > 30
   const estimatedDraftTotal = selectedPicks.reduce(
     (sum, item) => sum + Number(item.estimated_cost || 0),
     0,
@@ -191,7 +197,9 @@ export function CreateTripModal({
         ? "Could not create trip right now."
         : dateInvalid
           ? "End date must be on or after start date."
-          : ""
+          : durationInvalid
+            ? "Trip duration cannot exceed 30 days."
+            : ""
 
   return (
     <ModalDialog
@@ -256,7 +264,7 @@ export function CreateTripModal({
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Đà Lạt 3 ngày thư giãn"
+                placeholder="e.g. Đà Lạt 3 ngày — Slow Getaway"
               />
             </label>
 
@@ -283,7 +291,7 @@ export function CreateTripModal({
                       className={isActive ? "selected" : ""}
                       onClick={() => handleSelectCityPreset(dest)}
                     >
-                      <MapPin size={11} />
+                      <MapPin size={11} aria-hidden="true" />
                       {dest.city} ({dest.total_places})
                     </button>
                   )
@@ -297,6 +305,7 @@ export function CreateTripModal({
                 <input
                   type="date"
                   required
+                  aria-invalid={dateInvalid || durationInvalid || undefined}
                   value={startDate}
                   onChange={(e) => {
                     const nextStart = e.target.value
@@ -308,11 +317,13 @@ export function CreateTripModal({
                 />
               </label>
               <label>
-                End date ({durationDays} {durationDays === 1 ? "day" : "days"})
+                End date ({rawDurationDays}{" "}
+                {rawDurationDays === 1 ? "day" : "days"})
                 <input
                   type="date"
                   required
                   min={startDate}
+                  aria-invalid={dateInvalid || durationInvalid || undefined}
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
                 />
@@ -395,7 +406,7 @@ export function CreateTripModal({
               <div>
                 <span className="eyebrow">
                   {createMode === "catalog"
-                    ? "DATABASE PLACE CATALOG · NO AI NEEDED"
+                    ? "CURATED PLACE CATALOG"
                     : "MANUAL BOARD PREVIEW"}
                 </span>
                 <h3>
@@ -428,7 +439,7 @@ export function CreateTripModal({
                     ))}
                   </select>
                   <div className="catalog-search">
-                    <Search size={14} />
+                    <Search size={14} aria-hidden="true" />
                     <input
                       aria-label="Search catalog places"
                       placeholder="Search places, cafes, food…"
@@ -444,7 +455,7 @@ export function CreateTripModal({
                     className={catalogLabel === "all" ? "selected" : ""}
                     onClick={() => setCatalogLabel("all")}
                   >
-                    Tất cả
+                    All
                   </button>
                   {availableLabels.map((lbl) => (
                     <button
@@ -478,9 +489,37 @@ export function CreateTripModal({
 
                 <div className="catalog-results">
                   {isLoadingCatalog ? (
-                    <p className="muted">Loading places from database…</p>
+                    <div className="catalog-state" role="status" aria-live="polite">
+                      <Loader2 size={15} className="ai-spinner-icon" aria-hidden="true" />
+                      <span className="muted">Loading curated places…</span>
+                    </div>
+                  ) : isErrorCatalog ? (
+                    <div className="catalog-state" role="alert">
+                      <span className="muted">Could not load places right now.</span>
+                      <button
+                        type="button"
+                        className="btn btn-outline"
+                        onClick={() => void refetchCatalog()}
+                      >
+                        Retry
+                      </button>
+                    </div>
                   ) : catalogPlaces.length === 0 ? (
-                    <p className="muted">No matching places found in catalog.</p>
+                    <div className="catalog-state">
+                      <p className="muted">No matching places found in catalog.</p>
+                      {(catalogSearch.trim() || catalogLabel !== "all") && (
+                        <button
+                          type="button"
+                          className="text-button"
+                          onClick={() => {
+                            setCatalogSearch("")
+                            setCatalogLabel("all")
+                          }}
+                        >
+                          Clear search &amp; filters
+                        </button>
+                      )}
+                    </div>
                   ) : (
                     catalogPlaces.map((place) => {
                       const countAdded = selectedPicks.filter(
@@ -493,13 +532,13 @@ export function CreateTripModal({
                             <span
                               className={`category-tag ${getCategoryTagClass(place.label)}`}
                             >
-                              {place.label}
+                              {formatLabelDisplay(place.label)}
                             </span>
                           </div>
                           <div className="catalog-card-meta">
                             {place.rating !== null && (
                               <span className="rating-badge">
-                                <Star size={11} fill="currentColor" />
+                                <Star size={11} fill="currentColor" aria-hidden="true" />
                                 {place.rating.toFixed(1)}
                                 {place.review_count
                                   ? ` (${place.review_count.toLocaleString()})`
@@ -525,7 +564,7 @@ export function CreateTripModal({
                               className="btn btn-outline"
                               onClick={() => handleAddPlace(place)}
                             >
-                              <Plus size={13} />
+                              <Plus size={13} aria-hidden="true" />
                               {countAdded > 0
                                 ? `Add again (${countAdded})`
                                 : `Add to Day ${Math.min(targetDayForAdd, durationDays - 1) + 1}`}
@@ -557,7 +596,7 @@ export function CreateTripModal({
                         <div className="selected-draft-row" key={pick.localId}>
                           <div className="selected-draft-info">
                             <strong>{pick.placeName}</strong>
-                            <small>{pick.category}</small>
+                            <small>{formatLabelDisplay(pick.category || "")}</small>
                           </div>
                           <select
                             aria-label={`Day for ${pick.placeName}`}
@@ -590,7 +629,7 @@ export function CreateTripModal({
                             aria-label={`Remove ${pick.placeName}`}
                             onClick={() => handleRemovePick(pick.localId)}
                           >
-                            <Trash2 size={13} />
+                            <Trash2 size={13} aria-hidden="true" />
                           </button>
                         </div>
                       ))}
@@ -624,6 +663,7 @@ export function CreateTripModal({
               <button
                 type="button"
                 className="btn btn-outline"
+                disabled={createMutation.isPending}
                 onClick={onClose}
               >
                 Cancel

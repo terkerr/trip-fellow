@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react"
+import { useEffect, useId, useRef, type ReactNode } from "react"
 import { ArrowLeft, X } from "lucide-react"
 
 interface ModalDialogProps {
@@ -43,6 +43,8 @@ export function ModalDialog({
 }: ModalDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const mouseDownOnBackdropRef = useRef<boolean | null>(null)
+  const generatedTitleId = useId()
+  const resolvedTitleId = titleId || generatedTitleId
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -63,7 +65,7 @@ export function ModalDialog({
       ref={dialogRef}
       className="modal"
       style={maxWidth ? { maxWidth } : undefined}
-      aria-labelledby={titleId}
+      aria-labelledby={resolvedTitleId}
       onCancel={(e) => {
         e.preventDefault()
         onClose()
@@ -82,40 +84,24 @@ export function ModalDialog({
         }
       }}
     >
-      <div
-        data-testid="modal-surface"
-        style={{ width: "100%", minHeight: "100%" }}
-      >
+      <div data-testid="modal-surface" className="modal-surface-inner">
         <div className="modal-header">
-          <div
-            style={{
-              display: "flex",
-              alignItems: "flex-start",
-              gap: 12,
-              minWidth: 0,
-            }}
-          >
+          <div className="modal-header-main">
             {onBack && (
               <button
                 type="button"
-                className="icon-btn"
+                className="icon-btn modal-back-btn"
                 aria-label={backLabel}
                 title={backLabel}
                 disabled={backDisabled}
                 onClick={onBack}
-                style={{
-                  marginTop: 2,
-                  flexShrink: 0,
-                  opacity: backDisabled ? 0.45 : 1,
-                  cursor: backDisabled ? "not-allowed" : "pointer",
-                }}
               >
-                <ArrowLeft size={16} />
+                <ArrowLeft size={16} aria-hidden="true" />
               </button>
             )}
-            <div style={{ minWidth: 0 }}>
+            <div className="modal-header-text">
               <span className="eyebrow">{eyebrow}</span>
-              <h2 id={titleId}>{title}</h2>
+              <h2 id={resolvedTitleId}>{title}</h2>
             </div>
           </div>
           <button
@@ -124,7 +110,7 @@ export function ModalDialog({
             aria-label="Close dialog"
             onClick={onClose}
           >
-            <X size={16} />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
         {children}

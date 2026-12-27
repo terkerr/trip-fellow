@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { useMutation } from "@tanstack/react-query"
 
 import { ModalDialog } from "@/components/schedule/ModalDialog"
@@ -8,6 +8,7 @@ import {
   type TripDetail,
   type TripUpdatePayload,
 } from "@/lib/api"
+import { diffDaysInclusive } from "@/lib/scheduleUtils"
 
 interface EditTripModalProps {
   trip: TripDetail
@@ -52,6 +53,11 @@ export function EditTripModal({
   })
 
   const dateInvalid = Boolean(startDate && endDate && endDate < startDate)
+  const durationDays = useMemo(() => {
+    if (!startDate || !endDate || endDate < startDate) return 1
+    return diffDaysInclusive(startDate, endDate)
+  }, [startDate, endDate])
+  const durationInvalid = !dateInvalid && durationDays > 30
   const errorMessage =
     updateMutation.error instanceof ApiError
       ? updateMutation.error.message
@@ -59,20 +65,23 @@ export function EditTripModal({
         ? "Unable to update trip details."
         : dateInvalid
           ? "End date must be on or after start date."
-          : ""
+          : durationInvalid
+            ? "Trip duration cannot exceed 30 days."
+            : ""
 
   return (
     <ModalDialog
       title="Edit trip details & dates"
       eyebrow="UPDATE TRIP SETTINGS"
       titleId="edit-trip-title"
+      maxWidth="620px"
       onClose={onClose}
     >
       <form
         className="simple-form"
         onSubmit={(e) => {
           e.preventDefault()
-          if (dateInvalid) return
+          if (dateInvalid || durationInvalid) return
           if (draftMode && onDraftSave) {
             onDraftSave({
               title: title.trim(),
@@ -112,16 +121,18 @@ export function EditTripModal({
             <input
               type="date"
               required
+              aria-invalid={dateInvalid || durationInvalid || undefined}
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
             />
           </label>
           <label>
-            End date
+            End date ({durationDays} {durationDays === 1 ? "day" : "days"})
             <input
               type="date"
               required
               min={startDate}
+              aria-invalid={dateInvalid || durationInvalid || undefined}
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
             />
@@ -183,19 +194,24 @@ export function EditTripModal({
         {draftMode && (
           <p className="ai-inline-note">
             Changes are staged in your local draft. Click{" "}
-            <strong>Save Changes</strong> on the planner board to persist to the
-            database.
+            <strong>Save Changes</strong> on the planner board to save them to
+            this trip.
           </p>
         )}
 
         <div className="modal-actions">
-          <button type="button" className="btn btn-outline" onClick={onClose}>
+          <button
+            type="button"
+            className="btn btn-outline"
+            disabled={updateMutation.isPending}
+            onClick={onClose}
+          >
             Cancel
           </button>
           <button
             type="submit"
             className="btn btn-primary"
-            disabled={updateMutation.isPending || dateInvalid}
+            disabled={updateMutation.isPending || dateInvalid || durationInvalid}
           >
             {updateMutation.isPending
               ? "Saving…"

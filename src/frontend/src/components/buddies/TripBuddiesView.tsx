@@ -9,17 +9,22 @@ import {
   type TripRole,
 } from "@/lib/api"
 import "./crew.css"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
-  Link2,
+  AlertTriangle,
+  Check,
   Copy,
+  Crown,
+  Link2,
   LogOut,
   MailPlus,
   RefreshCw,
   Shield,
   ShieldAlert,
+  ShieldCheck,
   UserMinus,
+  Users,
 } from "lucide-react"
 import { QRCodeSVG } from "qrcode.react"
 
@@ -38,10 +43,66 @@ function initialsOf(name: string): string {
     name
       .trim()
       .split(/\s+/)
+      .filter(Boolean)
       .map((part) => part[0] || "")
       .join("")
       .slice(0, 2)
       .toUpperCase() || "TF"
+  )
+}
+
+function RoleBadge({ role }: { role: TripRole }) {
+  if (role === "leader") {
+    return (
+      <span className="pill crew-role-badge crew-role-leader">
+        <Crown size={12} aria-hidden="true" />
+        {roleLabels[role]}
+      </span>
+    )
+  }
+  if (role === "co_leader") {
+    return (
+      <span className="pill crew-role-badge crew-role-co-leader">
+        <ShieldCheck size={12} aria-hidden="true" />
+        {roleLabels[role]}
+      </span>
+    )
+  }
+  return (
+    <span className="pill crew-role-badge crew-role-member">
+      {roleLabels[role]}
+    </span>
+  )
+}
+
+function CrewAvatar({ member }: { member: TripMember }) {
+  const [imgFailed, setImgFailed] = useState(false)
+  useEffect(() => {
+    setImgFailed(false)
+  }, [member.avatar_url])
+
+  const roleToneClass =
+    member.role === "leader"
+      ? "is-leader"
+      : member.role === "co_leader"
+        ? "is-co-leader"
+        : "is-member"
+
+  if (member.avatar_url && !imgFailed) {
+    return (
+      <img
+        src={member.avatar_url}
+        alt={member.full_name}
+        onError={() => setImgFailed(true)}
+        className={`crew-initials crew-avatar-img ${roleToneClass}`}
+      />
+    )
+  }
+
+  return (
+    <span className={`crew-initials ${roleToneClass}`} aria-hidden="true">
+      {initialsOf(member.full_name)}
+    </span>
   )
 }
 
@@ -55,6 +116,8 @@ export function TripBuddiesView({
   const queryClient = useQueryClient()
   const [inviteEmail, setInviteEmail] = useState("")
   const [mode, setMode] = useState<"email" | "link">("email")
+  const [copiedLink, setCopiedLink] = useState(false)
+  const copyTimerRef = useRef<number | null>(null)
   const [transfer, setTransfer] = useState<TripMember | null>(null)
   const [removeTarget, setRemoveTarget] = useState<TripMember | null>(null)
   const [rotate, setRotate] = useState(false)
@@ -66,10 +129,19 @@ export function TripBuddiesView({
   const [showLeaveModal, setShowLeaveModal] = useState(false)
   const [selectedSuccessorId, setSelectedSuccessorId] = useState("")
 
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current)
+      }
+    }
+  }, [])
+
   const {
     data: trip,
     isLoading,
     error,
+    refetch: refetchTrip,
   } = useQuery({
     queryKey: ["trip", tripRef],
     queryFn: () => tripsApi.get(tripRef),
@@ -160,8 +232,13 @@ export function TripBuddiesView({
 
   if (isLoading) {
     return (
-      <div className="surface" style={{ marginTop: "12px" }}>
-        <p className="muted">Loading travel buddies from PostgreSQL…</p>
+      <div
+        className="surface trip-loading-card planner-state-card"
+        role="status"
+        aria-live="polite"
+      >
+        <div className="auth-loading-spinner" aria-hidden="true" />
+        <p className="muted">Loading travel buddies…</p>
       </div>
     )
   }
@@ -169,26 +246,36 @@ export function TripBuddiesView({
   if (error || !trip) {
     const isForbidden = error instanceof ApiError && error.status === 403
     return (
-      <div className="surface" style={{ marginTop: "12px" }}>
-        <h2 style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <ShieldAlert size={20} />
+      <div className="surface planner-state-card" role="alert">
+        <h2 className="planner-error-title">
+          <ShieldAlert size={20} aria-hidden="true" />
           {isForbidden
             ? "Access restricted — Invitation required"
             : "Unable to load trip workspace"}
         </h2>
-        <p className="muted" style={{ marginTop: "6px" }}>
+        <p className="muted planner-error-desc">
           {error instanceof ApiError
             ? error.message
             : "This trip workspace could not be found."}
         </p>
-        <button
-          type="button"
-          className="btn btn-outline"
-          style={{ marginTop: "14px" }}
-          onClick={onBackToTrips}
-        >
-          ← Back to My Trips
-        </button>
+        <div className="button-row planner-error-actions">
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={onBackToTrips}
+          >
+            ← Back to My Trips
+          </button>
+          {!isForbidden && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => void refetchTrip()}
+            >
+              Retry
+            </button>
+          )}
+        </div>
       </div>
     )
   }
@@ -220,16 +307,35 @@ export function TripBuddiesView({
     )
   }
 
+  const handleCopyLink = async () => {
+    if (!link) return
+    try {
+      await navigator.clipboard.writeText(link)
+      setCopiedLink(true)
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current)
+      }
+      copyTimerRef.current = window.setTimeout(() => setCopiedLink(false), 2200)
+      onNotify("Invitation link copied.")
+    } catch {
+      onNotify("Select and copy the invitation link manually.")
+    }
+  }
+
   return (
     <>
       <div className="page-heading">
         <div>
           <div className="eyebrow">TRAVEL BUDDIES</div>
           <h1>{trip.title}</h1>
-          <p>
-            {trip.members.length}{" "}
-            {trip.members.length === 1 ? "traveler" : "travelers"} · Your role:{" "}
-            <strong>{roleLabels[trip.role]}</strong>
+          <p className="crew-heading-meta">
+            <span>
+              {trip.members.length}{" "}
+              {trip.members.length === 1 ? "traveler" : "travelers"}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>Your role:</span>
+            <RoleBadge role={trip.role} />
           </p>
         </div>
         {others.length > 0 && (
@@ -237,26 +343,44 @@ export function TripBuddiesView({
             type="button"
             className="btn btn-outline"
             onClick={() => {
+              leaveMutation.reset()
               setSelectedSuccessorId(others[0].user_id)
               setShowLeaveModal(true)
             }}
           >
-            <LogOut size={15} /> Leave trip
+            <LogOut size={15} aria-hidden="true" /> Leave trip
           </button>
         )}
       </div>
+
       <div className={"crew-layout" + (manager ? "" : " crew-readonly")}>
         <section className="surface crew-roster">
           <div className="section-title">
-            <h2>Travelers</h2>
+            <h2>Travelers ({trip.members.length})</h2>
             <span className="pill pill-blue">{coCount}/2 Co-leaders</span>
           </div>
+
           {manager && full && (
             <p className="crew-hint">
               Both Co-leader positions are filled. The Leader can free a
               position by changing a role.
             </p>
           )}
+
+          {trip.members.length === 1 && (
+            <div className="crew-solo-banner">
+              <Users size={18} aria-hidden="true" />
+              <div>
+                <strong>Just you so far</strong>
+                <p>
+                  {manager
+                    ? "Invite travel buddies by email or share the invite link to collaborate on this trip."
+                    : "Other travelers invited to this trip will appear here."}
+                </p>
+              </div>
+            </div>
+          )}
+
           {trip.members.map((member) => {
             const self = member.user_id === currentUser?.user_id
             const manageable =
@@ -268,16 +392,21 @@ export function TripBuddiesView({
             )
             return (
               <div key={member.user_id} className="buddy-row">
-                <span className="crew-initials">
-                  {initialsOf(member.full_name)}
-                </span>
+                <CrewAvatar member={member} />
                 <div className="crew-person">
-                  <strong>
-                    {member.full_name}
-                    {self ? " (you)" : ""}
-                  </strong>
+                  <div className="crew-person-head">
+                    <strong>
+                      {member.full_name}
+                      {self ? " (you)" : ""}
+                    </strong>
+                    {manageable && <RoleBadge role={member.role} />}
+                  </div>
                   <small>{member.email}</small>
-                  {nominated && <small>Awaiting Leader approval</small>}
+                  {nominated && (
+                    <span className="pill pill-amber crew-nominated-pill">
+                      Awaiting Leader approval
+                    </span>
+                  )}
                 </div>
                 {manageable ? (
                   <div className="crew-actions">
@@ -305,59 +434,67 @@ export function TripBuddiesView({
                     </select>
                     <button
                       type="button"
-                      className="btn btn-danger-outline"
+                      className="btn btn-danger-outline crew-remove-btn"
                       disabled={busy}
                       aria-label={"Remove " + member.full_name}
+                      title={"Remove " + member.full_name}
                       onClick={() => setRemoveTarget(member)}
                     >
-                      <UserMinus size={15} />
+                      <UserMinus size={15} aria-hidden="true" />
                     </button>
                   </div>
                 ) : (
-                  <span
-                    className={
-                      "pill " +
-                      (member.role === "member" ? "pill-neutral" : "pill-blue")
-                    }
-                  >
-                    {roleLabels[member.role]}
-                  </span>
+                  <RoleBadge role={member.role} />
                 )}
               </div>
             )
           })}
-          <div className="safeguard">
-            <Shield size={18} />
+
+          <div className="safeguard crew-permissions-card">
+            <Shield size={18} aria-hidden="true" />
             <div>
               <strong>Trip permissions</strong>
               <p>
-                Everyone can view trip totals, log expenses and comment.
+                Everyone can view trip totals, log expenses, and comment.
                 Co-leaders can edit the itinerary, manage invitations, remove
-                Members and nominate Co-leaders.
+                Members, and nominate Co-leaders.
               </p>
               <p>
                 Only the Leader can appoint or demote Co-leaders, transfer
-                leadership or delete this trip.
+                leadership, or delete this trip.
               </p>
             </div>
           </div>
         </section>
+
         {manager && (
           <aside className="crew-tools">
             {requests.length > 0 && (
               <section className="surface">
-                <h2>Pending requests · {requests.length}</h2>
+                <div className="section-title crew-card-heading">
+                  <h2>Pending requests</h2>
+                  <span className="pill pill-amber">{requests.length}</span>
+                </div>
                 {requests.map((r) => {
                   const nomination = r.kind === "promotion"
                   return (
                     <div key={r.request_id} className="crew-request">
-                      <strong>{r.full_name}</strong>
-                      <small>{r.email}</small>
-                      <small>
-                        {nomination
-                          ? "Nominated for Co-leader by " + r.requested_by_name
-                          : "Wants to join via link"}
-                      </small>
+                      <div className="crew-request-meta">
+                        <div className="crew-person-head">
+                          <strong>{r.full_name}</strong>
+                          <span
+                            className={`pill ${nomination ? "pill-blue" : "pill-amber"}`}
+                          >
+                            {nomination ? "Co-leader nomination" : "Join request"}
+                          </span>
+                        </div>
+                        <small>{r.email}</small>
+                        <small>
+                          {nomination
+                            ? "Nominated by " + r.requested_by_name
+                            : "Requested to join via invite link"}
+                        </small>
+                      </div>
                       {!nomination || isLeader ? (
                         <div className="crew-actions">
                           <button
@@ -382,6 +519,11 @@ export function TripBuddiesView({
                             type="button"
                             className="btn btn-primary"
                             disabled={busy || (nomination && full)}
+                            title={
+                              nomination && full
+                                ? "Both Co-leader slots are currently filled"
+                                : undefined
+                            }
                             onClick={() =>
                               run(
                                 () =>
@@ -398,33 +540,45 @@ export function TripBuddiesView({
                           </button>
                         </div>
                       ) : (
-                        <small>Waiting for the Leader</small>
+                        <small className="crew-waiting-note">
+                          Waiting for the Leader to decide
+                        </small>
                       )}
                     </div>
                   )
                 })}
               </section>
             )}
+
             <section className="surface">
               <h2>Invite travelers</h2>
-              <div className="segments crew-options">
+              <div
+                className="segments crew-options"
+                role="tablist"
+                aria-label="Invitation method"
+              >
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={mode === "email"}
                   aria-pressed={mode === "email"}
                   className={mode === "email" ? "selected" : ""}
                   onClick={() => setMode("email")}
                 >
-                  <MailPlus size={15} /> By email
+                  <MailPlus size={15} aria-hidden="true" /> By email
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={mode === "link"}
                   aria-pressed={mode === "link"}
                   className={mode === "link" ? "selected" : ""}
                   onClick={() => setMode("link")}
                 >
-                  <Link2 size={15} /> By link
+                  <Link2 size={15} aria-hidden="true" /> By link
                 </button>
               </div>
+
               {mode === "email" ? (
                 <>
                   <p className="crew-hint">
@@ -432,7 +586,7 @@ export function TripBuddiesView({
                     signed in with this email.
                   </p>
                   <form
-                    className="crew-request"
+                    className="crew-request crew-email-form"
                     onSubmit={(e) => {
                       e.preventDefault()
                       run(
@@ -461,34 +615,47 @@ export function TripBuddiesView({
                       type="submit"
                       disabled={busy || !inviteEmail.trim()}
                     >
-                      Send invitation
+                      {action.isPending ? "Sending…" : "Send invitation"}
                     </button>
                   </form>
-                  {pending.length > 0 && (
-                    <h3>Awaiting reply · {pending.length}</h3>
-                  )}
-                  {pending.map((i) => (
-                    <div key={i.invitation_id} className="buddy-row">
-                      <div className="crew-person">{i.invited_email}</div>
-                      <button
-                        type="button"
-                        className="btn btn-outline"
-                        disabled={busy}
-                        onClick={() =>
-                          run(
-                            () =>
-                              tripsApi.revokeEmailInvite(
-                                trip.trip_id,
-                                i.invitation_id,
-                              ),
-                            "Invitation revoked.",
-                          )
-                        }
-                      >
-                        Revoke
-                      </button>
+
+                  <div className="crew-pending-block">
+                    <div className="section-title crew-pending-title">
+                      <h3>Awaiting reply</h3>
+                      <span className="pill pill-neutral">{pending.length}</span>
                     </div>
-                  ))}
+                    {pending.length === 0 ? (
+                      <p className="muted crew-empty-inline">
+                        No pending email invitations yet.
+                      </p>
+                    ) : (
+                      pending.map((i) => (
+                        <div key={i.invitation_id} className="buddy-row crew-pending-row">
+                          <div className="crew-person">
+                            <strong>{i.invited_email}</strong>
+                            <small>Pending email invitation</small>
+                          </div>
+                          <button
+                            type="button"
+                            className="btn btn-outline"
+                            disabled={busy}
+                            onClick={() =>
+                              run(
+                                () =>
+                                  tripsApi.revokeEmailInvite(
+                                    trip.trip_id,
+                                    i.invitation_id,
+                                  ),
+                                "Invitation revoked.",
+                              )
+                            }
+                          >
+                            Revoke
+                          </button>
+                        </div>
+                      ))
+                    )}
+                  </div>
                 </>
               ) : (
                 <>
@@ -505,62 +672,88 @@ export function TripBuddiesView({
                         )
                       }}
                     />
-                    Require approval to join
+                    <span>Require approval to join</span>
                   </label>
                   <p className="crew-hint">
                     {trip.link_requires_approval
                       ? "A Leader or Co-leader must approve link requests. Personal email invitations are already approved."
                       : "Anyone signed in with this link can join as a Member."}
                   </p>
-                  <div className="crew-request">
-                    <QRCodeSVG
-                      value={link}
-                      size={118}
-                      title="Trip invitation"
-                    />
-                    <input
-                      aria-label="Trip invitation link"
-                      readOnly
-                      value={link}
-                      onFocus={(e) => e.target.select()}
-                    />
-                    <div className="crew-actions">
+                  {link ? (
+                    <div className="crew-request crew-link-panel">
+                      <div className="crew-qr-frame">
+                        <QRCodeSVG
+                          value={link}
+                          size={128}
+                          title="Trip invitation QR code"
+                        />
+                        <small>Scan to join this trip</small>
+                      </div>
+                      <input
+                        aria-label="Trip invitation link"
+                        readOnly
+                        value={link}
+                        onFocus={(e) => e.target.select()}
+                      />
+                      <div className="crew-actions crew-link-actions">
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={handleCopyLink}
+                        >
+                          {copiedLink ? (
+                            <>
+                              <Check size={14} aria-hidden="true" /> Copied
+                            </>
+                          ) : (
+                            <>
+                              <Copy size={14} aria-hidden="true" /> Copy link
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-outline"
+                          disabled={busy}
+                          onClick={() => setRotate(true)}
+                        >
+                          <RefreshCw size={14} aria-hidden="true" /> New link
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="crew-empty-inline">
+                      <p className="muted">
+                        No active invitation link yet. Generate a link to share
+                        with your group.
+                      </p>
                       <button
                         type="button"
                         className="btn btn-primary"
-                        onClick={async () => {
-                          try {
-                            await navigator.clipboard.writeText(link)
-                            onNotify("Link copied.")
-                          } catch {
-                            onNotify(
-                              "Select and copy the invitation link manually.",
-                            )
-                          }
-                        }}
-                      >
-                        <Copy size={14} /> Copy link
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-outline"
                         disabled={busy}
-                        onClick={() => setRotate(true)}
+                        onClick={() =>
+                          run(
+                            () => tripsApi.regenerateInvite(trip.trip_id),
+                            "New link created.",
+                          )
+                        }
                       >
-                        <RefreshCw size={14} /> New link
+                        <RefreshCw size={14} aria-hidden="true" /> Generate link
                       </button>
                     </div>
-                  </div>
+                  )}
                 </>
               )}
             </section>
           </aside>
         )}
       </div>
+
       {manager && (transfer || removeTarget || rotate) && (
         <ModalDialog
-          eyebrow="TRAVEL BUDDIES"
-          maxWidth="470px"
+          eyebrow="TRAVEL BUDDIES · CONFIRMATION"
+          titleId="crew-confirm-title"
+          maxWidth="490px"
           onClose={closeDialog}
           title={
             transfer
@@ -570,54 +763,76 @@ export function TripBuddiesView({
                 : "Replace invitation link?"
           }
         >
-          <p>
-            {transfer
-              ? "Only one Leader is allowed. " +
-                transfer.full_name +
-                " will become Leader and you will become a Member."
-              : removeTarget
-                ? removeTarget.full_name + " will lose access to this trip."
-                : "The previous link will stop working and all pending link requests will be canceled. Email invitations will remain valid."}
-          </p>
-          <div className="modal-actions">
-            <button
-              className="btn btn-outline"
-              onClick={closeDialog}
-              type="button"
-            >
-              Cancel
-            </button>
-            <button
-              className="btn btn-primary"
-              disabled={busy}
-              type="button"
-              onClick={() => {
-                if (transfer)
-                  run(
-                    () =>
-                      tripsApi.updateMemberRole(
-                        trip.trip_id,
-                        transfer.user_id,
-                        "leader",
-                        true,
-                      ),
-                    "Leadership transferred.",
-                  )
-                else if (removeTarget)
-                  run(
-                    () =>
-                      tripsApi.removeMember(trip.trip_id, removeTarget.user_id),
-                    "Traveler removed.",
-                  )
-                else
-                  run(
-                    () => tripsApi.regenerateInvite(trip.trip_id),
-                    "New link created.",
-                  )
-              }}
-            >
-              Confirm
-            </button>
+          <div className="simple-form">
+            <div className="safeguard warning crew-modal-safeguard">
+              <AlertTriangle size={18} aria-hidden="true" />
+              <div>
+                <strong>
+                  {transfer
+                    ? "You will step down as Trip Leader"
+                    : removeTarget
+                      ? `Remove ${removeTarget.full_name} from "${trip.title}"`
+                      : "Existing link will stop working immediately"}
+                </strong>
+                <p>
+                  {transfer
+                    ? `Only one Leader is allowed. ${transfer.full_name} will become Leader and your role will change to Member.`
+                    : removeTarget
+                      ? `${removeTarget.full_name} (${removeTarget.email}) will immediately lose access to this trip. Existing expense records remain preserved.`
+                      : "The previous link will stop working and all pending link requests will be canceled. Personal email invitations will remain valid."}
+                </p>
+              </div>
+            </div>
+            <div className="modal-actions">
+              <button
+                className="btn btn-outline"
+                disabled={busy}
+                onClick={closeDialog}
+                type="button"
+              >
+                Cancel
+              </button>
+              <button
+                className="btn btn-primary"
+                disabled={busy}
+                type="button"
+                onClick={() => {
+                  if (transfer)
+                    run(
+                      () =>
+                        tripsApi.updateMemberRole(
+                          trip.trip_id,
+                          transfer.user_id,
+                          "leader",
+                          true,
+                        ),
+                      "Leadership transferred.",
+                    )
+                  else if (removeTarget)
+                    run(
+                      () =>
+                        tripsApi.removeMember(
+                          trip.trip_id,
+                          removeTarget.user_id,
+                        ),
+                      "Traveler removed.",
+                    )
+                  else
+                    run(
+                      () => tripsApi.regenerateInvite(trip.trip_id),
+                      "New link created.",
+                    )
+                }}
+              >
+                {action.isPending
+                  ? transfer
+                    ? "Transferring…"
+                    : removeTarget
+                      ? "Removing…"
+                      : "Replacing…"
+                  : "Confirm"}
+              </button>
+            </div>
           </div>
         </ModalDialog>
       )}
@@ -626,65 +841,88 @@ export function TripBuddiesView({
         <ModalDialog
           eyebrow="LEAVE TRIP WORKSPACE"
           title={`Leave "${trip.title}"?`}
+          titleId="leave-trip-modal-title"
           onClose={() => setShowLeaveModal(false)}
           maxWidth="520px"
         >
-          {isLeader ? (
-            <div style={{ display: "grid", gap: "12px" }}>
-              <p className="muted">
-                You are currently the sole Trip Leader. Select a teammate to
-                promote to <strong>Trip Leader</strong> before leaving:
-              </p>
-              <label>
-                New Trip Leader
-                <select
-                  value={selectedSuccessorId}
-                  onChange={(e) => setSelectedSuccessorId(e.target.value)}
-                  style={{ marginTop: "6px", width: "100%" }}
-                >
-                  {others.map((m) => (
-                    <option key={m.user_id} value={m.user_id}>
-                      {m.full_name} ({m.email})
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          ) : (
-            <p className="muted">
-              Once you leave, you will no longer be able to open this trip
-              unless you join again. Shared expenses you were part of remain
-              preserved in the group ledger.
-            </p>
-          )}
+          <div className="simple-form">
+            {isLeader ? (
+              <div className="stack crew-leave-body">
+                <div className="safeguard warning crew-modal-safeguard">
+                  <AlertTriangle size={18} aria-hidden="true" />
+                  <div>
+                    <strong>Leadership transfer required</strong>
+                    <p>
+                      You are currently the sole Trip Leader. Choose a teammate
+                      to take over as Trip Leader before leaving.
+                    </p>
+                  </div>
+                </div>
+                <label>
+                  New Trip Leader
+                  <select
+                    value={selectedSuccessorId}
+                    onChange={(e) => setSelectedSuccessorId(e.target.value)}
+                  >
+                    {others.map((m) => (
+                      <option key={m.user_id} value={m.user_id}>
+                        {m.full_name} · {roleLabels[m.role]} ({m.email})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            ) : (
+              <div className="safeguard warning crew-modal-safeguard">
+                <AlertTriangle size={18} aria-hidden="true" />
+                <div>
+                  <strong>You will lose access to this trip</strong>
+                  <p>
+                    Once you leave, you will need a new invitation to rejoin.
+                    Shared expenses you were part of remain preserved in the
+                    group ledger.
+                  </p>
+                </div>
+              </div>
+            )}
 
-          <div className="modal-actions" style={{ marginTop: "18px" }}>
-            <button
-              type="button"
-              className="btn btn-outline"
-              onClick={() => setShowLeaveModal(false)}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={
-                leaveMutation.isPending || (isLeader && !selectedSuccessorId)
-              }
-              onClick={() =>
-                leaveMutation.mutate({
-                  tripId: trip.trip_id,
-                  newLeaderId: isLeader ? selectedSuccessorId : null,
-                })
-              }
-            >
-              {leaveMutation.isPending
-                ? "Leaving…"
-                : isLeader
-                  ? "Transfer Leader & Leave"
-                  : "Confirm Leave Trip"}
-            </button>
+            {leaveMutation.isError && (
+              <p className="field-error" role="alert">
+                {leaveMutation.error instanceof ApiError
+                  ? leaveMutation.error.message
+                  : "Could not leave this trip right now."}
+              </p>
+            )}
+
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="btn btn-outline"
+                disabled={leaveMutation.isPending}
+                onClick={() => setShowLeaveModal(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={
+                  leaveMutation.isPending || (isLeader && !selectedSuccessorId)
+                }
+                onClick={() =>
+                  leaveMutation.mutate({
+                    tripId: trip.trip_id,
+                    newLeaderId: isLeader ? selectedSuccessorId : null,
+                  })
+                }
+              >
+                {leaveMutation.isPending
+                  ? "Leaving…"
+                  : isLeader
+                    ? "Transfer Leader & Leave"
+                    : "Confirm Leave Trip"}
+              </button>
+            </div>
           </div>
         </ModalDialog>
       )}

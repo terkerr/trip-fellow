@@ -8,10 +8,12 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  CloudSun,
   Download,
   Edit3,
   ExternalLink,
   Globe,
+  Loader2,
   MapPin,
   MessageSquare,
   Phone,
@@ -51,6 +53,7 @@ import {
   diffDaysInclusive,
   formatDateRange,
   formatDayHeader,
+  formatLabelDisplay,
   formatMinutesToTime,
   formatMoney,
   getCategoryTagClass,
@@ -248,6 +251,7 @@ export function PlannerView({
     data: remoteTrip,
     isLoading,
     error,
+    refetch: refetchTrip,
   } = useQuery({
     queryKey: ["trip", tripId],
     queryFn: () => tripsApi.get(tripId),
@@ -551,7 +555,11 @@ export function PlannerView({
     [trip, selectedActivityId],
   )
 
-  const { data: comments = [] } = useQuery({
+  const {
+    data: comments = [],
+    isLoading: isLoadingComments,
+    isError: isErrorComments,
+  } = useQuery({
     queryKey: ["activity-comments", tripId, selectedActivity?.activity_id],
     queryFn: () =>
       activitiesApi.listComments(tripId, selectedActivity!.activity_id),
@@ -722,7 +730,7 @@ export function PlannerView({
       refreshTrip(updated)
       setPendingImport(null)
       setShowExportModal(false)
-      onNotify("Itinerary imported and saved to PostgreSQL.")
+      onNotify("Itinerary imported and saved.")
     },
     onError: (err) => {
       onNotify(err instanceof ApiError ? err.message : "Import failed.")
@@ -741,7 +749,12 @@ export function PlannerView({
 
   if (isLoading && !trip) {
     return (
-      <div className="surface" style={{ marginTop: "12px" }}>
+      <div
+        className="surface trip-loading-card planner-state-card"
+        role="status"
+        aria-live="polite"
+      >
+        <div className="auth-loading-spinner" aria-hidden="true" />
         <p className="muted">Loading trip itinerary…</p>
       </div>
     )
@@ -750,26 +763,32 @@ export function PlannerView({
   if (error || !trip) {
     const isForbidden = error instanceof ApiError && error.status === 403
     return (
-      <div className="surface" style={{ marginTop: "12px" }}>
-        <h2 style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <ShieldAlert size={20} />
+      <div className="surface planner-state-card" role="alert">
+        <h2 className="planner-error-title">
+          <ShieldAlert size={20} aria-hidden="true" />
           {isForbidden
             ? "Access restricted — Invitation required"
             : "Unable to open itinerary"}
         </h2>
-        <p className="muted">
+        <p className="muted planner-error-desc">
           {error instanceof ApiError
             ? error.message
             : "This trip workspace could not be loaded."}
         </p>
-        <button
-          type="button"
-          className="btn btn-outline"
-          style={{ marginTop: "14px" }}
-          onClick={onBack}
-        >
-          ← Back to My Trips
-        </button>
+        <div className="button-row planner-error-actions">
+          <button type="button" className="btn btn-outline" onClick={onBack}>
+            ← Back to My Trips
+          </button>
+          {!isForbidden && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => void refetchTrip()}
+            >
+              Retry
+            </button>
+          )}
+        </div>
       </div>
     )
   }
@@ -1055,8 +1074,8 @@ export function PlannerView({
     setEditingActivity(null)
     onNotify(
       overlapCount > 0
-        ? `Staged in draft (overlaps with ${overlapCount} stop${overlapCount > 1 ? "s" : ""}). Click Save Changes to persist.`
-        : "Staged in draft — click Save Changes to persist.",
+        ? `Staged in draft (overlaps with ${overlapCount} stop${overlapCount > 1 ? "s" : ""}). Click Save Changes to save.`
+        : "Staged in draft — click Save Changes to save.",
     )
   }
 
@@ -1084,7 +1103,7 @@ export function PlannerView({
     setDraftTrip(buildDraftTripSnapshot(trip, clampedActivities, merged))
     if (anyClamped) setReorderDirty(true)
     setShowEditTrip(false)
-    onNotify("Trip details staged in draft — click Save Changes to persist.")
+    onNotify("Trip details staged in draft — click Save Changes to save.")
   }
 
   const openActivityDetails = (act: ActivityItem, dayIndex: number) => {
@@ -1155,50 +1174,56 @@ export function PlannerView({
         <button type="button" onClick={handleBackClick}>
           My Trips
         </button>
-        <span>/</span>
-        <strong>{trip.title}</strong>
+        <span aria-hidden="true">/</span>
+        <strong className="planner-breadcrumb-title" title={trip.title}>
+          {trip.title}
+        </strong>
         <span className="sync-pill">
           <span
             className={`pill ${isDirty ? "pill-amber" : "pill-blue"}`}
             data-testid="planner-save-status"
           >
-            <span className="status-dot" />{" "}
+            <span className="status-dot" aria-hidden="true" />{" "}
             {isDirty
               ? `Unsaved changes (${pendingChangesCount})`
-              : "Saved in PostgreSQL"}
+              : "All changes saved"}
           </span>
         </span>
       </div>
 
       <div className="page-heading">
-        <div>
+        <div className="planner-heading-copy">
           <div className="eyebrow">
             INTERACTIVE SCHEDULE PLANNER · {trip.destination.toUpperCase()}
           </div>
           <h1>{trip.title}</h1>
-          <p>
-            {formatDateRange(trip.start_date, trip.end_date)} ·{" "}
-            {trip.duration_days} {trip.duration_days === 1 ? "day" : "days"} ·{" "}
-            {trip.activity_count} activities · My Budget{" "}
-            <strong>
-              {formatMoney(Number(trip.my_spent || 0), trip.base_currency)} /{" "}
-              {formatMoney(trip.total_budget, trip.base_currency)}
-            </strong>{" "}
-            ·{" "}
-            <span className="pill pill-green">Trip total · {formatMoney(trip.total_spent, trip.base_currency)}</span>{" "}
-            {todayDayIndex !== null && (
-              <>
+          <p className="planner-heading-meta">
+            <span>
+              {formatDateRange(trip.start_date, trip.end_date)} ·{" "}
+              {trip.duration_days} {trip.duration_days === 1 ? "day" : "days"} ·{" "}
+              {trip.activity_count}{" "}
+              {trip.activity_count === 1 ? "activity" : "activities"} · My Budget{" "}
+              <strong>
+                {formatMoney(Number(trip.my_spent || 0), trip.base_currency)} /{" "}
+                {formatMoney(trip.total_budget, trip.base_currency)}
+              </strong>
+            </span>
+            <span className="planner-heading-pills">
+              <span className="pill pill-green">
+                Trip total · {formatMoney(trip.total_spent, trip.base_currency)}
+              </span>
+              {todayDayIndex !== null && (
                 <span
                   className="pill pill-today"
                   data-testid="trip-in-progress-pill"
                 >
                   <span className="today-pulse-dot" aria-hidden="true" />
                   In Progress · Day {todayDayIndex + 1} of {trip.duration_days}
-                </span>{" "}
-              </>
-            )}
-            <span className={`pill ${canEdit ? "pill-blue" : "pill-amber"}`}>
-              {roleLabels[trip.role]}
+                </span>
+              )}
+              <span className={`pill ${canEdit ? "pill-blue" : "pill-amber"}`}>
+                {roleLabels[trip.role]}
+              </span>
             </span>
           </p>
         </div>
@@ -1211,7 +1236,7 @@ export function PlannerView({
                 className="btn btn-outline"
                 onClick={() => setShowEditTrip(true)}
               >
-                <Edit3 size={14} /> Edit Trip
+                <Edit3 size={14} aria-hidden="true" /> Edit Trip
               </button>
               {trip.role === "leader" && (
                 <button
@@ -1219,7 +1244,7 @@ export function PlannerView({
                   className="btn btn-danger-outline"
                   onClick={() => setShowDeleteConfirm(true)}
                 >
-                  <Trash2 size={14} /> Delete
+                  <Trash2 size={14} aria-hidden="true" /> Delete
                 </button>
               )}
             </>
@@ -1229,7 +1254,8 @@ export function PlannerView({
             className="btn btn-outline"
             onClick={() => setShowExportModal(true)}
           >
-            <Download size={14} /> {canEdit ? "Export / Import" : "Export"}
+            <Download size={14} aria-hidden="true" />{" "}
+            {canEdit ? "Export / Import" : "Export"}
           </button>
           {canEdit && (
             <button
@@ -1240,17 +1266,18 @@ export function PlannerView({
                 setActivityModalDay(focusedDay)
               }}
             >
-              <Plus size={15} /> New Activity
+              <Plus size={15} aria-hidden="true" /> New Activity
             </button>
           )}
         </div>
       </div>
 
       <div className="planner-controls">
-        <div>
+        <div className="planner-controls-primary">
           <div className="segments">
             <button
               type="button"
+              aria-pressed={!mapFull}
               className={!mapFull ? "selected" : ""}
               onClick={() => setMapFull(false)}
             >
@@ -1258,6 +1285,7 @@ export function PlannerView({
             </button>
             <button
               type="button"
+              aria-pressed={mapFull}
               className={mapFull ? "selected" : ""}
               onClick={() => setMapFull(true)}
             >
@@ -1265,19 +1293,22 @@ export function PlannerView({
             </button>
           </div>
           <span className="muted desktop-only">
-            {trip.duration_days > 3
-              ? "Drag cards to board edges to auto-scroll, or drop onto any day chip below."
-              : "Drag cards across days or pick curated places from the database."}
+            {!canEdit
+              ? "Viewing itinerary in read-only mode. Click any stop for details and comments."
+              : trip.duration_days > 3
+                ? "Drag cards to board edges to auto-scroll, or drop onto any day chip below."
+                : "Drag cards across days or pick curated places from the catalog."}
           </span>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+        <div className="planner-controls-secondary">
           <button
             type="button"
             className="text-button"
+            aria-expanded={drawerOpen}
             onClick={() => setDrawerOpen((prev) => !prev)}
           >
-            <Route size={15} />
+            <Route size={15} aria-hidden="true" />
             {drawerOpen ? "Hide" : "Show"} details &amp; comments
           </button>
         </div>
@@ -1435,15 +1466,14 @@ export function PlannerView({
             ref={kanbanRef}
             data-testid="planner-kanban"
             className={`kanban ${trip.duration_days > 3 ? "kanban-scroll" : ""} ${
-              trip.duration_days === 1 ? "kanban-single" : ""
+              trip.duration_days === 1
+                ? "kanban-single"
+                : trip.duration_days === 2
+                  ? "kanban-cols-2"
+                  : trip.duration_days === 3
+                    ? "kanban-cols-3"
+                    : ""
             } ${isPanningBoard ? "is-panning" : ""}`}
-            style={
-              trip.duration_days === 2 || trip.duration_days === 3
-                ? {
-                    gridTemplateColumns: `repeat(${trip.duration_days}, minmax(0, 1fr))`,
-                  }
-                : undefined
-            }
             onScroll={updateBoardScrollEdges}
             onPointerDown={(e) => {
               if (trip.duration_days <= 3 || e.button !== 0) return
@@ -1623,7 +1653,7 @@ export function PlannerView({
                               selectedActivity?.activity_id === act.activity_id
                                 ? "selected-card"
                                 : ""
-                            } ${isDragging ? "dragging" : ""} ${
+                            } ${!canEdit ? "is-readonly" : ""} ${isDragging ? "dragging" : ""} ${
                               dropPos === "before" ? "drop-before" : ""
                             } ${dropPos === "after" ? "drop-after" : ""} ${
                               justMovedId === act.activity_id ? "just-moved" : ""
@@ -1674,9 +1704,15 @@ export function PlannerView({
                             }}
                           >
                             <div className="activity-card-top">
-                              <span className="drag-handle" aria-hidden="true">
-                                ⠿
-                              </span>
+                              {canEdit && (
+                                <span
+                                  className="drag-handle"
+                                  aria-hidden="true"
+                                  title="Drag to reorder or move across days"
+                                >
+                                  ⠿
+                                </span>
+                              )}
                               <time>
                                 {act.start_time}
                                 {act.end_time ? ` – ${act.end_time}` : ""}
@@ -1684,7 +1720,7 @@ export function PlannerView({
                               <span
                                 className={`category-tag ${getCategoryTagClass(act.category)}`}
                               >
-                                {act.category}
+                                {formatLabelDisplay(act.category)}
                               </span>
                               {canEdit && (
                                 <button
@@ -1704,7 +1740,7 @@ export function PlannerView({
                             <h3>{act.title}</h3>
 
                             <p>
-                              <MapPin size={12} />
+                              <MapPin size={12} aria-hidden="true" />
                               <span>
                                 {act.location?.address ||
                                   act.location_name ||
@@ -1712,13 +1748,21 @@ export function PlannerView({
                               </span>
                             </p>
 
-                            {act.location?.rating != null && (
+                            {(act.location?.rating != null || act.is_outdoor) && (
                               <div className="activity-place-meta">
-                                <span className="rating-badge">
-                                  <Star size={10} fill="currentColor" />
-                                  {act.location.rating.toFixed(1)}
-                                </span>
-                                {act.location.opening_hours?.[0] && (
+                                {act.location?.rating != null && (
+                                  <span className="rating-badge">
+                                    <Star size={10} fill="currentColor" aria-hidden="true" />
+                                    {act.location.rating.toFixed(1)}
+                                  </span>
+                                )}
+                                {act.is_outdoor && (
+                                  <span className="outdoor-badge">
+                                    <CloudSun size={11} aria-hidden="true" />
+                                    Outdoor
+                                  </span>
+                                )}
+                                {act.location?.opening_hours?.[0] && (
                                   <small>{act.location.opening_hours[0]}</small>
                                 )}
                               </div>
@@ -1964,36 +2008,36 @@ export function PlannerView({
                         <a
                           href={selectedActivity.location.google_maps_url}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                         >
-                          Google Maps <ExternalLink size={11} />
+                          Google Maps <ExternalLink size={11} aria-hidden="true" />
                         </a>
                       )}
                       {selectedActivity.location.website && (
                         <a
                           href={selectedActivity.location.website}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                         >
-                          <Globe size={11} /> Website
+                          <Globe size={11} aria-hidden="true" /> Website
                         </a>
                       )}
                       {selectedActivity.location.menu_url && (
                         <a
                           href={selectedActivity.location.menu_url}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                         >
-                          Menu <ExternalLink size={11} />
+                          Menu <ExternalLink size={11} aria-hidden="true" />
                         </a>
                       )}
                       {selectedActivity.location.booking_url && (
                         <a
                           href={selectedActivity.location.booking_url}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                         >
-                          Booking <ExternalLink size={11} />
+                          Booking <ExternalLink size={11} aria-hidden="true" />
                         </a>
                       )}
                     </div>
@@ -2015,74 +2059,121 @@ export function PlannerView({
             <div className="drawer-comments">
               <div className="section-title">
                 <h3>Activity Comments</h3>
-                <MessageSquare size={15} />
+                <MessageSquare size={15} aria-hidden="true" />
               </div>
               <small>
                 On {selectedActivity ? selectedActivity.title : "your trip"}
               </small>
 
               {selectedActivity &&
-                isDraftActivityId(selectedActivity.activity_id) ? (
-                <p className="muted" style={{ marginTop: "10px" }}>
+              isDraftActivityId(selectedActivity.activity_id) ? (
+                <p className="muted drawer-comment-notice">
                   Save your trip changes first to post comments on this new
                   activity.
                 </p>
+              ) : isLoadingComments ? (
+                <p
+                  className="muted drawer-comment-notice"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <Loader2
+                    size={13}
+                    className="ai-spinner-icon"
+                    aria-hidden="true"
+                  />{" "}
+                  Loading comments…
+                </p>
+              ) : isErrorComments ? (
+                <p className="field-error" role="alert">
+                  Could not load comments right now.
+                </p>
               ) : comments.length === 0 ? (
-                <p className="muted" style={{ marginTop: "10px" }}>
+                <p className="muted drawer-comment-notice">
                   No notes yet. Start the conversation below.
                 </p>
               ) : (
-                comments.map((c) => (
-                  <div className="comment" key={c.comment_id}>
-                    <span className="avatar avatar-small">
-                      {c.author_name
-                        .split(" ")
-                        .map((part) => part[0])
-                        .join("")
-                        .slice(0, 2)
-                        .toUpperCase()}
-                    </span>
-                    <div>
-                      <strong>
-                        {c.author_name}
-                        <small>
-                          {new Date(c.created_at).toLocaleString()}
-                        </small>
-                      </strong>
-                      <p>{c.content}</p>
+                comments.map((c) => {
+                  const createdDate = new Date(c.created_at)
+                  const formattedTime = Number.isNaN(createdDate.getTime())
+                    ? ""
+                    : createdDate.toLocaleString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })
+                  return (
+                    <div className="comment" key={c.comment_id}>
+                      <span className="avatar avatar-small">
+                        {c.author_name
+                          .split(" ")
+                          .filter(Boolean)
+                          .map((part) => part[0])
+                          .join("")
+                          .slice(0, 2)
+                          .toUpperCase()}
+                      </span>
+                      <div>
+                        <strong>
+                          {c.author_name}
+                          {formattedTime && (
+                            <small title={createdDate.toLocaleString()}>
+                              {formattedTime}
+                            </small>
+                          )}
+                        </strong>
+                        <p>{c.content}</p>
+                      </div>
                     </div>
-                  </div>
-                ))
+                  )
+                })
+              )}
+
+              {commentMutation.isError && (
+                <p className="field-error" role="alert">
+                  {commentMutation.error instanceof ApiError
+                    ? commentMutation.error.message
+                    : "Could not post comment. Please try again."}
+                </p>
               )}
 
               {selectedActivity &&
                 !isDraftActivityId(selectedActivity.activity_id) && (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault()
-                    if (!commentText.trim()) return
-                    commentMutation.mutate({
-                      activityId: selectedActivity.activity_id,
-                      content: commentText.trim(),
-                    })
-                  }}
-                >
-                  <input
-                    required
-                    aria-label="Add a comment"
-                    placeholder="Leave a note on this stop…"
-                    value={commentText}
-                    onChange={(e) => setCommentText(e.target.value)}
-                  />
-                  <button
-                    type="submit"
-                    aria-label="Send comment"
-                    disabled={commentMutation.isPending}
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      if (!commentText.trim()) return
+                      commentMutation.mutate({
+                        activityId: selectedActivity.activity_id,
+                        content: commentText.trim(),
+                      })
+                    }}
                   >
-                    <ArrowRight size={15} />
-                  </button>
-                </form>
-              )}
+                    <input
+                      required
+                      aria-label="Add a comment"
+                      placeholder="Leave a note on this stop…"
+                      value={commentText}
+                      onChange={(e) => setCommentText(e.target.value)}
+                    />
+                    <button
+                      type="submit"
+                      aria-label="Send comment"
+                      disabled={commentMutation.isPending}
+                    >
+                      {commentMutation.isPending ? (
+                        <Loader2
+                          size={14}
+                          className="ai-spinner-icon"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <ArrowRight size={15} aria-hidden="true" />
+                      )}
+                    </button>
+                  </form>
+                )}
             </div>
           </aside>
         )}
@@ -2098,27 +2189,44 @@ export function PlannerView({
             </h3>
           </div>
           {routePreviewBox}
-          <div className="route-stops" style={{ marginTop: "14px" }}>
-            {focusedDayActivities.map((act, i) => (
-              <div
-                key={act.activity_id}
-                onClick={() => setSelectedActivityId(act.activity_id)}
-                style={{ cursor: "pointer" }}
-              >
-                <span className="transfer-number">{i + 1}</span>
-                <strong>
-                  {mapDay === "all" ? `Day ${act.day_index + 1} · ` : ""}
-                  {act.start_time} · {act.title}
-                </strong>
-                <small>
-                  {act.location?.address || act.location_name || trip.destination}
-                  {act.location?.coordinates_estimated ? " (estimated location)" : act.location?.latitude != null &&
-                  act.location?.longitude != null
-                    ? ` (${act.location.latitude.toFixed(4)}, ${act.location.longitude.toFixed(4)})`
-                    : ""}
-                </small>
-              </div>
-            ))}
+          <div className="route-stops route-stops-list">
+            {focusedDayActivities.length === 0 ? (
+              <p className="muted">
+                No stops scheduled for{" "}
+                {mapDay === "all" ? "this trip" : `Day ${mapDay + 1}`} yet.
+              </p>
+            ) : (
+              focusedDayActivities.map((act, i) => {
+                const isSelected =
+                  selectedActivity?.activity_id === act.activity_id
+                return (
+                  <button
+                    type="button"
+                    key={act.activity_id}
+                    aria-pressed={isSelected}
+                    className={`route-stop-btn ${isSelected ? "selected" : ""}`}
+                    onClick={() => setSelectedActivityId(act.activity_id)}
+                  >
+                    <span className="transfer-number">{i + 1}</span>
+                    <strong>
+                      {mapDay === "all" ? `Day ${act.day_index + 1} · ` : ""}
+                      {act.start_time} · {act.title}
+                    </strong>
+                    <small>
+                      {act.location?.address ||
+                        act.location_name ||
+                        trip.destination}
+                      {act.location?.coordinates_estimated
+                        ? " (estimated location)"
+                        : act.location?.latitude != null &&
+                            act.location?.longitude != null
+                          ? ` (${act.location.latitude.toFixed(4)}, ${act.location.longitude.toFixed(4)})`
+                          : ""}
+                    </small>
+                  </button>
+                )
+              })
+            )}
           </div>
         </section>
       )}
@@ -2137,9 +2245,7 @@ export function PlannerView({
                 {pendingChangesCount} unsaved{" "}
                 {pendingChangesCount === 1 ? "change" : "changes"}
               </strong>{" "}
-              <span>
-                — click Save Changes to apply your updates to the database.
-              </span>
+              <span>— click Save Changes to save your updates.</span>
             </div>
           </div>
           <div className="unsaved-changes-actions">
@@ -2180,6 +2286,8 @@ export function PlannerView({
         <ModalDialog
           title="You have unsaved changes"
           eyebrow="UNSAVED TRIP EDITS"
+          titleId="leave-confirm-title"
+          maxWidth="520px"
           onClose={() => setShowLeaveConfirm(false)}
         >
           <div className="simple-form">
@@ -2192,6 +2300,7 @@ export function PlannerView({
               <button
                 type="button"
                 className="btn btn-outline"
+                disabled={saveDraftMutation.isPending}
                 onClick={() => setShowLeaveConfirm(false)}
               >
                 Keep Editing
@@ -2199,6 +2308,7 @@ export function PlannerView({
               <button
                 type="button"
                 className="btn btn-danger-outline"
+                disabled={saveDraftMutation.isPending}
                 onClick={() => {
                   resetDraft()
                   setShowLeaveConfirm(false)
@@ -2276,6 +2386,8 @@ export function PlannerView({
         <ModalDialog
           title="Your schedule, wherever you go."
           eyebrow="EXPORT / IMPORT ITINERARY"
+          titleId="export-import-title"
+          maxWidth="620px"
           onClose={() => {
             setPendingImport(null)
             setShowExportModal(false)
@@ -2286,8 +2398,8 @@ export function PlannerView({
               <div>
                 <strong>Export PDF or portable JSON</strong>
                 <p>
-                  Print a formatted itinerary PDF or download/re-import a Trip
-                  Fellow JSON file into PostgreSQL.
+                  Print a formatted itinerary PDF or download and re-import a
+                  Trip Fellow JSON file into your trip workspace.
                 </p>
               </div>
             </div>
@@ -2479,17 +2591,28 @@ export function PlannerView({
         <ModalDialog
           title={`Delete "${trip.title}"?`}
           eyebrow="DELETE TRIP WORKSPACE"
+          titleId="delete-trip-confirm-title"
+          maxWidth="520px"
           onClose={() => setShowDeleteConfirm(false)}
         >
           <div className="simple-form">
             <p className="muted">
-              This will permanently remove the trip and all{" "}
-              {trip.activity_count} scheduled activities from the database.
+              This will permanently remove this trip and all{" "}
+              {trip.activity_count} scheduled{" "}
+              {trip.activity_count === 1 ? "activity" : "activities"}.
             </p>
+            {deleteTripMutation.isError && (
+              <p className="field-error" role="alert">
+                {deleteTripMutation.error instanceof ApiError
+                  ? deleteTripMutation.error.message
+                  : "Could not delete trip right now."}
+              </p>
+            )}
             <div className="modal-actions">
               <button
                 type="button"
                 className="btn btn-outline"
+                disabled={deleteTripMutation.isPending}
                 onClick={() => setShowDeleteConfirm(false)}
               >
                 Cancel

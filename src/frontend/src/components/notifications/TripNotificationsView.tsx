@@ -19,6 +19,7 @@ import {
 } from "lucide-react"
 
 import { DiscordSetupGuideModal } from "@/components/notifications/DiscordSetupGuideModal"
+import { ModalDialog } from "@/components/schedule/ModalDialog"
 import {
   getCategoryMeta,
   formatRelativeTime,
@@ -158,6 +159,8 @@ export function TripNotificationsView({
   const [initialInviteUrl, setInitialInviteUrl] = useState("")
   const [showWebhookUrl, setShowWebhookUrl] = useState(false)
   const [isGuideOpen, setIsGuideOpen] = useState(false)
+  const [showDisconnectConfirm, setShowDisconnectConfirm] = useState(false)
+  const [markingId, setMarkingId] = useState<string | null>(null)
   const [notifyMembersTrip, setNotifyMembersTrip] = useState(true)
   const [notifySchedule, setNotifySchedule] = useState(true)
   const [notifyExpenses, setNotifyExpenses] = useState(true)
@@ -170,6 +173,7 @@ export function TripNotificationsView({
     data: trip,
     isLoading: isLoadingTrip,
     error: tripError,
+    refetch: refetchTrip,
   } = useQuery({
     queryKey: ["trip", tripRef],
     queryFn: () => tripsApi.get(tripRef),
@@ -186,6 +190,7 @@ export function TripNotificationsView({
     data: settings,
     isLoading: isLoadingSettings,
     error: settingsError,
+    refetch: refetchSettings,
   } = useQuery({
     queryKey: ["trip-notification-settings", tripId, trip?.role],
     queryFn: () => notificationsApi.getTripSettings(tripId),
@@ -235,6 +240,7 @@ export function TripNotificationsView({
     data: firstPage,
     isLoading: isLoadingFeed,
     error: feedError,
+    refetch: refetchFeed,
   } = useQuery({
     queryKey: ["trip-notifications", tripId, categoryFilter],
     queryFn: () =>
@@ -283,6 +289,7 @@ export function TripNotificationsView({
       )
       syncFormFromSettings(cleanSettings)
       setDuplicateWarning(warning || null)
+      setShowDisconnectConfirm(false)
       if (
         "discord_webhook_url" in sentPayload &&
         (sentPayload.discord_webhook_url === null ||
@@ -348,8 +355,10 @@ export function TripNotificationsView({
   })
 
   const markReadMutation = useMutation({
-    mutationFn: (notificationId: string) =>
-      notificationsApi.markRead(notificationId),
+    mutationFn: (notificationId: string) => {
+      setMarkingId(notificationId)
+      return notificationsApi.markRead(notificationId)
+    },
     onSuccess: (updated) => {
       // Update first-page cache across current filter immediately
       queryClient.setQueryData<NotificationFeedResponse>(
@@ -389,6 +398,9 @@ export function TripNotificationsView({
           ? err.message
           : "Could not mark notification as read.",
       )
+    },
+    onSettled: () => {
+      setMarkingId(null)
     },
   })
 
@@ -464,7 +476,12 @@ export function TripNotificationsView({
 
   if (isLoadingTrip || isLoadingSettings) {
     return (
-      <div className="surface" style={{ marginTop: "12px" }}>
+      <div
+        className="surface trip-loading-card planner-state-card"
+        role="status"
+        aria-live="polite"
+      >
+        <div className="auth-loading-spinner" aria-hidden="true" />
         <p className="muted">Loading notification settings and history…</p>
       </div>
     )
@@ -475,26 +492,39 @@ export function TripNotificationsView({
     const isForbidden =
       activeError instanceof ApiError && activeError.status === 403
     return (
-      <div className="surface" style={{ marginTop: "12px" }}>
-        <h2 style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <ShieldAlert size={20} />
+      <div className="surface planner-state-card" role="alert">
+        <h2 className="planner-error-title">
+          <ShieldAlert size={20} aria-hidden="true" />
           {isForbidden
             ? "Access restricted — Invitation required"
             : "Unable to load notifications"}
         </h2>
-        <p className="muted" style={{ marginTop: "6px" }}>
+        <p className="muted planner-error-desc">
           {activeError instanceof ApiError
             ? activeError.message
             : "This trip's notifications could not be loaded."}
         </p>
-        <button
-          type="button"
-          className="btn btn-outline"
-          style={{ marginTop: "14px" }}
-          onClick={onBackToTrips}
-        >
-          ← Back to My Trips
-        </button>
+        <div className="button-row planner-error-actions">
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={onBackToTrips}
+          >
+            ← Back to My Trips
+          </button>
+          {!isForbidden && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => {
+                void refetchTrip()
+                void refetchSettings()
+              }}
+            >
+              Retry
+            </button>
+          )}
+        </div>
       </div>
     )
   }
@@ -617,9 +647,9 @@ export function TripNotificationsView({
                       type="button"
                       className="btn btn-danger-outline"
                       disabled={updateSettingsMutation.isPending}
-                      onClick={handleDisconnectDiscord}
+                      onClick={() => setShowDisconnectConfirm(true)}
                     >
-                      <Unplug size={14} />
+                      <Unplug size={14} aria-hidden="true" />
                       Disconnect
                     </button>
                   )}
@@ -816,13 +846,13 @@ export function TripNotificationsView({
                 </div>
 
                 <div className="notif-attribution">
-                  <CloudRain size={13} />
+                  <CloudRain size={13} aria-hidden="true" />
                   <span>
                     Weather data by{" "}
                     <a
                       href="https://open-meteo.com/"
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                     >
                       Open-Meteo.com
                     </a>
@@ -945,13 +975,15 @@ export function TripNotificationsView({
           </div>
 
           <div
-            className="filter-tabs"
-            style={{ flexWrap: "wrap", marginTop: "6px" }}
+            className="filter-tabs notif-filter-tabs"
+            role="group"
+            aria-label="Filter notifications by category"
           >
             {CATEGORY_FILTERS.map((filter) => (
               <button
                 key={filter.value || "all"}
                 type="button"
+                aria-pressed={categoryFilter === filter.value}
                 className={categoryFilter === filter.value ? "selected" : ""}
                 onClick={() => setCategoryFilter(filter.value)}
               >
@@ -961,36 +993,58 @@ export function TripNotificationsView({
           </div>
 
           {isLoadingFeed ? (
-            <div style={{ padding: "28px 0" }}>
+            <div
+              className="notif-feed-loading"
+              role="status"
+              aria-live="polite"
+            >
+              <div className="notif-spinner" aria-hidden="true" />
               <p className="muted">Loading trip notifications…</p>
             </div>
           ) : feedError ? (
-            <div className="safeguard warning" style={{ marginTop: "14px" }}>
-              <AlertTriangle size={18} />
-              <div>
+            <div className="safeguard warning notif-feed-error" role="alert">
+              <AlertTriangle size={18} aria-hidden="true" />
+              <div className="notif-feed-error-body">
                 <strong>Unable to load notification history</strong>
                 <p>
                   {feedError instanceof ApiError
                     ? feedError.message
                     : "Please refresh and try again."}
                 </p>
+                <button
+                  type="button"
+                  className="btn btn-outline notif-retry-btn"
+                  onClick={() => void refetchFeed()}
+                >
+                  Retry
+                </button>
               </div>
             </div>
           ) : displayedItems.length === 0 ? (
-            <div className="empty-state" style={{ marginTop: "16px", padding: "36px 20px" }}>
-              <Bell size={24} />
+            <div className="empty-state notif-empty-state">
+              <Bell size={26} aria-hidden="true" />
               <h3>No notifications in this view</h3>
               <p>
                 {categoryFilter
                   ? "Try switching back to All categories to see other trip activity."
                   : "Updates about members, schedule, expenses, and weather will appear here."}
               </p>
+              {categoryFilter && (
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  onClick={() => setCategoryFilter("")}
+                >
+                  Show all categories
+                </button>
+              )}
             </div>
           ) : (
             <>
               <div className="notif-feed-list">
                 {displayedItems.map((item) => {
                   const meta = getCategoryMeta(item.category)
+                  const isItemMarking = markingId === item.notification_id
                   const canMarkRead = !item.is_read && !markReadMutation.isPending
                   return (
                     <article
@@ -1006,7 +1060,7 @@ export function TripNotificationsView({
                         className={`notif-unread-dot ${!item.is_read ? "active" : ""}`}
                         aria-hidden="true"
                       />
-                      <div style={{ flex: 1, minWidth: 0 }}>
+                      <div className="notif-feed-body">
                         <div className="notif-feed-title-row">
                           <span className={`pill ${meta.pillClass}`}>
                             {meta.label}
@@ -1035,7 +1089,7 @@ export function TripNotificationsView({
                                 markReadMutation.mutate(item.notification_id)
                               }}
                             >
-                              Mark read
+                              {isItemMarking ? "Marking…" : "Mark read"}
                             </button>
                           )}
                         </div>
@@ -1069,6 +1123,50 @@ export function TripNotificationsView({
           )}
         </section>
       </div>
+
+      {showDisconnectConfirm && (
+        <ModalDialog
+          eyebrow="DISCORD INTEGRATION"
+          title="Disconnect Discord webhook?"
+          titleId="disconnect-discord-title"
+          maxWidth="460px"
+          onClose={() => setShowDisconnectConfirm(false)}
+        >
+          <div className="simple-form">
+            <div className="safeguard warning crew-modal-safeguard">
+              <AlertTriangle size={18} aria-hidden="true" />
+              <div>
+                <strong>Discord channel alerts will stop</strong>
+                <p>
+                  TripFellow will stop sending embeds to your Discord channel.
+                  In-app notifications will continue normally, and you can
+                  reconnect a webhook at any time.
+                </p>
+              </div>
+            </div>
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="btn btn-outline"
+                disabled={updateSettingsMutation.isPending}
+                onClick={() => setShowDisconnectConfirm(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={updateSettingsMutation.isPending}
+                onClick={handleDisconnectDiscord}
+              >
+                {updateSettingsMutation.isPending
+                  ? "Disconnecting…"
+                  : "Disconnect"}
+              </button>
+            </div>
+          </div>
+        </ModalDialog>
+      )}
 
       <DiscordSetupGuideModal
         isOpen={isGuideOpen}

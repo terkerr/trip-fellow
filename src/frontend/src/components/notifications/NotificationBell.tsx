@@ -33,14 +33,29 @@ export function getCategoryMeta(category: string) {
 export function formatRelativeTime(iso: string): string {
   const timestamp = Date.parse(iso)
   if (!Number.isFinite(timestamp)) return ""
-  const diffSeconds = Math.floor((Date.now() - timestamp) / 1000)
-  if (diffSeconds < 45) return "Just now"
+  const diffSeconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000))
+  if (diffSeconds < 60) return "Just now"
   if (diffSeconds < 3600) return `${Math.floor(diffSeconds / 60)}m ago`
   if (diffSeconds < 86400) return `${Math.floor(diffSeconds / 3600)}h ago`
   if (diffSeconds < 7 * 86400) return `${Math.floor(diffSeconds / 86400)}d ago`
-  return new Date(timestamp).toLocaleDateString("en-US", {
+  const date = new Date(timestamp)
+  const sameYear = date.getFullYear() === new Date().getFullYear()
+  return date.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
+    ...(sameYear ? {} : { year: "numeric" }),
+  })
+}
+
+function formatAbsoluteTime(iso: string): string | undefined {
+  const timestamp = Date.parse(iso)
+  if (!Number.isFinite(timestamp)) return undefined
+  return new Date(timestamp).toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
   })
 }
 
@@ -64,11 +79,13 @@ export function NotificationBell({
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
 
   const {
     data: feed,
     isLoading,
     isError,
+    refetch,
   } = useQuery({
     queryKey: ["notifications", "global"],
     queryFn: () =>
@@ -84,7 +101,10 @@ export function NotificationBell({
   useEffect(() => {
     if (!open) return
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false)
+      if (event.key === "Escape") {
+        setOpen(false)
+        triggerRef.current?.focus()
+      }
     }
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
@@ -161,6 +181,7 @@ export function NotificationBell({
   return (
     <div className="notif-bell-wrap" ref={containerRef}>
       <button
+        ref={triggerRef}
         type="button"
         className="notif-bell-trigger"
         aria-label={
@@ -172,9 +193,11 @@ export function NotificationBell({
         aria-haspopup="menu"
         onClick={() => setOpen((prev) => !prev)}
       >
-        <Bell size={17} />
+        <Bell size={17} aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="notif-bell-badge">{badgeLabel}</span>
+          <span className="notif-bell-badge" aria-hidden="true">
+            {badgeLabel}
+          </span>
         )}
       </button>
 
@@ -200,36 +223,65 @@ export function NotificationBell({
                 disabled={!feed?.unread_count || markAllReadMutation.isPending}
                 onClick={() => markAllReadMutation.mutate()}
               >
-                <CheckCheck size={14} />
-                Mark all read
+                <CheckCheck size={14} aria-hidden="true" />
+                {markAllReadMutation.isPending ? "Marking..." : "Mark all read"}
               </button>
             </div>
 
             <div className="notif-dropdown-list">
-              {invitations.map(inv => (
-                <div key={inv.invitation_id} style={{ padding: 16, borderBottom: "1px solid var(--border)" }}>
-                  <strong>{inv.title}</strong>
-                  <p className="muted">{inv.inviter_name} invited you to {inv.destination}.</p>
-                  <div className="heading-actions" style={{marginTop: 10}}>
-                    <button className="btn btn-outline" type="button" disabled={responding}
-                      onClick={() => onDecline(inv.invitation_id)}>Decline</button>
-                    <button className="btn btn-primary" type="button" disabled={responding}
-                      onClick={() => { setOpen(false); onAccept(inv.invite_token) }}>Accept</button>
+              {invitations.map((inv) => (
+                <div key={inv.invitation_id} className="notif-invite-item">
+                  <div className="notif-item-meta">
+                    <span className="pill pill-amber">Invitation</span>
+                    <span className="notif-item-time">{inv.destination}</span>
+                  </div>
+                  <strong className="notif-item-title">{inv.title}</strong>
+                  <p className="notif-item-msg">
+                    {inv.inviter_name} invited you to join this trip.
+                  </p>
+                  <div className="notif-invite-actions">
+                    <button
+                      className="btn btn-outline"
+                      type="button"
+                      disabled={responding}
+                      onClick={() => onDecline(inv.invitation_id)}
+                    >
+                      Decline
+                    </button>
+                    <button
+                      className="btn btn-primary"
+                      type="button"
+                      disabled={responding}
+                      onClick={() => {
+                        setOpen(false)
+                        onAccept(inv.invite_token)
+                      }}
+                    >
+                      {responding ? "Joining..." : "Accept"}
+                    </button>
                   </div>
                 </div>
               ))}
               {isLoading ? (
-                <div className="notif-dropdown-empty">
+                <div className="notif-dropdown-empty" role="status">
+                  <div className="notif-spinner" aria-hidden="true" />
                   <p className="muted">Loading notifications…</p>
                 </div>
               ) : isError ? (
-                <div className="notif-dropdown-empty">
+                <div className="notif-dropdown-empty" role="alert">
                   <strong>Unable to load notifications</strong>
                   <p className="muted">Please try again in a moment.</p>
+                  <button
+                    type="button"
+                    className="btn btn-outline notif-retry-btn"
+                    onClick={() => refetch()}
+                  >
+                    Retry
+                  </button>
                 </div>
               ) : items.length === 0 && invitations.length > 0 ? null : items.length === 0 ? (
                 <div className="notif-dropdown-empty">
-                  <Bell size={22} />
+                  <Bell size={22} aria-hidden="true" />
                   <strong>You are all caught up</strong>
                   <p className="muted">
                     Trip updates, expenses, and weather alerts will show up
@@ -261,7 +313,10 @@ export function NotificationBell({
                           <span className={`pill ${meta.pillClass}`}>
                             {meta.label}
                           </span>
-                          <span className="notif-item-time">
+                          <span
+                            className="notif-item-time"
+                            title={formatAbsoluteTime(item.created_at)}
+                          >
                             {formatRelativeTime(item.created_at)}
                           </span>
                         </div>

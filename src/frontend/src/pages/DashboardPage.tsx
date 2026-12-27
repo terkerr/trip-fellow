@@ -23,6 +23,7 @@ export function DashboardPage() {
   return (
     <WorkspaceScreen
       user={user}
+      isSigningOut={logoutMutation.isPending}
       onUserUpdated={(updated) => {
         setUser(updated)
         queryClient.setQueryData(["auth", "me"], updated)

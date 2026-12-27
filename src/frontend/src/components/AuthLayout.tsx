@@ -24,9 +24,9 @@ export function AuthLayout({
       </div>
       <header className="auth-header">
         <Link className="auth-brand" to="/login">
-          <MapPin size={24} strokeWidth={1.8} /> trip fellow.
+          <MapPin size={24} strokeWidth={1.8} aria-hidden="true" /> trip fellow.
         </Link>
-        <span className="auth-theme">NORDIC COBALT &amp; SUNLIT AMBER</span>
+        <span className="auth-theme">GROUP TRAVEL WORKSPACE</span>
       </header>
       <main className="auth-main">
         <div className="auth-card">
@@ -34,48 +34,28 @@ export function AuthLayout({
           <h2>{title}</h2>
           <p className="auth-intro">{description}</p>
 
-          <div className="auth-segments">
+          <nav className="auth-segments" aria-label="Authentication mode">
             <Link
               to="/login"
-              className={mode === "login" ? "selected" : ""}
-              style={{
-                flex: 1,
-                padding: "8px 5px",
-                fontSize: "13px",
-                borderRadius: "5px",
-                textAlign: "center",
-                color: mode === "login" ? "var(--white)" : "#344d7b",
-                background: mode === "login" ? "#1e3a8a" : "transparent",
-                boxShadow:
-                  mode === "login" ? "0 2px 4px #1e3a8a20" : undefined,
-              }}
+              className={mode === "login" ? "selected" : undefined}
+              aria-current={mode === "login" ? "page" : undefined}
             >
               Sign In
             </Link>
             <Link
               to="/register"
-              className={mode === "register" ? "selected" : ""}
-              style={{
-                flex: 1,
-                padding: "8px 5px",
-                fontSize: "13px",
-                borderRadius: "5px",
-                textAlign: "center",
-                color: mode === "register" ? "var(--white)" : "#344d7b",
-                background: mode === "register" ? "#1e3a8a" : "transparent",
-                boxShadow:
-                  mode === "register" ? "0 2px 4px #1e3a8a20" : undefined,
-              }}
+              className={mode === "register" ? "selected" : undefined}
+              aria-current={mode === "register" ? "page" : undefined}
             >
               Create Account
             </Link>
-          </div>
+          </nav>
 
           {children}
 
           <div className="auth-secure">
-            <Lock size={11} /> Secured with Argon2 &amp; HTTP-only session
-            cookies
+            <Lock size={11} aria-hidden="true" /> Protected with encrypted
+            passwords &amp; secure sessions
           </div>
         </div>
       </main>

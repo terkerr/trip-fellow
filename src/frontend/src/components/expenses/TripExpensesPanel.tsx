@@ -5,6 +5,7 @@ import {
   Check,
   Download,
   Plus,
+  Send,
   ShieldAlert,
   Trash2,
   Users,
@@ -15,6 +16,7 @@ import { ModalDialog } from "@/components/schedule/ModalDialog"
 import {
   ApiError,
   expensesApi,
+  notificationsApi,
   tripsApi,
   type AuthUser,
   type SuggestedTransfer,
@@ -93,6 +95,32 @@ export function TripExpensesPanel({
     queryKey: ["trip-expenses", trip?.trip_id || tripRef],
     queryFn: () => expensesApi.getOverview(trip?.trip_id || tripRef),
     enabled: Boolean(trip?.trip_id || tripRef),
+  })
+
+  const { data: notificationSettings } = useQuery({
+    queryKey: ["trip-notification-settings", trip?.trip_id || ""],
+    queryFn: () => notificationsApi.getTripSettings(trip!.trip_id),
+    enabled: Boolean(trip?.trip_id && trip.role === "leader"),
+  })
+
+  const sendBalanceSummaryMutation = useMutation({
+    mutationFn: () => notificationsApi.sendBalanceSummary(trip!.trip_id),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ["notifications", "global"] })
+      if (trip?.trip_id) {
+        queryClient.invalidateQueries({
+          queryKey: ["trip-notifications", trip.trip_id],
+        })
+      }
+      onNotify(res.message || "Balance summary sent to Discord.")
+    },
+    onError: (err) => {
+      onNotify(
+        err instanceof ApiError
+          ? err.message
+          : "Could not send balance summary.",
+      )
+    },
   })
 
   useEffect(() => {
@@ -320,6 +348,19 @@ export function TripExpensesPanel({
           </p>
         </div>
         <div className="heading-actions">
+          {trip.role === "leader" && notificationSettings?.discord_connected && (
+            <button
+              type="button"
+              className="btn btn-outline"
+              disabled={sendBalanceSummaryMutation.isPending}
+              onClick={() => sendBalanceSummaryMutation.mutate()}
+            >
+              <Send size={14} />{" "}
+              {sendBalanceSummaryMutation.isPending
+                ? "Sending…"
+                : "Send Balance Summary to Discord"}
+            </button>
+          )}
           <button
             type="button"
             className="btn btn-outline"

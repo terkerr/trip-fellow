@@ -13,7 +13,7 @@ The [SAD v2.0](../analysis-and-design/TripFellow-SAD-v2.0.pdf) §4.8 shows the t
 
 ## 2. Implemented Schema (Actual Tables)
 
-Ten tables currently exist in PostgreSQL, managed by Alembic revisions `0001_create_users`, `0002_create_schedule_tables`, `0003_seed_locations`, `0004_add_trip_code`, and `0005_expenses_and_coords`.
+Twelve tables currently exist in PostgreSQL, managed by Alembic revisions `0001_create_users`, `0002_create_schedule_tables`, `0003_seed_locations`, `0004_add_trip_code`, `0005_expenses_and_coords`, and `0006_notifications_and_weather`.
 
 ### Table: `users` (`0001_create_users`)
 
@@ -61,7 +61,7 @@ Defined in `src/backend/app/models/location.py` (`Location`). Stores the 98 cura
 
 Constraints & Indexes: `uq_locations_catalog_entry` unique constraint on `(city_slug, name, source_file)`, plus `ix_locations_city_slug_label` composite index.
 
-### Table: `trips` (`0002_create_schedule_tables` + `0004_add_trip_code`)
+### Table: `trips` (`0002_create_schedule_tables` + `0004_add_trip_code` + `0006_notifications_and_weather`)
 
 Defined in `src/backend/app/models/trip.py` (`Trip`).
 
@@ -84,8 +84,20 @@ Defined in `src/backend/app/models/trip.py` (`Trip`).
 | `public_share_token` | `VARCHAR(64)` | `YES` | `Unique`, `NULL` | Optional public share token |
 | `is_public` | `BOOLEAN` | `NO` | `False` | Public visibility flag |
 | `version` | `INTEGER` | `NO` | `1` | Optimistic concurrency version |
+| `discord_webhook_url` | `VARCHAR(512)` | `YES` | `NULL` | Optional SSRF-validated Discord Incoming Webhook URL (hidden from non-leaders) |
+| `notify_members_trip` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for trip & member events |
+| `notify_schedule` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for itinerary schedule events |
+| `notify_expenses` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for expense & settlement events |
+| `notify_weather` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for weather briefings & alerts |
+| `weather_briefing_hour` | `INTEGER` | `NO` | `20` (`CHECK 0..23`) | Local hour (`0–23`) for daily evening weather briefing |
+| `timezone` | `VARCHAR(64)` | `NO` | `"Asia/Ho_Chi_Minh"` | IANA timezone identifier for trip weather scheduling |
+| `weather_lat` | `FLOAT` | `YES` | `NULL` | Cached destination latitude from Open-Meteo Geocoding |
+| `weather_lng` | `FLOAT` | `YES` | `NULL` | Cached destination longitude from Open-Meteo Geocoding |
+| `weather_location_label` | `VARCHAR(255)` | `YES` | `NULL` | Cached display label for resolved weather location |
 | `created_at` | `TIMESTAMPTZ` | `NO` | `now()` | Creation timestamp |
 | `updated_at` | `TIMESTAMPTZ` | `NO` | `now()` | Last update timestamp |
+
+Check constraint: `ck_trips_weather_briefing_hour_range` (`weather_briefing_hour >= 0 AND weather_briefing_hour <= 23`).
 
 ### Table: `trip_members` (`0002_create_schedule_tables`)
 
@@ -113,8 +125,20 @@ Defined in `src/backend/app/models/activity.py` (`Activity`).
 | `transit_distance_km` | `FLOAT` | `YES` | `NULL` | Reserved for Mapbox routing |
 | `transit_duration_mins` | `INTEGER` | `YES` | `NULL` | Reserved for Mapbox routing |
 | `version` | `INTEGER` | `NO` | `1` | Optimistic concurrency version |
+| `discord_webhook_url` | `VARCHAR(512)` | `YES` | `NULL` | Optional SSRF-validated Discord Incoming Webhook URL (hidden from non-leaders) |
+| `notify_members_trip` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for trip & member events |
+| `notify_schedule` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for itinerary schedule events |
+| `notify_expenses` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for expense & settlement events |
+| `notify_weather` | `BOOLEAN` | `NO` | `TRUE` (`server_default`) | Toggle Discord delivery for weather briefings & alerts |
+| `weather_briefing_hour` | `INTEGER` | `NO` | `20` (`CHECK 0..23`) | Local hour (`0–23`) for daily evening weather briefing |
+| `timezone` | `VARCHAR(64)` | `NO` | `"Asia/Ho_Chi_Minh"` | IANA timezone identifier for trip weather scheduling |
+| `weather_lat` | `FLOAT` | `YES` | `NULL` | Cached destination latitude from Open-Meteo Geocoding |
+| `weather_lng` | `FLOAT` | `YES` | `NULL` | Cached destination longitude from Open-Meteo Geocoding |
+| `weather_location_label` | `VARCHAR(255)` | `YES` | `NULL` | Cached display label for resolved weather location |
 | `created_at` | `TIMESTAMPTZ` | `NO` | `now()` | Creation timestamp |
 | `updated_at` | `TIMESTAMPTZ` | `NO` | `now()` | Last update timestamp |
+
+Check constraint: `ck_trips_weather_briefing_hour_range` (`weather_briefing_hour >= 0 AND weather_briefing_hour <= 23`).
 
 ### Table: `activity_comments` (`0002_create_schedule_tables`)
 
@@ -128,11 +152,42 @@ Defined in `src/backend/app/models/trip.py` (`TripInvitation`) and `src/backend/
 - **`expense_splits`**: Composite PK `(expense_id, user_id)` with `share_amount` (`NUMERIC(14,2)`) storing each participating member's allocated share (summed per user as `my_spent` against `trips.total_budget`).
 - **`expense_settlements`**: `settlement_id` (UUID PK), `trip_id`, `from_user_id`, `to_user_id`, `amount`, `payment_method`, `payment_date`, `reference`, `recorded_by`, `created_at`.
 
+### Tables: `notifications`, `weather_alert_states` (`0006_notifications_and_weather`)
+
+Defined in `src/backend/app/models/notification.py` (`Notification`, `WeatherAlertState`).
+
+#### `notifications`
+
+| Column | Type | Nullable | Default / Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `notification_id` | `UUID` (`postgresql.UUID(as_uuid=True)`) | `NO` | `Primary Key` (`uuid.uuid4`) | Unique notification identifier |
+| `user_id` | `UUID` | `NO` | `FK -> users.user_id` (`CASCADE`), `Indexed` (`ix_notifications_user_id`) | Recipient user ID |
+| `trip_id` | `UUID` | `YES` | `FK -> trips.trip_id` (`SET NULL`), `Indexed` (`ix_notifications_trip_id`) | Associated trip ID (preserved as `NULL` after trip deletion) |
+| `actor_id` | `UUID` | `YES` | `FK -> users.user_id` (`SET NULL`) | User who triggered the event (`NULL` for system weather events) |
+| `category` | `VARCHAR(32)` | `NO` | — | Category (`members_trip`, `schedule`, `expenses`, `weather`) |
+| `event_type` | `VARCHAR(64)` | `NO` | — | Specific event type (e.g., `ACTIVITY_CREATED`, `SETTLEMENT_RECORDED`, `WEATHER_ALERT`) |
+| `title` | `VARCHAR(255)` | `NO` | — | Short English notification headline |
+| `message` | `TEXT` | `NO` | — | Detailed English notification body |
+| `metadata_json` | `JSONB` (JSON) | `YES` | `NULL` | Structured event metadata (balances, weather details, counts) |
+| `is_read` | `BOOLEAN` | `NO` | `FALSE` (`server_default`), `Indexed` (`ix_notifications_is_read`) | Unread/read state for bell badge and feeds |
+| `created_at` | `TIMESTAMPTZ` | `NO` | `now()` (`server_default`) | UTC creation timestamp |
+
+#### `weather_alert_states`
+
+| Column | Type | Nullable | Default / Constraint | Description |
+| --- | --- | --- | --- | --- |
+| `state_id` | `UUID` (`postgresql.UUID(as_uuid=True)`) | `NO` | `Primary Key` (`uuid.uuid4`) | Unique weather state identifier |
+| `trip_id` | `UUID` | `NO` | `FK -> trips.trip_id` (`CASCADE`), `Unique`, `Indexed` (`ix_weather_alert_states_trip_id`) | One state row per trip |
+| `last_briefing_for_date` | `DATE` | `YES` | `NULL` | Target date of last sent evening briefing (idempotency guard) |
+| `last_alert_code` | `INTEGER` | `YES` | `NULL` | Worst WMO code of last sent severe weather alert |
+| `last_alerted_at` | `TIMESTAMPTZ` | `YES` | `NULL` | UTC timestamp of last sent severe alert (3h cooldown guard) |
+| `last_checked_at` | `TIMESTAMPTZ` | `YES` | `NULL` | UTC timestamp of last successful Open-Meteo check |
+
 ---
 
 ## 3. Planned Tables (Not Yet Implemented)
 
-The remaining entities in the target design include `otp_tokens`, `weather_alerts`, `ai_prompt_logs`, and `notifications`.
+The remaining entities in the target design include `otp_tokens` and `ai_prompt_logs`. (`notifications` and `weather_alert_states` are implemented in `0006_notifications_and_weather`, and `expenses`, `expense_splits`, and `expense_settlements` are implemented in `0005_expenses_and_coords`.)
 
 ### Planned Expense Sharing schema
 

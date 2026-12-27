@@ -1,7 +1,7 @@
 # Trip Fellow — Development Status
 
-**Current Milestone**: Milestone 3 — Trip Buddies Collaboration, Shared Expenses & Personal Budget Sync, and Interactive Embedded Map (**Completed & Verified**)  
-**Last Updated**: 2026-12-26
+**Current Milestone**: Notification & Weather Alert System (Phases 0–6) — Dual-Channel In-App + Discord + Open-Meteo (`0006_notifications_and_weather`) (**Implemented & Verified**)  
+**Last Updated**: 2026-12-27
 
 ---
 
@@ -30,8 +30,17 @@
   - PostgreSQL `expenses`, `expense_splits`, and `expense_settlements` tables; default equal split across selected trip members; live `my_spent / total_budget` progress across `My Trips`, `Dashboard`, `Planner`, and `Expenses`, plus optimal debt settlement transfers.
 - **Day-by-Day Embedded Map with Coordinates (`seed.py`, `TripEmbeddedMap.tsx`, `PlannerView.tsx`)**
   - All 98 catalog places seeded with realistic inland `(latitude, longitude)` coordinates; interactive Web-Mercator OpenStreetMap embedded map in `PlannerView.tsx` with `All Days` and `Day 1, Day 2, Day 3...` stop filtering, numbered pins, route polylines, and Google Maps deep links.
-- **Backend Automated Tests (`src/backend/tests/test_schedule_api.py`)**
-  - Verified with `pytest` (7 tests passing against SQLite in-memory DB + FastAPI `TestClient`): JSON seeding idempotency, destination/location search & filters, full trip/schedule/reorder/comment/export/import lifecycle, authorization boundaries, nullable field updates, append/replace import modes, and Alembic migration chain validation.
+- **AI-Assisted Itinerary Generation (`app/api/v1/ai.py`, `app/services/gemini_client.py`, `itinerary_generator.py`, `components/ai/*`)**
+  - `GET /api/v1/ai/status`, `GET /api/v1/ai/cities`, `POST /api/v1/ai/analyze-trip`, `POST /api/v1/ai/generate-itinerary`, `POST /api/v1/ai/confirm-trip` (emits 1 single `AI_ITINERARY_IMPORTED` notification summary instead of N activity notifications).
+- **Dual-Channel Notification & Weather Alert System (`0006_notifications_and_weather`, `app/services/notifications/`, `app/services/weather/`, `app/api/v1/notifications.py`)**
+  - **Database**: 10 notification/weather columns + `weather_briefing_hour` check constraint on `trips`, `notifications` table (`notification_id` PK, `trip_id ON DELETE SET NULL`), and `weather_alert_states` table (`state_id` PK).
+  - **Notification Engine**: `Dispatcher` (`build_session_factory(db)` for isolated background sessions), `InAppChannel` (deduplicated recipients, excludes `actor_id`), `DiscordChannel` (SSRF-validated HTTPS webhook check, `5s` `httpx` timeout, masked tokens in logs, category mute toggles), English color-coded Embed formatters.
+  - **Weather Service & Scheduler**: Open-Meteo Forecast + Geocoding async clients (`5s` timeout), English WMO code table, 3-tier coordinate resolution (`activity` -> `trip_cache` -> `geocoding`), evening briefings (`end_date - 1` cutoff, idempotent), day-of severe alerts (6h lookahead, `>= 70%` rain or severe WMO code, `06:00–20:59` local waking hours, `3h` cooldown), `APScheduler` 15-min interval job in `main.py` lifespan gated by `ENABLE_SCHEDULER`.
+  - **REST API (9 endpoints)**: `GET /notifications`, `PATCH /notifications/{notification_id}/read`, `POST /notifications/read-all`, `GET /trips/{trip_id}/notifications`, `GET /trips/{trip_id}/notification-settings`, `PATCH /trips/{trip_id}/notification-settings` (generic non-leaking duplicate active webhook warning), `POST /trips/{trip_id}/notifications/test-discord`, `POST /trips/{trip_id}/notifications/balance-summary` (Option A), `POST /trips/{trip_id}/notifications/weather-check`.
+  - **Domain Event Hooks**: `trips.py` (join, role change, remove, leave, update, delete), `activities.py` (create, update, reorder, delete), `ai.py` (`confirm-trip` single summary), `expenses.py` (create/delete expense, Option A settlement record/undo with remaining debt summary or `"All balances are settled!"`).
+  - **Frontend UI**: `notificationsApi` in `src/frontend/src/lib/api.ts`, global `NotificationBell.tsx` (top header, 20s polling), `TripNotificationsView.tsx` (4th `/trip/:tripCode/notifications` tab, Leader settings + Open-Meteo attribution vs Member read-only card), and leader-only **"Send Balance Summary to Discord"** shortcut in `TripExpensesPanel.tsx`.
+- **Backend Automated Tests (`src/backend/tests/`)**
+  - `test_expenses.py`, `test_buddies_expenses_map.py`, `test_schedule_api.py`, `test_notifications.py` (RBAC, SSRF, masking, duplicate warning, dispatcher isolation, In-App read/unread, `ON DELETE SET NULL`, Phase 3 hooks, Option A settlements & balance summary), and `test_weather_notifications.py` (3-tier coord caching, evening briefing timezone/idempotency/cutoff, severe alerts/quiet hours/cooldown, manual check, error isolation) — all external `httpx` calls mocked.
 - **Frontend Auth, Multi-Page Routing & Schedule UI (`src/frontend/src/`)**
   - Preserved Figma *Nordic Cobalt & Sunlit Amber* auth UI (`LoginPage.tsx`, `RegisterPage.tsx`, `AuthLayout.tsx`, `ProtectedRoute.tsx`).
   - Top navbar with **Dashboard** (`/dashboard`), **My Trips** (`/trip`), and **Profile** (`/profile`); **Expenses** and **Travel Buddies** moved into trip-scoped sub-navigation under `/trip/:tripCode` (`/trip/:tripCode`, `/trip/:tripCode/expenses`, `/trip/:tripCode/buddies`).
@@ -61,17 +70,14 @@ Travel Buddies, profile editing, account deletion, leaving a trip, and Sync Cent
 
 - Email OTP verification and Password Recovery (`otp_tokens` table & SMTP integration).
 - User profile update & password change endpoints (`PATCH /api/v1/auth/me`).
-- Collaborative invite acceptance / QR join flow & member role transfer endpoints.
-- PostgreSQL expense models and migrations, authenticated expense routes, and frontend integration with saved data. Planned tables include `expenses`, `expense_splits`, `expense_categories`, `debt_settlements`, and `settlement_events`. See [DATABASE.md](./DATABASE.md#planned-expense-sharing-schema).
-- Configured FX rate provider, authenticated receipt storage, and expense flow verification on a live database.
-- Mapbox live route metrics & OpenWeather alerts (`weather_alerts`).
-- AI itinerary generator (`ai_prompt_logs` & LLM integration — intentionally deferred).
-- In-app notifications (`notifications`).
+- Configured FX rate provider and authenticated receipt storage for expenses.
+- Mapbox live route metrics.
+- Additional notification channels (Email/Telegram — adapter interface ready in `types.py`).
 - Repository-managed frontend automated test suite and a full Docker Compose regression run.
 
 ## 4. Known Issues & Limitations
 
-- **Schedule test baseline.** Three tests in `test_schedule_api.py` fail on activity creation when SQLAlchemy binds a route string as a UUID under SQLite. The fourth expects Alembic head `0003_seed_locations` while the current head is `0004_add_trip_code`.
+- **Pre-existing catalog count test baseline.** Six pre-existing tests in `test_schedule_api.py` and `test_buddies_expenses_map.py` assert 98 seeded catalog places while the current JSON dataset contains 147 places (`dalat`: 30, `hanoi`: 29, `hue`: 30, `nhatrang`: 28, `vungtau`: 30); left intentionally untouched in Phase 6.
 - **Live schedule errors.** The PostgreSQL smoke test reproduced HTTP 500 when creating an activity by numeric trip code. The order-index query uses the route value as the UUID comparison. Loading or saving activity comments also returned HTTP 500 because the comment handlers reference `trip` without assigning the resolved trip. These are schedule-module issues in `app/api/v1/activities.py`.
 - **Expense integration coverage.** The exact transfer optimizer can take exponential time as the number of members with nonzero balances grows. Benchmark representative trip sizes before exposing it in a request handler. Persistent expense writes and concurrent settlement are awaiting API and schema integration tests.
 - **Live Google OAuth Callback**: Implemented with Authlib, unconfigured fallback (`503` + disabled UI button) verified, live OAuth server login untested without Google credentials.
@@ -90,9 +96,8 @@ Workspace collaboration, profile and OTP extensions, map and weather providers, 
 
 | Check | Latest observed result |
 | --- | --- |
-| `python -m pytest -q tests/test_expenses.py` from `src/backend` | **37 passed**. Exercises validation, exact allocation, transfer optimization, and confirmation and reversal rules without a database. |
-| `python -m pytest -q tests` from `src/backend` | **40 passed, 4 failed**. All four failures are in the existing schedule suite described in §4. |
-| `pnpm exec tsc --noEmit` and `pnpm build` from `src/frontend` | Passed with the focused workspace integration applied. |
+| `ENABLE_SCHEDULER=false python -m pytest -v` inside `tripfellow-backend` | **62 passed, 6 failed** (17/17 `test_notifications.py`, 4/4 `test_weather_notifications.py`, 37/37 `test_expenses.py`, 4/10 schedule/buddies). The 6 failures are strictly the pre-existing 98-vs-147 catalog count assertions described in §4. Zero live HTTP calls. |
+| `pnpm build` from `src/frontend` | **Passed** (`vite build` succeeded cleanly in 452ms). |
 | Chrome smoke test with the local workspace integration | Category filtering, filtered CSV, reset, empty results, switching views, and mobile controls passed. Food & drinks matched two demo expenses totaling USD 280.00 and exported those two rows. |
 | PostgreSQL 16 application smoke test | Local PostgreSQL, FastAPI, and Vite were run together. Alembic reached `0004_add_trip_code`. Authentication, trip creation, catalog seeding, itinerary import/export, and non-member access checks passed. See §4 for failures. |
 

@@ -799,3 +799,181 @@ export const expensesApi = {
       },
     ),
 }
+
+export type NotificationCategory =
+  | "members_trip"
+  | "schedule"
+  | "expenses"
+  | "weather"
+
+export interface NotificationItem {
+  notification_id: string
+  user_id: string
+  trip_id: string | null
+  actor_id: string | null
+  category: NotificationCategory | string
+  event_type: string
+  title: string
+  message: string
+  metadata_json: Record<string, unknown> | null
+  is_read: boolean
+  created_at: string
+}
+
+export interface NotificationFeedResponse {
+  items: NotificationItem[]
+  unread_count: number
+  total: number
+  limit: number
+  offset: number
+}
+
+export interface MarkAllReadResponse {
+  updated_count: number
+}
+
+export interface TripNotificationSettings {
+  trip_id: string
+  discord_connected: boolean
+  discord_webhook_url: string | null
+  notify_members_trip: boolean
+  notify_schedule: boolean
+  notify_expenses: boolean
+  notify_weather: boolean
+  weather_briefing_hour: number
+  timezone: string
+  weather_location_label: string | null
+}
+
+export interface TripNotificationSettingsUpdatePayload {
+  discord_webhook_url?: string | null
+  notify_members_trip?: boolean
+  notify_schedule?: boolean
+  notify_expenses?: boolean
+  notify_weather?: boolean
+  weather_briefing_hour?: number
+  timezone?: string
+}
+
+export interface TripNotificationSettingsUpdateResponse
+  extends TripNotificationSettings {
+  warning: string | null
+}
+
+export interface TestDiscordResponse {
+  ok: boolean
+  message: string
+}
+
+export interface BalanceSummaryTriggerResponse {
+  ok: boolean
+  discord_connected: boolean
+  total_spent: number
+  base_currency: string
+  unsettled_count: number
+  all_settled: boolean
+  message: string
+}
+
+export type WeatherCheckMode = "briefing" | "alert"
+
+export interface WeatherCheckResponse {
+  ok: boolean
+  mode: WeatherCheckMode | string
+  location_label: string
+  coord_source: string
+  title: string
+  severity_detected: string | null
+  in_app_count: number
+  discord_sent: boolean
+  discord_connected: boolean
+  message: string
+}
+
+export const notificationsApi = {
+  getGlobalFeed: (params?: {
+    unread_only?: boolean
+    limit?: number
+    offset?: number
+  }) => {
+    const search = new URLSearchParams()
+    if (params?.unread_only !== undefined) {
+      search.set("unread_only", String(params.unread_only))
+    }
+    if (params?.limit !== undefined) search.set("limit", String(params.limit))
+    if (params?.offset !== undefined) {
+      search.set("offset", String(params.offset))
+    }
+    const query = search.toString()
+    return apiFetch<NotificationFeedResponse>(
+      `/api/v1/notifications${query ? `?${query}` : ""}`,
+    )
+  },
+  markRead: (notificationId: string) =>
+    apiFetch<NotificationItem>(
+      `/api/v1/notifications/${encodeURIComponent(notificationId)}/read`,
+      {
+        method: "PATCH",
+      },
+    ),
+  markAllRead: () =>
+    apiFetch<MarkAllReadResponse>("/api/v1/notifications/read-all", {
+      method: "POST",
+    }),
+  getTripFeed: (
+    tripId: string,
+    params?: {
+      category?: string
+      limit?: number
+      offset?: number
+    },
+  ) => {
+    const search = new URLSearchParams()
+    if (params?.category) search.set("category", params.category)
+    if (params?.limit !== undefined) search.set("limit", String(params.limit))
+    if (params?.offset !== undefined) {
+      search.set("offset", String(params.offset))
+    }
+    const query = search.toString()
+    return apiFetch<NotificationFeedResponse>(
+      `/api/v1/trips/${encodeURIComponent(tripId)}/notifications${query ? `?${query}` : ""}`,
+    )
+  },
+  getTripSettings: (tripId: string) =>
+    apiFetch<TripNotificationSettings>(
+      `/api/v1/trips/${encodeURIComponent(tripId)}/notification-settings`,
+    ),
+  updateTripSettings: (
+    tripId: string,
+    payload: TripNotificationSettingsUpdatePayload,
+  ) =>
+    apiFetch<TripNotificationSettingsUpdateResponse>(
+      `/api/v1/trips/${encodeURIComponent(tripId)}/notification-settings`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      },
+    ),
+  testDiscord: (tripId: string) =>
+    apiFetch<TestDiscordResponse>(
+      `/api/v1/trips/${encodeURIComponent(tripId)}/notifications/test-discord`,
+      {
+        method: "POST",
+      },
+    ),
+  sendBalanceSummary: (tripId: string) =>
+    apiFetch<BalanceSummaryTriggerResponse>(
+      `/api/v1/trips/${encodeURIComponent(tripId)}/notifications/balance-summary`,
+      {
+        method: "POST",
+      },
+    ),
+  checkWeather: (tripId: string, mode: WeatherCheckMode) =>
+    apiFetch<WeatherCheckResponse>(
+      `/api/v1/trips/${encodeURIComponent(tripId)}/notifications/weather-check`,
+      {
+        method: "POST",
+        body: JSON.stringify({ mode }),
+      },
+    ),
+}

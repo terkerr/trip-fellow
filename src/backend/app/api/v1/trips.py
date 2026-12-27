@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
@@ -16,6 +16,16 @@ from app.models.expense import Expense
 from app.models.location import Location
 from app.models.trip import Trip, TripInvitation, TripMember, generate_trip_code
 from app.models.user import User
+from app.services.notifications.dispatcher import (
+    build_session_factory,
+    dispatch_trip_event,
+    is_category_enabled,
+)
+from app.services.notifications.types import (
+    NotificationCategory,
+    NotificationEvent,
+    NotificationEventType,
+)
 from app.schemas.activity import ActivityResponse
 from app.schemas.auth import MessageResponse
 from app.schemas.location import LocationResponse
@@ -415,6 +425,7 @@ def preview_trip_invite(
 @router.post("/join/{invite_token}", response_model=TripDetailResponse)
 def join_trip_by_invite(
     invite_token: str,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripDetailResponse:
@@ -422,7 +433,8 @@ def join_trip_by_invite(
     trip, existing_member, matching_inv = _resolve_authorized_invitation(
         db, invite_token, current_user
     )
-    if existing_member is None:
+    did_join = existing_member is None
+    if did_join:
         assert matching_inv is not None
         matching_inv.status = "accepted"
         matching_inv.accepted_at = datetime.now(UTC)
@@ -439,6 +451,40 @@ def join_trip_by_invite(
     joined_trip, membership = get_trip_and_membership(
         db, trip.trip_id, current_user, load_details=True
     )
+    if did_join:
+        member_count = len(joined_trip.members)
+        background_tasks.add_task(
+            dispatch_trip_event,
+            NotificationEvent(
+                trip_id=joined_trip.trip_id,
+                trip_title=joined_trip.title,
+                category=NotificationCategory.MEMBERS_TRIP,
+                event_type=NotificationEventType.MEMBER_JOINED,
+                title="New Member Joined",
+                message=f"{current_user.full_name} joined the trip.",
+                actor_id=current_user.user_id,
+                metadata={
+                    "discord_fields": [
+                        {
+                            "name": "Member",
+                            "value": current_user.full_name,
+                            "inline": True,
+                        },
+                        {
+                            "name": "Members",
+                            "value": str(member_count),
+                            "inline": True,
+                        },
+                    ]
+                },
+            ),
+            webhook_url=joined_trip.discord_webhook_url,
+            category_enabled=is_category_enabled(
+                joined_trip, NotificationCategory.MEMBERS_TRIP
+            ),
+            member_user_ids=[m.user_id for m in joined_trip.members],
+            session_factory=build_session_factory(db),
+        )
     return serialize_trip_detail(
         joined_trip,
         membership.role,
@@ -754,6 +800,19 @@ def regenerate_invite_token(
     )
 
 
+def _role_display_label(role: str) -> str:
+    return "Trip Leader" if role == "leader" else "Member"
+
+
+def _truncate_preview(text: str | None, limit: int = 80) -> str:
+    if not text:
+        return "None"
+    cleaned = text.strip()
+    if not cleaned:
+        return "None"
+    return cleaned if len(cleaned) <= limit else cleaned[: limit - 1].rstrip() + "…"
+
+
 @router.patch(
     "/{trip_id}/members/{member_user_id}/role",
     response_model=TripDetailResponse,
@@ -762,6 +821,7 @@ def update_member_role(
     trip_id: str,
     member_user_id: uuid.UUID,
     payload: TripMemberRoleUpdateRequest,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripDetailResponse:
@@ -787,12 +847,57 @@ def update_member_role(
                 detail="Cannot demote the sole remaining Trip Leader. Promote another member first.",
             )
 
+    old_role = target.role
+    role_changed = old_role != payload.role
+    target_name = target.user.full_name if target.user else "A member"
+    member_user_ids = [m.user_id for m in trip.members]
+    webhook_url = trip.discord_webhook_url
+    category_enabled = is_category_enabled(trip, NotificationCategory.MEMBERS_TRIP)
+    trip_title = trip.title
+    trip_uuid = trip.trip_id
+
     target.role = payload.role
     trip.version += 1
     db.commit()
 
+    if role_changed:
+        old_label = _role_display_label(old_role)
+        new_label = _role_display_label(payload.role)
+        background_tasks.add_task(
+            dispatch_trip_event,
+            NotificationEvent(
+                trip_id=trip_uuid,
+                trip_title=trip_title,
+                category=NotificationCategory.MEMBERS_TRIP,
+                event_type=NotificationEventType.MEMBER_ROLE_UPDATED,
+                title="Member Role Updated",
+                message=(
+                    f"{current_user.full_name} changed {target_name}'s role "
+                    f"from {old_label} to {new_label}."
+                ),
+                actor_id=current_user.user_id,
+                metadata={
+                    "target_user_id": str(member_user_id),
+                    "old_role": old_role,
+                    "new_role": payload.role,
+                    "discord_fields": [
+                        {"name": "Member", "value": target_name, "inline": True},
+                        {
+                            "name": "Role",
+                            "value": f"{old_label} → {new_label}",
+                            "inline": True,
+                        },
+                    ],
+                },
+            ),
+            webhook_url=webhook_url,
+            category_enabled=category_enabled,
+            member_user_ids=member_user_ids,
+            session_factory=build_session_factory(db),
+        )
+
     refreshed, caller_membership = get_trip_and_membership(
-        db, trip.trip_id, current_user, load_details=True
+        db, trip_uuid, current_user, load_details=True
     )
     return serialize_trip_detail(
         refreshed,
@@ -808,6 +913,7 @@ def update_member_role(
 def remove_trip_member(
     trip_id: str,
     member_user_id: uuid.UUID,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripDetailResponse:
@@ -830,12 +936,47 @@ def remove_trip_member(
             detail="Member not found in this trip.",
         )
 
+    target_name = target.user.full_name if target.user else "A member"
+    member_user_ids = [m.user_id for m in trip.members]
+    webhook_url = trip.discord_webhook_url
+    category_enabled = is_category_enabled(trip, NotificationCategory.MEMBERS_TRIP)
+    trip_title = trip.title
+    trip_uuid = trip.trip_id
+
     db.delete(target)
     trip.version += 1
     db.commit()
 
+    background_tasks.add_task(
+        dispatch_trip_event,
+        NotificationEvent(
+            trip_id=trip_uuid,
+            trip_title=trip_title,
+            category=NotificationCategory.MEMBERS_TRIP,
+            event_type=NotificationEventType.MEMBER_REMOVED,
+            title="Member Removed",
+            message=f"{current_user.full_name} removed {target_name} from the trip.",
+            actor_id=current_user.user_id,
+            metadata={
+                "removed_user_id": str(member_user_id),
+                "discord_fields": [
+                    {"name": "Member", "value": target_name, "inline": True},
+                    {
+                        "name": "Removed By",
+                        "value": current_user.full_name,
+                        "inline": True,
+                    },
+                ],
+            },
+        ),
+        webhook_url=webhook_url,
+        category_enabled=category_enabled,
+        member_user_ids=member_user_ids,
+        session_factory=build_session_factory(db),
+    )
+
     refreshed, _ = get_trip_and_membership(
-        db, trip.trip_id, current_user, load_details=True
+        db, trip_uuid, current_user, load_details=True
     )
     return serialize_trip_detail(
         refreshed,
@@ -847,6 +988,7 @@ def remove_trip_member(
 @router.post("/{trip_id}/leave", response_model=MessageResponse)
 def leave_trip(
     trip_id: str,
+    background_tasks: BackgroundTasks,
     payload: TripLeaveRequest | None = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -862,6 +1004,7 @@ def leave_trip(
             detail="You are the only member of this trip. Delete the trip instead.",
         )
 
+    successor: TripMember | None = None
     other_leaders = [m for m in other_members if m.role == "leader"]
     if membership.role == "leader" and not other_leaders:
         new_leader_id = payload.new_leader_id if payload else None
@@ -881,9 +1024,51 @@ def leave_trip(
             )
         successor.role = "leader"
 
+    successor_name = (
+        successor.user.full_name if successor and successor.user else None
+    )
+    remaining_member_ids = [m.user_id for m in other_members]
+    webhook_url = trip.discord_webhook_url
+    category_enabled = is_category_enabled(trip, NotificationCategory.MEMBERS_TRIP)
+    trip_title = trip.title
+    trip_uuid = trip.trip_id
+
     db.delete(membership)
     trip.version += 1
     db.commit()
+
+    if successor_name:
+        message = (
+            f"{current_user.full_name} left the trip and handed over "
+            f"Trip Leader to {successor_name}."
+        )
+        discord_fields = [
+            {"name": "Member", "value": current_user.full_name, "inline": True},
+            {"name": "New Leader", "value": successor_name, "inline": True},
+        ]
+    else:
+        message = f"{current_user.full_name} left the trip."
+        discord_fields = [
+            {"name": "Member", "value": current_user.full_name, "inline": True},
+        ]
+
+    background_tasks.add_task(
+        dispatch_trip_event,
+        NotificationEvent(
+            trip_id=trip_uuid,
+            trip_title=trip_title,
+            category=NotificationCategory.MEMBERS_TRIP,
+            event_type=NotificationEventType.MEMBER_LEFT,
+            title="Member Left",
+            message=message,
+            actor_id=current_user.user_id,
+            metadata={"discord_fields": discord_fields},
+        ),
+        webhook_url=webhook_url,
+        category_enabled=category_enabled,
+        member_user_ids=remaining_member_ids,
+        session_factory=build_session_factory(db),
+    )
     return MessageResponse(message="You have left the trip workspace.")
 
 
@@ -891,6 +1076,7 @@ def leave_trip(
 def update_trip(
     trip_id: str,
     payload: TripUpdateRequest,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> TripDetailResponse:
@@ -930,6 +1116,15 @@ def update_trip(
             ),
         )
 
+    old_title = trip.title
+    old_destination = trip.destination
+    old_description = trip.description
+    old_start = trip.start_date
+    old_end = trip.end_date
+    old_budget = Decimal(trip.total_budget)
+    old_currency = trip.base_currency
+    old_style = trip.travel_style
+
     if payload.title is not None:
         trip.title = payload.title
     if payload.destination is not None:
@@ -952,10 +1147,107 @@ def update_trip(
     if "travel_style" in payload.model_fields_set:
         trip.travel_style = payload.travel_style
 
+    changed_labels: list[str] = []
+    discord_fields: list[dict[str, object]] = []
+    if trip.title != old_title:
+        changed_labels.append("title")
+        discord_fields.append(
+            {
+                "name": "Title",
+                "value": f"{_truncate_preview(old_title)} → {_truncate_preview(trip.title)}",
+                "inline": False,
+            }
+        )
+    if trip.destination != old_destination:
+        changed_labels.append("destination")
+        discord_fields.append(
+            {
+                "name": "Destination",
+                "value": f"{old_destination} → {trip.destination}",
+                "inline": True,
+            }
+        )
+    if trip.start_date != old_start or trip.end_date != old_end:
+        changed_labels.append("dates")
+        discord_fields.append(
+            {
+                "name": "Dates",
+                "value": f"{old_start} to {old_end} → {trip.start_date} to {trip.end_date}",
+                "inline": False,
+            }
+        )
+    if Decimal(trip.total_budget) != old_budget:
+        changed_labels.append("budget")
+        discord_fields.append(
+            {
+                "name": "Budget",
+                "value": f"{old_budget:,.2f} {old_currency} → {Decimal(trip.total_budget):,.2f} {trip.base_currency}",
+                "inline": True,
+            }
+        )
+    if trip.base_currency != old_currency:
+        changed_labels.append("currency")
+        discord_fields.append(
+            {
+                "name": "Currency",
+                "value": f"{old_currency} → {trip.base_currency}",
+                "inline": True,
+            }
+        )
+    if trip.travel_style != old_style:
+        changed_labels.append("travel style")
+        discord_fields.append(
+            {
+                "name": "Travel Style",
+                "value": f"{old_style or 'None'} → {trip.travel_style or 'None'}",
+                "inline": True,
+            }
+        )
+    if trip.description != old_description:
+        changed_labels.append("description")
+        discord_fields.append(
+            {
+                "name": "Description",
+                "value": _truncate_preview(trip.description, 120),
+                "inline": False,
+            }
+        )
+
+    trip_uuid = trip.trip_id
+    trip_title = trip.title
+    webhook_url = trip.discord_webhook_url
+    category_enabled = is_category_enabled(trip, NotificationCategory.MEMBERS_TRIP)
+    member_user_ids = [m.user_id for m in trip.members]
+
     trip.version += 1
     db.commit()
 
-    refreshed, _ = get_trip_and_membership(db, trip_id, current_user, load_details=True)
+    if changed_labels:
+        background_tasks.add_task(
+            dispatch_trip_event,
+            NotificationEvent(
+                trip_id=trip_uuid,
+                trip_title=trip_title,
+                category=NotificationCategory.MEMBERS_TRIP,
+                event_type=NotificationEventType.TRIP_UPDATED,
+                title="Trip Details Updated",
+                message=(
+                    f"{current_user.full_name} updated the trip: "
+                    f"{', '.join(changed_labels)}."
+                ),
+                actor_id=current_user.user_id,
+                metadata={
+                    "changed_fields": changed_labels,
+                    "discord_fields": discord_fields,
+                },
+            ),
+            webhook_url=webhook_url,
+            category_enabled=category_enabled,
+            member_user_ids=member_user_ids,
+            session_factory=build_session_factory(db),
+        )
+
+    refreshed, _ = get_trip_and_membership(db, trip_uuid, current_user, load_details=True)
     return serialize_trip_detail(
         refreshed,
         membership.role,
@@ -966,13 +1258,60 @@ def update_trip(
 @router.delete("/{trip_id}", response_model=MessageResponse)
 def delete_trip(
     trip_id: str,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> MessageResponse:
     """Permanently delete a trip workspace and its activities (Trip Leader only)."""
     trip, _ = get_trip_and_membership(db, trip_id, current_user, require_leader=True)
+
+    deleted_trip_id = str(trip.trip_id)
+    trip_title = trip.title
+    destination = trip.destination
+    start_date = trip.start_date
+    end_date = trip.end_date
+    webhook_url = trip.discord_webhook_url
+    category_enabled = is_category_enabled(trip, NotificationCategory.MEMBERS_TRIP)
+    member_user_ids = [m.user_id for m in trip.members]
+
     db.delete(trip)
     db.commit()
+
+    background_tasks.add_task(
+        dispatch_trip_event,
+        NotificationEvent(
+            trip_id=None,
+            trip_title=trip_title,
+            category=NotificationCategory.MEMBERS_TRIP,
+            event_type=NotificationEventType.TRIP_DELETED,
+            title="Trip Deleted",
+            message=(
+                f"{current_user.full_name} permanently deleted \"{trip_title}\" "
+                f"({destination}, {start_date} to {end_date})."
+            ),
+            actor_id=current_user.user_id,
+            metadata={
+                "deleted_trip_id": deleted_trip_id,
+                "discord_fields": [
+                    {"name": "Destination", "value": destination, "inline": True},
+                    {
+                        "name": "Dates",
+                        "value": f"{start_date} to {end_date}",
+                        "inline": True,
+                    },
+                    {
+                        "name": "Deleted By",
+                        "value": current_user.full_name,
+                        "inline": True,
+                    },
+                ],
+            },
+        ),
+        webhook_url=webhook_url,
+        category_enabled=category_enabled,
+        member_user_ids=member_user_ids,
+        session_factory=build_session_factory(db),
+    )
     return MessageResponse(message="Trip deleted successfully.")
 
 

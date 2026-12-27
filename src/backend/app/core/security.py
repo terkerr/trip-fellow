@@ -1,6 +1,3 @@
-import hashlib
-import hmac
-import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -32,26 +29,6 @@ def verify_password(plain_password: str, password_hash: str | None) -> bool:
         return _password_hasher.verify(password_hash, plain_password)
     except (VerifyMismatchError, InvalidHashError):
         return False
-
-
-def generate_otp_code() -> str:
-    """Generate a cryptographically secure 6-digit numeric OTP code."""
-    return f"{secrets.randbelow(1_000_000):06d}"
-
-
-def hash_otp_code(code: str, salt: str) -> str:
-    """Hash a 6-digit OTP code using HMAC-SHA256 keyed by SECRET_KEY."""
-    message = f"{salt.strip().lower()}:{code.strip()}".encode("utf-8")
-    key = settings.SECRET_KEY.encode("utf-8")
-    return hmac.new(key, message, hashlib.sha256).hexdigest()
-
-
-def verify_otp_code(code: str, salt: str, code_hash: str) -> bool:
-    """Verify a 6-digit OTP code in constant time."""
-    if not code or not code_hash:
-        return False
-    expected = hash_otp_code(code, salt)
-    return hmac.compare_digest(expected, code_hash)
 
 
 def create_access_token(

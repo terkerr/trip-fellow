@@ -59,11 +59,5 @@ def get_current_user(
             detail="User account not found.",
         )
 
-    if not user.is_verified:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Email address is not verified.",
-        )
-
     request.state.session_id = session.session_id
     return user

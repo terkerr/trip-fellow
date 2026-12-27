@@ -1,4 +1,4 @@
-"""Unit tests for Auth, Security, OTP, Sessions, Profile & Account Lifecycle (UC 2.1, 2.2, 2.3, 2.7, 2.8, 2.21, 2.22)."""
+"""Unit tests for Auth, Security, Sessions, Profile & Account Lifecycle (UC 2.1, 2.2, 2.7, 2.8, 2.21, 2.22)."""
 
 from __future__ import annotations
 
@@ -27,21 +27,13 @@ from app.core.security import (  # noqa: E402
     as_utc,
     create_access_token,
     decode_access_token,
-    generate_otp_code,
-    hash_otp_code,
     hash_password,
-    verify_otp_code,
     verify_password,
 )
 from app.main import app  # noqa: E402
-from app.models.auth import AuthSession, OtpToken  # noqa: E402
+from app.models.auth import AuthSession  # noqa: E402
 from app.models.trip import Trip, TripMember  # noqa: E402
 from app.models.user import User  # noqa: E402
-from app.services.email import (  # noqa: E402
-    clear_dev_outbox,
-    get_dev_outbox,
-    send_otp_email,
-)
 
 
 @pytest.fixture()
@@ -80,31 +72,21 @@ def _create_verified_user(
         json={"full_name": full_name, "email": email, "password": password},
     )
     assert reg.status_code == 201, reg.text
-    otp = reg.json()["dev_otp"]
-    ver = client.post("/api/v1/auth/verify-otp", json={"email": email, "code": otp})
-    assert ver.status_code == 200, ver.text
-    return ver.json()
+    return reg.json()
 
 
 # ---------------------------------------------------------------------------
-# Security & Email Service Unit Tests (with Mocks)
+# Security Unit Tests
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.normal
-def test_security_hashing_otp_and_jwt_normal() -> None:
+def test_security_hashing_and_jwt_normal() -> None:
     hashed = hash_password("SecurePass99!")
     assert verify_password("SecurePass99!", hashed) is True
     assert verify_password("WrongPass99!", hashed) is False
     assert verify_password("Anything", None) is False
     assert verify_password("Anything", "not-a-valid-argon2-hash") is False
-
-    otp = generate_otp_code()
-    assert len(otp) == 6 and otp.isdigit()
-    otp_hash = hash_otp_code(otp, "user@example.com:verify_email")
-    assert verify_otp_code(otp, "user@example.com:verify_email", otp_hash) is True
-    assert verify_otp_code("000000", "user@example.com:verify_email", otp_hash) is False
-    assert verify_otp_code("", "salt", otp_hash) is False
 
     token = create_access_token("sub-1", jti="jti-1", extra_claims={"role": "leader"})
     decoded = decode_access_token(token)
@@ -120,51 +102,13 @@ def test_security_hashing_otp_and_jwt_normal() -> None:
     assert as_utc(aware) == aware
 
 
-@pytest.mark.normal
-def test_email_service_dev_mode_and_mocked_smtp(monkeypatch: pytest.MonkeyPatch) -> None:
-    clear_dev_outbox()
-    monkeypatch.setattr(settings, "SMTP_HOST", None)
-    monkeypatch.setattr(settings, "APP_ENV", "development")
-
-    res = send_otp_email("dev@tripfellow.vn", "123456", "verify_email")
-    assert res.delivered is True
-    assert res.mode == "dev_console"
-    assert res.dev_otp == "123456"
-    assert len(get_dev_outbox()) == 1
-
-    # Production mode hides dev_otp even without SMTP
-    monkeypatch.setattr(settings, "APP_ENV", "production")
-    prod_res = send_otp_email("prod@tripfellow.vn", "654321", "reset_password")
-    assert prod_res.dev_otp is None
-
-    # Mocked SMTP delivery path
-    monkeypatch.setattr(settings, "SMTP_HOST", "smtp.mock.local")
-    monkeypatch.setattr(settings, "SMTP_PORT", 587)
-    monkeypatch.setattr(settings, "SMTP_USER", "mailer")
-    monkeypatch.setattr(settings, "SMTP_PASSWORD", "secret")
-    monkeypatch.setattr(settings, "SMTP_USE_TLS", True)
-
-    mock_smtp_instance = MagicMock()
-    mock_smtp_ctx = MagicMock()
-    mock_smtp_ctx.__enter__.return_value = mock_smtp_instance
-    with patch("app.services.email.smtplib.SMTP", return_value=mock_smtp_ctx) as mock_smtp:
-        smtp_res = send_otp_email("live@tripfellow.vn", "987654", "reset_password")
-        assert smtp_res.delivered is True
-        assert smtp_res.mode == "smtp"
-        assert smtp_res.dev_otp is None
-        mock_smtp.assert_called_once_with("smtp.mock.local", 587, timeout=10)
-        mock_smtp_instance.starttls.assert_called_once()
-        mock_smtp_instance.login.assert_called_once_with("mailer", "secret")
-        mock_smtp_instance.send_message.assert_called_once()
-
-
 # ---------------------------------------------------------------------------
-# UC 2.1 Registration & OTP Verification
+# UC 2.1 Direct Registration & Session Activation
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.normal
-def test_register_creates_unverified_user_and_verifies_otp(client: TestClient) -> None:
+def test_register_creates_verified_user_and_starts_session(client: TestClient) -> None:
     res = client.post(
         "/api/v1/auth/register",
         json={
@@ -175,27 +119,16 @@ def test_register_creates_unverified_user_and_verifies_otp(client: TestClient) -
     )
     assert res.status_code == 201
     body = res.json()
-    assert body["requires_verification"] is True
-    assert body["user"]["is_verified"] is False
-    assert body["user"]["email"] == "huy.new@tripfellow.vn"
-    assert body["user"]["full_name"] == "Huy Le"
-    assert len(body["dev_otp"]) == 6
+    assert body["is_verified"] is True
+    assert body["email"] == "huy.new@tripfellow.vn"
+    assert body["full_name"] == "Huy Le"
+    assert body["auth_provider"] == "local"
+    assert "dev_otp" not in body
 
-    # Login before verification must fail with 403
-    unverified_login = client.post(
-        "/api/v1/auth/login",
-        json={"email": "huy.new@tripfellow.vn", "password": "Password123!"},
-    )
-    assert unverified_login.status_code == 403
-
-    # Verify OTP activates user and sets session cookie
-    verify = client.post(
-        "/api/v1/auth/verify-otp",
-        json={"email": "huy.new@tripfellow.vn", "code": body["dev_otp"]},
-    )
-    assert verify.status_code == 200
-    assert verify.json()["is_verified"] is True
-    assert client.get("/api/v1/auth/me").status_code == 200
+    # Session cookie is already active right after registration
+    me = client.get("/api/v1/auth/me")
+    assert me.status_code == 200
+    assert me.json()["email"] == "huy.new@tripfellow.vn"
 
 
 @pytest.mark.bva
@@ -222,10 +155,7 @@ def test_register_password_length_bva(
 
 
 @pytest.mark.error
-def test_register_duplicate_invalid_otp_expiry_lockout_and_resend(
-    client: TestClient,
-    db_session: Session,
-) -> None:
+def test_register_duplicate_and_validation_errors(client: TestClient) -> None:
     # Blank full_name rejected
     assert (
         client.post(
@@ -240,7 +170,6 @@ def test_register_duplicate_invalid_otp_expiry_lockout_and_resend(
         json={"full_name": "Alice", "email": "alice@tripfellow.vn", "password": "Password123"},
     )
     assert reg.status_code == 201
-    first_otp = reg.json()["dev_otp"]
 
     # Case-insensitive duplicate rejected with 409
     dup = client.post(
@@ -248,95 +177,6 @@ def test_register_duplicate_invalid_otp_expiry_lockout_and_resend(
         json={"full_name": "Alice 2", "email": "ALICE@tripfellow.vn", "password": "Password123"},
     )
     assert dup.status_code == 409
-
-    # Non-6-digit OTP rejected by schema
-    assert (
-        client.post(
-            "/api/v1/auth/verify-otp",
-            json={"email": "alice@tripfellow.vn", "code": "12345a"},
-        ).status_code
-        == 422
-    )
-
-    # Resend invalidates first OTP and returns a new one
-    resend = client.post(
-        "/api/v1/auth/resend-otp",
-        json={"email": "alice@tripfellow.vn", "purpose": "verify_email"},
-    )
-    assert resend.status_code == 200
-    second_otp = resend.json()["dev_otp"]
-    assert second_otp is not None
-
-    # Unknown email resend returns generic 200 without dev_otp
-    unknown_resend = client.post(
-        "/api/v1/auth/resend-otp",
-        json={"email": "missing@tripfellow.vn", "purpose": "verify_email"},
-    )
-    assert unknown_resend.status_code == 200
-    assert unknown_resend.json()["dev_otp"] is None
-
-    # Wrong OTP 5 times locks out token
-    wrong = "000000" if second_otp != "000000" else "999999"
-    for attempt in range(5):
-        r = client.post(
-            "/api/v1/auth/verify-otp",
-            json={"email": "alice@tripfellow.vn", "code": wrong},
-        )
-        assert r.status_code == 400
-        if attempt == 4:
-            assert "Maximum" in r.json()["detail"]
-
-    # Even valid code fails after lockout because token is consumed
-    assert (
-        client.post(
-            "/api/v1/auth/verify-otp",
-            json={"email": "alice@tripfellow.vn", "code": second_otp},
-        ).status_code
-        == 400
-    )
-
-    # Expired OTP rejected
-    resend2 = client.post(
-        "/api/v1/auth/resend-otp",
-        json={"email": "alice@tripfellow.vn", "purpose": "verify_email"},
-    )
-    third_otp = resend2.json()["dev_otp"]
-    otp_row = db_session.scalars(
-        select(OtpToken)
-        .where(OtpToken.email == "alice@tripfellow.vn", OtpToken.consumed_at.is_(None))
-        .order_by(OtpToken.created_at.desc())
-    ).first()
-    assert otp_row is not None
-    otp_row.expires_at = datetime.now(UTC) - timedelta(seconds=1)
-    db_session.commit()
-
-    expired_res = client.post(
-        "/api/v1/auth/verify-otp",
-        json={"email": "alice@tripfellow.vn", "code": third_otp},
-    )
-    assert expired_res.status_code == 400
-    assert "expired" in expired_res.json()["detail"].lower()
-
-    # Fresh resend succeeds and duplicate resend after verification returns 400
-    resend3 = client.post(
-        "/api/v1/auth/resend-otp",
-        json={"email": "alice@tripfellow.vn", "purpose": "verify_email"},
-    )
-    assert (
-        client.post(
-            "/api/v1/auth/verify-otp",
-            json={"email": "alice@tripfellow.vn", "code": resend3.json()["dev_otp"]},
-        ).status_code
-        == 200
-    )
-    assert (
-        client.post(
-            "/api/v1/auth/resend-otp",
-            json={"email": "alice@tripfellow.vn", "purpose": "verify_email"},
-        ).status_code
-        == 400
-    )
-    assert first_otp is not None
 
 
 # ---------------------------------------------------------------------------
@@ -430,90 +270,6 @@ def test_deps_rejects_missing_tampered_invalid_jti_expired_and_revoked_sessions(
     sess.expires_at = datetime.now(UTC) - timedelta(minutes=1)
     db_session.commit()
     assert client.get("/api/v1/auth/me").status_code == 401
-
-
-# ---------------------------------------------------------------------------
-# UC 2.3 Password Recovery
-# ---------------------------------------------------------------------------
-
-
-@pytest.mark.normal
-def test_forgot_and_reset_password_revokes_existing_sessions(
-    db_session: Session,
-) -> None:
-    def override_get_db() -> Generator[Session, None, None]:
-        yield db_session
-
-    app.dependency_overrides[get_db] = override_get_db
-    try:
-        with TestClient(app) as client_a, TestClient(app) as client_b:
-            _create_verified_user(client_a, email="recover@tripfellow.vn", password="OldPassword1!")
-            assert (
-                client_b.post(
-                    "/api/v1/auth/login",
-                    json={"email": "recover@tripfellow.vn", "password": "OldPassword1!"},
-                ).status_code
-                == 200
-            )
-
-            # Unknown email returns generic 200 with no dev_otp
-            unknown = client_a.post(
-                "/api/v1/auth/forgot-password",
-                json={"email": "nobody@tripfellow.vn"},
-            )
-            assert unknown.status_code == 200
-            assert unknown.json()["dev_otp"] is None
-
-            # Registered email receives dev_otp
-            forgot = client_a.post(
-                "/api/v1/auth/forgot-password",
-                json={"email": "recover@tripfellow.vn"},
-            )
-            assert forgot.status_code == 200
-            code = forgot.json()["dev_otp"]
-            assert code and len(code) == 6
-
-            reset = client_a.post(
-                "/api/v1/auth/reset-password",
-                json={
-                    "email": "recover@tripfellow.vn",
-                    "code": code,
-                    "new_password": "NewPassword99!",
-                },
-            )
-            assert reset.status_code == 200
-
-            # Replay same recovery OTP fails
-            replay = client_a.post(
-                "/api/v1/auth/reset-password",
-                json={
-                    "email": "recover@tripfellow.vn",
-                    "code": code,
-                    "new_password": "AnotherPassword99!",
-                },
-            )
-            assert replay.status_code == 400
-
-            # Client B's prior active session was revoked
-            assert client_b.get("/api/v1/auth/me").status_code == 401
-
-            # Old password rejected, new password succeeds
-            assert (
-                client_a.post(
-                    "/api/v1/auth/login",
-                    json={"email": "recover@tripfellow.vn", "password": "OldPassword1!"},
-                ).status_code
-                == 401
-            )
-            assert (
-                client_a.post(
-                    "/api/v1/auth/login",
-                    json={"email": "recover@tripfellow.vn", "password": "NewPassword99!"},
-                ).status_code
-                == 200
-            )
-    finally:
-        app.dependency_overrides.clear()
 
 
 # ---------------------------------------------------------------------------

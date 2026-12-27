@@ -27,7 +27,6 @@ export default defineConfig({
         "src/main.tsx",
         "src/vite-env.d.ts",
         "src/components/expenses/**",
-        "src/components/prototype/**",
       ],
       thresholds: {
         statements: 80,

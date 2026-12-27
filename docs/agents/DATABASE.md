@@ -31,29 +31,13 @@ Defined in `src/backend/app/models/user.py` (`User`).
 | `travel_preferences` | `JSON` | `YES` | `NULL` | Preferred home currency, timezone, and travel defaults (`0008`) |
 | `notification_preferences` | `JSON` | `YES` | `NULL` | Flags: `trip_updates`, `weather_alerts`, `email_inspiration` (`0008`) |
 | `auth_provider` | `VARCHAR(50)` | `NO` | `"local"` | Authentication provider (`"local"` or `"google"`) |
-| `is_verified` | `BOOLEAN` | `NO` | `False` | Email verification status (set `True` after 6-digit OTP verification or Google OAuth) |
+| `is_verified` | `BOOLEAN` | `NO` | `False` | Account verification flag (set `True` immediately on local registration and Google OAuth) |
 | `deleted_at` | `TIMESTAMPTZ` | `YES` | `NULL` | Soft-deletion timestamp when account PII is anonymized (`UC 2.22`, `0008`) |
 | `created_at` | `TIMESTAMPTZ` | `NO` | `now()` (`server_default`) | Account creation timestamp |
 
-### Table: `otp_tokens` (`0008_auth_otp_sessions_profile`)
-
-Defined in `src/backend/app/models/auth.py` (`OtpToken`). Supports email registration verification (`UC 2.1`) and password recovery (`UC 2.3`).
-
-| Column | Type | Nullable | Default / Constraint | Description |
-| --- | --- | --- | --- | --- |
-| `otp_id` | `UUID` | `NO` | `Primary Key` | Unique OTP token identifier |
-| `user_id` | `UUID` | `NO` | `FK -> users.user_id` (`CASCADE`), `Indexed` | Target user |
-| `email` | `VARCHAR(255)` | `NO` | `Indexed` | Target email address |
-| `code_hash` | `VARCHAR(255)` | `NO` | — | HMAC-SHA256 hash of 6-digit OTP |
-| `purpose` | `VARCHAR(32)` | `NO` | — | `"verify_email"` or `"reset_password"` |
-| `expires_at` | `TIMESTAMPTZ` | `NO` | — | Expiry timestamp (10 minutes from creation) |
-| `consumed_at` | `TIMESTAMPTZ` | `YES` | `NULL` | Timestamp when OTP was consumed or superseded |
-| `attempts` | `INTEGER` | `NO` | `0` | Failed verification attempt counter (locked at 5) |
-| `created_at` | `TIMESTAMPTZ` | `NO` | `now()` | Creation timestamp |
-
 ### Table: `auth_sessions` (`0008_auth_otp_sessions_profile`)
 
-Defined in `src/backend/app/models/auth.py` (`AuthSession`). Tracks server-side JWT sessions (`jti`) for instant revocation on logout (`current` vs `all`, `UC 2.21`), password reset (`UC 2.3`), and account deletion (`UC 2.22`).
+Defined in `src/backend/app/models/auth.py` (`AuthSession`). Tracks server-side JWT sessions (`jti`) for instant revocation on logout (`current` vs `all`, `UC 2.21`), password change, and account deletion (`UC 2.22`). *(Note: `0008_auth_otp_sessions_profile` also created the legacy `otp_tokens` table, which is no longer used by the application.)*
 
 | Column | Type | Nullable | Default / Constraint | Description |
 | --- | --- | --- | --- | --- |

@@ -12,10 +12,9 @@
 
 - **Docker & Environment Setup**
   - `src/compose.yaml` orchestrating `db` (PostgreSQL 16), `backend` (FastAPI), and `frontend` (Nginx + built Vite SPA) with automatic `alembic upgrade head` and `python -m app.core.seed`.
-- **Auth, OTP, Password Recovery, Sessions, Profile & Account Lifecycle (`0008_auth_otp_sessions_profile`, `auth.py`, `WorkspaceScreen.tsx`)**
-  - Email registration creates an unverified user + 6-digit OTP (10-min expiry, 5-attempt lockout, optional SMTP with deterministic local dev OTP delivery), `POST /api/v1/auth/verify-otp`, `POST /api/v1/auth/resend-otp`.
+- **Auth, Sessions, Profile & Account Lifecycle (`0008_auth_otp_sessions_profile`, `auth.py`, `WorkspaceScreen.tsx`)**
+  - Direct email registration (`POST /api/v1/auth/register`) creates an active local account (`is_verified=True`) and immediately sets the HTTP-only session cookie so users enter `/dashboard` right away (no OTP/SMTP required).
   - Argon2 email/password login + optional Google OAuth 2.0 + HTTP-only JWT session cookie (`tripfellow_session` with server-tracked `jti` in `auth_sessions`).
-  - 2-step Password Recovery (`/forgot-password` → `POST /api/v1/auth/forgot-password` & `/reset-password`) revoking all existing active sessions.
   - Persisted Profile & Preferences (`PATCH /api/v1/auth/me`: name, bio, avatar upload/URL, travel & notification preferences) and Change Password (`POST /api/v1/auth/change-password`).
   - Session revocation (`GET /api/v1/auth/sessions`, `POST /api/v1/auth/logout` with `scope: "current" | "all"`).
   - Account Deletion (`GET /api/v1/auth/me/deletion-check`, `DELETE /api/v1/auth/me` with password re-auth, `"DELETE"` phrase, sole-leader safeguard, session revocation, and PII anonymization).

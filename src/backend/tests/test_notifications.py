@@ -111,15 +111,7 @@ def _register_user(client: TestClient, email: str, full_name: str) -> dict:
         json={"full_name": full_name, "email": email, "password": "Password123!"},
     )
     assert res.status_code == 201, res.text
-    payload = res.json()
-    if payload.get("requires_verification") and payload.get("dev_otp"):
-        verify = client.post(
-            "/api/v1/auth/verify-otp",
-            json={"email": email, "code": payload["dev_otp"]},
-        )
-        assert verify.status_code == 200, verify.text
-        return verify.json()
-    return payload
+    return res.json()
 
 
 def _create_trip_with_members(

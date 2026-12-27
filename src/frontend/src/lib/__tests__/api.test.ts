@@ -46,33 +46,14 @@ describe("Typed API Client & Auth Store", () => {
     )
 
     mockFetch.mockReturnValueOnce(
-      okJson({
-        user: { user_id: "u1", email: "a@b.com", full_name: "Alice", is_verified: false },
-        requires_verification: true,
-        message: "OTP sent",
-        otp_expires_in_seconds: 600,
-        dev_otp: "123456",
-      }, 201),
+      okJson({ user_id: "u1", email: "a@b.com", full_name: "Alice", is_verified: true }, 201),
     )
     const reg = await authApi.register({
       full_name: "Alice",
       email: "a@b.com",
       password: "Password123",
     })
-    expect(reg.dev_otp).toBe("123456")
-
-    mockFetch.mockReturnValueOnce(okJson({ user_id: "u1", is_verified: true }))
-    const verified = await authApi.verifyOtp({ email: "a@b.com", code: "123456" })
-    expect(verified.is_verified).toBe(true)
-
-    mockFetch.mockReturnValueOnce(okJson({ message: "Sent", otp_expires_in_seconds: 600, dev_otp: "654321" }))
-    await authApi.resendOtp({ email: "a@b.com" })
-
-    mockFetch.mockReturnValueOnce(okJson({ message: "Sent", otp_expires_in_seconds: 600, dev_otp: "111222" }))
-    await authApi.forgotPassword({ email: "a@b.com" })
-
-    mockFetch.mockReturnValueOnce(okJson({ message: "Reset" }))
-    await authApi.resetPassword({ email: "a@b.com", code: "111222", new_password: "NewPassword1!" })
+    expect(reg.is_verified).toBe(true)
 
     mockFetch.mockReturnValueOnce(okJson({ message: "Signed out" }))
     await authApi.logout({ scope: "all" })

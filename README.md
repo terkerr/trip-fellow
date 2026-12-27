@@ -29,7 +29,7 @@ Trip Fellow is a responsive web application for individual and group travel mana
    cp .env.example .env
    ```
    *(On Windows PowerShell: `Copy-Item .env.example .env`)*  
-   This step is optional — `compose.yaml` provides sensible local defaults and deterministic fallbacks when optional external APIs (Google OAuth, SMTP, Gemini AI) are not configured.
+   This step is optional — `compose.yaml` provides sensible local defaults and deterministic fallbacks when optional external APIs (Google OAuth, Gemini AI) are not configured.
 3. Build and start all services:
    ```bash
    docker compose up --build
@@ -52,7 +52,7 @@ STRICT_UNIT_TAGS=true ./scripts/run_unit_tests.sh
 ./scripts/run_system_tests.sh
 
 # Optional: Run a single Playwright spec file
-./scripts/run_system_tests.sh e2e/planner_extensions_offline.spec.ts
+./scripts/run_system_tests.sh e2e/auth_account.spec.ts
 ```
 
 Generated reports (under `reports/`, git-ignored):
@@ -81,7 +81,6 @@ Generated reports (under `reports/`, git-ignored):
 | `COOKIE_SECURE` | `false` | Set to `true` when serving over HTTPS |
 | `FRONTEND_URL` | `http://localhost:5173` | Frontend origin for OAuth redirects & CORS |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REDIRECT_URI` | *(empty)* | Optional Google OAuth 2.0 credentials |
-| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | *(empty)* | Optional SMTP delivery for 6-digit OTP & password recovery (falls back to deterministic local dev mode when unconfigured) |
 | `GEMINI_API_KEY` / `GEMINI_MODEL` | *(empty)* / `gemini-flash-lite-latest` | Optional Gemini API key for AI trip requirement analysis and itinerary generation |
 | `ENABLE_SCHEDULER` | `true` | Enables the 15-minute Open-Meteo background weather scheduler (`false` in test runs) |
 
@@ -104,7 +103,6 @@ cat backup.sql | docker compose -f src/compose.yaml exec -T db psql -U tripfello
 ## Developer & AI Agent Documentation
 
 - [AGENTS.md](./docs/agents/AGENTS.md) — Repository rules, coding conventions, and **PA5 Section 8 Automated Testing Standard**
-- [TEAM_HANDOFF.md](./docs/agents/TEAM_HANDOFF.md) — **Teammate AI Agent Handoff Guide** for the remaining 9 UCs (Workstream A: Expenses, Workstream B: Collaboration/Notifications, Workstream C: Route Metrics `UC 2.12`)
 - [ARCHITECTURE.md](./docs/agents/ARCHITECTURE.md) — System, frontend, backend, notifications, and automated testing architecture
 - [DATABASE.md](./docs/agents/DATABASE.md) — Current PostgreSQL schema (15 tables, Alembic `0001`–`0008`) and migration workflow
 - [DEVELOPMENT_STATUS.md](./docs/agents/DEVELOPMENT_STATUS.md) — Implemented vs. pending Use Cases and verified coverage metrics

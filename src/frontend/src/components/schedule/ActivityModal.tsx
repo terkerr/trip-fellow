@@ -34,7 +34,6 @@ interface ActivityModalProps {
   destinations: DestinationSummary[]
   initialDayIndex: number
   editingActivity?: ActivityItem | null
-  isOffline?: boolean
   draftMode?: boolean
   onDraftSave?: (
     kind: "create" | "update",
@@ -42,11 +41,6 @@ interface ActivityModalProps {
     selectedLocation: LocationItem | null,
     editing?: ActivityItem | null,
     overlapCount?: number,
-  ) => void
-  onQueueOffline?: (
-    kind: "create_activity" | "update_activity",
-    payload: Record<string, unknown>,
-    editing?: ActivityItem | null,
   ) => void
   onClose: () => void
   onSaved: (saved: ActivityItem, overlapCount?: number) => void
@@ -99,10 +93,8 @@ export function ActivityModal({
   destinations,
   initialDayIndex,
   editingActivity,
-  isOffline = false,
   draftMode = false,
   onDraftSave,
-  onQueueOffline,
   onClose,
   onSaved,
 }: ActivityModalProps) {
@@ -251,40 +243,6 @@ export function ActivityModal({
           e.preventDefault()
           if (invalidEndTime) return
           const cleanedEnd = endTime.trim() || null
-          if (isOffline && onQueueOffline) {
-            if (editingActivity) {
-              onQueueOffline(
-                "update_activity",
-                {
-                  title: title.trim(),
-                  category,
-                  location_name: locationName.trim() || null,
-                  day_index: dayIndex,
-                  start_time: startTime,
-                  end_time: cleanedEnd,
-                  estimated_cost: Math.max(0, Number(estimatedCost) || 0),
-                  is_outdoor: isOutdoor,
-                  description: description.trim() || null,
-                  version: editingActivity.version,
-                },
-                editingActivity,
-              )
-            } else {
-              onQueueOffline("create_activity", {
-                title: title.trim(),
-                category,
-                location_id: selectedLocation ? selectedLocation.location_id : null,
-                location_name: locationName.trim() || null,
-                day_index: dayIndex,
-                start_time: startTime,
-                end_time: cleanedEnd,
-                estimated_cost: Math.max(0, Number(estimatedCost) || 0),
-                is_outdoor: isOutdoor,
-                description: description.trim() || null,
-              })
-            }
-            return
-          }
           if (draftMode && onDraftSave) {
             if (editingActivity) {
               onDraftSave(
@@ -652,7 +610,7 @@ export function ActivityModal({
               )}
             </div>
 
-            {draftMode && !isOffline && (
+            {draftMode && (
               <p className="ai-inline-note">
                 Changes are added to your local draft. Click{" "}
                 <strong>Save Changes</strong> on the planner board to persist to
@@ -677,15 +635,13 @@ export function ActivityModal({
               >
                 {saveMutation.isPending
                   ? "Saving…"
-                  : isOffline
-                    ? "Queue Offline Change"
-                    : draftMode
-                      ? isEditing
-                        ? "Apply to Draft"
-                        : "Add to Draft"
-                      : isEditing
-                        ? "Save Changes"
-                        : "Add to Schedule"}
+                  : draftMode
+                    ? isEditing
+                      ? "Apply to Draft"
+                      : "Add to Draft"
+                    : isEditing
+                      ? "Save Changes"
+                      : "Add to Schedule"}
               </button>
             </div>
           </div>

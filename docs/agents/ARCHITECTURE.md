@@ -1,10 +1,10 @@
 # Trip Fellow — System Architecture
 
-This document describes the current architecture of Trip Fellow, including authentication (with OTP verification, password recovery, session revocation, profile & account deletion), collaborative trips & itineraries (with manual draft save & animations), Gemini AI-assisted itinerary generation, shared expenses, interactive embedded maps, the dual-channel Notification & Open-Meteo Weather Alert System, and the PA5 automated testing/coverage harness.
+This document describes the current architecture of Trip Fellow, including authentication (with server-tracked session revocation, profile & account deletion), collaborative trips & itineraries (with manual draft save & animations), Gemini AI-assisted itinerary generation, shared expenses, interactive embedded maps, the dual-channel Notification & Open-Meteo Weather Alert System, and the PA5 automated testing/coverage harness.
 
 ## 1. Overall System Architecture
 
-Trip Fellow runs as a three-container Docker Compose stack (`db`, `backend`, `frontend`) with Nginx serving the built Vite SPA and reverse-proxying `/api/` requests to FastAPI. External integrations (Google OAuth, SMTP, Gemini AI, Discord webhooks, Open-Meteo) are optional and fail safely or fall back cleanly when unconfigured.
+Trip Fellow runs as a three-container Docker Compose stack (`db`, `backend`, `frontend`) with Nginx serving the built Vite SPA and reverse-proxying `/api/` requests to FastAPI. External integrations (Google OAuth, Gemini AI, Discord webhooks, Open-Meteo) are optional and fail safely or fall back cleanly when unconfigured.
 
 ```mermaid
 flowchart LR
@@ -13,7 +13,6 @@ flowchart LR
     FastAPI["backend container\nFastAPI + Uvicorn (:8000)\n+ APScheduler (15-min tick)"]
     Postgres["db container\nPostgreSQL 16 (:5432)"]
     Google["Google OAuth 2.0\n(Optional external IdP)"]
-    SMTP["SMTP Mailer\n(Optional OTP & Recovery)"]
     Gemini["Gemini API\n(AI Itinerary Planner)"]
     Discord["Discord Incoming Webhook\n(Optional per trip)"]
     OpenMeteo["Open-Meteo APIs\n(Forecast + Geocoding)"]
@@ -23,7 +22,6 @@ flowchart LR
     Nginx -->|"/api/* proxy_pass"| FastAPI
     FastAPI -->|"SQLAlchemy 2 + Psycopg 3"| Postgres
     FastAPI -.->|"Authlib OIDC (if configured)"| Google
-    FastAPI -.->|"SMTP / dev OTP fallback"| SMTP
     FastAPI -.->|"HTTPS JSON"| Gemini
     FastAPI -.->|"HTTPS POST Embeds (5s timeout)"| Discord
     FastAPI -.->|"HTTPS GET Forecast / Geocode (5s)"| OpenMeteo
@@ -42,9 +40,8 @@ flowchart LR
 - **Entry & Routing (`App.tsx`)**:
   - Wraps the app in `QueryClientProvider` (TanStack Query) and `BrowserRouter` (React Router), hydrating session state on mount via `GET /api/v1/auth/me`.
   - Routes:
-    - `/login` -> `LoginPage.tsx` (includes `"Forgot password?"` link, reset/deleted notices, optional Google OAuth button; redirects to `/dashboard` if already authenticated)
-    - `/register` -> `RegisterPage.tsx` (registration form + 6-digit email OTP verification step + resend + local dev OTP preview when SMTP is unconfigured)
-    - `/forgot-password` -> `ForgotPasswordPage.tsx` (2-step recovery OTP + password reset)
+    - `/login` -> `LoginPage.tsx` (deleted notice, optional Google OAuth button; redirects to `/dashboard` if already authenticated)
+    - `/register` -> `RegisterPage.tsx` (direct email/password registration that activates the account and navigates straight to `/dashboard`)
     - `/dashboard` -> `DashboardPage.tsx` -> `WorkspaceScreen.tsx` (Overview KPIs, pending invitations, & upcoming schedules)
     - `/join/:inviteToken` -> `JoinTripPage.tsx` (direct/email invitation preview & join request flow)
     - `/trip` -> `WorkspaceScreen.tsx` (My Trips list, pagination, search, filters, Create Trip; `/trips` redirects here)
@@ -80,15 +77,15 @@ flowchart LR
   - Uses an async `lifespan` context manager that starts and stops the in-process `APScheduler` (`AsyncIOScheduler`, 15-minute weather tick) when `settings.ENABLE_SCHEDULER` is `True`.
   - Registers Starlette `SessionMiddleware` (required by Authlib for OAuth state/nonce), `CORSMiddleware` (`allow_credentials=True`), `/api/v1/auth`, `/api/v1/ai`, `/api/v1/locations`, `/api/v1/trips`, `/api/v1/trips/{trip_id}/activities`, `/api/v1/trips/{trip_id}/expenses`, and `/api/v1` notification routers, plus `GET /api/v1/health`.
 - **Configuration (`core/config.py`)**:
-  - Loads env vars via `pydantic-settings` (Google OAuth, SMTP/dev OTP delivery, Gemini AI, and `ENABLE_SCHEDULER`).
+  - Loads env vars via `pydantic-settings` (Google OAuth, Gemini AI, and `ENABLE_SCHEDULER`).
 - **Seed Data Loader (`core/seed.py` & `app/data/*.json`)**:
   - Loads and normalizes the 5 destination JSON files (`DaLat.json`, `HaNoi.json`, `Hue.json`, `NhaTrang.json`, `VungTau.json` — 147 curated places) into the `locations` table idempotently.
   - Prefer complete, valid JSON coordinate pairs. Then check Google Maps URL point coordinates, query coordinates and lastly the viewport center. Only unresolved items are hashed (anchored via `coordinate_hint`).
-- **Security (`core/security.py`), Email (`services/email.py`) & Auth Dependency (`api/deps.py`)**:
-  - Argon2 password hashing (`argon2-cffi`), HMAC-SHA256 6-digit OTP generation/verification (10-min expiry, 5-attempt lockout), and `PyJWT` (`HS256`) tokens embedding `jti` mapped to `auth_sessions` rows for server-side revocation.
+- **Security (`core/security.py`) & Auth Dependency (`api/deps.py`)**:
+  - Argon2 password hashing (`argon2-cffi`) and `PyJWT` (`HS256`) tokens embedding `jti` mapped to `auth_sessions` rows for server-side revocation.
   - `get_current_user` reads `tripfellow_session` cookie, decodes JWT `sub`/`jti`, verifies active `auth_sessions` row, and loads non-deleted `User` from PostgreSQL.
 - **Routers (`api/v1/`)**:
-  - **`auth.py`** (`/api/v1/auth`): `/providers`, `/register`, `/verify-otp`, `/resend-otp`, `/login`, `/forgot-password`, `/reset-password`, `/logout` (`current` | `all`), `/sessions`, `/me` (`GET`, `PATCH`, `DELETE`), `/me/deletion-check`, `/change-password`, `/google/login`, `/google/callback`.
+  - **`auth.py`** (`/api/v1/auth`): `/providers`, `/register`, `/login`, `/logout` (`current` | `all`), `/sessions`, `/me` (`GET`, `PATCH`, `DELETE`), `/me/deletion-check`, `/change-password`, `/google/login`, `/google/callback`.
   - **`locations.py`** (`/api/v1/locations`): `/destinations`, `GET ""`, `GET /{location_id}`, `POST ""`.
   - **`trips.py`** (`/api/v1/trips`): full CRUD, export/import, shareable & email invitations, approval policy, join/promotion requests, RBAC role delegation (1 Leader, up to 2 Co-leaders), member removal, and leadership transfer.
   - **`activities.py`** (`/api/v1/trips/{trip_id}/activities`): itinerary CRUD, atomic reorder, optimistic `version` check, and activity comments.
@@ -96,7 +93,6 @@ flowchart LR
   - **`ai.py`** (`/api/v1/ai`): Gemini AI trip analysis, itinerary generation, and trip confirmation (single `AI_ITINERARY_IMPORTED` notification).
   - **`notifications.py`** (`/api/v1`, **9 endpoints**): global & trip feeds, read/read-all, role-gated notification settings, Discord webhook test, balance summary broadcast, and manual Open-Meteo weather check.
 - **Backend Services (`app/services/`)**:
-  - **Email (`email.py`)**: Optional SMTP delivery with deterministic local dev/test OTP fallback.
   - **AI Planner**: `gemini_client.py`, `trip_analyzer.py`, `location_filter.py`, `itinerary_generator.py`.
   - **Notifications (`app/services/notifications/`)**: `types.py`, `dispatcher.py`, `in_app_channel.py`, `discord_channel.py`, `formatters.py`.
   - **Weather (`app/services/weather/`)**: `open_meteo.py`, `wmo_codes.py`, `weather_service.py`, `scheduler.py`.
@@ -104,7 +100,7 @@ flowchart LR
 ## 5. Expense Sharing & External Integrations
 
 - **Expenses (`app/expenses/` + `app/api/v1/expenses.py` + `TripExpensesPanel.tsx`)**: Fixed-point `Decimal` FX & split math, optimal minimal-transfer debt solver, persisted ledger and settlements, plus Discord balance summary broadcast.
-- **External Integrations**: Google OAuth 2.0 (optional), SMTP email delivery (optional with local dev OTP fallback), Gemini AI API (optional), Discord Incoming Webhooks (optional per trip, SSRF-validated), and Open-Meteo Forecast & Geocoding APIs (free, keyless, scheduled via `APScheduler`).
+- **External Integrations**: Google OAuth 2.0 (optional), Gemini AI API (optional), Discord Incoming Webhooks (optional per trip, SSRF-validated), and Open-Meteo Forecast & Geocoding APIs (free, keyless, scheduled via `APScheduler`).
 
 ## 6. Automated Testing & Coverage Architecture (`scripts/`)
 

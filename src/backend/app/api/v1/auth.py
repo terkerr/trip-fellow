@@ -14,13 +14,10 @@ from app.core.security import (
     as_utc,
     create_access_token,
     decode_access_token,
-    generate_otp_code,
-    hash_otp_code,
     hash_password,
-    verify_otp_code,
     verify_password,
 )
-from app.models.auth import AuthSession, OtpToken
+from app.models.auth import AuthSession
 from app.models.trip import Trip, TripMember
 from app.models.user import User
 from app.schemas.auth import (
@@ -29,20 +26,13 @@ from app.schemas.auth import (
     ChangePasswordRequest,
     DeleteAccountRequest,
     DeletionGuardResponse,
-    ForgotPasswordRequest,
     LoginRequest,
     LogoutRequest,
     MessageResponse,
-    OtpActionResponse,
     RegisterRequest,
-    RegisterResponse,
-    ResendOtpRequest,
-    ResetPasswordRequest,
     UserResponse,
     UserUpdateRequest,
-    VerifyOtpRequest,
 )
-from app.services.email import send_otp_email
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -101,108 +91,6 @@ def _clear_auth_cookie(response: Response) -> None:
         samesite=settings.COOKIE_SAMESITE,
         path="/",
     )
-
-
-def _issue_otp(
-    db: Session,
-    user: User,
-    purpose: str,
-) -> tuple[OtpToken, str | None]:
-    """Invalidate prior unconsumed OTPs for the purpose, issue a new 6-digit OTP, and deliver it."""
-    now = datetime.now(UTC)
-    prior_tokens = db.scalars(
-        select(OtpToken).where(
-            OtpToken.user_id == user.user_id,
-            OtpToken.purpose == purpose,
-            OtpToken.consumed_at.is_(None),
-        )
-    ).all()
-    for token in prior_tokens:
-        token.consumed_at = now
-
-    raw_code = generate_otp_code()
-    otp = OtpToken(
-        user_id=user.user_id,
-        email=user.email,
-        code_hash=hash_otp_code(raw_code, f"{user.email}:{purpose}"),
-        purpose=purpose,
-        expires_at=now + timedelta(minutes=settings.OTP_EXPIRE_MINUTES),
-        attempts=0,
-    )
-    db.add(otp)
-    db.commit()
-    db.refresh(otp)
-
-    delivery = send_otp_email(user.email, raw_code, purpose)
-    return otp, delivery.dev_otp
-
-
-def _validate_and_consume_otp(
-    db: Session,
-    email: str,
-    code: str,
-    purpose: str,
-) -> tuple[User, OtpToken]:
-    """Validate an active 6-digit OTP with expiry, replay, and max-attempt guards."""
-    user = db.scalar(
-        select(User).where(User.email == email, User.deleted_at.is_(None))
-    )
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid or expired verification code.",
-        )
-
-    otp = db.scalar(
-        select(OtpToken)
-        .where(
-            OtpToken.user_id == user.user_id,
-            OtpToken.purpose == purpose,
-            OtpToken.consumed_at.is_(None),
-        )
-        .order_by(OtpToken.created_at.desc())
-    )
-    if not otp:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="No active verification code found. Please request a new code.",
-        )
-
-    now = datetime.now(UTC)
-    if as_utc(otp.expires_at) <= now:
-        otp.consumed_at = now
-        db.commit()
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Verification code has expired. Please request a new code.",
-        )
-
-    if otp.attempts >= settings.OTP_MAX_ATTEMPTS:
-        otp.consumed_at = now
-        db.commit()
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Maximum verification attempts exceeded. Please request a new code.",
-        )
-
-    if not verify_otp_code(code, f"{user.email}:{purpose}", otp.code_hash):
-        otp.attempts += 1
-        if otp.attempts >= settings.OTP_MAX_ATTEMPTS:
-            otp.consumed_at = now
-            db.commit()
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Maximum verification attempts exceeded. Please request a new code.",
-            )
-        db.commit()
-        remaining = settings.OTP_MAX_ATTEMPTS - otp.attempts
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Invalid verification code. {remaining} attempt(s) remaining.",
-        )
-
-    otp.consumed_at = now
-    return user, otp
 
 
 def _revoke_user_sessions(
@@ -276,14 +164,16 @@ def get_auth_providers() -> AuthProvidersResponse:
 
 @router.post(
     "/register",
-    response_model=RegisterResponse,
+    response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
 )
 def register(
     payload: RegisterRequest,
+    request: Request,
+    response: Response,
     db: Session = Depends(get_db),
-) -> RegisterResponse:
-    """Register a new unverified user and dispatch a 6-digit email verification OTP."""
+) -> User:
+    """Register a new verified user and immediately start an authenticated session."""
     existing_user = db.scalar(
         select(User).where(User.email == payload.email, User.deleted_at.is_(None))
     )
@@ -298,67 +188,14 @@ def register(
         full_name=payload.full_name,
         password_hash=hash_password(payload.password),
         auth_provider="local",
-        is_verified=False,
+        is_verified=True,
     )
     db.add(user)
     db.commit()
     db.refresh(user)
 
-    _, dev_otp = _issue_otp(db, user, "verify_email")
-    return RegisterResponse(
-        user=UserResponse.model_validate(user),
-        requires_verification=True,
-        message="Account created. Enter the 6-digit verification code sent to your email.",
-        otp_expires_in_seconds=settings.OTP_EXPIRE_MINUTES * 60,
-        dev_otp=dev_otp,
-    )
-
-
-@router.post("/verify-otp", response_model=UserResponse)
-def verify_registration_otp(
-    payload: VerifyOtpRequest,
-    request: Request,
-    response: Response,
-    db: Session = Depends(get_db),
-) -> User:
-    """Verify a 6-digit email activation OTP, mark user verified, and start a session."""
-    user, _ = _validate_and_consume_otp(db, payload.email, payload.code, "verify_email")
-    user.is_verified = True
-    db.commit()
-    db.refresh(user)
-
     _create_session_and_set_cookie(db, request, response, user)
     return user
-
-
-@router.post("/resend-otp", response_model=OtpActionResponse)
-def resend_otp(
-    payload: ResendOtpRequest,
-    db: Session = Depends(get_db),
-) -> OtpActionResponse:
-    """Generate and deliver a fresh 6-digit OTP for email activation or password recovery."""
-    user = db.scalar(
-        select(User).where(User.email == payload.email, User.deleted_at.is_(None))
-    )
-    if not user:
-        return OtpActionResponse(
-            message="If an eligible account exists for that email, a new 6-digit code has been sent.",
-            otp_expires_in_seconds=settings.OTP_EXPIRE_MINUTES * 60,
-            dev_otp=None,
-        )
-
-    if payload.purpose == "verify_email" and user.is_verified:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Account email is already verified.",
-        )
-
-    _, dev_otp = _issue_otp(db, user, payload.purpose)
-    return OtpActionResponse(
-        message="A new 6-digit verification code has been sent to your email.",
-        otp_expires_in_seconds=settings.OTP_EXPIRE_MINUTES * 60,
-        dev_otp=dev_otp,
-    )
 
 
 @router.post("/login", response_model=UserResponse)
@@ -368,7 +205,7 @@ def login(
     response: Response,
     db: Session = Depends(get_db),
 ) -> User:
-    """Authenticate a verified user with email and password and issue a tracked session."""
+    """Authenticate a user with email and password and issue a tracked session."""
     user = db.scalar(
         select(User).where(User.email == payload.email, User.deleted_at.is_(None))
     )
@@ -378,65 +215,8 @@ def login(
             detail="Invalid email or password. Please check your details and try again.",
         )
 
-    if not user.is_verified:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Please verify your email address with the 6-digit OTP before signing in.",
-        )
-
     _create_session_and_set_cookie(db, request, response, user)
     return user
-
-
-@router.post("/forgot-password", response_model=OtpActionResponse)
-def forgot_password(
-    payload: ForgotPasswordRequest,
-    db: Session = Depends(get_db),
-) -> OtpActionResponse:
-    """Initiate password recovery by issuing a 6-digit OTP without enumerating emails."""
-    generic_msg = (
-        "If an account exists for that email, a 6-digit recovery code has been sent."
-    )
-    user = db.scalar(
-        select(User).where(User.email == payload.email, User.deleted_at.is_(None))
-    )
-    if not user:
-        return OtpActionResponse(
-            message=generic_msg,
-            otp_expires_in_seconds=settings.OTP_EXPIRE_MINUTES * 60,
-            dev_otp=None,
-        )
-
-    _, dev_otp = _issue_otp(db, user, "reset_password")
-    return OtpActionResponse(
-        message=generic_msg,
-        otp_expires_in_seconds=settings.OTP_EXPIRE_MINUTES * 60,
-        dev_otp=dev_otp,
-    )
-
-
-@router.post("/reset-password", response_model=MessageResponse)
-def reset_password(
-    payload: ResetPasswordRequest,
-    response: Response,
-    db: Session = Depends(get_db),
-) -> MessageResponse:
-    """Verify recovery OTP, update Argon2 password hash, and revoke all active sessions."""
-    user, _ = _validate_and_consume_otp(
-        db,
-        payload.email,
-        payload.code,
-        "reset_password",
-    )
-    user.password_hash = hash_password(payload.new_password)
-    user.is_verified = True
-    _revoke_user_sessions(db, user.user_id)
-    db.commit()
-
-    _clear_auth_cookie(response)
-    return MessageResponse(
-        message="Password reset successfully. Please sign in with your new password."
-    )
 
 
 @router.post("/logout", response_model=MessageResponse)
@@ -614,15 +394,6 @@ def delete_current_user(
 
     now = datetime.now(UTC)
     _revoke_user_sessions(db, current_user.user_id)
-
-    unconsumed_otps = db.scalars(
-        select(OtpToken).where(
-            OtpToken.user_id == current_user.user_id,
-            OtpToken.consumed_at.is_(None),
-        )
-    ).all()
-    for otp in unconsumed_otps:
-        otp.consumed_at = now
 
     # Anonymize PII while retaining UUID for historical shared audit references
     current_user.email = f"deleted-{current_user.user_id}@anonymized.tripfellow.local"

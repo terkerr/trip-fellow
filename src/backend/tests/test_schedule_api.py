@@ -73,13 +73,6 @@ def _register_and_login(
         },
     )
     assert res.status_code == 201, res.text
-    dev_otp = res.json().get("dev_otp")
-    assert dev_otp, "Expected dev_otp in local test mode"
-    verify_res = client.post(
-        "/api/v1/auth/verify-otp",
-        json={"email": email, "code": dev_otp},
-    )
-    assert verify_res.status_code == 200, verify_res.text
 
 
 @pytest.mark.normal

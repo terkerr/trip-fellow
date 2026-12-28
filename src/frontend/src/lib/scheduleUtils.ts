@@ -181,6 +181,7 @@ export function formatLabelDisplay(label: string): string {
     "địa điểm tham quan": "Sightseeing",
     "quán ăn": "Dining",
     cafe: "Cafe",
+    "bến xe": "Bến xe",
     "công viên giải trí": "Amusement Park",
     "khu nghỉ dưỡng": "Resort",
     "địa điểm mua sắm": "Shopping",

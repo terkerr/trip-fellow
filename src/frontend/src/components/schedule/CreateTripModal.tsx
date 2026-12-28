@@ -2,6 +2,7 @@ import { useMemo, useState } from "react"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { Clock, Loader2, MapPin, Plus, Search, Sparkles, Star, Trash2 } from "lucide-react"
 
+import { CustomPlaceInlineForm } from "@/components/schedule/CustomPlaceInlineForm"
 import { ModalDialog } from "@/components/schedule/ModalDialog"
 import {
   ApiError,
@@ -66,6 +67,8 @@ export function CreateTripModal({
   const [catalogSearch, setCatalogSearch] = useState("")
   const [selectedPicks, setSelectedPicks] = useState<DraftPick[]>([])
   const [targetDayForAdd, setTargetDayForAdd] = useState(0)
+  const [showCustomPlaceForm, setShowCustomPlaceForm] = useState(false)
+  const [sessionCustomPlaces, setSessionCustomPlaces] = useState<LocationItem[]>([])
 
   const rawDurationDays = useMemo(() => {
     if (!startDate || !endDate || endDate < startDate) return 1
@@ -91,11 +94,35 @@ export function CreateTripModal({
     enabled: createMode === "catalog",
   })
 
+  const displayedPlaces = useMemo(() => {
+    const q = catalogSearch.trim().toLowerCase()
+    const matchingCustom = sessionCustomPlaces.filter((p) => {
+      if (catalogLabel !== "all" && p.label !== catalogLabel) return false
+      if (
+        q &&
+        !p.name.toLowerCase().includes(q) &&
+        !p.address.toLowerCase().includes(q) &&
+        !p.label.toLowerCase().includes(q)
+      ) {
+        return false
+      }
+      return true
+    })
+    const seen = new Set(matchingCustom.map((p) => p.location_id))
+    return [
+      ...matchingCustom,
+      ...catalogPlaces.filter((p) => !seen.has(p.location_id)),
+    ]
+  }, [sessionCustomPlaces, catalogPlaces, catalogLabel, catalogSearch])
+
   const availableLabels = useMemo(() => {
     const matched = destinations.find((d) => d.city_slug === catalogCity)
-    if (matched) return matched.labels
-    return Array.from(new Set(destinations.flatMap((d) => d.labels))).sort()
-  }, [destinations, catalogCity])
+    const base = matched
+      ? matched.labels
+      : Array.from(new Set(destinations.flatMap((d) => d.labels)))
+    const extra = sessionCustomPlaces.map((p) => p.label)
+    return Array.from(new Set([...extra, ...base])).sort()
+  }, [destinations, catalogCity, sessionCustomPlaces])
 
   const createMutation = useMutation({
     mutationFn: tripsApi.create,
@@ -471,21 +498,49 @@ export function CreateTripModal({
 
                 <div className="catalog-day-bar">
                   <span>Assign added places to:</span>
-                  <select
-                    aria-label="Target day for added places"
-                    value={Math.min(targetDayForAdd, durationDays - 1)}
-                    onChange={(e) => setTargetDayForAdd(Number(e.target.value))}
-                  >
-                    {Array.from({ length: durationDays }, (_, d) => {
-                      const info = formatDayHeader(startDate, d)
-                      return (
-                        <option key={d} value={d}>
-                          Day {d + 1} · {info.shortDate}
-                        </option>
-                      )
-                    })}
-                  </select>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                    <select
+                      aria-label="Target day for added places"
+                      value={Math.min(targetDayForAdd, durationDays - 1)}
+                      onChange={(e) => setTargetDayForAdd(Number(e.target.value))}
+                    >
+                      {Array.from({ length: durationDays }, (_, d) => {
+                        const info = formatDayHeader(startDate, d)
+                        return (
+                          <option key={d} value={d}>
+                            Day {d + 1} · {info.shortDate}
+                          </option>
+                        )
+                      })}
+                    </select>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      style={{ fontSize: "12px", padding: "5px 10px" }}
+                      data-testid="create-trip-toggle-custom-place"
+                      onClick={() => setShowCustomPlaceForm((prev) => !prev)}
+                    >
+                      <Plus size={13} aria-hidden="true" /> Custom Place
+                    </button>
+                  </div>
                 </div>
+
+                {showCustomPlaceForm && (
+                  <CustomPlaceInlineForm
+                    defaultCity={destination}
+                    initialName={catalogSearch}
+                    submitLabel={`Save & Add to Day ${Math.min(targetDayForAdd, durationDays - 1) + 1}`}
+                    onCancel={() => setShowCustomPlaceForm(false)}
+                    onCreated={(created) => {
+                      setSessionCustomPlaces((prev) => [
+                        created,
+                        ...prev.filter((p) => p.location_id !== created.location_id),
+                      ])
+                      handleAddPlace(created)
+                      setShowCustomPlaceForm(false)
+                    }}
+                  />
+                )}
 
                 <div className="catalog-results">
                   {isLoadingCatalog ? (
@@ -504,31 +559,53 @@ export function CreateTripModal({
                         Retry
                       </button>
                     </div>
-                  ) : catalogPlaces.length === 0 ? (
+                  ) : displayedPlaces.length === 0 ? (
                     <div className="catalog-state">
-                      <p className="muted">No matching places found in catalog.</p>
-                      {(catalogSearch.trim() || catalogLabel !== "all") && (
+                      <p className="muted">
+                        No matching places found in catalog. Add a private custom
+                        place for this trip.
+                      </p>
+                      <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", justifyContent: "center" }}>
                         <button
                           type="button"
-                          className="text-button"
-                          onClick={() => {
-                            setCatalogSearch("")
-                            setCatalogLabel("all")
-                          }}
+                          className="btn btn-outline"
+                          onClick={() => setShowCustomPlaceForm(true)}
                         >
-                          Clear search &amp; filters
+                          <Plus size={13} aria-hidden="true" /> Add Custom Place
                         </button>
-                      )}
+                        {(catalogSearch.trim() || catalogLabel !== "all") && (
+                          <button
+                            type="button"
+                            className="text-button"
+                            onClick={() => {
+                              setCatalogSearch("")
+                              setCatalogLabel("all")
+                            }}
+                          >
+                            Clear search &amp; filters
+                          </button>
+                        )}
+                      </div>
                     </div>
                   ) : (
-                    catalogPlaces.map((place) => {
+                    displayedPlaces.map((place) => {
                       const countAdded = selectedPicks.filter(
                         (p) => p.location_id === place.location_id,
                       ).length
                       return (
                         <div className="catalog-card" key={place.location_id}>
                           <div className="catalog-card-head">
-                            <strong>{place.name}</strong>
+                            <strong>
+                              {place.name}
+                              {!place.is_catalog && (
+                                <span
+                                  className="pill pill-neutral"
+                                  style={{ marginLeft: "6px", fontSize: "10.5px" }}
+                                >
+                                  Trip Private
+                                </span>
+                              )}
+                            </strong>
                             <span
                               className={`category-tag ${getCategoryTagClass(place.label)}`}
                             >

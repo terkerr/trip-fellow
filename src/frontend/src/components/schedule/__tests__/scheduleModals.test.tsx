@@ -39,6 +39,7 @@ vi.mock("@/lib/api", async (importOriginal) => {
     locationsApi: {
       ...actual.locationsApi,
       list: vi.fn(),
+      create: vi.fn(),
     },
     tripsApi: {
       ...actual.tripsApi,
@@ -634,5 +635,79 @@ describe("Schedule Modals (CreateTripModal, ActivityModal, EditTripModal)", () =
     await user.click(screen.getByRole("button", { name: /Create Trip \(2 Stops\)/i }))
     await waitFor(() => expect(tripsApi.createFromImport).toHaveBeenCalled())
     expect(onCreated).toHaveBeenCalled()
+  })
+
+  it("[normal] creates a private trip-only custom place with Bến xe category inside ActivityModal", async () => {
+    const user = userEvent.setup()
+    vi.mocked(locationsApi.list).mockResolvedValue([])
+    vi.mocked(locationsApi.create).mockResolvedValueOnce({
+      location_id: "loc-custom-bus-1",
+      city: "Đà Lạt",
+      city_slug: "dalat",
+      label: "bến xe",
+      name: "Bến xe Liên tỉnh Đà Lạt",
+      rating: null,
+      review_count: null,
+      address: "01 Tô Hiến Thành, Phường 3, Đà Lạt",
+      opening_hours: null,
+      phone_number: null,
+      website: null,
+      menu_url: null,
+      booking_url: null,
+      booking_time: null,
+      google_maps_url: "https://maps.google.com/?q=11.9296,108.4452",
+      description: null,
+      latitude: 11.9296,
+      longitude: 108.4452,
+      coordinates_estimated: false,
+      is_catalog: false,
+      created_at: "2027-01-01T00:00:00Z",
+    })
+
+    wrap(
+      <ActivityModal
+        trip={sampleTrip}
+        destinations={destinations}
+        initialDayIndex={0}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    )
+
+    await user.click(screen.getByTestId("toggle-custom-place-form"))
+    expect(screen.getByTestId("custom-place-inline-form")).toBeInTheDocument()
+
+    // Validation when blank
+    await user.click(screen.getByTestId("custom-place-submit-btn"))
+    expect(screen.getByRole("alert")).toHaveTextContent(/Place name is required/i)
+
+    await user.type(
+      screen.getByLabelText(/Custom place name/i),
+      "Bến xe Liên tỉnh Đà Lạt",
+    )
+    await user.selectOptions(screen.getByLabelText(/Custom place category/i), "bến xe")
+    await user.type(
+      screen.getByLabelText(/Custom place address/i),
+      "01 Tô Hiến Thành, Phường 3, Đà Lạt",
+    )
+    await user.type(
+      screen.getByLabelText(/Custom place Google Maps link/i),
+      "https://maps.google.com/?q=11.9296,108.4452",
+    )
+    await user.click(screen.getByTestId("custom-place-submit-btn"))
+
+    await waitFor(() => {
+      expect(locationsApi.create).toHaveBeenCalledWith({
+        city: "Đà Lạt",
+        label: "bến xe",
+        name: "Bến xe Liên tỉnh Đà Lạt",
+        address: "01 Tô Hiến Thành, Phường 3, Đà Lạt",
+        google_maps_url: "https://maps.google.com/?q=11.9296,108.4452",
+      })
+    })
+    expect(await screen.findByText(/TRIP CUSTOM PLACE \(PRIVATE\)/i)).toBeInTheDocument()
+    expect(
+      screen.getAllByDisplayValue("Bến xe Liên tỉnh Đà Lạt").length,
+    ).toBeGreaterThanOrEqual(1)
   })
 })
